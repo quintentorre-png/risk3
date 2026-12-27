@@ -37,6 +37,29 @@
       return tl;
     } } });
 
+  /* passen (b-passen): hij legt zijn kaarten neer; zijn fiche zakt weg zodat je ziet wie er nog meedoet */
+  ANI.scene('pas', { titel: 'Passen', code: 'b-passen', versies: {
+    A(e) {
+      const tl = gsap.timeline(), f = SC.fiche(e.p); if (!f) return tl;
+      const m = SC.middenVan(f), d = SC.el(SC.kaartSvg(0, { rug: true }), 'ani-kaart2');
+      px(d, { x: m.x, y: m.y - 70, scale: .3, opacity: 0, rotation: -8 });
+      tl.to(d, { opacity: 1, duration: .1 }).to(d, { y: m.y, rotation: 4, scale: .22, duration: .25, ease: 'power2.in' }).to(d, { opacity: 0, duration: .15 }).call(() => d.remove())
+        .fromTo(f, { scale: .94 }, { scale: 1, duration: .25, ease: 'back.out(2)', clearProps: 'scale' }, .3);
+      return tl;
+    } } });
+
+  /* iemand wint bijna (z-bijna): rode rand en een hartslag als iemand drie zegels heeft. Kort: na een paar tellen is het weg (Q). */
+  ANI.scene('bijna', { titel: 'Iemand heeft drie zegels', code: 'z-bijna', versies: {
+    A(e) {
+      const tl = gsap.timeline(), d = SC.el(`<span><b style="color:${PC[e.p]}">${PN[e.p]}</b> heeft drie zegels</span>`, 'ani-bijna'), f = SC.fiche(e.p);
+      tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .2 });
+      [0, .22, .9, 1.12].forEach(t => tl.fromTo(d, { '--k': 1 }, { '--k': .35, duration: .2, ease: 'power1.out' }, .15 + t));
+      if (f) tl.fromTo(f, { scale: 1.12 }, { scale: 1, duration: .4, ease: 'elastic.out(1,.4)', clearProps: 'scale' }, .15);
+      /* de rand blijft nog even staan terwijl het spel doorgaat en dooft dan */
+      tl.call(() => gsap.to(d, { opacity: 0, duration: .8, delay: 1.6, onComplete: () => d.remove() }), null, 1.5);
+      return tl;
+    } } });
+
   ANI.scene('upgrade', { titel: 'Een kaart krijgt zijn upgrade', code: 'k-upgrade', versies: {
     A(e) {
       const tl = gsap.timeline(), m = SC.middenVan(BORD.kaart()), k = KAART[e.c], o = { t: 0, d: 0 };

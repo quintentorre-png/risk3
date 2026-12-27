@@ -25,3 +25,6 @@
 #wie{grid-template-columns:repeat(4,minmax(0,1fr));align-self:stretch;gap:6px}#wie button{padding:4px 8px}
 #zegels{grid-template-columns:repeat(6,minmax(0,1fr));align-self:center;margin:0;gap:2px}#zegels svg{max-width:44px}
 }
+
+/* een gebied aanwijzen (o-aanwijzen): wat je nu kunt kiezen krijgt een gouden rand, de rest blijft liggen */
+#kaart .w-kan:hover,#kaart .w-kan:focus-visible{stroke:#ffd84a;stroke-width:9;stroke-linejoin:round;fill:#ffe9a0;fill-opacity:.16;outline:none;filter:drop-shadow(0 5px 0 #18121e99)}

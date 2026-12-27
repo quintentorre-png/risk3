@@ -14,6 +14,7 @@ const REGIE = (() => {
     const ev = [], klaar = new Set(), zeg = (t, o) => ev.push(Object.assign({ t }, o));
     a = a || {};
     if (v.t === 'beurt' && a.c && a.k !== 'pas') zeg('kaart', { p: v.p, c: a.c, hoe: a.k, sterk: !!a.sterk });
+    for (let p = 0; p < 4; p++) if (N.pas && O.pas && N.pas[p] && !O.pas[p]) zeg('pas', { p });
     if (v.t === 'weer' && a.c) zeg('kaart', { p: v.p, c: a.c, hoe: 'effect' });
 
     /* gevecht */
@@ -90,6 +91,8 @@ const REGIE = (() => {
     for (let p = 0; p < 4; p++) for (const c of N.up[p]) if (!O.up[p].includes(c)) zeg('upgrade', { p, c });
     if (N.open > O.open) for (let i = O.open; i < N.open; i++) zeg('zegel-open', { k: N.zs[i], i });
     for (const z of N.zs || []) if (O.h && N.h[z] !== O.h[z]) zeg('zegel', { k: z, van: O.h[z], naar: N.h[z] });
+    /* iemand heeft nu drie zegels en wint dus na deze ronde als niemand iets doet */
+    if (O.h && N.h && !N.einde) for (let p = 0; p < 4; p++) if (aantalZegels(N, p) >= REGELS.winZegels && aantalZegels(O, p) < REGELS.winZegels) zeg('bijna', { p });
 
     /* ronde, beurt, einde */
     if (N.rd !== O.rd && N.rd > 0) zeg('ronde', { rd: N.rd, laatste: N.rd >= REGELS.rondes });
@@ -196,6 +199,7 @@ const REGIE = (() => {
     for (const e of ev) {
       const s = ANI.maak(e.t, Object.assign({ ctx }, e)); if (!s) continue;
       tl.add(s, e.samen ? '<0.08' : '>');
+      if (typeof GELUID !== 'undefined') tl.call(GELUID.speel, [e.t, e], s.startTime());
     }
     const duur = tl.duration();
     if (!duur) { ruimDekjes(); sync(N); return Promise.resolve(0); }
@@ -206,7 +210,10 @@ const REGIE = (() => {
     const nr = ++beurtNr;
     return new Promise(res => {
       let af = false;
-      const klaar = () => { if (af) return; af = true; if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); res(duur / ts * 1000 / ANI.inst.tempo); };
+      /* tikken versnelt wat er speelt, twee keer tikken slaat het over (m-tempo) */
+      let tik = 0; const opTik = () => { if (af) return; if (++tik === 1) tl.timeScale(ts * 3); else { tl.progress(1); klaar(); } };
+      addEventListener('pointerdown', opTik, true);
+      const klaar = () => { if (af) return; af = true; removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); res(duur / ts * 1000 / ANI.inst.tempo); };
       bezig = { tl, klaar, nr };
       tl.eventCallback('onComplete', klaar); tl.play();
       setTimeout(klaar, 6500);

@@ -72,7 +72,9 @@ const WERELD = (() => {
     if (S.zs && S.open) S.zs.forEach((kz, i) => { const [x, y] = WERELD_LEVEN.zeg[i], open = i < S.open, h = open ? S.h[kz] : -1;
       q += `<image href="assets/zegel/${open ? ZEGEL[kz] : 'achter'}.webp" x="${x - 68}" y="${y - 68}" width="136" height="136" ${open ? '' : 'opacity=".8"'}/>`;
       if (h >= 0) q += `<g transform="translate(${x + 104} ${y + 22})">${leger(1, h, true)}</g>`; });
-    k.querySelector('#w-dyn').innerHTML = q + '</g>';
+    /* het licht schuift mee (o-dagnacht): van ochtend in ronde 1 tot rood avondlicht in de laatste ronde (b-slot) */
+    const licht = [null, null, ['#fff0c8', .12], ['#ffe2a8', .18], ['#ffd08a', .24], ['#ffb877', .3], ['#ff9a6a', .36], ['#d9584a', .5]][Math.min(7, S.rd || 0)];
+    k.querySelector('#w-dyn').innerHTML = q + '</g>' + (licht ? `<rect x="-60" y="-60" width="1755" height="1210" fill="${licht[0]}" opacity="${licht[1]}" style="mix-blend-mode:multiply" pointer-events="none"/>` : '');
   };
 
   /* het beginscherm laat de tekening zien in plaats van de platte kaart */

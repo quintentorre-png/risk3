@@ -41,6 +41,8 @@ const LAB = (() => {
     beurt: O => { const O2 = kopie(O); O2.vraag = { t: 'beurt', p: 3 }; return [O2, kopie(O)]; },
     einde: O => { const N = kopie(O); N.einde = { p: 2, hoe: 'zegels' }; return N; },
     negeer: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); N.g.raak[1] = 0; N.g.genegeerd = [false, true]; return [O2, N, { t: 'negeer', p: 0, w: 0 }, { c: 5 }]; },
+    pas: O => { const N = kopie(O); N.pas[2] = true; return N; },
+    bijna: O => { const O2 = kopie(O), N = kopie(O); openZ(N).slice(0, 3).forEach(k => { N.h[k] = 1; O2.h[k] = -1; }); return [O2, N]; },
     mis: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); O2.g.raak = N.g.raak = [0, 0]; N.g.dood = [0, 0]; return [O2, N]; },
   };
   let basis = null;

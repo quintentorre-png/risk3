@@ -9,7 +9,7 @@ const TELEFOON = (() => {
   /* het gewone paneel verhuist mee, voor de paar schermen die de telefoon niet zelf tekent (een deal maken) */
   const wissel = aan => { const p = document.getElementById('paneel'); if (aan) { p.hidden = false; thuis = thuis || { ouder: p.parentNode, na: p.nextSibling }; houder.appendChild(p); } else if (thuis) { thuis.ouder.insertBefore(p, thuis.na); thuis = null; } vel.hidden = !aan; oud = ''; };
 
-  const kop = (t, sub, wie) => `<header class="t-kop">${OBEELD.kelk(S.mana[scherm], 92)}<div><strong style="font-size:${Math.max(19, Math.min(31, Math.floor(420 / t.length)))}px">${t}</strong>${sub ? `<small>${sub}</small>` : ''}</div>${B('menu', '☰', 't-menu')}</header>`;
+  const kop = (t, sub, wie) => `<header class="t-kop">${OBEELD.kelk(S.mana[scherm], 92)}<div><strong style="font-size:${Math.max(19, Math.min(31, Math.floor(420 / t.length)))}px">${t}</strong>${sub ? `<small>${sub}</small>` : ''}</div><span class="t-rechts">${B('menu', '☰', 't-menu')}${KAARTBLAD.mini()}</span></header>`;
   const rijen = l => { const reus = l.filter(k => k.k === 'reus'), rest = l.filter(k => k.k !== 'reus'); return `<div class="t-onder">${reus.map(k => B(k.id, k.t, 'go reus', k.uit)).join('')}${rest.length ? `<div class="t-rest n${rest.length}">${rest.map(k => B(k.id, k.t, k.k, k.uit)).join('')}</div>` : ''}</div>`; };
   const handHoog = extra => Math.min(470, H - 118 - extra);
   const wacht = () => { const w = S.pol && S.pol.wacht && S.pol.wacht.nu, p = w && w.geef && w.fase === 0 ? w.naar : OBEELD.beurtVan(); return !S.vraag || p < 0 ? 'Even wachten' : p === scherm ? (S.vraag.p === scherm ? 'Even wachten' : `Wacht op ${PN[S.vraag.p]}`) : w && w.geef ? `${PN[p]} denkt na` : `${PN[p]} is aan de beurt`; };
@@ -56,7 +56,7 @@ const TELEFOON = (() => {
   vel.addEventListener('click', e => { const land = e.target.closest('#landje'); if (land && nu && nu.kan && nu.kan.length) { veld = TKAART.raak(nu.kan, e); hertek(); return; }
     const k = e.target.closest('.t-kaart'); if (k && e.detail === 0) { i0 = +k.dataset.tk; teken(); return; }   // met het toetsenbord
     const b = e.target.closest('button[data-t],button[data-raam]'); if (!b || b.disabled || houder.contains(b)) return; if (b.dataset.raam) { TVRAAG.gebruik(b.dataset.raam, nu.hand[i0]); return; } const t = b.dataset.t;
-    if (t === 'menu') document.getElementById('menu').click(); else if (t === 'vorig') stap(-1); else if (t === 'volgend') stap(1);
+    if (t === 'menu') document.getElementById('menu').click(); else if (t === 'stapels') KAARTBLAD.open(); else if (t === 'vorig') stap(-1); else if (t === 'volgend') stap(1);
     else if (t === 'min' || t === 'meer') { ui.n = Math.max(1, Math.min(ui.max, ui.n + (t === 'min' ? -1 : 1))); hertek(); } else if (knoppen.has(t)) knoppen.get(t).doe(); });
   /* op het bord zelf een gebied aantikken kan ook, als dat in beeld is (alleen.js) */
   const kies = f => { if (!nu || !nu.kan || !nu.kan.includes(f)) return false; veld = f; hertek(); return true; };

@@ -4,26 +4,28 @@ const licht=S=>({...S,o:S.o.slice(),a:S.a.slice(),c:S.c.slice(),mana:S.mana.slic
 const bouwIn=(L,a)=>{if(!a.klaar)L.c[a.f]=[...L.c[a.f].filter((_,i)=>i!==a.weg),a.s]},zonder=(L,p,c)=>{const h=L.hand[p].slice();h.splice(h.indexOf(c),1);L.hand[p]=h;return L};
 const PER=18,AANTAL=3+4*PER+24,X=new Float64Array(AANTAL),BUUR=T.map(t=>t.n),ISD=T.map(t=>+(t.t==='D')),ISM=T.map((t,i)=>+(t.t==='M')+(i===0)),ISF=T.map(t=>+(t.t==='F'));
 // kans dat a aanvallers van v verdedigers winnen, uit een tabel
-const TAB={};const kansP=(tab,sys,a,v,ba,bv)=>{if(a>24)a=24;if(v>24)v=24;if(ba>7)ba=7;if(bv>7)bv=7;const i=((a*25+v)*8+ba)*8+bv;let k=tab[i];if(k<0)k=tab[i]=kans(sys,a,v,ba,bv)[0];return k};
-const O=new Int8Array(33),A=new Int16Array(33),BA=new Int8Array(33),BV=new Int8Array(33),CN_=new Int8Array(33),G_=new Float64Array(33),BEST=new Float64Array(132),ALLES=T.map((_,i)=>i),N_=[0,0,0,0];
+const TAB={};const kansP=(tab,sys,a,v,ba,bv)=>{if(a>24)a=24;if(v>24)v=24;if(ba>7)ba=7;if(bv>7)bv=7;const i=((a*25+v)*8+ba)*8+bv;let k=tab[i];if(k<0)k=tab[i]=kans(sys,a,v,BONA[ba],BONV[bv])[0];return k};
+// code voor die tabel: het aantal schutterstorens (een woestijn telt als één) of vestingen, met 4 erbij voor de steen van een berg. BONA en BONV maken er de bonus van bonusA en bonusV van
+const BONA=[0,11,22,33,44],BONV=[0,101,202,303,1,102,203,304],codeA=n=>BA[n],codeV=f=>f?BV[f]-ISM[f]+4*ISM[f]:1;
+const O=new Int8Array(33),A=new Int16Array(33),BA=new Int8Array(33),BV=new Int8Array(33),CN_=new Int8Array(33),BN=new Int8Array(33),G_=new Float64Array(33),BEST=new Float64Array(132),ALLES=T.map((_,i)=>i),N_=[0,0,0,0];
 const PQ=Array.from({length:4},()=>new Float64Array(PER));
 // vrede die iemand beloofde maakt zijn legers minder dreigend, zover je hem vertrouwt
 let VT=new WeakMap();const vrede=(S,p)=>{let m=VT.get(S.pol);if(!m)VT.set(S.pol,m=[]);return p in m?m[p]:m[p]=vredeTabel(S,p)};
 const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  const tab=TAB[S.gevechtsoort]||(TAB[S.gevechtsoort]=new Float64Array(25*25*64).fill(-1)),sys=S.gevechtsoort;
  for(let q=0;q<4;q++)PQ[q].fill(0);G_.fill(0);BEST.fill(0);
- for(let f=0;f<33;f++){O[f]=S.o[f];A[f]=S.a[f];let t=0,v=0,b=0;const c=S.c[f];for(let i=0;i<c.length;i++){if(c[i]==='toren')t++;else if(c[i]==='vest')v++;else b++}BA[f]=ISD[f]+t;BV[f]=ISM[f]+v;CN_[f]=c.length;if(O[f]>=0)PQ[O[f]][4]+=(ISF[f]+b)/4}
- LOON.fill(0);for(const b of S.bom){const f=b.f,h=BV[f]>ISM[f]||f===0;if(b.zwaar&&O[f]!==b.p)LOON[b.p]+=h?A[f]>>1:A[f];if(h){A[f]-=A[f]>>1;if(f){BV[f]--;CN_[f]--}continue}if(O[f]>=0){for(let i=0;i<S.c[f].length;i++)if(S.c[f][i]==='boer')PQ[O[f]][4]-=.25;PQ[O[f]][4]-=ISF[f]/4}O[f]=-1;A[f]=0;CN_[f]=0;BA[f]=ISD[f];BV[f]=ISM[f]}
+ for(let f=0;f<33;f++){O[f]=S.o[f];A[f]=S.a[f];let t=0,v=0,b=0;const c=S.c[f];for(let i=0;i<c.length;i++){if(c[i]==='toren')t++;else if(c[i]==='vest')v++;else b++}BA[f]=ISD[f]+t;BV[f]=ISM[f]+v;CN_[f]=c.length;BN[f]=ISF[f]+b;if(O[f]>=0)PQ[O[f]][4]+=(ISF[f]+b)/4}
+ LOON.fill(0);for(const b of S.bom){const f=b.f,h=BV[f]>ISM[f]||f===0;if(b.zwaar&&O[f]!==b.p)LOON[b.p]+=h?A[f]>>1:A[f];if(h){A[f]-=A[f]>>1;if(f){BV[f]--;CN_[f]--}continue}if(O[f]>=0){for(let i=0;i<S.c[f].length;i++)if(S.c[f][i]==='boer')PQ[O[f]][4]-=.25;PQ[O[f]][4]-=ISF[f]/4}O[f]=-1;A[f]=0;CN_[f]=0;BN[f]=ISF[f];BA[f]=ISD[f];BV[f]=ISM[f]}
  for(let n=0;n<33;n++){const q=O[n];if(q<0)continue;const P=PQ[q],a=A[n];P[1]+=.1;P[2]+=a/25;P[5]+=CN_[n]/6;if(n===0||n>8&&n<13)P[17]+=.25;if(a<2)continue;const B=BUUR[n];
-  for(let i=0;i<B.length;i++){const f=B[i],o=O[f];if(o===q)continue;let k=A[f]?kansP(tab,sys,a-1,A[f],BA[n],BV[f]):.95;if(vt&&o>=0)k*=vt[(q*4+o)*33+f];if(k>BEST[f*4+q])BEST[f*4+q]=k;if(o>=0&&k>G_[f])G_[f]=k}}
+  for(let i=0;i<B.length;i++){const f=B[i],o=O[f];if(o===q)continue;let k=A[f]?kansP(tab,sys,a-1,A[f],codeA(n),codeV(f)):.95;if(vt&&o>=0)k*=vt[(q*4+o)*33+f];if(k>BEST[f*4+q])BEST[f*4+q]=k;if(o>=0&&k>G_[f])G_[f]=k}}
  for(let f=0;f<33;f++)if(O[f]>=0){PQ[O[f]][3]+=G_[f]/3;PQ[O[f]][16]+=G_[f]*Math.min(A[f],12)/12}
- for(let j=0;j<S.open;j++){const k=S.zs[j];let g,mi=1,st=false;
-  switch(k){case 'kroon':g=NUL;break;case 'stad':g=ALLES;mi=REGELS.stadMin;st=true;break;case 'land':g=ALLES;mi=REGELS.landMin;break;case 'holy1':g=CON[S.z.holy[0]];mi=REGELS.deelMin;break;case 'holy2':g=CON[S.z.holy[1]];mi=REGELS.deelMin;break;
-   case 'hs1':g=LOS[S.z.hs[0]];break;case 'hs2':g=LOS[S.z.hs[1]];break;case 'graan':g=BOER;mi=REGELS.deelMin;break;default:g=RING;mi=REGELS.ringMin}
-  N_[0]=N_[1]=N_[2]=N_[3]=0;for(let i=0;i<g.length;i++){const o=O[g[i]];if(o>=0)N_[o]+=st?CN_[g[i]]:1}
+ for(let j=0;j<S.open;j++){const k=S.zs[j];let g,mi=1,st=null;
+  switch(k){case 'kroon':g=NUL;break;case 'stad':g=ALLES;mi=REGELS.stadMin;st=CN_;break;case 'land':g=ALLES;mi=REGELS.landMin;break;case 'holy1':g=CON[S.z.holy[0]];mi=REGELS.deelMin;break;case 'holy2':g=CON[S.z.holy[1]];mi=REGELS.deelMin;break;
+   case 'hs1':g=LOS[S.z.hs[0]];break;case 'hs2':g=LOS[S.z.hs[1]];break;case 'graan':g=ALLES;mi=REGELS.deelMin;st=BN;break;default:g=RING;mi=REGELS.ringMin}
+  N_[0]=N_[1]=N_[2]=N_[3]=0;for(let i=0;i<g.length;i++){const o=O[g[i]];if(o>=0)N_[o]+=st?st[g[i]]:1}
   let m=N_[0],t=0,h=-1;for(let q=1;q<4;q++)if(N_[q]>m)m=N_[q];if(m>=mi){if(S.h[k]>=0&&N_[S.h[k]]===m)h=S.h[k];else{for(let q=0;q<4;q++)if(N_[q]===m){t++;h=q}if(t>1)h=-1}}
   let gev=0;const top=h>=0?N_[h]:0;let twee=0;for(let q=0;q<4;q++)if(q!==h&&N_[q]>twee)twee=N_[q];
-  for(let i=0;i<g.length;i++){const f=g[i],w=st?CN_[f]:1,o=O[f];if(!w)continue;
+  for(let i=0;i<g.length;i++){const f=g[i],w=st?st[f]:1,o=O[f];if(!w)continue;
    if(o===h&&h>=0){if(top-w<mi||top-w<twee+w){if(G_[f]>gev)gev=G_[f]}}
    for(let q=0;q<4;q++){if(q===o||q===h)continue;const b=BEST[f*4+q];if(b<=0)continue;let r=twee;const nu=N_[q]+w;if(nu<mi)continue;let ok=true;for(let s=0;s<4;s++)if(s!==q&&N_[s]-(s===o?w:0)>=nu){ok=false;break}if(ok&&b>KZ[q])KZ[q]=b}}
   for(let q=0;q<4;q++){const P=PQ[q];if(q===h){P[0]+=1/3;P[6]+=gev/3;P[7]+=Math.min(3,top-twee)/6}else{const y=N_[q]/Math.max(mi,top);P[8]+=y*y/3;P[9]+=KZ[q]/3}KZ[q]=0}
@@ -31,6 +33,8 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  const orde=S.orde.length?S.orde:S.ord0;let mz=0,mn=0,w=-1;for(let q=0;q<4;q++){const z=PQ[q][0];if(z>mz+.01){mz=z;mn=1;w=q}else if(z>mz-.01)mn++}if(mn!==1)w=O[0]>=0?O[0]:-1;
  for(let q=0;q<4;q++){const P=PQ[q],h=S.hand[q].length;P[10]=Math.min(S.mana[q]+LOON[q],16)/8;P[11]=S.pas[q]?0:h/5;P[12]=S.pas[q]||!h?1:0;P[13]=orde.indexOf(q)/3;P[14]=S.up[q].length/3;P[15]=q===w?1:0}
  x.fill(0);x[0]=S.rd/7;x[1]=S.rd>=REGELS.rondes?1:0;x[2]=S.rd===REGELS.rondes-1?1:0;
+ // drie zegels winnen na elke ronde. Het net leerde dat alleen voor ronde 6, dus dan rekent het alsof het ronde 6 is (tot het opnieuw geleerd is)
+ if(mz>.99&&S.rd>=REGELS.vanafRonde&&S.rd<REGELS.rondes-1){x[0]=(REGELS.rondes-1)/7;x[2]=1}
  VOLG.length=0;for(let q=0;q<4;q++)if(q!==p)VOLG.push(q);VOLG.sort((a,b)=>PQ[b][0]*3+PQ[b][1]*.3+PQ[b][15]-PQ[a][0]*3-PQ[a][1]*.3-PQ[a][15]);
  x.set(PQ[p],3);for(let i=0;i<3;i++)x.set(PQ[VOLG[i]],3+PER*(i+1));
  const B=3+4*PER-1,H=S.hand[p];for(let i=0;i<H.length;i++)if(H[i]<13)x[B+H[i]]=1;const U=S.up[p];for(let i=0;i<U.length;i++)x[B+12+U[i]]=1;
@@ -73,7 +77,7 @@ const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde
   if(c===9){const z=besteVeld(L,p,3);if(z){L.a[z.f]+=3;const [l,x]=looplan(L,p,loopMet(S,p,c));kan(x,a,{zet:[z.f,z.f,z.f],loop:l})}}
   if(c===6){const z=besteBouw(L,p,s?4:2);if(z){let x=z.x;if(!z.a.klaar)L.a[z.a.f]+=s?4:2;bouwIn(L,z.a);if(st){const y=besteBouw(L,p);if(y)x=y.x}kan(x,a,{bouw:z.a})}}
   if(c===7){const z=besteBouw(L,p);if(z){bouwIn(L,z.a);const [l,y]=looplan(L,p,loopMet(S,p,c));kan(y,a,{bouw:z.a,loop:l})}}
-  if(c===5){const e=S.bom.find(b=>S.o[b.f]===p);if(e){const l=pijlen(S,e.f).filter(n=>S.o[n]!==p);let y=null;for(const n of l.length?l:[]){const Q=licht(L);Q.a[e.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===e.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y)kan(y.x,a,{zet1:e.f,pijl:y.n})}else if(van(S,p).length){const z=besteVeld(L,p,s?4:2);if(z)kan(z.x,a,{zet1:z.f})}}
+  if(c===5){const e=S.bom.find(b=>S.o[b.f]===p);if(e){const l=pijlen(S,e.f,s?2:1).filter(n=>S.o[n]!==p);let y=null;for(const n of l.length?l:[]){const Q=licht(L);Q.a[e.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===e.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y)kan(y.x,a,{zet1:e.f,pijl:y.n})}else if(van(S,p).length){const z=besteVeld(L,p,s?4:2);if(z)kan(z.x,a,{zet1:z.f})}}
   if(c===11){const l=van(L,p).filter(f=>T[f].t==='F'||L.c[f].includes('boer'));if(s){const z=besteVeld(L,p,3,l);if(z)L.a[z.f]+=3}for(const f of l)L.a[f]+=(T[f].t==='F')+heeft(L,f,'boer');kan(waarde(L,p),a)}
   if(c===3){L.mana[p]+=s?7:4;kan(waarde(L,p),a)}
   if(c===4){const z=besteBom(L,p,s);if(z)kan(z.x,a,{bom:{f:z.f}})}
@@ -107,7 +111,7 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'oogst':return {f:besteVeld(S,p,v.n,v.vrij).f};
  case 'opzet':return v.groepen.length?{f:besteVeld(S,p,v.groepen[0],v.vrij).f}:{klaar:1};
  case 'plaats1':{const f=uit('zet1');return {f:f!==undefined&&(v.eigen?S.o[f]===p:S.o[f]>=0)?f:besteVeld(S,p,v.n).f}}
- case 'pijl':{const n=uit('pijl');let b=null;for(const f of v.uit){if(S.o[f]!==p||S.pijl[f]!==undefined)continue;const bm=S.bom.some(b=>b.f===f),l=pijlen(S,f);if(bm&&n!==undefined&&l.includes(n))return {f,naar:n};
+ case 'pijl':{const n=uit('pijl');let b=null;for(const f of v.uit){if(S.o[f]!==p||S.pijl[f]!==undefined)continue;const bm=S.bom.some(b=>b.f===f),l=pijlen(S,f,v.ver);if(bm&&n!==undefined&&l.includes(n))return {f,naar:n};
    for(const m of l){if(S.o[m]===p||S.o[m]<0)continue;let x;if(bm){const L=licht(S);L.bom=L.bom.map(b=>b.f===f?{...b,f:m}:b);x=10+waarde(L,p)}else x=.02*S.a[f]+.001*S.a[m];if(!b||x>b.x)b={x,f,naar:m}}}return b?{f:b.f,naar:b.naar}:{}}
  case 'bom':return uit('bom')||{f:besteBom(S,p,v.zwaar)?.f??HS.find(f=>S.o[f]!==p)};
  case 'kiesKaart':{const l=kaartKeus(S,v),k=P.kies;while(k&&k.length){const c=k.shift();if(l.includes(c))return {c}}let b=null;for(const c of l){const L=licht(S);if(v.wat==='terug')L.hand[p]=[...L.hand[p],c];else L.up[p]=[...L.up[p],c];const x=waarde(L,p);if(!b||x>b.x)b={x,c}}return {c:b.c}}

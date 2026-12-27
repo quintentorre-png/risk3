@@ -34,7 +34,7 @@ const OBEELD = (() => {
   };
   const stenen = (l, p, vanaf = 5) => `<div class="o-stenen" style="${vak(p)}">${l.map(n => `<span class="${n >= vanaf ? 'r' : ''}">${n}</span>`).join('')}</div>`;
   /* de laatste worp van dit gevecht, met per kant vanaf welk cijfer het raak is */
-  const worp = g => { const x = g.st ? { st: g.st, gen: g.genegeerd } : g.vorig; return x && x.st ? { st: x.st, gen: x.gen || [], vanaf: [g.heer & 1 ? 4 : 5, g.heer & 2 ? 4 : 5] } : null; };
+  const worp = g => { const x = g.st ? { st: g.st, gen: g.genegeerd, vanaf: g.vanaf } : g.vorig; return x && x.st ? { st: x.st, gen: x.gen || [], vanaf: x.vanaf || raakNu(S) } : null; };
   /* wie is er aan de beurt (ook als een ander even iets moet kiezen), en wie komt daarna */
   const beurtVan = () => { const v = S.vraag; if (v && v.t === 'beurt') return v.p; const x = (S.todo || []).find(t => t.d === 'naBeurt'); return x ? x.p : S.g ? S.g.p : v ? v.p : -1; };
   const daarna = p => { if (p < 0 || !S.rd) return -1; for (let i = 1; i < 4; i++) { const q = (p + i) % 4; if (!S.pas[q]) return q; } return -1; };

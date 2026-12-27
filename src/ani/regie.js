@@ -182,6 +182,7 @@ const REGIE = (() => {
     if (!ANI.RM) pol.g.querySelectorAll('.zw').forEach(z => gsap.fromTo(z, { rotation: -7, svgOrigin: '0 -300' }, { rotation: 7, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
   };
   const sync = S => {
+    if (typeof TERUGBLIK !== 'undefined' && S) TERUGBLIK.noteer(S);
     if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); if (typeof gsap !== 'undefined' && BORD.ingezoomd()) { BORD.camUit(0); BORD.spot(null, 0); } return; }
     BORD.leg(); syncPol(S);
     if (!S.g && !bezig && BORD.ingezoomd()) { BORD.camUit(); BORD.spot(null); }

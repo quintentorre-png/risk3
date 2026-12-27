@@ -41,3 +41,20 @@
 
 /* het perkament van een deal */
 .ani-deal{width:min(300px,60vw);line-height:0;filter:drop-shadow(0 12px 18px #000a)}.ani-rol{display:block;width:100%;height:auto;overflow:visible}
+
+/* het beginscherm als kaartlegging (src/ani/menu.js): het bord ligt erachter */
+#begin.legging{position:relative;grid-template-columns:minmax(0,640px);justify-content:center;isolation:isolate}
+#begin.legging #bk{position:fixed;inset:0;width:100vw;height:100dvh;max-height:none;z-index:-2;order:0}
+#begin.legging::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#0b1a24cc 0,#0b1a24ee 70%)}
+#b-wie.als-kaarten{display:flex;gap:10px;justify-content:center;perspective:800px}
+#b-wie.als-kaarten button{flex:1 1 0;max-width:150px;min-height:0;padding:0;background:none;border:0;font-size:0;line-height:0;border-radius:10px;transition:translate .15s,filter .15s;filter:saturate(.8) brightness(.88);opacity:1;outline:0;box-shadow:none}
+#b-wie.als-kaarten button[aria-pressed="true"]{filter:none;translate:0 -8px}
+#b-wie.als-kaarten button:hover{translate:0 -12px}
+#b-wie.als-kaarten button small{display:none}
+#b-wie.als-kaarten .mk{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 10px 14px #000a)}
+#b-wie.als-kaarten button[aria-pressed="true"] .mk{filter:drop-shadow(0 0 6px #ffd84a) drop-shadow(0 10px 14px #000a)}
+
+/* terugblik na afloop */
+.ani-terugblik{position:fixed;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 30px/1 "Grenze Gotisch",serif;color:#fff;text-shadow:0 2px 0 #18121e,0 0 14px #000;pointer-events:none}
+.ani-terugblik i{display:block;width:220px;height:6px;border-radius:3px;background:#18121eaa;overflow:hidden}.ani-terugblik u{display:block;height:100%;width:0;background:#ffd84a}
+#terugblik[hidden]{display:none}

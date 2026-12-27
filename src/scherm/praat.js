@@ -14,7 +14,7 @@ breuk:`<path d="M-3-12A11 11 0 1 0-3 8M5-10A11 11 0 1 1 5 10" fill="none" stroke
 legers:`<g fill="#fff" ${LNP}><path d="M-19 15V4Q-19-3-12-3Q-5-3-5 4V15Z"/><circle cx="-12" cy="-9" r="6"/><path d="M5 15V4Q5-3 12-3Q19-3 19 4V15Z"/><circle cx="12" cy="-9" r="6"/></g>`};
 const ic=(k,l='')=>`<svg class="ic" viewBox="-22 -22 44 44" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}>${PIC[k]||IC[k]}</svg>`;
 const wie=p=>`<span class="wie" style="--c:${PC[p]};--ct:${PT[p]}">${PN[p]}</span>`;
-const kort=f=>f===0?'hoofdstad':''+f;
+const kort=f=>f===0?'hoofdstad':naam(f).split(' van ')[0].split(' ').pop(); // geen veldnummers meer (Q 27-12 20:39 UTC): alleen de soort, de volle naam staat in de zin eronder
 const tegel=t=>t.k==='legers'?`<span class="tg">${ic('legers','2 legers in '+naam(t.f))}<b>${kort(t.f)}</b></span>`:t.k==='kaart'?`<span class="tg">${ic('kaart','een kaart')}</span>`:t.k==='later'?`<span class="tg">${ic('later','een kaart via mijn volgende Geliefden')}</span>`:t.k==='wending'?`<span class="tg">${ic('wending','bescherming met De Wending in '+naam(t.f))}<b>${kort(t.f)}</b></span>`:t.k==='vrede'?`<span class="tg">${ic(t.f===undefined?'vriend':'vrede',t.f===undefined?'vriendschap overal':'vrede rond '+naam(t.f))}${t.f===undefined?'':`<b>${kort(t.f)}</b>`}</span>`:`<span class="tg">${ic('aanval','val aan')}<i style="background:${PC[t.q]}" aria-label="${PN[t.q]}"></i></span>`;
 const zinnen=m=>{const l=(x,leeg='<span class="tg leeg">niets</span>')=>x.map(tegel).join('')||leeg;
  if(m.t==='kanniet')return `<div class="zin">${wie(m.van)}<span class="tg">${ic('kanniet','ik kan dit niet stoppen')}<i style="background:${PC[m.over]}"></i></span></div>`;

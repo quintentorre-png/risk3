@@ -51,7 +51,7 @@
   /* iemand wint bijna (z-bijna): rode rand en een hartslag als iemand drie zegels heeft. Kort: na een paar tellen is het weg (Q). */
   ANI.scene('bijna', { titel: 'Iemand heeft drie zegels', code: 'z-bijna', versies: {
     A(e) {
-      const tl = gsap.timeline(), d = SC.el(`<span><b style="color:${PC[e.p]}">${PN[e.p]}</b> heeft drie zegels</span>`, 'ani-bijna'), f = SC.fiche(e.p);
+      const tl = gsap.timeline(), d = SC.el(`<span><b style="background:${PC[e.p]};color:${PT[e.p]};border-color:${PR[e.p]}">${PN[e.p]}</b> heeft drie zegels</span>`, 'ani-bijna'), f = SC.fiche(e.p);
       tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .2 });
       [0, .22, .9, 1.12].forEach(t => tl.fromTo(d, { '--k': 1 }, { '--k': .35, duration: .2, ease: 'power1.out' }, .15 + t));
       if (f) tl.fromTo(f, { scale: 1.12 }, { scale: 1, duration: .4, ease: 'elastic.out(1,.4)', clearProps: 'scale' }, .15);

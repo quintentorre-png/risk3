@@ -14,6 +14,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 - `telefoon-vraag.js` vertaalt `S.vraag` naar een scherm met grote knoppen. Een vraag die daar niet in staat, toont het gewone paneel. Op de telefoon staan de animaties stil (`ANI.zetStil`), die speelt de tv.
 - `telefoon-deal.js`: een deal sluiten op de telefoon. Leest de tekens uit het gewone dealpaneel (`#paneel .tk`, knoppen `k-…`) en drukt die in, dus een nieuw teken in `praat.js` staat hier vanzelf ook.
 - `wijs.js`: wat iemand kiest licht meteen op bij de anderen. Een vluchtig berichtje naast de stand, zonder de handkaart.
+- Alleen spelen op een telefoon: `src/online/alleen.js` zet het bord en de telefoonkaarten samen op één scherm (`body.half`).
 - Test: `node test/telefoon.js 1` (met animaties) en `node test/telefoon.js 7 --vlug`.
 
 ## Waar staat wat
@@ -28,6 +29,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `assets/` | Het beeld dat het spel laadt: het bord, de stukken, de steden en de zegels. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |
+| `lib/letters/` | De twee lettertypen, zelf meegeleverd (vrije licentie OFL). |
 | `lib/qr/` | Maakt de QR-code van een kamer. |
 | `lib/gsap/` | GSAP 3.15, zelf meegeleverd zodat het spel niet van een andere site afhangt. Gratis, ook de plugins (standaardlicentie van GSAP). |
 | `test/` | `node test/potjes.js 40` speelt hele potjes en controleert de stand. `node test/regie.js 8` controleert dat de animatieregie elke stap aankan. |

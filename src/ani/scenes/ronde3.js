@@ -62,7 +62,7 @@
           .fromTo(st, { y: -70, scale: 2.1, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .34, ease: 'power3.in' }, '<')
           .call(() => { ANI.schud(st.closest('.z-rij') || st, 5, 260); if (typeof GELUID !== 'undefined') GELUID.speel('stempel'); })
           .to(z, { scale: 1, rotation: 0, duration: .3, ease: 'back.out(3)' })
-          .set([z, st], { clearProps: 'all' });
+          .set([z, st], { clearProps: 'transform,opacity' }) /* niet 'all': de breedte en hoogte van het zegel staan ook in zijn stijl */;
         if (f && e.naar >= 0) tl.fromTo(f, { scale: 1.12 }, { scale: 1, duration: .4, ease: 'back.out(3)', clearProps: 'scale' }, '-=.05');
         tl.call(() => WERELD.verberg('zstuk', e.i, false));
         return tl;

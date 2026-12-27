@@ -4,7 +4,7 @@
    Elke scène is S.naam = { d: duur in tellen, f: t => teken }. src/ani/schetslaag.js speelt ze af. */
 const SCHETS=(()=>{
 const VELD=WERELD_VELD,D=WERELD_LEVEN;
-let BASIS=new DOMMatrix,HAAK={},WIE='Blauw',WZ=['hoofdstad','holy','boer'],KOST=1,DOEL=24,RINGY=800;
+let BASIS=new DOMMatrix,HAAK={},WIE='Blauw',WZ=['hoofdstad','holy','boer'],WP=null,KOST=1,DOEL=24,RINGY=800;
 // ===== doek.js
 // Tekenkern van de schetsen. Alles staat op één canvas, in bordmaten (1635 bij 1090).
 // Een scène is een zuivere functie van de tijd: f(t) tekent het beeld op tijdstip t en onthoudt niets.
@@ -489,8 +489,8 @@ S.wiA={d:12,f(t){
   // de fontein kookt over
   const f=k>0?Math.min(1,k*3)*(1-P(t,5,5.45)):0;if(f>0){gloed(cx,cy+30,430,'#7fe3ee',.5*f);for(const [b,kk] of [[74,INK],[62,MANA],[34,'#d6f6f2'],[12,'#ffffff']]){const g=560*uit(P(k,0,.5));const l=[],r=[];for(let i=0;i<=10;i++){const y=cy+10-i/10*g,w=b/2*(1+.16*golf(t,3,i*1.3))*(1-i/10*.25);l.push([cx-w+golf(t,2,i*.8)*5,y]);r.push([cx+w+golf(t,2,i*.8)*5,y])}c.fillStyle=kk;c.fill(vloei([...l,...r.reverse()]))}
    deel(t,K,150,i=>({x:cx+hz(i)*20,y:cy-200-h(i,2)*260,vx:hz(i,3)*420,vy:-160-h(i,4)*260,g:900,w:.4,r:(8+h(i,5)*11)/16*1.0,l:1.1+h(i,6)*.6,na:h(i,7)*.9,s:(r)=>druppel(0,0,r)}))}
-  // drie zegels stijgen op, draaien om de fontein en smelten samen
-  if(k<.05)for(let i=0;i<3;i++){const [zx,zy]=D.zeg[i],o=veer(P(t,.5+i*.22,1.1+i*.22)),a0=-PI/2+i*TAU/3,w=a0+inn(P(t,1.7,4.3))*TAU*2.6+t*.5,R=mix(250,6,sam),vl=io(P(t,1.1+i*.12,2.4+i*.12)),ox=cx+Math.cos(w)*R,oy=cy-60+Math.sin(w)*R*.5,x=mix(zx,ox,vl),y=mix(zy,oy,vl)-Math.sin(vl*PI)*170,s=mix(100,150,o)*mix(1,.62,sam);
+  // de zegels van de winnaar (meestal drie) stijgen op, draaien om de fontein en smelten samen
+  if(k<.05)for(let i=0;i<WZ.length;i++){const [zx,zy]=(WP&&WP[i])||D.zeg[i],o=veer(P(t,.5+i*.22,1.1+i*.22)),a0=-PI/2+i*TAU/WZ.length,w=a0+inn(P(t,1.7,4.3))*TAU*2.6+t*.5,R=mix(250,6,sam),vl=io(P(t,1.1+i*.12,2.4+i*.12)),ox=cx+Math.cos(w)*R,oy=cy-60+Math.sin(w)*R*.5,x=mix(zx,ox,vl),y=mix(zy,oy,vl)-Math.sin(vl*PI)*170,s=mix(100,150,o)*mix(1,.62,sam);
     for(let j=1;j<9;j++){const w2=w-j*.075*(1+sam*2),x2=mix(zx,cx+Math.cos(w2)*R,vl),y2=mix(zy,cy-60+Math.sin(w2)*R*.5,vl)-Math.sin(vl*PI)*170;gloed(x2,y2,s*.45*(1-j/10),'#ffe08a',.45*vl)}
     gloed(x,y,s,'#ffd36b',.5*o);met(()=>zegelB(WZ[i],s/2),x,y,1,sam*6)}
   if(k>0){gloed(cx,cy-60,900,'#fff6d8',Math.exp(-k*2.2));vonken(k,0,cx,cy-60,90,1000,['#fff1c0','#ffd36b','#7fe3ee'])}
@@ -1529,7 +1529,7 @@ S.wcD={d:2.6,f(t){const zy=ZR[ZI][1],nx=NX,ny=zy+26,vl=P(t,.3,.72),bx=nx-50,B=[m
 /* de weg van de camera langs de boerderijen van de oogst */
 const OFPAD=()=>{const p=OF.map(f=>LP(f)).sort((a,b)=>a[0]-b[0]);return p.length>1?p:[p[0],[p[0][0]+1,p[0][1]]]};
 return {S,B,KL,DK,W,H,VELD,D,ZR,
- zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;if(o.doel!=null){DOEL=o.doel;O24=LP(DOEL)}if(o.ring){RINGV=o.ring;RINGY=o.ringY}if(o.volk)VOLK=o.volk;if(o.kv)KV=o.kv;if(o.stadk)STADK=o.stadk;if(o.lb)LB=o.lb;if(o.oud){OUD=o.oud;KIES=o.kies}if(o.mijn)MIJN8=o.mijn;if(o.zi!=null)ZI=o.zi;if(o.oudp!==undefined)OUDP=o.oudp;if(o.nwp!=null)NWP=o.nwp;if(o.stempel)STEMPEL=o.stempel;if(o.alles!=null)ALLES=o.alles;
+ zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.wp!==undefined)WP=o.wp;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;if(o.doel!=null){DOEL=o.doel;O24=LP(DOEL)}if(o.ring){RINGV=o.ring;RINGY=o.ringY}if(o.volk)VOLK=o.volk;if(o.kv)KV=o.kv;if(o.stadk)STADK=o.stadk;if(o.lb)LB=o.lb;if(o.oud){OUD=o.oud;KIES=o.kies}if(o.mijn)MIJN8=o.mijn;if(o.zi!=null)ZI=o.zi;if(o.oudp!==undefined)OUDP=o.oudp;if(o.nwp!=null)NWP=o.nwp;if(o.stempel)STEMPEL=o.stempel;if(o.alles!=null)ALLES=o.alles;
   if(o.of&&o.of.length){OF=o.of;const p=OF.map(f=>LP(f));OFM=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];OST=Math.min(.42,1.5/Math.max(1,OF.length-1))}},
  h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag,zwaard,laarsI,langs,doemrand,dood,donkerVlek,rand,TAU,zwaardH,zwSchaduw,portret,vloei,VP,hz,kelk,mDrup}};
 })();

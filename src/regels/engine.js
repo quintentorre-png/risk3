@@ -88,9 +88,9 @@ const kanEffect=(S,p,c,sterk)=>{if(S.mana[p]<kost(S,p,c,sterk)||sterk&&(!DUBBEL.
 // g.heer: 0 = geen Heer, 1 = de aanvaller raakt op 4, 5 en 6, 2 = de verdediger, 3 = allebei. g.door: zo vaak mag de aanvaller nog doorvallen als hij wint.
 // Gevecht. Los onderdeel: 'dobbel' (1 steen per leger, raak op 5 en 6) of 'klap' (2 stenen: klap en dekking)
 // De Heer geeft geen steen meer maar laat je raken op 4, 5 en 6 (Q, 27-12 17:29). 
-// Elke schutterstoren laat de aanvaller 1 lager raken en elke vesting 1 hoger. Alles telt op, en een 6 is altijd raak: twee vestingen tegen één toren is dus alleen raak op 6 (Q, 27-12 19:19 en 19:22).
+// Een woestijn werkt als een schutterstoren (Q, 27-12 19:34). Elke schutterstoren laat de aanvaller 1 lager raken en elke vesting 1 hoger. Alles telt op, en een 6 is altijd raak: twee vestingen tegen één toren is dus alleen raak op 6 (Q, 27-12 19:19 en 19:22).
 // Dat reist mee in de bonus: b%10 is het aantal extra stenen, de tientallen maken je eigen worp makkelijker, de honderdtallen die van de ander moeilijker.
-const bonusA=(S,g)=>{const t=heeft(S,g.van,'toren');return (T[g.van].t==='D')+t*11+(g.heer&1?10:0)},bonusV=(S,f)=>{const v=heeft(S,f,'vest');return (T[f].t==='M')+v*101+(S.g&&S.g.naar===f&&S.g.heer&2?10:0)};
+const bonusA=(S,g)=>{const t=(T[g.van].t==='D')+heeft(S,g.van,'toren');return t*11+(g.heer&1?10:0)},bonusV=(S,f)=>{const v=heeft(S,f,'vest');return (T[f].t==='M')+v*101+(S.g&&S.g.naar===f&&S.g.heer&2?10:0)};
 const raakVanaf=(b,ander=0)=>Math.min(6,REGELS.raak-Math.floor(b/10)%10+Math.floor(ander/100));
 // vanaf welk cijfer raakt [de aanvaller, de verdediger] in het gevecht dat nu loopt
 const raakNu=S=>{const a=bonusA(S,S.g),v=bonusV(S,S.g.naar);return [raakVanaf(a,v),raakVanaf(v,a)]};

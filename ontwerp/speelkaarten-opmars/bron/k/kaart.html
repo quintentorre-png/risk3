@@ -1,0 +1,63 @@
+<!DOCTYPE html><meta charset=utf-8><style>
+@font-face{font-family:Goudy;src:url(font/goudy-bookletter-1911-latin-400-normal.woff2)}
+@font-face{font-family:Macondo;src:url(font/macondo-latin-400-normal.woff2)}
+@font-face{font-family:Gotisch;src:url(font/grenze-gotisch-latin-700-normal.woff2)}
+@font-face{font-family:Almendra;src:url(font/almendra-latin-400-normal.woff2)}
+@font-face{font-family:Almendra;font-weight:700;src:url(font/almendra-latin-700-normal.woff2)}
+@font-face{font-family:Goudy;src:local('Liberation Serif');unicode-range:U+30-39}
+@font-face{font-family:Almendra;src:local('Liberation Serif');unicode-range:U+30-39}
+@font-face{font-family:Almendra;font-weight:700;src:local('Liberation Serif Bold');unicode-range:U+30-39}
+*{box-sizing:border-box;margin:0}body{background:#888}
+.k{position:relative;width:76mm;height:126mm;overflow:hidden;--m:1mm;font-size:3.55mm;line-height:1.22}
+.k>*,.abs{position:absolute}p{text-wrap:balance}p+p{margin-top:1.3mm}b{font-weight:inherit}
+/* 1 negatief: zelfde kaart, elke kleur omgekeerd */
+.neg{--papier:#f3e7c8;--inkt:#1b141e;--merk:#8c1f2b;background:var(--papier);color:var(--inkt);font-family:Goudy}
+.neg.om{--papier:#0b0f2a;--inkt:#d6f6f4;--merk:#78d6e2}
+.neg .rand{inset:6.2mm;border:.55mm solid var(--inkt);border-radius:1.2mm}
+.neg .rand:after{content:"";position:absolute;inset:.7mm;border:.2mm solid var(--inkt);border-radius:.7mm}
+.neg .nr{top:8.6mm;left:0;right:0;text-align:center;font-size:5.4mm;line-height:1}
+.neg img{left:9mm;top:15mm;width:58mm;height:67mm;object-fit:cover;object-position:50% 50%;border:.5mm solid var(--inkt)}
+.neg h1{left:9mm;right:9mm;top:84.6mm;text-align:center;font:400 7.9mm/1.08 Goudy;letter-spacing:.3mm;white-space:nowrap;text-transform:uppercase}
+.neg .t{left:9.6mm;right:9.6mm;top:95mm;text-align:center}
+.neg b,.neg .st{color:var(--merk)}.neg .st{position:absolute;top:9.1mm;font-size:4mm;line-height:1}
+/* 2 inkt en goud */
+.ink{background:#efe3c6;color:#1c141e;font-family:Almendra;font-size:3.75mm}
+.ink .raam{left:11mm;top:10mm;width:54mm;height:69mm;border-radius:27mm 27mm 0 0;overflow:hidden}
+.ink .raam img,.ink .uit{position:absolute;width:57mm;height:86.6mm;max-width:none}
+.ink .raam img{left:-1.5mm;top:-8mm}.ink .uit{left:9.5mm;top:2mm}.om .t p{text-wrap:wrap}.om .t{line-height:1.2}
+.ink svg{inset:0;width:76mm;height:126mm}
+.ink h1{left:0;right:0;top:80.4mm;text-align:center;font:700 11.5mm/1 Gotisch}
+.ink.om .t{font-size:3.25mm;top:95.6mm;left:11mm;right:11mm;word-spacing:-.1mm}.ink.om h1{top:79.6mm}.ink .t{left:11mm;right:11mm;top:94.4mm;text-align:center;line-height:1.17}
+.ink .nr{left:0;right:0;top:0;text-align:center;font:700 6mm/1 Gotisch}
+.ink.om{background:#7d1723}.ink.om h1{color:#ffe08a}.ink.om b{color:#8c1426;font-weight:700}
+/* 3 twee momenten */
+.reis{background:#14101f;color:#f6ead0;font-family:Goudy}
+.reis img{left:0;top:0;width:76mm;height:136.2mm;max-width:none}
+.reis .vloer{left:0;right:0;bottom:0;height:38mm;background:linear-gradient(transparent,#15101e 24%)}
+.reis.om .vloer{background:linear-gradient(transparent,#060a1c 24%)}
+.reis h1{left:0;right:0;top:6.6mm;text-align:center;font:400 9.6mm/1.2 Macondo;color:#1c1019;letter-spacing:.3mm}
+.reis.om h1{color:#e2fbf9;top:19.4mm}
+.reis .get{left:7mm;right:7mm;top:94mm;display:flex;justify-content:space-around;align-items:center}
+.reis .get div{display:flex;align-items:center;gap:1.3mm;font:400 10.5mm/1 Macondo;color:#f4cf5a}.reis.om .get div{color:#7fe6ec}
+.reis .get svg{position:static;width:6.8mm;height:6.8mm;fill:currentColor}
+.reis .get small{font:400 3.7mm/1 Goudy;color:#f6ead0;}
+.reis .t{left:9.5mm;right:9.5mm;top:106.6mm;text-align:center;font-size:3.5mm;line-height:1.18}.reis b{color:#f4cf5a}.reis.om b{color:#7fe6ec}
+.reis .nr{left:7.4mm;top:7.4mm;font:400 5mm/1 Macondo;color:#f6ead0}.reis.om .nr{color:#7fe6ec}.reis p{display:inline}
+</style><body><script>
+const V=['Plaats 3 legers en verplaats met 10&nbsp;beweging.','In een gevecht afgelegd: 10&nbsp;beweging in plaats van&nbsp;6.'];
+const A=['Plaats 3 legers en verplaats met <b>15&nbsp;beweging</b>. Je mag <b>door gebieden van anderen</b> heen, maar er niet stoppen.','In een gevecht afgelegd: ook zo, met <b>15</b>.'];
+const t=x=>`<div class=t>${x.map(p=>`<p>${p}</p>`).join('')}</div>`;
+const neg=o=>`<div class="k neg ${o?'om':''}"><div class=rand></div><div class=nr>V</div>${o?'<span class=st style="left:9.6mm">✦</span><span class=st style="right:9.6mm">✦</span>':''}<img src=img/neg-${o?'achter':'voor'}.webp><h1>De Opmars</h1>${t(o?A:V)}</div>`;
+const boog=(d,s,w,f='none')=>`<path d="M${11-d} ${79+d}V${37}a${27+d} ${27+d} 0 0 1 ${54+2*d} 0V${79+d}Z" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+let stip='';for(let i=0;i<=22;i++){const y=48+i*3.4;for(const x of [8.3,67.7]) if(y<118) stip+=`<path d="M${x} ${y-1.1}l.75 1.1-.75 1.1-.75-1.1z"/>`}
+const ink=o=>`<div class="k ink ${o?'om':''}">
+<svg viewBox="0 0 76 126"><defs><linearGradient id=g x2=1 y2=1><stop stop-color="#ffe9a0"/><stop offset=.35 stop-color="#d79a2c"/><stop offset=.6 stop-color="#ffdf85"/><stop offset=1 stop-color="#b87a1e"/></linearGradient></defs>
+${o?`<rect x=6 y=6 width=64 height=114 rx=2.4 fill=none stroke="url(#g)" stroke-width=.9 /><g fill="url(#g)">${stip}</g><rect x=10 y=92.8 width=56 height=24.4 rx=1.6 fill="#fbeec4" stroke="url(#g)" stroke-width=.8 />`:`<rect x=6 y=6 width=64 height=114 rx=2 fill=none stroke="#1c141e" stroke-width=.35 />`}</svg>
+<div class=raam><img src=img/${o?'kleur':'inkt'}.webp></div>
+<svg viewBox="0 0 76 126">${o?boog(.4,'#2a0d14',1.9)+boog(.4,'url(#g)',1.3):boog(.2,'#1c141e',.5)+boog(1.2,'#1c141e',.2)}${o?'<circle cx=62 cy=14.5 r=5 fill="url(#g)" stroke="#2a0d14" stroke-width=.4 />':''}</svg>
+${o?'<img class=uit src=img/figuur.webp>':''}
+<div class=nr style="${o?'left:57mm;right:9mm;top:11.7mm;color:#5c0f1b':'left:57mm;right:9mm;top:11.7mm'}">V</div><h1>De Opmars</h1>${t(o?A:V)}</div>`;
+const helm='<svg viewBox="0 0 24 24"><path d="M12 1c5 0 8 4 8 9v8l-4 4h-2v-8l4-3H6l4 3v8H8l-4-4v-8c0-5 3-9 8-9z"/></svg>',laars='<svg viewBox="0 0 24 24"><path d="M7 1h8v11c1 2 7 2 8 6v2H6c-2-5 1-12 1-19zM6 21.4h17V23H6zM1 5h4v1.6H1zM0 10h4v1.6H0zM0 15h3.6v1.6H0z"/></svg>';
+const reis=o=>`<div class="k reis ${o?'om':''}"><img src=img/reis-${o?'achter':'voor'}.webp><div class=vloer></div><h1>De Opmars</h1><div class=get><div>3${helm}<small>legers</small></div><div>${o?15:10}${laars}<small>beweging</small></div></div><div class=nr>V</div>${t(o?RA:RV)}</div>`;
+const RV=['In een gevecht afgelegd: 10&nbsp;beweging in plaats van&nbsp;6.'],RA=['<b>Door gebieden van anderen</b> mag, maar je mag er niet stoppen. ','In een gevecht afgelegd: ook zo, met <b>15</b>.'];const q=location.hash.slice(1);const [s,o]=q.split('-');document.body.innerHTML={neg,ink,reis}[s](o=='a');
+</script>

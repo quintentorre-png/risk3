@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Risk 3 met politiek</title>
+<meta name="claude:search" content="Speelbare proefversie van Risk 3 waarin je met symbolen deals sluit, dreigt en blufft. Drie computerspelers onderhandelen ook met elkaar, breken beloften en proberen te voorkomen dat iemand wint. Ook wel: digitale Risk-variant met diplomatie, prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b2d34;--vak:#123f48;--vak2:#1b5560;--ink:#f1faf7;--soft:#a9c8c6;--line:#2b636d;--sun:#f4bd3a;--mana:#7ff0dc;--red:#ff9079;--donker:#10282c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch","Alegreya Sans",serif;line-height:1.05;margin:0;font-weight:700}h3{margin:0;font-size:20px;line-height:1.2}p{margin:0}
+button,select{font:700 16px/1.15 "Alegreya Sans",sans-serif;min-height:44px;padding:6px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--vak2);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}button.go{background:var(--sun);border-color:var(--sun);color:var(--donker)}button[aria-pressed=true]{outline:3px solid var(--sun);outline-offset:-1px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#spel{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(330px,1fr);grid-template-areas:"kop kop" "bord zij";gap:0 16px;max-width:1500px;margin:auto;padding:0 12px 12px}
+#kop{grid-area:kop;display:flex;align-items:center;gap:12px;padding:6px 0}#kop h1{font-size:28px;flex:1;white-space:nowrap}#kop span{font-weight:700;color:var(--soft)}#kop button{min-height:40px;padding:4px 14px}
+#bord{grid-area:bord}#zij{grid-area:zij}
+#wie{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#wie button{min-height:0;padding:5px 7px;border-radius:9px;background:var(--c);border:0;color:var(--donker);text-align:left;font-size:14px;line-height:1.25}#wie button.nu{box-shadow:0 0 0 3px #fff}#wie b{font-size:16px;font-weight:800;display:flex;justify-content:space-between;gap:4px}#wie span{font-weight:700;display:block}#wie .weg{opacity:.55}
+#zegels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:6px 0 0}#zegels button{background:none;border:0;min-height:0;padding:3px 0;font-size:13px;line-height:1.1;border-radius:9px}#zegels svg{display:block;width:100%;max-width:50px;margin:0 auto 2px}#zegels button[aria-pressed=true]{background:var(--vak2)}
+#kaart{display:block;width:100%;max-height:calc(100dvh - 190px);touch-action:manipulation;user-select:none;-webkit-user-select:none}#kaart .kan{cursor:pointer}#kaart text{font-family:"Alegreya Sans",sans-serif;font-weight:800;text-anchor:middle}
+#info{background:var(--vak);border-radius:10px;padding:8px 12px;font-size:16px;margin-bottom:8px}#info b{display:block}
+#let{background:var(--red);color:var(--donker);font-weight:700;border-radius:10px;padding:7px 12px;margin-bottom:8px}
+#paneel{background:var(--vak);border-radius:14px;padding:12px 14px;display:grid;gap:10px;align-content:start}#paneel p{font-size:17px}
+#hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}#hand button{min-height:50px;padding:5px 9px;text-align:left;font-size:15px;background:var(--ink);color:var(--donker);border:0;line-height:1.1}#hand small{display:block;font-size:13px;font-weight:700;color:#28666c;margin-top:2px}#hand .st{background:#ffdf8c}#hand .st small{color:#614500}
+#paneel .kaart{background:var(--ink);color:var(--donker);border-radius:10px;padding:10px 12px}.kaart .s{border-top:1px solid #b9cdca;margin-top:7px;padding-top:7px;color:#614500}
+#log{margin-top:8px;font-size:15px;color:var(--soft);max-height:300px;overflow-y:auto;padding-right:4px}#log div{padding:3px 0;border-top:1px solid var(--vak)}#log b{color:var(--c)}#paneel .nieuws div{font-size:16px}#paneel .nieuws b{color:var(--c)}
+.st0{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}.st0 button{padding:0;font-size:24px}.st0 b{text-align:center;font-size:20px}
+input[type=range]{width:100%;height:44px;accent-color:var(--sun);margin:0;grid-column:1/-1}
+.kracht{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font-weight:700}.kracht>div{display:flex;justify-content:space-between;align-items:center;border-radius:10px;padding:6px 10px;color:var(--donker);background:var(--c);line-height:1.2}.kracht>div b{font-size:26px;line-height:1}
+.worp{display:grid;gap:6px}.worp>div{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.worp i{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:800 19px/1 "Alegreya Sans",sans-serif;background:#fff;color:var(--donker);border:3px solid var(--c)}.worp i.h{background:var(--sun)}.worp .nee i{opacity:.45;text-decoration:line-through}.worp small{font-size:15px;font-weight:700}
+.st2 button{min-width:86px;min-height:70px;font-size:30px;background:#fff;color:var(--donker)}.st2 small{display:block;font-size:14px}
+.balk{height:12px;border-radius:6px;background:#0b2d34;overflow:hidden}.balk i{display:block;height:100%;background:var(--sun)}
+dialog{background:var(--vak);color:var(--ink);border:0;border-radius:16px;padding:20px;width:min(600px,calc(100vw - 24px));max-height:86dvh;overflow-y:auto}dialog::backdrop{background:#04161ad0}dialog h2{font-size:32px;margin-bottom:12px}dialog h3{margin:16px 0 4px;color:var(--sun)}dialog li{margin-bottom:4px}dialog ul{margin:0;padding-left:20px}dialog a{color:var(--mana)}
+#begin{max-width:1100px;margin:auto;padding:clamp(20px,4vw,48px) 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px 48px;align-items:center}#begin h1{font-size:clamp(46px,8vw,76px)}#begin svg{width:100%;display:block}#begin fieldset{border:0;padding:0;margin:0 0 18px}#begin legend{font-weight:800;font-size:19px;padding:0;margin-bottom:8px}#begin .lead{font-size:20px;margin:10px 0 22px}
+.st4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.st4 button{background:var(--c);color:var(--donker);border:0;padding:8px 4px;min-height:62px}.st4 small{display:block;font-size:14px;margin-top:3px}.st4 button[aria-pressed=false]{opacity:.55}
+.op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.op button{text-align:left;padding:10px 12px;align-self:stretch}.op small{display:block;font-weight:500;font-size:15px;line-height:1.25;margin-top:4px;color:var(--soft)}#start{width:100%;min-height:56px;font-size:20px}
+@media(max-width:820px){#spel{display:block;padding:0 8px 16px}#kaart{max-height:none;margin:2px -4px;width:calc(100% + 8px)}#kop{padding:4px 0}#kop h1{font-size:24px}#wie button{padding:4px 6px}#begin{grid-template-columns:minmax(0,1fr)}#begin svg{max-height:210px;order:-1}#log{max-height:none}}
+@media(prefers-reduced-motion:no-preference){.worp i{animation:rol .28s ease-out}@keyframes rol{from{transform:rotate(-140deg) scale(.4)}}}
+.ic{width:30px;height:30px;flex:none;display:block}.zin{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px}.zin.dreig{box-shadow:inset 0 0 0 2px #ff7a4d}.zin.breuk{background:#5a2418}
+.wie{background:var(--c);color:var(--donker);font-weight:800;border-radius:8px;padding:3px 8px;font-size:15px}.tg{display:inline-flex;align-items:center;gap:2px;background:var(--vak2);border-radius:9px;padding:3px 5px}.tg b{font-size:17px;padding-right:3px}.tg i,.tk i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;flex:none}.tg.leeg{font-size:14px;padding:6px 9px;color:var(--soft)}.pijl{font-size:22px;font-weight:800}.ja{margin-left:auto;background:#9fe0a8;color:var(--donker);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px}.ja.nee{background:var(--red)}
+#paneel .klein{font-size:15px;color:var(--soft)}.waarom{margin:0;padding:0;list-style:none;font-size:16px}.waarom li{padding-left:22px;position:relative}.waarom li::before{content:"+";position:absolute;left:4px;font-weight:800;color:#9fe0a8}.waarom .min::before{content:"−";color:var(--red)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{display:flex;gap:6px;align-items:center;justify-content:center;padding:4px}h4{margin:2px 0 -4px;font-size:16px}.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;position:relative}.tk small{font-size:13px}.tk i{position:absolute;top:6px;right:14px}.tkr{display:flex;gap:6px;align-items:center}button.spk{background:var(--c);color:var(--donker);border:0}
+#deals{display:grid;gap:5px;margin-top:8px}#deals .zin{padding:4px 7px}#deals .ic{width:24px;height:24px}#wie .woord{display:flex;align-items:center;gap:1px}#wie .woord .ic{width:18px;height:18px}
+</style></head><body>
+<main id="begin" hidden><svg id="bk" viewBox="-552 -410 1104 820" role="img" aria-label="Kaart Kruisvuur"></svg><div><h1>Risk 3 met politiek</h1><p class="lead">Sluit deals, dreig en bluf met symbolen. Wat je nu geeft, is echt. Wat je belooft, mag je breken.</p><button type="button" class="go" id="spanning" style="width:100%;min-height:64px;font-size:20px;margin-bottom:22px">Val er middenin: ronde 6, iemand wint bijna</button>
+<fieldset><legend>Wie speelt er mee?</legend><div class="st4" id="b-wie"></div><p style="font-size:15px;color:var(--soft);margin-top:6px">Tik op een kleur om te wisselen tussen mens en computer. Met meer mensen geef je het scherm door.</p></fieldset>
+<fieldset><legend>Hoe vechten jullie?</legend><div class="op" id="b-vecht"></div></fieldset>
+<fieldset><legend>Hoe sterk is de computer?</legend><div class="op" id="b-sterk"></div></fieldset>
+<button type="button" id="start">Begin een heel potje</button></div></main>
+<main id="spel" hidden><div id="kop"><h1>Risk 3</h1><span id="ronde"></span><button type="button" id="menu">Menu</button></div>
+<section id="bord" aria-label="Speelbord"><div id="wie"></div><div id="zegels"></div><svg id="kaart" viewBox="-548 -406 1096 812" role="group" aria-label="Kaart Kruisvuur"></svg></section>
+<section id="zij"><div id="let" role="status" hidden></div><div id="info" aria-live="polite" hidden></div><div id="paneel"></div><div id="deals" hidden></div><div id="hand" aria-label="Jouw kaarten"></div><div id="log" aria-label="Wat er gebeurde"></div></section></main>
+<dialog id="dlg"></dialog>
+<script>
+const T=[{"t":"C","x":0,"y":0,"n":[1,2,5,6,9,10,11,12],"c":[[0,0],[-97,0],[97,0]],"d":"M-97,-56L-146,-28L-146,28L-97,56L-48,28L0,56L48,28L97,56L146,28L146,-28L97,-56L48,-28L0,-56L-48,-28Z","l":"M-48,28L-48,-28M48,28L48,-28"},{"t":"D","x":268,"y":0,"n":[0,3,9,12,13,16],"c":[],"d":"M194,-56L146,-28L146,28L194,56L242,28L291,56L340,28L340,-28L291,-56L242,-28Z","l":""},{"t":"D","x":-217,"y":0,"n":[0,4,10,11,14,15],"c":[],"d":"M-291,-56L-340,-28L-340,28L-291,56L-242,28L-194,56L-146,28L-146,-28L-194,-56L-242,-28Z","l":""},{"t":"M","x":482,"y":0,"n":[1,13,16],"c":[[485,0],[388,0]],"d":"M388,-56L340,-28L340,28L388,56L436,28L485,56L534,28L534,-28L485,-56L436,-28Z","l":"M436,28L436,-28"},{"t":"M","x":-391,"y":0,"n":[2,14,15],"c":[[-485,0],[-388,0]],"d":"M-485,-56L-534,-28L-534,28L-485,56L-436,28L-388,56L-340,28L-340,-28L-388,-56L-436,-28Z","l":"M-436,28L-436,-28"},{"t":"D","x":0,"y":116,"n":[0,7,9,10,21,22],"c":[],"d":"M-48,28L-97,56L-97,112L-48,140L-48,196L0,224L48,196L48,140L97,112L97,56L48,28L0,56Z","l":""},{"t":"D","x":0,"y":-109,"n":[0,8,11,12,23,24],"c":[],"d":"M48,-196L0,-224L-48,-196L-48,-140L-97,-112L-97,-56L-48,-28L0,-56L48,-28L97,-56L97,-112L48,-140Z","l":""},{"t":"M","x":46,"y":252,"n":[5,21,22,25,26],"c":[[48,252],[-48,252]],"d":"M-48,196L-97,224L-97,280L-48,308L0,280L48,308L97,280L97,224L48,196L0,224Z","l":"M0,280L0,224"},{"t":"M","x":46,"y":-252,"n":[6,23,24,27,28],"c":[[-48,-252],[48,-252]],"d":"M-48,-308L-97,-280L-97,-224L-48,-196L0,-224L48,-196L97,-224L97,-280L48,-308L0,-280Z","l":"M0,-224L0,-280"},{"t":"3","x":231,"y":81,"n":[0,1,5,13,17,21,29],"c":[[242,84],[146,84],[291,168]],"d":"M146,28L97,56L97,112L146,140L194,112L242,140L242,196L291,224L340,196L340,140L291,112L291,56L242,28L194,56Z","l":"M194,112L194,56M242,140L291,112"},{"t":"3","x":-224,"y":81,"n":[0,2,5,14,18,22,30],"c":[[-242,84],[-146,84],[-291,168]],"d":"M-194,112L-146,140L-97,112L-97,56L-146,28L-194,56L-242,28L-291,56L-291,112L-340,140L-340,196L-291,224L-242,196L-242,140Z","l":"M-194,112L-194,56M-291,112L-242,140"},{"t":"3","x":-224,"y":-81,"n":[0,2,6,15,19,23,31],"c":[[-242,-84],[-146,-84],[-291,-168]],"d":"M-242,-196L-291,-224L-340,-196L-340,-140L-291,-112L-291,-56L-242,-28L-194,-56L-146,-28L-97,-56L-97,-112L-146,-140L-194,-112L-242,-140Z","l":"M-194,-56L-194,-112M-242,-140L-291,-112"},{"t":"3","x":231,"y":-81,"n":[0,1,6,16,20,24,32],"c":[[242,-84],[146,-84],[291,-168]],"d":"M340,-140L340,-196L291,-224L242,-196L242,-140L194,-112L146,-140L97,-112L97,-56L146,-28L194,-56L242,-28L291,-56L291,-112Z","l":"M194,-56L194,-112M291,-112L242,-140"},{"t":"2","x":434,"y":84,"n":[1,3,9,17],"c":[[340,84],[436,84]],"d":"M340,28L291,56L291,112L340,140L388,112L436,140L485,112L485,56L436,28L388,56Z","l":"M388,112L388,56"},{"t":"2","x":-342,"y":84,"n":[2,4,10,18],"c":[[-340,84],[-436,84]],"d":"M-436,28L-485,56L-485,112L-436,140L-388,112L-340,140L-291,112L-291,56L-340,28L-388,56Z","l":"M-388,112L-388,56"},{"t":"2","x":-342,"y":-84,"n":[2,4,11,19],"c":[[-340,-84],[-436,-84]],"d":"M-436,-140L-485,-112L-485,-56L-436,-28L-388,-56L-340,-28L-291,-56L-291,-112L-340,-140L-388,-112Z","l":"M-388,-56L-388,-112"},{"t":"2","x":434,"y":-84,"n":[1,3,12,20],"c":[[340,-84],[436,-84]],"d":"M340,-140L291,-112L291,-56L340,-28L388,-56L436,-28L485,-56L485,-112L436,-140L388,-112Z","l":"M388,-56L388,-112"},{"t":"F","x":384,"y":172,"n":[9,13,29],"c":[[388,168],[340,252]],"d":"M436,196L436,140L388,112L340,140L340,196L291,224L291,280L340,308L388,280L388,224Z","l":"M340,196L388,224"},{"t":"F","x":-384,"y":172,"n":[10,14,30],"c":[[-388,168],[-340,252]],"d":"M-340,140L-388,112L-436,140L-436,196L-388,224L-388,280L-340,308L-291,280L-291,224L-340,196Z","l":"M-388,224L-340,196"},{"t":"F","x":-344,"y":-248,"n":[11,15,31],"c":[[-388,-168],[-340,-252]],"d":"M-291,-224L-291,-280L-340,-308L-388,-280L-388,-224L-436,-196L-436,-140L-388,-112L-340,-140L-340,-196Z","l":"M-340,-196L-388,-224"},{"t":"F","x":344,"y":-248,"n":[12,16,32],"c":[[388,-168],[340,-252]],"d":"M388,-280L340,-308L291,-280L291,-224L340,-196L340,-140L388,-112L436,-140L436,-196L388,-224Z","l":"M388,-224L340,-196"},{"t":"2","x":191,"y":168,"n":[5,7,9,25,29],"c":[[194,168],[97,168]],"d":"M97,112L48,140L48,196L97,224L146,196L194,224L242,196L242,140L194,112L146,140Z","l":"M146,196L146,140"},{"t":"2","x":-100,"y":168,"n":[5,7,10,26,30],"c":[[-194,168],[-97,168]],"d":"M-194,112L-242,140L-242,196L-194,224L-146,196L-97,224L-48,196L-48,140L-97,112L-146,140Z","l":"M-146,196L-146,140"},{"t":"2","x":-100,"y":-168,"n":[6,8,11,27,31],"c":[[-194,-168],[-97,-168]],"d":"M-194,-224L-242,-196L-242,-140L-194,-112L-146,-140L-97,-112L-48,-140L-48,-196L-97,-224L-146,-196Z","l":"M-146,-140L-146,-196"},{"t":"2","x":191,"y":-168,"n":[6,8,12,28,32],"c":[[194,-168],[97,-168]],"d":"M97,-224L48,-196L48,-140L97,-112L146,-140L194,-112L242,-140L242,-196L194,-224L146,-196Z","l":"M146,-140L146,-196"},{"t":"F","x":150,"y":256,"n":[7,21,29],"c":[[194,336],[146,252]],"d":"M194,224L146,196L97,224L97,280L146,308L146,364L194,392L242,364L242,308L194,280Z","l":"M194,280L146,308"},{"t":"F","x":-150,"y":256,"n":[7,22,30],"c":[[-194,336],[-146,252]],"d":"M-97,280L-97,224L-146,196L-194,224L-194,280L-242,308L-242,364L-194,392L-146,364L-146,308Z","l":"M-146,308L-194,280"},{"t":"F","x":-190,"y":-332,"n":[8,23,31],"c":[[-194,-336],[-146,-252]],"d":"M-146,-364L-194,-392L-242,-364L-242,-308L-194,-280L-194,-224L-146,-196L-97,-224L-97,-280L-146,-308Z","l":"M-194,-280L-146,-308"},{"t":"F","x":190,"y":-332,"n":[8,24,32],"c":[[194,-336],[146,-252]],"d":"M242,-308L242,-364L194,-392L146,-364L146,-308L97,-280L97,-224L146,-196L194,-224L194,-280Z","l":"M146,-308L194,-280"},{"t":"W","x":242,"y":253,"n":[9,17,21,25,30,31,32],"c":[[242,252]],"d":"M291,280L291,224L242,196L194,224L194,280L242,308Z","l":""},{"t":"W","x":-242,"y":253,"n":[10,18,22,26,29,31,32],"c":[[-242,252]],"d":"M-194,280L-194,224L-242,196L-291,224L-291,280L-242,308Z","l":""},{"t":"W","x":-242,"y":-251,"n":[11,19,23,27,29,30,32],"c":[[-242,-252]],"d":"M-194,-224L-194,-280L-242,-308L-291,-280L-291,-224L-242,-196Z","l":""},{"t":"W","x":242,"y":-251,"n":[12,20,24,28,29,30,31],"c":[[242,-252]],"d":"M291,-224L291,-280L242,-308L194,-280L194,-224L242,-196Z","l":""}];
+
+// Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
+const REGELS={rondes:8,vanafRonde:6,winZegels:3,zegelMana:1,basisMana:2,basisLegers:2,hoofdstadMana:2,startMana:2,startLegers:12,startMin:2,kaarten:5,
+ loop:10,leegPerLoop:1,gevechtLoop:6,aanvalMax:5,verdedigMax:4,raak:5,buit:2,wonder:4,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+// [naam, standaardkost, pluskost (null = alleen met Meesterschap), gewone kant, sterke kant]
+const KAART=[null,
+["Terughalen",2,null,"Pak 1 kaart uit je aflegstapel.","Gratis: pak 1 kaart uit je aflegstapel."],
+["Meesterschap",2,4,"Draai 1 kaart uit je hand of aflegstapel voor altijd om naar de sterke kant.","Draai 2 kaarten om."],
+["Manabron",0,null,"Krijg 4 mana.","Krijg 6 mana."],
+["De bom",2,2,"Leg een bom. Na de beurt van de eigenaar gaat daar alles dood op 1 leger na, en 1 stad.","Zware bom: ook het laatste leger gaat dood en het gebied is van niemand."],
+["Doorschuiven",0,2,"Plaats 2 legers in een gebied en leg een pijl naar een buurgebied. Bommen schuiven die kant op.","Plaats 4 legers en leg 2 pijlen, waarvan 1 in een ander eigen gebied."],
+["Kolonisten",1,3,"Bouw een stad en plaats er 2 legers.","Bouw een stad en plaats er 5 legers."],
+["Volksverhuizing",1,3,"Bouw een stad en haal er tot 10 legers heen uit gebieden ernaast.","Bouw 2 steden en haal tot 10 legers naar één ervan, uit al je gebieden."],
+["Bondgenoot",0,2,"Kies een andere speler. Die trekt 1 kaart. Je mag er mana voor vragen.","Jij trekt ook 1 kaart."],
+["Opmars",0,2,"Plaats 3 legers en verplaats met 10 beweging.","Plaats 5 legers en verplaats met 15 beweging."],
+["De Heer",1,2,"Val 2 keer achter elkaar aan.","Val 2 keer aan, met een bonus in elke worp."],
+["Oogst",0,2,"Plaats 1 leger op elke boerderij die je hebt.","Plaats 2 legers op elke boerderij die je hebt."]];
+const PN=['Blauw','Roze','Groen','Oranje'],THUIS=[[9,17],[10,18],[11,19],[12,20]],STUK=[[21,25],[22,26],[23,27],[24,28]];
+const CON=[[6,8,23,24,27,28],[5,7,21,22,25,26],[3,13,16,17,20],[4,14,15,18,19],[1,9,12,29,32],[2,10,11,30,31]],CN=['Noord','Zuid','Oost','West','Ochtendpoort','Avondpoort'];
+const COF={};CON.forEach((c,i)=>c.forEach(f=>COF[f]=i));
+const RT=[13,17,29,25,7,26,30,18,14,4,15,19,31,27,8,28,32,20,16,3];
+const SLOTS={C:3,D:0,M:1,F:1,2:2,3:3,W:0},soort=t=>T.flatMap((x,i)=>x.t===t?[i]:[]);
+const BERG=soort('M'),POORT=soort('W'),BOER=soort('F'),RING=[1,2,5,6,9,10,11,12],DRIE=[9,10,11,12];
+const TER={graan:['boerderijen',BOER,3],berg:['bergen',BERG,2],ring:['gebieden rond de hoofdstad',RING,3]};
+const VARIA=['karavaan','draak','wonder','brug'],CAT=['kroon','stad','missie','cont','terr','varia'],DRAAI=CAT.slice(2);
+const STAD={boer:['Boerderij','+1 leger per ronde'],vest:['Vesting','sterker bij verdedigen'],toren:['Toren','+1 mana per ronde']};
+const naam=i=>i===0?'de hoofdstad':({D:'woestijn ',M:'berg ',F:'boerderij ',W:'wormgat '}[T[i].t]||'veld ')+i;
+
+// Toeval uit de stand zelf, zodat een bewaard potje precies zo verdergaat
+const rnd=S=>{S.toeval=(S.toeval||0)+1;let t=S.zaad=(S.zaad+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+const tot=(S,n)=>Math.floor(rnd(S)*n),kies=(S,l)=>l[tot(S,l.length)];
+const schud=(S,l)=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=tot(S,i+1);[l[i],l[j]]=[l[j],l[i]]}return l};
+
+const van=(S,p)=>S.o.flatMap((q,i)=>q===p?[i]:[]);
+const tel=(S,p,l)=>{let n=0;for(const f of l)if(S.o[f]===p)n++;return n};
+const boerderijen=(S,p)=>van(S,p).reduce((n,f)=>n+(T[f].t==='F')+S.c[f].includes('boer'),0);
+const manaPlus=(S,p)=>REGELS.basisMana+tel(S,p,S.ms)+(S.o[0]===p?REGELS.hoofdstadMana:0)+van(S,p).filter(f=>S.c[f].includes('toren')).length;
+const legerPlus=(S,p)=>REGELS.basisLegers+boerderijen(S,p);
+const brug=(S,p)=>{const zien=new Set;let b=0;for(let i=0;i<33;i++)if(S.o[i]===p&&!zien.has(i)){const q=[i],c=new Set;zien.add(i);for(const x of q){c.add(COF[x]);for(const n of T[x].n)if(S.o[n]===p&&!zien.has(n)){zien.add(n);q.push(n)}}if((c.has(0)&&c.has(1)||c.has(2)&&c.has(3))&&q.length>b)b=q.length}return b};
+// Eén zegel: [titel, uitleg, minimum, telling per speler, gebieden]
+const zegel=(S,k)=>({
+ kroon:()=>['Hoofdstad','Bezit de hoofdstad.',1,p=>+(S.o[0]===p),[0]],
+ stad:()=>['Meeste steden','Heb de meeste zelfgebouwde steden, minstens 2. Veroverde steden tellen mee.',2,p=>{let n=0;for(let f=0;f<33;f++)if(S.o[f]===p)n+=S.c[f].length;return n},S.c.flatMap((c,f)=>c.length?[f]:[])],
+ missie:()=>['Missiegebieden',`Bezit 2 van deze 3 gebieden: ${S.z.missie.join(', ')}.`,2,p=>tel(S,p,S.z.missie),S.z.missie],
+ cont:()=>['Continent '+CN[S.z.cont],`Heb de meeste gebieden in continent ${CN[S.z.cont]}, minstens 3.`,3,p=>tel(S,p,CON[S.z.cont]),CON[S.z.cont]],
+ terr:()=>{const t=TER[S.z.terr];return ['Meeste '+t[0],`Heb de meeste ${t[0]}, minstens ${t[2]}.`,t[2],p=>tel(S,p,t[1]),t[1]]},
+ varia:()=>({karavaan:()=>['Karavaan','Bezit het gebied waar de karavaan staat. Elke ronde loopt hij 3 gebieden verder langs de rand.',1,p=>+(S.o[S.z.kar]===p),[S.z.kar]],
+  draak:()=>['Draak','Heb de meeste gebieden naast de draak, minstens 2. Elke ronde vliegt hij ergens anders heen.',2,p=>tel(S,p,T[S.z.draak].n),T[S.z.draak].n],
+  wonder:()=>['Wonder',S.z.wonder===null?`Betaal in je beurt als eerste ${REGELS.wonder} mana en zet het wonder in een eigen gebied.`:'Bezit het gebied waar het wonder staat.',1,p=>+(S.z.wonder!==null&&S.o[S.z.wonder]===p),S.z.wonder===null?[]:[S.z.wonder]],
+  brug:()=>['Brug','Verbind Noord met Zuid, of Oost met West, met alleen eigen gebieden. De langste brug telt.',1,p=>brug(S,p),[]]}[S.z.varia]())}[k]());
+const houder=(S,k)=>{const i=zegel(S,k),n=[0,1,2,3].map(i[3]),m=Math.max(...n),h=S.h[k];if(m<i[2])return -1;if(h>=0&&n[h]===m)return h;return n.filter(x=>x===m).length===1?n.indexOf(m):-1};
+const aantalZegels=(S,p)=>CAT.filter(k=>S.h[k]===p).length;
+const hertel=S=>{for(const k of CAT){const w=houder(S,k);if(w!==S.h[k]){if(S.fase==='ronde'&&w>=0)meld(S,w,`pakt het zegel ${zegel(S,k)[0]}`);S.h[k]=w}}};
+
+const meld=(S,p,t)=>{S.log.push([S.rd,p,t]);if(S.log.length>2000)S.log.shift()};
+const doe=(S,...l)=>S.todo.push(...l.reverse());
+const plus=(S,p,c)=>S.up[p].includes(c);
+const kost=(S,p,c,sterk)=>c===1&&plus(S,p,1)?0:KAART[c][1]+(sterk&&!plus(S,p,c)?KAART[c][2]||0:0);
+const leg=(S,p,c)=>{S.hand[p].splice(S.hand[p].indexOf(c),1);S.af[p].push(c)};
+const trek=(S,p,n)=>{let k=0;while(n-->0){if(!S.stapel[p].length){if(!S.af[p].length)break;S.stapel[p]=schud(S,S.af[p]);S.af[p]=[]}S.hand[p].push(S.stapel[p].pop());k++}S.toeval=(S.toeval||0)+1;return k};
+const neem=(S,p,f,n)=>{S.o[f]=p;S.a[f]=n;for(const b of S.bom)if(b.f===f)b.t=S.beurt};
+
+// Wat mag er?
+const bereik=(S,p,f)=>{const d={[f]:0},q=[f];for(const x of q){if(x!==f&&S.o[x]!==p)continue;for(const n of T[x].n)if(!(n in d)&&(S.o[n]===p||S.o[n]<0&&!S.a[n])){d[n]=d[x]+1;q.push(n)}}delete d[f];return d};
+const doelen=(S,p,f)=>T[f].n.filter(n=>S.o[n]!==p&&S.a[n]>0);
+const aanvallers=(S,p)=>van(S,p).filter(f=>S.a[f]>1&&doelen(S,p,f).length);
+const bouwbaar=(S,p)=>van(S,p).filter(f=>S.c[f].length<SLOTS[T[f].t]);
+const lopers=(S,p,v)=>{ // zetten die nu mogen: {van:{naar:max}}
+ const u={};for(const f of van(S,p)){if(S.a[f]<2||v.naar===f)continue;const d=v.buur?(T[f].n.includes(v.naar)?{[v.naar]:1}:{}):v.vrij?{[v.naar]:1}:bereik(S,p,f);
+  for(const n in d){if(v.naar!==undefined&&+n!==v.naar||S.o[n]!==p&&(v.nieuw||0)>=REGELS.leegPerLoop)continue;const m=Math.min(S.a[f]-1,Math.floor(v.over/d[n]));if(m>0)(u[f]=u[f]||{})[n]=m}}return u};
+const pijlen=(S,f)=>T[f].n.filter(n=>{const zien=new Set([f]);let x=n;while(x!==undefined&&x!==null){if(zien.has(x))return false;zien.add(x);x=S.pijl[x]}return true});
+const kanEffect=(S,p,c,sterk)=>{if(S.mana[p]<kost(S,p,c,sterk)||sterk&&(plus(S,p,c)||KAART[c][2]===null))return false;const v=van(S,p).length;
+ return {1:()=>S.af[p].length>0,2:()=>[...S.hand[p],...S.af[p]].some(x=>x!==2&&!plus(S,p,x)),5:()=>v,6:()=>bouwbaar(S,p).length,7:()=>bouwbaar(S,p).length,9:()=>v,10:()=>aanvallers(S,p).length,11:()=>boerderijen(S,p)}[c]?.()??true};
+
+// Gevecht. Los onderdeel: 'dobbel' (1 steen per leger, raak op 5 en 6) of 'klap' (2 stenen: klap en dekking)
+const bonusA=(S,g)=>(T[g.van].t==='D')+(g.heer?1:0),bonusV=(S,f)=>(T[f].t==='M')+S.c[f].includes('vest');
+const GEVECHT={
+ dobbel:{naam:'Elke 5 of 6 is raak',
+  gooi(S,g){const n=[Math.min(g.n,REGELS.aanvalMax)+bonusA(S,g),Math.min(S.a[g.naar],REGELS.verdedigMax)+bonusV(S,g.naar)];g.st=n.map(k=>Array.from({length:k},()=>1+tot(S,6)));g.raak=g.st.map(l=>l.filter(x=>x>=REGELS.raak).length);doe(S,{d:'negeer',w:0},{d:'negeer',w:1},{d:'doden'})},
+  verdeling(a,v,ba,bv){const b=n=>{const k=1-(7-REGELS.raak)/6,r=[1];for(let i=0;i<n;i++){r.push(0);for(let j=r.length-1;j>=0;j--)r[j]=r[j]*k+(j?r[j-1]*(1-k):0)}return r};return [b(Math.min(a,REGELS.aanvalMax)+ba),b(Math.min(v,REGELS.verdedigMax)+bv)]}},
+ klap:{naam:'Klap en dekking',
+  gooi(S,g){g.st=[0,1].map(()=>[1+tot(S,6),1+tot(S,6)]);g.raak=null;g.keus=[null,null];doe(S,{d:'verdeel',w:0},{d:'verdeel',w:1},{d:'klap'},{d:'negeer',w:0},{d:'negeer',w:1},{d:'doden'})},
+  verdeling(a,v,ba,bv){const u=(n,b)=>{const r=[];for(let i=1;i<7;i++)for(let j=1;j<7;j++){const k=Math.min(n,Math.max(0,i+b+(n>=5)-j));r[k]=(r[k]||0)+1/36}return Array.from(r,x=>x||0)};return [u(a,ba),u(v,bv)]}}};
+const memo={};
+const kans=(sys,a,v,ba,bv)=>{ // [kans dat aanval wint, legers over bij winst]
+ if(v<=0)return a>0?[1,a]:[0,0];if(a<=0)return [0,0];a=Math.min(a,24);v=Math.min(v,24);
+ const k=sys+[a,v,ba,bv];if(memo[k])return memo[k];const [x,y]=GEVECHT[sys].verdeling(a,v,ba,bv);let p=0,r=0;const nul=1-x[0]*y[0];
+ x.forEach((q,i)=>y.forEach((w,j)=>{if(!i&&!j||!q||!w)return;const [e,o]=kans(sys,a-j,v-i,ba,bv),z=q*w/nul;p+=z*e;r+=z*e*o}));return memo[k]=[p,p?r/p:0]};
+const kansNu=(S,g)=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),bonusV(S,g.naar));
+
+const nieuweOpdracht=(S,k,oud)=>{
+ if(k==='missie'){for(let i=0;i<60;i++){const l=schud(S,[0,1,2,3,4,5]).slice(0,3).map(c=>kies(S,CON[c]));if(i===59||[0,1,2,3].every(p=>tel(S,p,l)<2))return {missie:l.sort((a,b)=>a-b)}}}
+ if(k==='cont')return {cont:kies(S,[0,1,2,3,4,5].filter(c=>c!==oud))};
+ if(k==='terr')return {terr:kies(S,Object.keys(TER).filter(t=>t!==oud))};
+ if(!S.variaStapel.length)S.variaStapel=schud(S,VARIA.filter(v=>v!==oud));
+ return {varia:S.variaStapel.pop(),kar:kies(S,RT),draak:1+tot(S,32),wonder:null}};
+const straks=S=>{if(S.rd>=REGELS.rondes){S.straks=null;return}const k=DRAAI[(S.rd-1)%4];S.straks={k,...nieuweOpdracht(S,k,S.z[k])}};
+
+const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}={})=>{
+ const S={v:1,zaad,toeval:0,gevechtsoort:soort,sterkte,mens,fase:'start',rd:0,beurt:0,start:0,orde:[],o:Array(33).fill(-1),a:Array(33).fill(0),c:Array.from({length:33},()=>[]),
+  mana:Array(4).fill(REGELS.startMana),hand:[[],[],[],[]],stapel:[[],[],[],[]],af:[[],[],[],[]],up:[[],[],[],[]],pas:[false,false,false,false],gekeken:[false,false,false,false],
+  bom:[],pijl:{},ms:[],msRest:[],z:{},h:{},straks:null,variaStapel:schud({zaad:zaad^77},VARIA),todo:[],vraag:null,g:null,log:[],worpen:0,einde:null,stuk:[],stijl:[]};
+ CAT.forEach(k=>S.h[k]=-1);
+ THUIS.forEach((l,p)=>l.forEach(f=>{S.o[f]=p;S.a[f]=REGELS.startMin}));POORT.forEach(f=>S.a[f]=REGELS.barbaren);S.a[0]=REGELS.barbarenHoofdstad;
+ for(let p=0;p<4;p++){S.stapel[p]=schud(S,[1,2,3,4,5,6,7,8,9,10,11]);S.stijl[p]=CAT.map(()=>.75+rnd(S)*.6)}
+ S.stuk=schud(S,[0,1,2,3]);S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
+ const eerst=schud(S,[...BERG,...POORT]);S.ms=eerst.slice(0,3);S.msRest=schud(S,[...eerst.slice(3),...DRIE,0]);
+ S.z={missie:[],cont:-1,terr:'',varia:'',kar:13,draak:9,wonder:null};S.vrijStuk=[0,1,2,3];
+ meld(S,S.start,'begint: de hoogste worp');
+ doe(S,...[...mens,...S.ord0.filter(p=>!mens.includes(p))].map(p=>({d:'kaartje',p})),{d:'zegelsKlaar'},...S.ord0.map(p=>({d:'plaats',p,n:REGELS.startLegers-4*REGELS.startMin,waarom:'start'})),{d:'ronde'});
+ loop(S);return S};
+
+const vraag=(S,v)=>S.vraag=v;
+const STAP={
+ kaartje(S,{p}){vraag(S,{t:'kaartje',p})},
+ zegelsKlaar(S){DRAAI.forEach(k=>Object.assign(S.z,nieuweOpdracht(S,k,S.z[k])))},
+ plaats(S,x){if(x.n>0&&van(S,x.p).length)vraag(S,{t:'plaats',p:x.p,over:x.n,n:x.n,waarom:x.waarom,gezet:{}})},
+ ronde(S){S.fase='ronde';S.rd++;S.orde=[0,1,2,3].map(i=>(S.start+S.rd-1+i)%4);S.pas.fill(false);S.gekeken.fill(false);
+  if(S.rd>1){const n=S.straks;if(S.z.varia==='karavaan')S.z.kar=RT[(RT.indexOf(S.z.kar)+3)%20];if(S.z.varia==='draak'){const o=S.z.draak;while(S.z.draak===o)S.z.draak=1+tot(S,32)}
+   const {k,...r}=n;Object.assign(S.z,r);S.h[k]=-1;meld(S,-1,`Nieuwe opdracht: ${zegel(S,k)[0]}`)}
+  straks(S);doe(S,...S.orde.map(p=>({d:'inkomen',p})),{d:'trekken'},{d:'zet',i:0,k:1})},
+ inkomen(S,{p}){if(!van(S,p).length){vraag(S,{t:'terug',p});doe(S,{d:'inkomen2',p});return}STAP.inkomen2(S,{p})},
+ inkomen2(S,{p}){const m=manaPlus(S,p),l=legerPlus(S,p);S.mana[p]+=m;meld(S,p,`krijgt ${m} mana en ${l} legers`);doe(S,{d:'plaats',p,n:l,waarom:'inkomen'})},
+ trekken(S){for(const p of S.orde)trek(S,p,REGELS.kaarten)},
+ zet(S,{i,k}){ // speler i in de volgorde, k-de keer rond
+  if(i>3){if(k>1&&S.pas.every(x=>x)){doe(S,{d:'eindeRonde'});return}i=0;k++}
+  const p=S.orde[i];doe(S,{d:'zet',i:i+1,k});
+  if(k===2&&!S.pas[p]){S.gekeken[p]=true;const n=aantalZegels(S,p);if(n){S.mana[p]+=n*REGELS.zegelMana;meld(S,p,`heeft ${n} ${n>1?'zegels':'zegel'} en krijgt ${n*REGELS.zegelMana} mana`)}
+   if(S.rd>=REGELS.vanafRonde&&n>=REGELS.winZegels){S.einde={p,hoe:'zegels'};S.todo=[];meld(S,p,`wint met ${n} zegels`);return}}
+  if(!S.pas[p]&&!S.hand[p].length){S.pas[p]=true;meld(S,p,'heeft geen kaarten meer')}
+  if(S.pas[p])return;
+  S.beurt++;doe(S,{d:'beurt',p},{d:'naBeurt',p})},
+ beurt(S,{p}){vraag(S,{t:'beurt',p})},
+ naBeurt(S,{p}){for(const b of S.bom.filter(b=>S.o[b.f]===p&&b.t<S.beurt))doe(S,{d:'knal',b})},
+ knal(S,{b}){const i=S.bom.findIndex(x=>x.id===b.id);if(i<0)return;b=S.bom.splice(i,1)[0];S.knal=b.f;const c=S.c[b.f];
+  const dood=Math.max(0,S.a[b.f]-(b.zwaar?0:1));S.a[b.f]-=dood;meld(S,-1,`Bom ontploft in ${naam(b.f)}: ${dood} ${dood===1?'leger':'legers'} dood`);if(b.zwaar)S.o[b.f]=-1;
+  if(c.length>1)vraag(S,{t:'sloop',p:b.p,f:b.f});else if(c.length)c.pop()},
+ eindeRonde(S){doe(S,...S.bom.map(b=>({d:'knal',b})),{d:'eindeRonde2'})},
+ eindeRonde2(S){for(let p=0;p<4;p++){S.af[p].push(...S.hand[p]);S.hand[p]=[]}
+  if(S.rd>=REGELS.rondes){const r=[0,1,2,3].sort((a,b)=>aantalZegels(S,b)-aantalZegels(S,a)||(S.o[0]===b)-(S.o[0]===a)||van(S,b).length-van(S,a).length||S.mana[b]-S.mana[a]);S.einde={p:r[0],hoe:'telling'};S.todo=[];meld(S,r[0],`wint na ronde ${REGELS.rondes} met de meeste zegels`);return}
+  if(S.msRest.length){const f=S.msRest.pop();S.ms.push(f);meld(S,-1,`Nieuwe manaplek: ${naam(f)}`)}doe(S,{d:'ronde'})},
+ bouw(S,x){if(bouwbaar(S,x.p).length)vraag(S,{t:'bouw',...x})},
+ schuif(S,{p,ander}){const l=ander===undefined?van(S,p):van(S,p).filter(f=>f!==ander);if(l.some(f=>pijlen(S,f).length))vraag(S,{t:'pijl',p,uit:ander===undefined?null:l,ander})},
+ loop(S,x){const v={t:'loop',...x,gedaan:0};if(Object.keys(lopers(S,x.p,v)).length)vraag(S,v)},
+ aanval(S,x){if(aanvallers(S,x.p).length)vraag(S,{t:'aanval',...x})},
+ bond(S,x){vraag(S,{t:'bond',...x})},
+ kiesKaart(S,x){vraag(S,{t:'kiesKaart',...x})},
+ trekEen(S,{p}){trek(S,p,1);meld(S,p,'trekt een kaart')},
+ worp(S){const g=S.g;if(g.st)g.vorig={st:g.st,raak:g.raak,dood:g.dood,keus:g.keus,gen:g.genegeerd,bonus:g.bonus};g.kaart=[false,false];g.st=g.raak=null;g.genegeerd=[false,false];vraag(S,{t:'vecht',p:g.p})},
+ steun(S){const g=S.g;if(kanHalen(S,1))vraag(S,{t:'steun',p:g.v})},
+ gooi(S){S.g.worp=(S.g.worp||0)+1;S.worpen++;GEVECHT[S.gevechtsoort].gooi(S,S.g)},
+ verdeel(S,{w}){const g=S.g,p=w?g.v:g.p;if(p<0)g.keus[w]=tot(S,2);else vraag(S,{t:'verdeel',p,w})},
+ klap(S){const g=S.g,k=w=>g.st[w][g.keus[w]],d=w=>g.st[w][1-g.keus[w]],n=[g.n,S.a[g.naar]],b=g.bonus=[bonusA(S,g)+(n[0]>=5),bonusV(S,g.naar)+(n[1]>=5)];g.raak=[0,1].map(w=>Math.min(n[w],Math.max(0,k(w)+b[w]-d(1-w))))},
+ negeer(S,{w}){const g=S.g,p=w?g.v:g.p;if(p>=0&&g.raak[1-w]>0&&!g.kaart[w]&&S.hand[p].length)vraag(S,{t:'negeer',p,w})},
+ doden(S){const g=S.g,x=Math.min(g.raak[0],S.a[g.naar]),y=Math.min(g.raak[1],g.n);g.dood=[y,x];g.n-=y;S.a[g.naar]-=x;vraag(S,{t:'zien',p:g.p})},
+ naWorp(S){const g=S.g,f=g.naar;
+  if(S.a[f]<=0&&g.n>0){const w=g.v;neem(S,g.p,f,g.n);meld(S,g.p,`verovert ${naam(f)}${w>=0?' op '+PN[w]:' op de barbaren'} met ${g.n} over`);if(w<0){S.mana[g.p]+=REGELS.buit;meld(S,g.p,`krijgt ${REGELS.buit} mana buit`)}S.g=null}
+  else if(g.n<=0){if(S.a[f]<=0)S.a[f]=1;meld(S,g.p,`verliest het gevecht om ${naam(f)}`);S.g=null}
+  else doe(S,{d:'worp'})}};
+const kanHalen=(S,w)=>{const g=S.g,p=w?g.v:g.p;return p>=0&&S.hand[p].length>0&&Object.keys(lopers(S,p,{naar:w?g.naar:g.van,over:REGELS.gevechtLoop})).length>0};
+const magKaart=(S,p,c)=>S.hand[p].includes(c);
+const eis=(x,t)=>{if(!x)throw Error('Mag niet: '+t)};
+const zetPijl=(S,f,n)=>{S.pijl[f]=n;for(const b of S.bom)if(b.f===f)glij(S,b)};
+const glij=(S,b)=>{let n=0;while(S.pijl[b.f]!==undefined&&n++<33){b.f=S.pijl[b.f];b.t=S.beurt}if(n)meld(S,-1,`De bom schuift door naar ${naam(b.f)}`)};
+const ANTW={
+ kaartje(S,v,a){const i=S.vrijStuk.includes(a.i)?a.i:S.vrijStuk[0];S.vrijStuk=S.vrijStuk.filter(x=>x!==i);S.toeval++;for(const f of STUK[S.stuk[i]]){S.o[f]=v.p;S.a[f]=REGELS.startMin}meld(S,v.p,`trekt veld ${STUK[S.stuk[i]].join(' en boerderij ')}`)},
+ plaats(S,v,a){if(a.klaar){eis(!v.over,'nog legers over');return}eis(S.o[a.f]===v.p,'plaatsen');const n=Math.min(a.n||1,v.over);S.a[a.f]+=n;v.over-=n;v.gezet[a.f]=(v.gezet[a.f]||0)+n;S.vraag=v},
+ terug(S,v,a){const l=terugPlek(S);eis(l.includes(a.f),'terugkomen');neem(S,v.p,a.f,REGELS.terugLegers);meld(S,v.p,`komt terug in ${naam(a.f)}`)},
+ beurt(S,v,a){const p=v.p;
+  if(a.k==='pas'){S.pas[p]=true;meld(S,p,'past');return}
+  if(a.k==='wonder'){eis(S.z.varia==='wonder'&&S.z.wonder===null&&S.mana[p]>=REGELS.wonder&&S.o[a.f]===p,'wonder');S.mana[p]-=REGELS.wonder;S.z.wonder=a.f;meld(S,p,`bouwt het wonder in ${naam(a.f)}`);S.vraag=v;return}
+  const c=a.c;eis(magKaart(S,p,c),'kaart');
+  if(a.k==='aanval'){leg(S,p,c);doe(S,{d:'aanval',p});return}
+  if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
+  const st=!!a.sterk;eis(kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=st||plus(S,p,c);leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${s?' (sterk)':''}`);
+  ({1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'kiesKaart',p,wat:'sterk',n:s?2:1}),3:()=>{S.mana[p]+=s?6:4},
+   4:()=>vraag(S,{t:'bom',p,zwaar:s}),5:()=>doe(S,{d:'plaats1',p,n:s?4:2,twee:s}),6:()=>doe(S,{d:'bouw',p,legers:s?5:2}),
+   7:()=>doe(S,...(s?[{d:'bouw',p,noteer:1},{d:'bouw',p,noteer:1,tweede:1},{d:'verhuis',p,vrij:1}]:[{d:'bouw',p,noteer:1},{d:'verhuis',p}])),
+   8:()=>doe(S,{d:'bond',p,sterk:s,nee:[]}),9:()=>doe(S,{d:'plaats',p,n:s?5:3,waarom:'opmars'},{d:'loop',p,over:s?15:10}),
+   10:()=>doe(S,{d:'aanval',p,heer:s,nr:1},{d:'aanval',p,heer:s,nr:2}),11:()=>{for(const f of van(S,p))S.a[f]+=(s?2:1)*((T[f].t==='F')+S.c[f].includes('boer'))}})[c]();if(c===7)S.gebouwd=[]},
+ kiesKaart(S,v,a){const p=v.p,c=a.c;if(v.wat==='terug'){eis(S.af[p].includes(c)&&c!==1,'terughalen');S.af[p].splice(S.af[p].indexOf(c),1);S.hand[p].push(c);meld(S,p,`haalt ${KAART[c][0]} terug`)}
+  else{eis([...S.hand[p],...S.af[p]].includes(c)&&c!==2&&!plus(S,p,c),'sterker maken');S.up[p].push(c);meld(S,p,`maakt ${KAART[c][0]} voor altijd sterker`)}
+  if(v.n>1&&kaartKeus(S,{...v,n:1}).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:v.n-1})},
+ bom(S,v,a){eis(a.f>=0&&a.f<33,'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:v.zwaar,t:S.beurt};S.bom.push(b);meld(S,v.p,`legt een bom in ${naam(a.f)}`);glij(S,b)},
+ plaats1(S,v,a){eis(S.o[a.f]===v.p,'plaatsen');S.a[a.f]+=v.n;doe(S,{d:'schuif1',p:v.p,f:a.f,twee:v.twee})},
+ pijl(S,v,a){if(a.f===undefined||a.f===null)return;const l=v.uit||[v.f];eis(l.includes(a.f)&&pijlen(S,a.f).includes(a.naar),'pijl');meld(S,v.p,`legt een pijl van ${a.f} naar ${a.naar}`);zetPijl(S,a.f,a.naar)},
+ bouw(S,v,a){eis(bouwbaar(S,v.p).includes(a.f)&&STAD[a.s]&&!S.c[a.f].includes(a.s),'bouwen');S.c[a.f].push(a.s);meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`);if(v.legers)S.a[a.f]+=v.legers;if(v.noteer)S.gebouwd=[...S.gebouwd||[],a.f]},
+ verhuisNaar(S,v,a){eis(S.gebouwd.includes(a.f),'verhuizen');doe(S,{d:'loop',p:v.p,over:10,naar:a.f,vrij:1})},
+ loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');const d=v.buur||v.vrij?1:bereik(S,v.p,a.van)[a.naar];
+  S.a[a.van]-=a.n;if(S.o[a.naar]!==v.p){v.nieuw=(v.nieuw||0)+1;neem(S,v.p,a.naar,a.n);meld(S,v.p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=a.n;v.over-=d*a.n;v.gedaan+=a.n;S.vraag=v},
+ aanval(S,v,a){if(!a.van&&a.van!==0){if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&a.n>0&&a.n<S.a[a.van],'aanvallen');
+  S.a[a.van]-=a.n;S.g={p:v.p,v:S.o[a.naar],van:a.van,naar:a.naar,n:a.n,heer:!!v.heer,worp:0,tel:[0,0]};meld(S,v.p,`valt ${naam(a.naar)} aan${S.g.v>=0?' van '+PN[S.g.v]:''} met ${a.n} ${a.n===1?'leger':'legers'}`);doe(S,{d:'worp'})},
+ vecht(S,v,a){const g=S.g;if(a.k==='stop'){eis(g.worp,'eerst gooien');S.a[g.van]+=g.n;meld(S,g.p,`trekt terug bij ${naam(g.naar)}`);S.g=null;return}
+  if(a.k==='versterk'){eis(!g.kaart[0]&&magKaart(S,g.p,a.c)&&kanHalen(S,0),'versterken');leg(S,g.p,a.c);g.kaart[0]=true;g.tel[0]++;doe(S,{d:'haal',p:g.p,f:g.van,w:0});return}doe(S,{d:'steun'},{d:'gooi'})},
+ steun(S,v,a){if(a.c){const g=S.g;eis(magKaart(S,v.p,a.c),'versterken');leg(S,v.p,a.c);g.kaart[1]=true;g.tel[1]++;doe(S,{d:'haal',p:v.p,f:g.naar,w:1})}},
+ verdeel(S,v,a){S.g.keus[v.w]=a.i?1:0},
+ negeer(S,v,a){if(a.c){eis(magKaart(S,v.p,a.c),'negeren');leg(S,v.p,a.c);S.g.kaart[v.w]=true;S.g.tel[v.w]++;S.g.raak[1-v.w]=0;S.g.genegeerd[1-v.w]=true;meld(S,v.p,`negeert de worp met ${KAART[a.c][0]}`)}},
+ zien(S){doe(S,{d:'naWorp'})},
+ sloop(S,v,a){const i=S.c[v.f].indexOf(a.s);S.c[v.f].splice(Math.max(0,i),1)},
+ bond(S,v,a){eis(a.q!==v.p&&a.q>=0&&a.q<4,'speler');const prijs=Math.min(a.prijs||0,S.mana[a.q]);if(prijs)doe(S,{d:'deal',p:a.q,van:v.p,prijs,v});else STAP.geef(S,{q:a.q,p:v.p,sterk:v.sterk})},
+ deal(S,v,a){if(a.ja){S.mana[v.p]-=v.prijs;S.mana[v.van]+=v.prijs;meld(S,v.p,`betaalt ${v.prijs} mana aan ${PN[v.van]}`);STAP.geef(S,{q:v.p,p:v.van,sterk:v.v.sterk})}else{meld(S,v.p,`wil de kaart niet voor ${v.prijs} mana`);doe(S,{d:'bond',p:v.van,sterk:v.v.sterk,nee:[...v.v.nee,v.p]})}}};
+Object.assign(STAP,{
+ plaats1(S,x){vraag(S,{t:'plaats1',...x})},
+ schuif1(S,{p,f,twee}){doe(S,{d:'pijlUit',p,l:[f]},...(twee?[{d:'pijlUit',p,niet:f}]:[]))},
+ pijlUit(S,{p,l,niet}){const u=(l||van(S,p).filter(f=>f!==niet)).filter(f=>pijlen(S,f).length);if(u.length)vraag(S,{t:'pijl',p,uit:u})},
+ verhuis(S,{p,vrij}){const l=S.gebouwd||[];if(!l.length)return;if(vrij&&l.length>1&&l[0]!==l[1])vraag(S,{t:'verhuisNaar',p});else doe(S,{d:'loop',p,over:10,naar:l[0],[vrij?'vrij':'buur']:1})},
+ deal(S,x){vraag(S,{t:'deal',...x})},
+ geef(S,{q,p,sterk}){meld(S,p,`geeft ${PN[q]} een kaart`);doe(S,{d:'trekEen',p:q},...(sterk?[{d:'trekEen',p}]:[]))},
+ haal(S,{p,f,w}){const v={t:'loop',p,over:REGELS.gevechtLoop,naar:f,strijd:1,w,basis:S.a[f],gedaan:0};if(Object.keys(lopers(S,p,v)).length){vraag(S,v);doe(S,{d:'naHaal',f,w,basis:S.a[f]})}},
+ naHaal(S,{f,w,basis}){const n=S.a[f]-basis;if(w===0){S.a[f]=basis;S.g.n+=n}if(n)meld(S,w?S.g.v:S.g.p,`haalt ${n} ${n===1?'leger':'legers'} versterking`);if(w===0)vraag(S,{t:'vecht',p:S.g.p})}});
+const terugPlek=S=>{const l=S.o.flatMap((q,i)=>i&&q<0&&!S.a[i]?[i]:[]);if(l.length)return l;const m=Math.min(...S.a.slice(1));return S.a.flatMap((n,i)=>i&&n===m?[i]:[])};
+const kaartKeus=(S,v)=>v.wat==='terug'?[...new Set(S.af[v.p])].filter(c=>c!==1):[...new Set([...S.hand[v.p],...S.af[v.p]])].filter(c=>c!==2&&!plus(S,v.p,c)).sort((a,b)=>a-b);
+function loop(S){let n=0;while(!S.vraag&&S.todo.length&&!S.einde){if(n++>5000)throw Error('lus');const x=S.todo.pop();STAP[x.d](S,x);if(S.z.missie.length&&S.z.terr)hertel(S)}}
+const antwoord=(S,a)=>{const v=S.vraag;if(!v)throw Error('geen vraag');const t0=JSON.stringify(S);S.vraag=null;S.knal=null;try{ANTW[v.t](S,v,a);if(S.z.terr)hertel(S);loop(S)}catch(e){const o=JSON.parse(t0);for(const k in S)delete S[k];Object.assign(S,o);throw e}return S};
+
+// Computerspelers: denken één beurt vooruit. bedenk(S) geeft een antwoord op S.vraag en gebruikt nooit de kaarten of stenen van een ander.
+const licht=S=>({...S,o:S.o.slice(),a:S.a.slice(),c:S.c.map(x=>x.slice()),mana:S.mana.slice(),h:{...S.h},z:{...S.z},bom:S.bom.map(b=>({...b}))});
+const waarde=(S,p)=>{let v=0;const pol=S.pol&&S.pol.slim[p],dk=pol&&S.denk&&S.denk.p===p?S.denk.w:null;const slot=S.rd>=REGELS.vanafRonde-1;
+ for(let f=0;f<33;f++){if(S.o[f]!==p)continue;const c=S.c[f];
+  let w=1+(T[f].t==='F'?.4:0)+(S.ms.includes(f)?.55:0)+(f===0?1.1:0)+(c.includes('boer')?.75:0)+(c.includes('toren')?.75:0)+(c.includes('vest')?.45:0)+.06*(SLOTS[T[f].t]-c.length);
+  let g=0;for(const n of T[f].n)if(S.o[n]>=0&&S.o[n]!==p&&S.a[n]>2){const k=kans(S.gevechtsoort,S.a[n]-1,S.a[f],T[n].t==='D'?1:0,(T[f].t==='M')+c.includes('vest'))[0]*(pol?1-veilig(S,S.o[n],p,f):1);if(k>g)g=k}
+  v+=w*(1-.42*g)+.075*Math.min(S.a[f],14)}
+ for(const b of S.bom)if(S.o[b.f]===p)v-=.09*(S.a[b.f]-1)+(S.c[b.f].length?.5:0)+(b.zwaar?1:0);else if(S.o[b.f]>=0)v+=.03*S.a[b.f];
+ v+=.13*Math.min(S.mana[p],14);
+ const tl=[0,0,0,0];CAT.forEach((k,j)=>{const h=houder(S,k),i=zegel(S,k),x=i[3](p),m=Math.max(i[2],x,h>=0?i[3](h):0),w=S.stijl[p][j];if(h>=0)tl[h]++;v+=w*(h===p?3:Math.min(1,x/m)*.9)-(h>=0&&h!==p?.4:0)});
+ if(tl[p]>=3)v+=slot?9:2;
+ for(let q=0;q<4;q++)if(q!==p&&tl[q]>=3)v-=dk&&dk[q]?dk[q]:slot?(S.rd>=REGELS.vanafRonde&&S.gekeken[q]&&S.rd<REGELS.rondes?4:13):1.5;else if(q!==p&&tl[q]===2&&slot)v-=.8;
+ return v+(S.sterkte?0:Math.random()*2.4)};
+// goedkoopste kaart om af te leggen
+const NUT=[0,1,1.6,3.4,2.2,1.8,3.2,3,.8,4,2.6,2.4];
+const laagste=(S,p,niet)=>S.hand[p].filter(c=>c!==niet).sort((a,b)=>NUT[a]+(plus(S,p,a)?1:0)-NUT[b]-(plus(S,p,b)?1:0))[0];
+// beste losse stappen achter elkaar
+const looplan=(S,p,v,max=5)=>{const L=licht(S),w={...v},stappen=[];let nu=waarde(L,p);
+ while(stappen.length<max&&w.over>0){let b=null;const l=lopers(L,p,w);
+  for(const f in l)for(const n in l[f]){const m=l[f][n],d=w.vrij||w.buur?1:0;for(const k of new Set([1,Math.ceil(m/2),m])){const a=L.a[f],o=L.o[n];L.a[f]-=k;L.a[n]+=k;L.o[n]=p;const x=waarde(L,p);L.a[f]=a;L.a[n]-=k;L.o[n]=o;if(x>nu+.05&&(!b||x-k*.005>b.x))b={x,s:{van:+f,naar:+n,n:k}}}}
+  if(!b)break;const s=b.s,d=w.vrij||w.buur?1:bereik(L,p,s.van)[s.naar];L.a[s.van]-=s.n;L.a[s.naar]+=s.n;if(L.o[s.naar]!==p)w.nieuw=(w.nieuw||0)+1;L.o[s.naar]=p;w.over-=d*s.n;stappen.push(s);nu=waarde(L,p)}
+ return [stappen,nu]};
+const aanvalplan=(S,p,extra=0,min=.3,lijst=null)=>{let b=null;const pol=S.pol&&S.pol.slim[p],dk=pol&&S.denk&&S.denk.p===p?S.denk.w:null;for(const f of aanvallers(S,p))for(const n of doelen(S,p,f)){const at=S.a[f]-1;if(at<2&&S.a[n]>1)continue;
+  const g={van:f,naar:n,heer:extra};let [q,e]=kans(S.gevechtsoort,at,S.a[n],bonusA(S,g),bonusV(S,n));if(S.o[n]>=0&&S.hand[S.o[n]].length)q*=.85;if(q<(dk&&S.o[n]>=0&&dk[S.o[n]]>6?.07:min))continue;
+  const L=licht(S);L.a[f]=1;const oud=L.o[n],oa=L.a[n];L.o[n]=p;L.a[n]=Math.max(1,Math.round(e));if(oud<0)L.mana[p]+=REGELS.buit;const win=waarde(L,p);L.o[n]=oud;L.a[n]=Math.max(1,Math.ceil(oa/2));if(oud<0)L.mana[p]-=REGELS.buit;const x=q*win+(1-q)*waarde(L,p)+(pol?polZet(S,p,n):0);if(lijst)lijst.push({x,a:{van:f,naar:n}});
+  if(!b||x>b.x)b={x,a:{van:f,naar:n,n:at}}}return b};
+const besteVeld=(S,p,n,l=van(S,p))=>{const L=licht(S);let b=null;for(const f of l){L.a[f]+=n;const x=waarde(L,p);L.a[f]-=n;if(!b||x>b.x)b={x,f}}return b};
+const besteBouw=(S,p,legers=0)=>{const L=licht(S);let b=null;for(const f of bouwbaar(S,p))for(const s of ['boer','toren','vest']){if(L.c[f].includes(s))continue;L.c[f].push(s);L.a[f]+=legers;const x=waarde(L,p);L.c[f].pop();L.a[f]-=legers;if(!b||x>b.x)b={x,a:{f,s}}}return b};
+const besteBom=(S,p)=>{let b=null;for(let f=0;f<33;f++){const q=S.o[f];if(q===p)continue;let g=f,n=0;while(S.pijl[g]!==undefined&&n++<33)g=S.pijl[g];const z=S.o[g];if(z===p||S.a[g]<4)continue;const x=.1*(S.a[g]-1)+S.c[g].length*.5+(z>=0?.25*aantalZegels(S,z):-.5)+(g===0?.5:0)+(S.pol&&S.pol.slim[p]?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
+const beurtplan=(S,p)=>{const nu=waarde(S,p),m=S.mana[p],H=[...new Set(S.hand[p])],laag=laagste(S,p),over=S.rondes||REGELS.rondes-S.rd;let b={x:nu-.35,a:{k:'pas'}};
+ const kan=(x,a,plan)=>{if(S.sterkte===0)x+=Math.random()*1.5;if(x>b.x)b={x,a,plan}};
+ if(S.z.varia==='wonder'&&S.z.wonder===null&&m>=REGELS.wonder){const L=licht(S);L.mana[p]-=REGELS.wonder;for(const f of van(S,p)){L.z.wonder=f;const x=waarde(L,p)+.06*S.a[f];if(x>nu+.3)kan(x+4,{k:'wonder',f})}}
+ const geen=c=>.12*NUT[c];
+ const aan=aanvalplan(S,p);if(aan)kan(aan.x-geen(laag),{k:'aanval',c:laag},{aanval:aan.a});
+ {const [s,x]=looplan(S,p,{over:REGELS.loop});if(s.length)kan(x-geen(laag),{k:'loop',c:laag},{loop:s})}
+ for(const c of H)for(const st of [false,true]){if(!kanEffect(S,p,c,st))continue;const k=kost(S,p,c,st),s=st||plus(S,p,c),L=licht(S);L.mana[p]-=k;const a={k:'effect',c,sterk:st};
+  if(c===10){const z=aanvalplan(L,p,s?1:0);if(z)kan(z.x+.7,a,{aanval:z.a})}
+  if(c===9){const z=besteVeld(L,p,s?5:3);if(z){L.a[z.f]+=s?5:3;const [l,x]=looplan(L,p,{over:s?15:10});kan(Math.max(x,z.x),a)}}
+  if(c===6){const z=besteBouw(L,p,s?5:2);if(z)kan(z.x,a,{bouw:z.a})}
+  if(c===7){const z=besteBouw(L,p);if(z)kan(z.x+(s?.9:.25),a,{bouw:z.a})}
+  if(c===5){const z=besteVeld(L,p,s?4:2);if(z)kan(z.x+(S.bom.some(q=>S.o[q.f]===p)?1.2:0),a)}
+  if(c===11){for(const f of van(L,p))L.a[f]+=(s?2:1)*((T[f].t==='F')+L.c[f].includes('boer'));kan(waarde(L,p),a)}
+  if(c===3){L.mana[p]+=s?6:4;kan(waarde(L,p)+.35*(over>0),a)}
+  if(c===4){const z=besteBom(S,p);if(z)kan(waarde(L,p)+z.x+(s?.9:0),a,{bom:{f:z.f}})}
+  if(c===2){const n=Math.min(s?2:1,kaartKeus(S,{p,wat:'sterk'}).length);kan(waarde(L,p)+n*.13*over,a)}
+  if(c===1){const t=Math.max(0,...S.af[p].filter(x=>x!==1).map(x=>NUT[x]));kan(waarde(L,p)+.22*t,a)}
+  if(c===8)kan(waarde(L,p)+.12+(s?.75:0),a)}
+ return b};
+const bedenk=S=>{const v=S.vraag,p=v.p,P=S.plan||{};const uit=k=>{const x=P[k];if(x)delete P[k];return x};
+ switch(v.t){
+ case 'kaartje':return {i:S.vrijStuk[Math.floor(Math.random()*S.vrijStuk.length)]};
+ case 'plaats':if(!v.over)return {klaar:1};return {f:besteVeld(S,p,1).f,n:1};
+ case 'terug':{const l=terugPlek(S);return {f:l.find(f=>S.ms.includes(f))??l[0]}}
+ case 'beurt':{const b=beurtplan(S,p);S.plan=b.plan||{};return b.a}
+ case 'aanval':{const x=uit('aanval');if(x&&doelen(S,p,x.van).includes(x.naar)&&S.a[x.van]>x.n)return x;const b=aanvalplan(S,p,v.heer?1:0,.5);return b&&b.x>waarde(S,p)?b.a:{}}
+ case 'loop':{if(v.strijd){const l=lopers(S,p,v);let b=null;for(const f in l){const m=l[f][v.naar],d=bereik(S,p,+f)[v.naar],vrij=T[f].n.some(n=>S.o[n]>=0&&S.o[n]!==p)?m-1:m;if(vrij>0&&(!b||vrij/d>b.s))b={s:vrij/d,a:{van:+f,naar:v.naar,n:vrij}}}return b?b.a:{klaar:1}}
+   const q=P.loop;if(q&&q.length){const s=q.shift();if((lopers(S,p,v)[s.van]?.[s.naar]||0)>=s.n)return s}delete P.loop;const [l]=looplan(S,p,v,1);return l[0]||{klaar:1}}
+ case 'bouw':{const x=uit('bouw');if(x&&bouwbaar(S,p).includes(x.f)&&!S.c[x.f].includes(x.s))return x;return besteBouw(S,p).a}
+ case 'verhuisNaar':return {f:besteVeld(S,p,5,[...new Set(S.gebouwd)]).f};
+ case 'plaats1':{const e=S.bom.find(b=>S.o[b.f]===p&&S.a[b.f]>2);return {f:e?e.f:besteVeld(S,p,v.n).f}}
+ case 'pijl':for(const f of v.uit)if(S.bom.some(b=>b.f===f)){const l=pijlen(S,f).filter(n=>S.o[n]!==p).sort((a,b)=>(S.o[b]>=0?S.a[b]:0)-(S.o[a]>=0?S.a[a]:0));if(l.length)return {f,naar:l[0]}}
+   for(const f of v.uit){if(S.pijl[f]!==undefined)continue;const l=pijlen(S,f).filter(n=>S.o[n]>=0&&S.o[n]!==p);if(l.length)return {f,naar:l[0]}}return {};
+ case 'bom':return uit('bom')||{f:besteBom(S,p)?.f??0};
+ case 'kiesKaart':{const l=kaartKeus(S,v),r=[0,.1,0,2.6,2,1.5,3,2.5,1.4,4,3.2,2.2];return {c:l.sort((a,b)=>v.wat==='terug'?NUT[b]-NUT[a]:r[b]-r[a])[0]}}
+ case 'sloop':return {s:['toren','boer','vest'].find(s=>S.c[v.f].includes(s))};
+ case 'bond':{const l=[0,1,2,3].filter(q=>q!==p).sort((a,b)=>aantalZegels(S,a)-aantalZegels(S,b)||S.a.reduce((n,x,i)=>n+(S.o[i]===a?x:S.o[i]===b?-x:0),0));const q=l.find(q=>S.mana[q]>0&&!v.nee.includes(q)&&!S.pas[q]);return q===undefined||v.nee.length>1?{q:l[0],prijs:0}:{q,prijs:1}}
+ case 'deal':return {ja:!S.pas[p]&&(v.prijs<=1||v.prijs===2&&S.mana[p]>=5)&&aantalZegels(S,v.van)<3};
+ case 'vecht':{const g=S.g,k=kansNu(S,g)[0];if(g.worp&&k<(S.pol&&S.pol.slim[p]&&S.denk&&g.v>=0&&S.denk.w[g.v]>6?.05:.28))return {k:'stop'};if(!g.kaart[0]&&k<.5&&g.tel[0]<2&&S.hand[p].length>1&&kanHalen(S,0)){const l=lopers(S,p,{naar:g.van,over:6});let n=0;for(const f in l)n+=l[f][g.van];if(n>=2)return {k:'versterk',c:laagste(S,p)}}return {k:'gooi'}}
+ case 'steun':{const g=S.g,k=kansNu(S,g)[0];if(k<.4||k>.97||g.tel[1]>1&&!S.pas[p])return {};const l=lopers(S,p,{naar:g.naar,over:6});let n=0;for(const f in l)n+=l[f][g.naar];return n>=2&&(S.pas[p]||S.hand[p].length>2||g.naar===0)?{c:laagste(S,p)}:{}}
+ case 'verdeel':{const g=S.g,s=g.st[v.w],h=s[0]>=s[1]?0:1,ik=v.w?S.a[g.naar]:g.n,ander=v.w?g.n:S.a[g.naar];return {i:Math.random()<(ik>=ander?.72:.5)?h:1-h}}
+ case 'negeer':{const g=S.g,r=g.raak[1-v.w],ik=v.w?S.a[g.naar]:g.n;const max=S.pas[p]?9:g.naar===0||S.rd>=REGELS.vanafRonde?2:1;return (S.pas[p]||g.tel[v.w]<max&&(r>=2||r>=ik&&S.hand[p].length>1))?{c:laagste(S,p)}:{}}
+ case 'zien':return {}}};
+
+// Politiek voor Risk 3: tekens, deals, dreigen en verraad. Werkt bovenop engine.js en ai.js.
+// Wat nu wordt gegeven (mana, kaart) verhuist meteen. Wat later komt (vrede, aanval) is een belofte, en die mag je breken.
+// tegels: {k:'mana',n} {k:'kaart'} {k:'vrede',f} (f en alles wat eraan grenst; zonder f = overal) {k:'aanval',q}
+const KARAKTER={eed:{naam:'De Trouwe',trouw:1.7,marge:.15,bluf:.1,wrok:1,dreig:.6},koop:{naam:'De Koopman',trouw:1,marge:.5,bluf:.4,wrok:.7,dreig:.8},slang:{naam:'De Slang',trouw:.35,marge:.1,bluf:.85,wrok:.6,dreig:1},beer:{naam:'De Wreker',trouw:1.1,marge:.25,bluf:.3,wrok:2.2,dreig:1.5}};
+const VERLIES=26,MANA=.3;
+const vier=x=>[0,1,2,3].map(()=>[0,1,2,3].map(()=>x));
+const nieuwePol=(S,slim=[true,true,true,true])=>{const k=schud(S,Object.keys(KARAKTER));S.pol={slim,kar:k,deals:[],dreig:[],vert:vier(.7),ernst:[.6,.6,.6,.6],wrok:vier(0),breuk:[0,0,0,0],trouw:[0,0,0,0],sein:[],praat:[],klaar:-1,nr:0,rd:S.rd};return S};
+const kar=(S,p)=>KARAKTER[S.pol.kar[p]];
+const inVrede=(d,f)=>d.f===undefined||d.f===f||T[d.f].n.includes(f);
+// alle lopende beloften van p aan q
+const beloften=(S,p,q)=>S.pol.deals.flatMap(d=>d.tot<S.rd||d.uit?[]:d.a===p&&(q===undefined||d.b===q)?d.geef.map(t=>({...t,d,aan:d.b})):d.b===p&&(q===undefined||d.a===q)?d.vraag.map(t=>({...t,d,aan:d.a})):[]);
+const heeftVrede=(S,p,q,f)=>beloften(S,p,q).some(t=>t.k==='vrede'&&inVrede(t,f));
+// hoe zwaar weegt mijn woord? Minder naarmate het spel ten einde loopt
+const woord=(S,p)=>kar(S,p).trouw*(.5+.6*Math.max(0,REGELS.rondes-S.rd));
+
+// Wie dreigt er te winnen?
+const alarm=S=>{const r=[];if(S.fase!=='ronde'||S.einde)return r;for(let q=0;q<4;q++){const n=aantalZegels(S,q);
+ if(n>=REGELS.winZegels){if(S.rd>=REGELS.vanafRonde&&!S.gekeken[q]&&!S.pas[q])r.push({q,s:'nu'});else if(S.rd>=REGELS.vanafRonde-1&&S.rd<REGELS.rondes)r.push({q,s:'straks'})}
+ if(S.rd>=REGELS.rondes&&(S.gekeken[q]||S.pas[q])){const m=[0,1,2,3].map(x=>aantalZegels(S,x));if(n===Math.max(...m)&&n>0&&m.filter(x=>x===n).length===1)r.push({q,s:'telling'})}}return r};
+// wie komt er na p nog aan de beurt voordat q wint?
+const nogVoor=(S,p,al)=>{const z=[...S.todo].reverse().find(x=>x.d==='zet');const kan=r=>r!==al.q&&!S.pas[r]&&S.hand[r].length>0;if(!z||al.s!=='nu')return S.orde.filter(r=>r!==p&&kan(r));
+ const l=[];let {i,k}=z;for(let n=0;n<9;n++){if(i>3){i=0;k++}const r=S.orde[i];if(r===al.q&&k>=2)break;if(kan(r))l.push(r);i++}return l};
+// kans dat p met één aanval een zegel van q breekt, alleen met wat op tafel ligt
+const stopkans=(S,p,q,met)=>{let b=0,w=null;if(S.pas[p]||!S.hand[p].length)return met?[0,null]:0;const L=licht(S);
+ for(const f of aanvallers(S,p))for(const n of doelen(S,p,f)){if(S.o[n]!==q)continue;const g={van:f,naar:n};let k=kans(S.gevechtsoort,S.a[f]-1,S.a[n],bonusA(S,g),bonusV(S,n))[0];if(S.hand[q].length)k*=.85;if(k<=b)continue;
+  L.o[n]=p;let t=0;for(const c of CAT)if(houder(L,c)===q)t++;L.o[n]=q;if(t<REGELS.winZegels&&(S.rd<REGELS.rondes||t<aantalZegels(S,q))){b=k;w=g}}return met?[b,w]:b};
+// kans dat een ander het oplost: de laatste die kan, doet het bijna zeker; wie eerder zit, wacht graag af
+const anderen=(S,p,al)=>{const l=nogVoor(S,p,al).filter(r=>r!==p).map(r=>[r,stopkans(S,r,al.q)]).filter(x=>x[1]>.12);let mis=1;
+ l.forEach(([r,s],i)=>{let w=i===l.length-1?.92:.35;const v=S.pol.vert[p][r];for(const z of S.pol.sein)if(z.p===r&&z.rd===S.rd&&z.over===al.q){if(z.t==='kanniet')w*=1-.6*v*(1-s);if(z.t==='ikdoe')w=Math.max(w,.45+.5*v)}
+  if(beloften(S,r).some(t=>t.k==='aanval'&&t.q===al.q))w=Math.max(w,.35+.6*v);mis*=1-w*s});return 1-mis};
+const denk=(S,p)=>{const w=[0,0,0,0];for(const al of alarm(S))if(al.q!==p)w[al.q]=al.s==='straks'?6:VERLIES*(1-anderen(S,p,al))+1.5;return S.denk={p,rd:S.rd,b:S.beurt,w}};
+// extra gewicht van een aanval op gebied n: je woord, wrok, beloften en eigen dreigementen
+const polZet=(S,p,n)=>{const q=S.o[n];if(q<0)return 0;const P=S.pol;let x=.5*kar(S,p).wrok*P.wrok[p][q];const vr=beloften(S,p,q).filter(t=>t.k==='vrede'&&inVrede(t,n));if(vr.length)x-=vr.some(t=>t.d.b0===S.beurt)?9:woord(S,p);
+ for(const t of beloften(S,p))if(t.k==='aanval'&&t.q===q&&!(t.d.gedaan||[]).includes(p))x+=1+woord(S,p)*.6;
+ for(const d of P.dreig)if(d.p===p&&d.f===n&&d.q===q)x+=1.1*kar(S,p).dreig;return x};
+const veilig=(S,r,p,f)=>heeftVrede(S,r,p,f)?S.pol.vert[p][r]:0;
+
+// Wat is een gebied waard voor q? Zegels, inkomen, en waar q zelf zijn legers neerzet
+const belang=(S,q,f)=>{const L={...licht(S),stijl:S.stijl.map(()=>[1,1,1,1,1,1])};const a=waarde(L,q);L.o[f]=-1;L.a[f]=0;const zeg=CAT.filter(k=>S.h[k]===q&&houder(L,k)!==q);return {x:a-waarde(L,q)+.05*S.a[f],zeg}};
+const aanvallijst=(S,p)=>{const l=[];aanvalplan(S,p,0,.25,l);return l};
+const kijk=(S,p)=>({nu:waarde(S,p),l:S.pas[p]||!S.hand[p].length?[]:aanvallijst(S,p)});
+const gebied=f=>f===undefined?'overal':naam(f);
+const komtNog=(S,p,tot)=>tot>S.rd||!S.pas[p]&&S.hand[p].length>0;
+
+// Weeg één tegel. ik = wie rekent, wie = wie de tegel geeft, krijgt = wie hem krijgt
+const weeg=(S,ik,t,wie,krijgt,tot,K)=>{const geef=ik===wie,ver=S.pol.vert[ik][wie];
+ if(t.k==='mana')return {x:(geef?-1:1)*MANA*t.n,w:`${t.n} mana`};
+ if(t.k==='kaart')return geef?{x:-.35,w:'een beurt aan Bondgenoot'}:{x:S.pas[krijgt]?.35:.95,w:'een extra kaart'};
+ if(t.k==='vrede'){if(geef){let q=-9,o=K.nu;for(const a of K.l){if(S.o[a.a.naar]===krijgt&&inVrede(t,a.a.naar))q=Math.max(q,a.x);else o=Math.max(o,a.x)}const c=komtNog(S,ik,tot)?Math.max(0,q-o)+.3*Math.max(0,q-K.nu):0;return {x:-c,w:c>.05?`ik kan je dan niet aanvallen (${gebied(t.f)})`:'ik wilde je hier toch niet aanvallen'}}
+  if(!komtNog(S,wie,tot))return {x:0,w:'jij kunt toch niets meer doen'};
+  const d={a:wie,b:ik,geef:[t],vraag:[],tot:S.rd},V={...S,pol:{...S.pol,deals:[...S.pol.deals,d]}};const x=waarde(V,ik)-K.nu;return {x:Math.max(0,x)*(tot>S.rd?1.6:1),w:x<.05?'jij bent hier geen gevaar':`veilig voor jou (${gebied(t.f)})`+(ver<.45?', maar ik vertrouw je niet':'')}}
+ if(t.k==='aanval'){const al=alarm(S).find(a=>a.q===t.q);
+  if(geef){const m=K.l.filter(a=>S.o[a.a.naar]===t.q);if(!m.length||t.q===ik)return {x:-99,w:`ik kan niet bij ${PN[t.q]}`};let b=K.nu;for(const a of K.l)b=Math.max(b,a.x);const x=Math.max(...m.map(a=>a.x));return {x:-Math.max(0,b-x)-.05,w:x>=b-.1?`ik wilde ${PN[t.q]} toch al aanvallen`:`een aanval op ${PN[t.q]} kost me iets beters`}}
+  if(t.q===ik)return {x:-99,w:'dat is een aanval op mijzelf'};const s=stopkans(S,wie,t.q);if(al)return {x:(al.s==='straks'?5:VERLIES*(1-anderen(S,ik,al)))*Math.max(s,.03)*ver*.5,w:`jij kunt ${PN[t.q]} stoppen`};return {x:ver*(.2+.2*aantalZegels(S,t.q)),w:`${PN[t.q]} wordt zwakker`}}
+ return {x:0,w:''}};
+// Hoe bang moet q zijn voor dit dreigement?
+const angst=(S,v)=>{const p=v.van,q=v.naar,f=v.straf;let k=0;for(const g of aanvallers(S,p))if(T[g].n.includes(f))k=Math.max(k,kans(S.gevechtsoort,S.a[g]-1,S.a[f],bonusA(S,{van:g}),bonusV(S,f))[0]);if(S.pas[p])k=0;const b=belang(S,q,f);return {k,b,x:k*b.x*S.pol.ernst[p]*S.pol.vert[q][p]*.9-.35*kar(S,q).wrok}};
+// Het oordeel van speler q over een voorstel: ja, nee, of een tegenbod, met de redenen
+const oordeel=(S,v,tegen=true)=>{const q=v.naar,p=v.van,K=kijk(S,q),r=[];let x=0;const op=(o)=>{x+=o.x;r.push(o)};
+ for(const t of v.geef)op(weeg(S,q,t,p,q,v.tot,K));for(const t of v.vraag){if(t.k==='mana'&&S.mana[q]<t.n)return {ja:false,x:-9,r:[{x:-9,w:`ik heb geen ${t.n} mana`}]};if(t.k==='kaart')return {ja:false,x:-9,r:[{x:-9,w:'dat kan alleen in mijn eigen beurt'}]};op(weeg(S,q,t,q,p,v.tot,K))}
+ let a=null;if(v.straf!==undefined){a=angst(S,v);op({x:a.x,w:a.x<=0?'van dat dreigement schrik ik niet':`${naam(v.straf)} wil ik niet kwijt`+(a.b.zeg.length?` (zegel ${zegel(S,a.b.zeg[0])[0]})`:'')})}
+ const al=alarm(S).some(z=>z.q===p),helpt=v.vraag.some(t=>t.k==='mana'||t.k==='vrede');
+ if(al&&helpt)op({x:-6,w:'jij staat op winst, jou help ik niet'});else if(helpt&&aantalZegels(S,p)>=2&&S.rd>=4)op({x:-.35,w:'jij staat er al goed voor'});
+ if(S.pol.wrok[q][p]>=.5)op({x:-.5*kar(S,q).wrok*S.pol.wrok[q][p],w:'jij hebt mij verraden'});
+ const grens=v.straf===undefined?kar(S,q).marge:.05,ja=x>grens;r.sort((a,b)=>ja?b.x-a.x:a.x-b.x);const u={ja,x,r,angst:a};
+ if(!ja&&tegen&&v.straf===undefined&&x>-1.6&&!al){const n=Math.ceil((grens+.05-x)/MANA),had=v.geef.find(t=>t.k==='mana')?.n||0,vr=v.vraag.find(t=>t.k==='mana');
+  if(vr&&n>=vr.n&&v.vraag.length+v.geef.length>1&&n-vr.n+had<=S.mana[p]&&n-vr.n+had<=4){const m=n-vr.n+had;u.tegen={...v,vraag:v.vraag.filter(t=>t!==vr),geef:[...v.geef.filter(t=>t.k!=='mana'),...(m?[{k:'mana',n:m}]:[])]}}
+  else if(!vr&&n>0&&n+had<=Math.min(4,S.mana[p]))u.tegen={...v,geef:[...v.geef.filter(t=>t.k!=='mana'),{k:'mana',n:n+had}]}}
+ return u};
+
+const zegPol=(S,m)=>{const P=S.pol;P.praat.push({nr:++P.nr,rd:S.rd,b:S.beurt,...m});if(P.praat.length>120)P.praat.shift();return m};
+// Voer een antwoord uit
+const verwerk=(S,v,ja,o)=>{const P=S.pol,p=v.van,q=v.naar;zegPol(S,{t:v.straf===undefined?'deal':'dreig',...v,ja,r:o&&o.r});
+ if(!ja){if(v.straf!==undefined)P.dreig.push({p,q,f:v.straf,rd:S.rd,b:S.beurt});return}
+ for(const [t,a,b] of [...v.geef.map(t=>[t,p,q]),...v.vraag.map(t=>[t,q,p])])if(t.k==='mana'){const n=Math.min(t.n,S.mana[a]);S.mana[a]-=n;S.mana[b]+=n}
+ const later=t=>t.k==='vrede'||t.k==='aanval',g=v.geef.filter(later),w=v.vraag.filter(later);if(v.straf!==undefined){g.push({k:'vrede',f:v.straf});P.wrok[q][p]+=.4}
+ if(g.length||w.length)P.deals.push({id:P.nr,a:p,b:q,geef:g,vraag:w,tot:v.tot,rd:S.rd,b0:S.beurt,gedaan:[]});meld(S,p,v.straf===undefined?`sluit een deal met ${PN[q]}`:`dwingt ${PN[q]} tot een deal`);
+ if(v.geef.some(t=>t.k==='kaart')){antwoord(S,{k:'effect',c:8,sterk:false});antwoord(S,{q,prijs:0})}};
+// Na elke zet: is er een belofte gebroken of gehouden?
+const verraad=(S,p,q,f)=>{const P=S.pol;for(const t of beloften(S,p,q))if(t.k==='vrede'&&inVrede(t,f)&&!t.d.uit){t.d.uit='breuk';t.d.door=p;P.breuk[p]++;for(let r=0;r<4;r++)if(r!==p)P.vert[r][p]*=r===q?.3:.65;P.wrok[q][p]+=1;zegPol(S,{t:'breuk',van:p,naar:q,f});meld(S,p,`breekt de vrede met ${PN[q]}`)}};
+const polNa=(S,v,a,g0)=>{const P=S.pol;if(!P)return;
+ if(v.t==='aanval'&&a.naar!==undefined&&g0){const q=g0.q;if(q>=0){verraad(S,v.p,q,a.naar);for(const t of beloften(S,v.p))if(t.k==='aanval'&&t.q===q)(t.d.gedaan=t.d.gedaan||[]).push(v.p);P.dreig=P.dreig.filter(d=>{if(d.p===v.p&&d.f===a.naar){P.ernst[d.p]=Math.min(.95,P.ernst[d.p]+.15);return false}return true})}}
+ if(v.t==='bom'&&g0&&g0.q>=0&&g0.q!==v.p)verraad(S,v.p,g0.q,a.f);
+ if(S.rd!==P.rd){P.rd=S.rd;for(const d of P.deals)if(!d.uit&&d.tot<S.rd){d.uit='klaar';for(const [x,y,l] of [[d.a,d.b,d.geef],[d.b,d.a,d.vraag]]){if(!l.length)continue;if(l.some(t=>t.k==='aanval')&&!(d.gedaan||[]).includes(x)){P.breuk[x]++;P.vert[y][x]*=.6;zegPol(S,{t:'loos',van:x,naar:y})}else{P.trouw[x]++;for(let r=0;r<4;r++)if(r!==x)P.vert[r][x]=Math.min(.95,P.vert[r][x]+(r===y?.12:.04))}}}
+  P.dreig=P.dreig.filter(d=>{if(d.rd<S.rd-1){P.ernst[d.p]=Math.max(.15,P.ernst[d.p]-.12);return false}return true});for(const l of P.wrok)l.forEach((x,i)=>l[i]=x*.8);P.deals=P.deals.filter(d=>!d.uit||d.tot>=S.rd-1)}};
+// Eén antwoord geven mét politieke boekhouding
+const zet2=(S,a)=>{const v=S.vraag,g0=v.t==='aanval'&&a.naar!==undefined?{q:S.o[a.naar]}:v.t==='bom'?{q:S.o[a.f]}:null;antwoord(S,a);polNa(S,v,a,g0);return S};
+
+// Wat zegt of vraagt een computerspeler aan het begin van zijn beurt? Geeft [tekens, voorstel]
+const politiek=(S,p)=>{const P=S.pol,uit=[],k=kar(S,p);if(P.klaar===S.beurt)return [uit,null];P.klaar=S.beurt;denk(S,p);const K=kijk(S,p),al=alarm(S).find(a=>a.q!==p&&a.s!=='straks');
+ const best=(v,extra=0)=>{let x=extra;for(const t of v.geef)x+=weeg(S,p,t,p,v.naar,v.tot,K).x;for(const t of v.vraag)x+=weeg(S,p,t,v.naar,p,v.tot,K).x;if(v.straf!==undefined)x+=weeg(S,p,{k:'vrede',f:v.straf},p,v.naar,v.tot,K).x;return x};
+ const V=[];const wil=(v,extra=0)=>{v={van:p,tot:Math.min(REGELS.rondes,S.rd+1),geef:[],vraag:[],...v};const x=best(v,extra);if(x>.3)V.push({v,x})};
+ if(al&&!P.sein.some(z=>z.p===p&&z.rd===S.rd&&z.over===al.q)){const s=stopkans(S,p,al.q),l=nogVoor(S,p,al).filter(r=>r!==p).map(r=>[r,stopkans(S,r,al.q)]).filter(x=>x[1]>.2).sort((a,b)=>b[1]-a[1]);
+  const doet=s>.12&&(!l.length||P.klaar&&anderen(S,p,al)<.45);let t=null;
+  if(l.length&&!doet){t=s<.2||toeval01(S)<k.bluf+.3?{t:'kanniet'}:{t:'jij',naar:l[0][0]}}else if(doet)t={t:'ikdoe'};else t={t:'kanniet'};
+  if(t){const z={p,rd:S.rd,over:al.q,...t,waar:t.t==='kanniet'?s<.2:true};P.sein.push(z);uit.push(zegPol(S,{...z,t:t.t,van:p}))}
+  if(l.length){const r=l[0][0];for(const g of [[{k:'mana',n:1}],[{k:'mana',n:2}],[{k:'vrede'}]])if(!g[0].n||S.mana[p]>=g[0].n)wil({naar:r,geef:g,vraag:[{k:'aanval',q:al.q}],tot:S.rd})}}
+ const kaart=S.hand[p].includes(8)&&kanEffect(S,p,8,false);
+ for(let q=0;q<4;q++){if(q===p||alarm(S).some(a=>a.q===q&&a.s!=='straks'))continue;const loopt=P.deals.some(d=>!d.uit&&d.tot>=S.rd&&(d.a===p&&d.b===q||d.a===q&&d.b===p));
+  // de plek waar q mij het meest bedreigt, en de plek die q het liefst houdt en waar ik bij kan
+  let g=null,s=null;for(const f of van(S,p)){let m=0;for(const n of T[f].n)if(S.o[n]===q&&S.a[n]>2)m=Math.max(m,kans(S.gevechtsoort,S.a[n]-1,S.a[f],bonusA(S,{van:n}),bonusV(S,f))[0]);if(m>.35){const x=m*belang(S,p,f).x;if(!g||x>g.x)g={f,x}}}
+  for(const f of van(S,q)){let m=0;for(const n of T[f].n)if(S.o[n]===p&&S.a[n]>2)m=Math.max(m,kans(S.gevechtsoort,S.a[n]-1,S.a[f],bonusA(S,{van:n}),bonusV(S,f))[0]);if(m>.55){const b=belang(S,q,f),x=m*b.x;if(!s||x>s.x)s={f,x,b}}}
+  if(!loopt){const t={k:'vrede',...(g?{f:g.f}:{})};if(g){wil({naar:q,geef:[t],vraag:[t]});if(S.mana[p]>2)wil({naar:q,geef:[t,{k:'mana',n:1}],vraag:[t]});if(kaart)wil({naar:q,geef:[{k:'kaart'}],vraag:[t]})}
+   if(kaart&&S.mana[q]>1)wil({naar:q,geef:[{k:'kaart'}],vraag:[{k:'mana',n:2}]});
+   if(s&&S.mana[q]>1)wil({naar:q,geef:[{k:'vrede',f:s.f}],vraag:[{k:'mana',n:1}]});
+   for(let r=0;r<4;r++)if(r!==p&&r!==q&&aantalZegels(S,r)>=2)wil({naar:q,geef:[{k:'aanval',q:r}],vraag:[{k:'aanval',q:r}]})}
+  if(s&&!P.dreig.some(d=>d.p===p)&&!P.praat.some(m=>m.t==='dreig'&&m.van===p&&m.rd>=S.rd-(k.dreig>1?1:2))){const e=.2*k.dreig-.35;if(S.mana[q]>1)wil({naar:q,vraag:[{k:'mana',n:2}],straf:s.f},e);if(g)wil({naar:q,vraag:[{k:'vrede',f:g.f}],straf:s.f},e);if(al&&al.q!==q)wil({naar:q,vraag:[{k:'aanval',q:al.q}],straf:s.f,tot:S.rd},e+2)}}
+ // niet twee keer hetzelfde vragen na een nee
+ let b=null;for(const c of V){if(P.praat.some(m=>m.van===p&&m.naar===c.v.naar&&m.ja===false&&m.rd===S.rd&&(m.straf===undefined)===(c.v.straf===undefined)))continue;const m=!S.mens.includes(c.v.naar)&&P.slim[c.v.naar]||S.mens.includes(c.v.naar);if(!m)continue;const o=oordeel(S,c.v,false),raad=o.x-kar(S,c.v.naar).marge+.35+(rnd(S)-.5)*1.6;const x=c.x*(raad>.35?1:raad>-.1?.5:.05);if(x>.35&&(!b||x>b.x))b={x,v:c.v}}
+ return [uit,b&&b.v]};
+const toeval01=S=>rnd(S);
+// Computerspeler: praat eerst, en denkt dan met zijn politieke kennis
+const bedenk2=S=>{const p=S.vraag.p;if(S.pol&&S.pol.slim[p])denk(S,p);else S.denk=null;return bedenk(S)};
+
+// Wat levert dit voorstel de afzender zelf op? Voor het wegen van een tegenbod
+const eigen=(S,v)=>{const p=v.van,K=kijk(S,p);let x=0;for(const t of v.geef)x+=weeg(S,p,t,p,v.naar,v.tot,K).x;for(const t of v.vraag)x+=weeg(S,p,t,v.naar,p,v.tot,K).x;return x};
+
+const SPANNING={"v":1,"zaad":400153309,"toeval":1060,"gevechtsoort":"dobbel","sterkte":1,"mens":[0],"fase":"ronde","rd":6,"beurt":60,"start":3,"orde":[0,1,2,3],"o":[3,0,2,0,1,0,0,3,1,3,3,0,3,3,3,2,0,2,3,2,0,2,3,1,1,1,3,1,0,3,2,-1,1],"a":[11,2,1,1,1,1,1,3,1,1,1,9,1,1,1,1,1,6,1,1,2,1,1,1,1,5,1,8,1,4,1,3,6],"c":[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],["boer"],["boer","toren"],[],[],[],[],[],[],[],[]],"mana":[28,10,17,19],"hand":[[7,4,6,11,3],[3,8,11,4,2],[7,4,3,9,5],[5,2,6,4,10]],"stapel":[[10],[9],[1],[1]],"af":[[9,8,1,2,5],[10,1,5,7,6],[8,2,11,10,6],[8,11,9,7,3]],"up":[[],[],[],[]],"pas":[false,false,false,false],"gekeken":[false,false,false,false],"bom":[],"pijl":{},"ms":[32,30,7,8,31,9,10,11],"msRest":[4,0,12,29,3],"z":{"missie":[5,12,20],"cont":4,"terr":"graan","varia":"brug","kar":15,"draak":9,"wonder":null},"h":{"kroon":3,"stad":1,"missie":0,"cont":3,"terr":-1,"varia":3},"straks":{"k":"cont","cont":5},"variaStapel":["karavaan","wonder"],"todo":[{"d":"zet","i":1,"k":1},{"d":"naBeurt","p":0}],"vraag":{"t":"beurt","p":0},"g":null,"log":[[5,0,"legt Bondgenoot af om te bewegen"],[5,0,"loopt woestijn 5 binnen"],[5,0,"pakt het zegel Brug"],[5,1,"heeft 1 zegel en krijgt 1 mana"],[5,1,"valt wormgat 29 aan van Groen met 5 legers"],[5,1,"verovert wormgat 29 op Groen met 5 over"],[5,1,"pakt het zegel Missiegebieden"],[5,1,"pakt het zegel Brug"],[5,2,"valt boerderij 25 aan van Roze met 1 leger"],[5,2,"verovert boerderij 25 op Roze met 1 over"],[5,2,"pakt het zegel Meeste boerderijen"],[5,0,"pakt het zegel Brug"],[5,3,"speelt Opmars (sterk)"],[5,3,"loopt veld 13 binnen"],[5,0,"valt veld 11 aan van Groen met 5 legers"],[5,0,"verovert veld 11 op Groen met 5 over"],[5,1,"valt boerderij 25 aan van Groen met 4 legers"],[5,1,"verovert boerderij 25 op Groen met 4 over"],[5,1,"pakt het zegel Brug"],[5,2,"heeft geen kaarten meer"],[5,3,"valt de hoofdstad aan van Blauw met 9 legers"],[5,0,"negeert de worp met Meesterschap"],[5,3,"verovert de hoofdstad op Blauw met 9 over"],[5,3,"pakt het zegel Hoofdstad"],[5,3,"pakt het zegel Brug"],[5,0,"valt woestijn 1 aan van Oranje met 3 legers"],[5,0,"verovert woestijn 1 op Oranje met 2 over"],[5,1,"heeft geen kaarten meer"],[5,3,"valt wormgat 29 aan van Roze met 5 legers"],[5,3,"verovert wormgat 29 op Roze met 4 over"],[5,3,"pakt het zegel Continent Ochtendpoort"],[5,0,"heeft geen kaarten meer"],[5,3,"heeft geen kaarten meer"],[5,-1,"Nieuwe manaplek: veld 11"],[6,-1,"Nieuwe opdracht: Missiegebieden"],[6,0,"pakt het zegel Missiegebieden"],[6,0,"krijgt 3 mana en 4 legers"],[6,1,"krijgt 5 mana en 6 legers"],[6,2,"krijgt 3 mana en 4 legers"],[6,3,"krijgt 7 mana en 4 legers"]],"worpen":120,"einde":null,"stuk":[1,0,3,2],"stijl":[[0.8045502902939916,1.1525087228044868,1.3361185446381567,0.8834650193341076,0.766965402290225,1.066581844026223],[0.7547465495299548,1.224767892435193,1.060735636157915,1.0356124299578369,0.8579871076159179,0.901527320081368],[1.10443249004893,0.9815952961798757,1.2073340053204447,1.2741661657579244,1.1251255539245903,0.7989972436800599],[1.2416337226051837,1.2690544352866708,1.1304135567974298,1.0573119159322233,1.2174478555563837,1.3364567313808946]],"ord0":[3,0,1,2],"vrijStuk":[],"pol":{"slim":[true,true,true,true],"kar":["slang","koop","eed","beer"],"deals":[{"id":12,"a":2,"b":3,"geef":[{"k":"aanval","q":0}],"vraag":[{"k":"aanval","q":0}],"tot":5,"rd":4,"b0":35,"gedaan":[2,3,2,2,2,3],"uit":"klaar"},{"id":14,"a":1,"b":2,"geef":[{"k":"aanval","q":0}],"vraag":[{"k":"aanval","q":0}],"tot":5,"rd":4,"b0":38,"gedaan":[2,1,1,2,1,2],"uit":"klaar"},{"id":15,"a":3,"b":0,"geef":[{"k":"aanval","q":2}],"vraag":[{"k":"aanval","q":2}],"tot":6,"rd":5,"b0":46,"gedaan":[3,3,0]}],"dreig":[{"p":0,"q":3,"f":10,"rd":5,"b":47},{"p":3,"q":0,"f":16,"rd":5,"b":50}],"vert":[[0.7,0.86,0.78,0.86],[0.86,0.7,0.86,0.78],[0.78,0.86,0.7,0.86],[0.86,0.78,0.86,0.7]],"ernst":[0.6,0.75,0.6,0.6],"wrok":[[0,0,0,0.16384000000000007],[0.16384000000000007,0,0,0],[0,0,0,0],[0,0,0,0]],"breuk":[0,0,0,0],"trouw":[2,2,2,2],"sein":[],"praat":[{"nr":1,"rd":1,"b":1,"t":"deal","van":3,"tot":2,"geef":[{"k":"vrede","f":12}],"vraag":[{"k":"vrede","f":12}],"naar":0,"ja":false},{"nr":2,"rd":1,"b":3,"t":"deal","van":1,"tot":2,"geef":[{"k":"vrede","f":23}],"vraag":[{"k":"vrede","f":23}],"naar":2,"ja":false},{"nr":3,"rd":1,"b":6,"t":"deal","van":0,"tot":2,"geef":[{"k":"vrede","f":17}],"vraag":[{"k":"vrede","f":17}],"naar":3,"ja":false},{"nr":4,"rd":1,"b":9,"t":"deal","van":0,"tot":2,"geef":[{"k":"vrede","f":12}],"vraag":[{"k":"vrede","f":12}],"naar":2,"ja":false},{"nr":5,"rd":1,"b":11,"t":"deal","van":2,"tot":2,"geef":[{"k":"vrede","f":11}],"vraag":[{"k":"vrede","f":11}],"naar":1,"ja":false},{"nr":6,"rd":2,"b":14,"t":"deal","van":1,"tot":3,"geef":[{"k":"vrede","f":10}],"vraag":[{"k":"vrede","f":10}],"naar":2,"ja":false},{"nr":7,"rd":2,"b":19,"t":"deal","van":2,"tot":3,"geef":[{"k":"vrede","f":25}],"vraag":[{"k":"vrede","f":25}],"naar":0,"ja":false},{"nr":8,"rd":2,"b":21,"t":"dreig","van":0,"tot":3,"geef":[],"vraag":[{"k":"vrede","f":24}],"naar":1,"straf":27,"ja":true},{"nr":9,"rd":2,"b":23,"t":"dreig","van":3,"tot":3,"geef":[],"vraag":[{"k":"vrede","f":26}],"naar":0,"straf":17,"ja":true},{"nr":10,"rd":3,"b":30,"t":"dreig","van":1,"tot":4,"geef":[],"vraag":[{"k":"mana","n":2}],"naar":0,"straf":8,"ja":false},{"nr":11,"rd":3,"b":31,"t":"deal","van":3,"tot":4,"geef":[{"k":"vrede","f":9}],"vraag":[{"k":"vrede","f":9}],"naar":2,"ja":false},{"nr":12,"rd":4,"b":35,"t":"deal","van":2,"tot":5,"geef":[{"k":"aanval","q":0}],"vraag":[{"k":"aanval","q":0}],"naar":3,"ja":true},{"nr":13,"rd":4,"b":36,"t":"deal","van":3,"tot":5,"geef":[{"k":"kaart"}],"vraag":[{"k":"vrede","f":0}],"naar":0,"ja":false},{"nr":14,"rd":4,"b":38,"t":"deal","van":1,"tot":5,"geef":[{"k":"aanval","q":0}],"vraag":[{"k":"aanval","q":0}],"naar":2,"ja":true},{"nr":15,"rd":5,"b":46,"t":"deal","van":3,"tot":6,"geef":[{"k":"aanval","q":2}],"vraag":[{"k":"aanval","q":2}],"naar":0,"ja":true},{"nr":16,"rd":5,"b":47,"t":"dreig","van":0,"tot":6,"geef":[],"vraag":[{"k":"vrede","f":16}],"naar":3,"straf":10,"ja":false},{"nr":17,"rd":5,"b":49,"t":"deal","van":2,"tot":6,"geef":[{"k":"vrede","f":9}],"vraag":[{"k":"vrede","f":9}],"naar":0,"ja":false},{"nr":18,"rd":5,"b":50,"t":"dreig","van":3,"tot":6,"geef":[],"vraag":[{"k":"vrede","f":1}],"naar":0,"straf":16,"ja":false},{"nr":19,"rd":5,"b":56,"t":"deal","van":1,"tot":6,"geef":[{"k":"vrede","f":23},{"k":"mana","n":1}],"vraag":[{"k":"vrede","f":23}],"naar":0,"ja":false}],"klaar":59,"nr":19,"rd":6},"denk":null,"knal":null,"plan":{},"gebouwd":[23]};
+// Scherm: tekent de stand, laat mensen kiezen en laat de computerspelers hun beurt doen
+const $=i=>document.getElementById(i),PC=['#58a4f0','#ec7fb4','#5cc27f','#f79a50'];
+const LN='stroke="#10282c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const kroon=(x,y,s,c='#fff')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-16 9L-18-8L-8 0L0-13L8 0L18-8L16 9ZM-16 12h32v5h-32Z" fill="${c}" stroke="#10282c" stroke-width="1.5"/>`;
+const huis=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-12 11V-3L0-14L12-3V11Z" fill="#fff" ${LN}/>`;
+const spi=(()=>{let d='';for(let i=0;i<=46;i++){const a=i*.36,r=.9+i*.27;d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}return d})();
+const IC={kroon:kroon(0,0,.95),stad:huis(-8,3,.9)+huis(9,6,.75),
+graan:`<path d="M0 19V-4M0-20q7 7 0 15q-7-8 0-15M-2 4q-11 0-12-11q11 0 12 11M2 4q11 0 12-11q-11 0-12 11" fill="#f4bd3a" ${LN}/>`,
+berg:`<path d="M-21 14L-6-15L3 1L9-7L21 14Z" fill="#fff" ${LN}/><path d="M-11-5l4 4 5-3" fill="none" ${LN}/>`,
+zand:`<circle cx="9" cy="-9" r="6" fill="#fff" ${LN}/><path d="M-21 14Q-9-8 1 6Q9-7 21 14Z" fill="#f4bd3a" ${LN}/>`,
+ring:`<circle r="17" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="9 4.35"/>${kroon(0,0,.5)}`,
+missie:`<path d="M-15 17V-13L-5-17V13ZM-5-17L5-13V17L-5 13ZM5-13L15-17V13L5 17Z" fill="#fff" ${LN}/><path d="M-1-5l7 7m0-7l-7 7" stroke="#c2281a" stroke-width="3.5" stroke-linecap="round"/>`,
+cont:`<rect x="-15" y="-15" width="30" height="30" rx="6" fill="#fff" ${LN}/><g fill="#10282c"><circle cx="-7" cy="-7" r="3"/><circle cx="7" cy="-7" r="3"/><circle cx="-7" r="3"/><circle cx="7" r="3"/><circle cx="-7" cy="7" r="3"/><circle cx="7" cy="7" r="3"/></g>`,
+karavaan:`<path d="M-17 7V-3Q-17-15 0-15Q17-15 17-3V7Z" fill="#fff" ${LN}/><path d="M-6-14V6M6-14V6" ${LN}/><circle cx="-9" cy="11" r="6" fill="#f4bd3a" ${LN}/><circle cx="9" cy="11" r="6" fill="#f4bd3a" ${LN}/>`,
+draak:`<path d="M-3 17Q-12 8-4 1Q-20 4-20-13Q-10-13-5-6Q-6-17 5-17L17-9L9-5Q11 0 6 3Q14 8 3 17Q6 9 1 8Q-3 11-3 17Z" fill="#e2553d" ${LN}/><circle cx="7" cy="-11" r="2" fill="#10282c"/>`,
+wonder:`<path d="M-17 16H17L11 6H-11ZM-10 6H10L6-4H-6ZM-5-4H5L0-18Z" fill="#f4bd3a" ${LN}/>`,
+brug:`<path d="M-20 10V0Q0-18 20 0V10H12Q12-2 0-2Q-12-2-12 10Z" fill="#fff" ${LN}/>`,
+poort:`<circle r="17" fill="#2a2470"/><path d="${spi}" fill="none" stroke="#7ff0ff" stroke-width="2.5" stroke-linecap="round"/>`,
+// tekens voor de politiek
+kaart:`<rect x="-12" y="-17" width="24" height="34" rx="4" fill="#fff" ${LN}/><path d="M0-9L6 0L0 9L-6 0Z" fill="#f4bd3a" ${LN}/>`,
+vrede:`<path d="M0-18L15-12V0Q14 13 0 19Q-14 13-15 0V-12Z" fill="#9fe0a8" ${LN}/><path d="M-7 0L-2 6L8-6" fill="none" stroke="#10282c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+vriend:`<circle cx="-7" r="10" fill="none" stroke="#10282c" stroke-width="9"/><circle cx="7" r="10" fill="none" stroke="#10282c" stroke-width="9"/><circle cx="-7" r="10" fill="none" stroke="#f4bd3a" stroke-width="4.5"/><path d="M7-10A10 10 0 1 1 1-8" fill="none" stroke="#9fe0a8" stroke-width="4.5"/>`,
+aanval:`<g fill="#fff" ${LN}><path d="M-17-17L-10-16L11 7L7 11L-16-10Z"/><path d="M17-17L10-16L-11 7L-7 11L16-10Z"/></g><path d="M4 14L14 4M9 9L16 16M-4 14L-14 4M-9 9L-16 16" stroke="#10282c" stroke-width="5" stroke-linecap="round"/>`,
+dreig:`<path d="M4-20L-13 4H-2L-6 20L13-6H1Z" fill="#ff7a4d" ${LN}/>`,
+kanniet:`<path d="M-9 18V6L-15-3Q-13-8-9-4L-7-1V-13Q-4-17-2-13V-16Q1-20 3-16V-13Q6-17 8-13V-8Q11-11 13-7V7L9 18Z" fill="#fff" ${LN}/><path d="M-19 17L19-17" stroke="#c2281a" stroke-width="5" stroke-linecap="round"/>`,
+jij:`<path d="M-19-7H-4L-2-12Q3-13 3-7H17Q21-3 17 1H7V7Q5 13-2 13H-19Z" fill="#fff" ${LN}/>`,
+ikdoe:`<path d="M-9 19V-18" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M-9-18H15L9-9L15 0H-9Z" fill="#f4bd3a" ${LN}/>`,
+breuk:`<path d="M-3-12A11 11 0 1 0-3 8M5-10A11 11 0 1 1 5 10" fill="none" stroke="#10282c" stroke-width="9"/><path d="M-3-12A11 11 0 1 0-3 8M5-10A11 11 0 1 1 5 10" fill="none" stroke="#ff7a4d" stroke-width="4.5"/>`,
+// gebouwde steden
+boer:`<path d="M-13 12V-3L0-15L13-3V12Z" fill="#f4bd3a" ${LN}/><path d="M-4 12V3h8v9" fill="#10282c"/>`,
+vest:`<path d="M-14 13V-13H-7V-7H-3V-13H3V-7H7V-13H14V13Z" fill="#c9d3d6" ${LN}/><path d="M-4 13V5a4 4 0 0 1 8 0V13" fill="#10282c"/>`,
+toren:`<path d="M-8 14V-4L0-17L8-4V14Z" fill="#7ff0dc" ${LN}/><circle cy="1" r="3" fill="#10282c"/>`,
+bom:`<circle cy="3" r="13" fill="#10282c" stroke="#fff" stroke-width="2.5"/><path d="M6-9Q10-18 17-15" fill="none" stroke="#fff" stroke-width="3"/><circle cx="18" cy="-15" r="4" fill="#ff7a4d"/>`,
+ruit:`<path d="M0-14L10-2L0 14L-10-2Z" fill="#8ffbe6" ${LN}/>`};
+const mix=(c,k,m=255)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+m*k).toString(16).padStart(2,'0')).join('');
+const zegelSvg=(ic,p)=>`<svg viewBox="-34 -34 68 68" aria-hidden="true"><path d="${Array.from({length:24},(_,j)=>{const a=j/24*6.283,r=j%2?31:27;return(j?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${p<0?'#48686d':PC[p]}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>${IC[ic]}</svg>`;
+const icoon=(k,z=S.z)=>k==='terr'?z.terr:k==='varia'?z.varia:k,ZK={kroon:'Hoofdstad',stad:'Steden',missie:'Missie',cont:'Continent',terr:'Terrein',varia:'Varia'};
+// waar staat wat in een veld
+const PL=T.map((t,i)=>{const c=t.c;if(t.t==='C')return {leg:[0,14],s:[[-97,0],[97,0],[48,8]],k:[0,-34]};if(t.t==='W')return {leg:c[0],s:[]};
+ if(t.t==='D'){const b=i===1?[243,0]:i===2?[-243,0]:[-14,i===5?112:-112];return {leg:b,k:i<3?[b[0]-52,0]:[46,i===5?82:-82],s:[]}}
+ const m=[(c[0][0]+c[1][0])/2,(c[0][1]+c[1][1])/2],uit=q=>[q[0]+(q[0]-m[0])*.22,q[1]+(q[1]-m[1])*.22];
+ return t.t==='F'||t.t==='M'?{leg:m,k:uit(c[0]),s:[uit(c[1])]}:{leg:m,s:c.map((q,j)=>j<2?uit(q):q)}});
+
+let S=null,ui={},stapelTerug=[],klok=null,vlug=false,scherm=0,tempo=900,logVan=0;
+const leeg=()=>ui={zegel:ui.zegel};
+const mens=p=>S.mens.includes(p),veel=()=>S.mens.length>1;
+const bewaar=()=>{try{localStorage.setItem('risk3-politiek',JSON.stringify({S,scherm,tempo,logVan}))}catch{}};
+const kl=(p,t=PN[p])=>`<b style="--c:${p<0?'#fff':PC[p]}">${t}</b>`,leg1=n=>n+(n===1?' leger':' legers');
+const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
+
+// ---- Politiek op het scherm ----
+const ic=(k,l='')=>`<svg class="ic" viewBox="-22 -22 44 44" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}>${IC[k]}</svg>`;
+const wie=p=>`<span class="wie" style="--c:${PC[p]}">${PN[p]}</span>`;
+const kort=f=>f===0?'hoofdstad':''+f;
+const tegel=t=>t.k==='mana'?`<span class="tg">${ic('ruit','mana').repeat(Math.min(t.n,4))}</span>`:t.k==='kaart'?`<span class="tg">${ic('kaart','een kaart')}</span>`:t.k==='vrede'?`<span class="tg">${ic(t.f===undefined?'vriend':'vrede',t.f===undefined?'vriendschap overal':'vrede rond '+naam(t.f))}${t.f===undefined?'':`<b>${kort(t.f)}</b>`}</span>`:`<span class="tg">${ic('aanval','val aan')}<i style="background:${PC[t.q]}" aria-label="${PN[t.q]}"></i></span>`;
+const zinnen=m=>{const l=(x,leeg='<span class="tg leeg">niets</span>')=>x.map(tegel).join('')||leeg;
+ if(m.t==='kanniet')return `<div class="zin">${wie(m.van)}<span class="tg">${ic('kanniet','ik kan dit niet stoppen')}<i style="background:${PC[m.over]}"></i></span></div>`;
+ if(m.t==='jij')return `<div class="zin">${wie(m.van)}<span class="tg">${ic('jij','jij moet dit stoppen')}</span>${wie(m.naar)}<span class="tg">${ic('aanval')}<i style="background:${PC[m.over]}"></i></span></div>`;
+ if(m.t==='ikdoe')return `<div class="zin">${wie(m.van)}<span class="tg">${ic('ikdoe','ik stop dit')}<i style="background:${PC[m.over]}"></i></span></div>`;
+ if(m.t==='breuk')return `<div class="zin breuk">${wie(m.van)}<span class="tg">${ic('breuk','breekt de vrede')}<b>${kort(m.f)}</b></span>${wie(m.naar)}</div>`;
+ if(m.t==='loos')return `<div class="zin breuk">${wie(m.van)}<span class="tg">${ic('breuk','kwam een belofte niet na')}</span>${wie(m.naar)}</div>`;
+ const j=m.ja===undefined?'':`<span class="ja ${m.ja?'':'nee'}">${m.ja?'✓':'✕'}</span>`;
+ return m.straf===undefined?`<div class="zin">${wie(m.van)}${l(m.geef)}<span class="pijl" aria-label="in ruil voor">⇄</span>${wie(m.naar)}${l(m.vraag)}${j}</div>`:`<div class="zin dreig">${wie(m.van)}<span class="tg">${ic('dreig','anders pak ik')}<b>${kort(m.straf)}</b></span><span class="pijl" aria-label="tenzij">⇄</span>${wie(m.naar)}${l(m.vraag)}${j}</div>`};
+const inWoorden=t=>t.k==='mana'?t.n+' mana':t.k==='kaart'?'een kaart':t.k==='vrede'?(t.f===undefined?'nergens aanvallen':`niet aanvallen in ${naam(t.f)} en wat eraan grenst`):`${PN[t.q]} aanvallen`;
+const uitleg=m=>{const l=x=>x.map(inWoorden).join(' en ')||'niets';if(m.t==='kanniet')return `${PN[m.van]} zegt ${PN[m.over]} niet te kunnen stoppen.`;if(m.t==='jij')return `${PN[m.van]} vindt dat ${PN[m.naar]} het zegel van ${PN[m.over]} moet breken.`;if(m.t==='ikdoe')return `${PN[m.van]} belooft ${PN[m.over]} te stoppen.`;
+ return m.straf===undefined?`${PN[m.van]} geeft: ${l(m.geef)}. ${PN[m.naar]} geeft: ${l(m.vraag)}. ${m.vraag.concat(m.geef).some(t=>t.k==='vrede'||t.k==='aanval')?(m.tot>S.rd?'Geldt tot en met de volgende ronde.':'Geldt deze ronde.'):''}`:`${PN[m.van]} wil van ${PN[m.naar]}: ${l(m.vraag)}. Anders valt ${PN[m.van]} ${naam(m.straf)} aan.`};
+const redenen=(o,n=3)=>o&&o.r?`<ul class="waarom">${o.r.filter(x=>Math.abs(x.x)>.06).slice(0,n).map(x=>`<li class="${x.x>0?'plus':'min'}">${x.w}</li>`).join('')}</ul>`:'';
+// een computerspeler begint zijn beurt met praten
+const praatBeurt=()=>{const v=S.vraag;if(v.t!=='beurt'||S.fase!=='ronde'||S.pol.klaar===S.beurt)return false;const [sn,w]=politiek(S,v.p);if(!sn.length&&!w)return false;S.pol.wacht={rij:[...sn,...(w?[{t:w.straf===undefined?'deal':'dreig',...w}]:[])],nu:null};speelPraat();return true};
+const speelPraat=()=>{const w=S.pol.wacht;clearTimeout(klok);
+ if(!w.nu){w.nu=w.rij.shift();if(!w.nu){S.pol.wacht=null;bewaar();verder();return}w.fase=0}
+ const m=w.nu,ruil=m.geef,ik=ruil&&mens(m.naar);bewaar();
+ if(ik&&w.fase===0){vlug=false;if(!veel())scherm=m.naar;teken();return}
+ const door=()=>{if(ruil&&w.fase===0){let o=oordeel(S,m);if(!o.ja&&o.tegen&&eigen(S,o.tegen)>.1){w.tegen=1;w.nu={...m,...o.tegen};o={ja:true,r:o.r}}w.o=o;w.fase=1;w.nu.ja=o.ja;speelPraat();return}
+  if(ruil){const {ja,t,...x}=w.nu;const r=S.pol.wacht;S.pol.wacht=null;verwerk(S,x,ja,w.o);if(r.rij.length&&!S.einde&&S.vraag.t==='beurt'){S.pol.wacht=r;r.nu=null}w.nu=null;if(S.pol.wacht)speelPraat();else{bewaar();verder()}return}
+  w.nu=null;speelPraat()};
+ if(!vlug)teken();klok=setTimeout(door,vlug?5:tempo*(ruil?1.9:1.7))};
+const paneelPraat=W=>{const w=S.pol.wacht,m=w.nu,f={};if(!m)return;const ik=m.geef&&mens(m.naar)&&w.fase===0;let h=`<h3 style="color:${PC[m.van]}">${ik?(m.straf===undefined?`${PN[m.van]} biedt je een deal`:`${PN[m.van]} dreigt`):w.fase===1?(w.tegen?`${PN[m.naar]} wilde meer, en dat mag`:m.ja?`${PN[m.naar]} zegt ja`:`${PN[m.naar]} zegt nee`):m.geef?(m.straf===undefined?`${PN[m.van]} doet een voorstel`:`${PN[m.van]} dreigt`):`${PN[m.van]} seint`}</h3>${zinnen(m)}<p class="klein">${uitleg(m)}</p>`;
+ if(ik&&m.naar!==scherm){h=`<h3 style="color:${PC[m.naar]}">Geef het scherm aan ${PN[m.naar]}</h3><p>Er is een voorstel voor je.</p>${B('hier',`Ik ben ${PN[m.naar]}`,'go')}`;return zet(W,h,{hier:()=>{scherm=m.naar;teken()}})}
+ if(ik){const nodig=m.vraag.find(t=>t.k==='mana')?.n||0,arm=nodig>S.mana[m.naar],had=m.geef.find(t=>t.k==='mana')?.n||0,kan=m.straf===undefined&&had+1<=S.mana[m.van];
+  if(m.straf!==undefined){const k=angst(S,m);h+=`<p>${PN[m.van]} wint dat gevecht ongeveer ${pct(k.k)} van de 100 keer.${k.b.zeg.length?` Je verliest dan ook het zegel ${zegel(S,k.b.zeg[0])[0]}.`:''}</p>`}
+  h+=`<div class="rij">${B('ja','✓ Ja','go',arm)}${B('nee','✕ Nee')}${kan?B('meer','✓ Voor 1 mana meer'):''}</div>`;
+  const doe2=(ja,x=m)=>{const {t,ja:_,...y}=x;S.pol.wacht=null;stapelTerug=[];verwerk(S,y,ja,null);bewaar();verder()};
+  f.ja=()=>doe2(true);f.nee=()=>doe2(false);f.meer=()=>{const x={...m,geef:[...m.geef.filter(t=>t.k!=='mana'),{k:'mana',n:had+1}]};if(eigen(S,x)>.1)doe2(true,x);else{ui.bericht=`${PN[m.van]} wil niet meer betalen.`;delete m.meer;teken()}};if(ui.bericht)h+=`<p>${ui.bericht}</p>`}
+ else{if(w.fase===1)h+=redenen(w.o);if(!vlug)h+=`<div class="rij">${B('vlug','Sla over tot mijn beurt')}</div>`;f.vlug=()=>{vlug=true;speelPraat()}}
+ zet(W,h,f)};
+// zelf een zin maken
+const paneelMaak=W=>{const P=ui.praat,p=S.vraag.p,f={};const al=alarm(S).find(a=>a.q!==p),over=[0,1,2,3].filter(q=>q!==p);const op=P.pol=S.pol.gevraagd&&S.pol.gevraagd.b===S.beurt?S.pol.gevraagd.n:0;
+ const terugKnop=B('weg','Terug');f.weg=()=>{leeg();teken()};
+ if(P.uitslag){const {v,o}=P.uitslag;let h=`<h3 style="color:${PC[v.naar]}">${PN[v.naar]} zegt ${o.ja?'ja':o.tegen?'niet zo, maar':'nee'}</h3>${zinnen({...v,ja:o.ja})}${redenen(o,4)}`;
+  if(o.tegen&&!P.klaar)h+=`<p>Tegenbod:</p>${zinnen(o.tegen)}<p class="klein">${uitleg(o.tegen)}</p><div class="rij">${B('ok','✓ Ja','go')}${B('nee','✕ Nee')}</div>`;else h+=`<div class="rij">${B('nee',o.ja?'Verder':'Terug','go')}</div>`;
+  f.ok=()=>{const x=o.tegen;leeg();stapelTerug=[];verwerk(S,x,true,o);bewaar();verder()};f.nee=()=>{const ja=o.ja;leeg();if(!ja)ui.praat={soort:P.soort,geef:[],vraag:[],naar:v.naar};bewaar();verder()};return zet(W,h,f)}
+ let h=`<h3>Praat met tekens</h3><div class="tabs">${[['deal','vriend','Deal'],['dreig','dreig','Dreig'],['sein','ikdoe','Sein']].map(([k,i,n])=>`<button type="button" id="k-t${k}" aria-pressed="${P.soort===k}">${ic(i)}${n}</button>`).join('')}</div>`;
+ for(const k of ['deal','dreig','sein'])f['t'+k]=()=>{ui.praat={soort:k,geef:[],vraag:[],naar:P.naar};teken()};
+ if(P.soort==='sein'){if(!al)h+=`<p>Seinen gaan over iemand die bijna wint. Nu dreigt er niemand.</p>`;else{const heb=S.pol.sein.some(z=>z.p===p&&z.rd===S.rd);h+=`<p>${PN[al.q]} heeft ${aantalZegels(S,al.q)} zegels. ${heb?'Je hebt deze ronde al geseind.':'Wat laat je de anderen weten? Bluffen mag.'}</p>`;if(!heb){h+=`<div class="tegels">${B('kn',ic('kanniet')+'<small>Ik kan niet</small>','tk')}${B('ik',ic('ikdoe')+'<small>Ik doe het</small>','tk')}${over.filter(q=>q!==al.q).map(q=>B('jij'+q,ic('jij')+wie(q)+'<small>Doe jij het</small>','tk')).join('')}</div>`;const sein=(t,naar)=>()=>{const z={p,rd:S.rd,over:al.q,t,naar,waar:true};S.pol.sein.push(z);zegPol(S,{...z,van:p});stapelTerug=[];leeg();ui.bericht='Je sein staat.';bewaar();teken()};f.kn=sein('kanniet');f.ik=sein('ikdoe');over.forEach(q=>f['jij'+q]=sein('jij',q))}}
+  return zet(W,h+`<div class="rij">${terugKnop}</div>`,f)}
+ h+=`<div class="rij">${over.map(q=>`<button type="button" id="k-q${q}" class="spk" style="--c:${PC[q]}" aria-pressed="${P.naar===q}">${PN[q]}</button>`).join('')}</div>`;over.forEach(q=>f['q'+q]=()=>{P.naar=q;P.vraag=P.vraag.filter(t=>t.q!==q);teken()});
+ if(P.kies){h+=`<p><b>${P.kop}</b></p><div class="rij">${B('kw','Toch niet')}</div>`;f.kw=()=>{P.kies=null;teken()};return zet(W,h,f)}
+ if(P.naar!==undefined){const q=P.naar,kant=(naamk,l,ik)=>{const z=ik?p:q,ander=ik?q:p,id=ik?'g':'v',mana=l.find(t=>t.k==='mana')?.n||0,vr=l.find(t=>t.k==='vrede'),aa=l.find(t=>t.k==='aanval');
+   const kn=(k,i,t,aan,uit=false)=>`<button type="button" id="k-${id}${k}" class="tk" aria-pressed="${!!aan}" ${uit?'disabled':''}>${i}<small>${t}</small></button>`;
+   let s=`<h4>${naamk}</h4><div class="tegels">${kn('m',ic('ruit'),mana?mana+' mana':'Mana',mana,!S.mana[z])}${ik?kn('k',ic('kaart'),'Kaart',l.some(t=>t.k==='kaart'),!(S.hand[p].includes(8)&&kanEffect(S,p,8,false))||P.soort==='dreig'):''}${kn('h',ic('vrede'),vr&&vr.f!==undefined?'Vrede bij '+kort(vr.f):'Vrede hier',vr&&vr.f!==undefined)}${kn('o',ic('vriend'),'Vriend',vr&&vr.f===undefined)}${[0,1,2,3].filter(r=>r!==p&&r!==q).map(r=>kn('a'+r,ic('aanval')+`<i style="background:${PC[r]}"></i>`,'Val aan',aa&&aa.q===r)).join('')}</div>`;
+   const zetT=(k,t)=>{const i=l.findIndex(x=>x.k===k);if(i>=0)l.splice(i,1);if(t)l.push(t)};
+   f[id+'m']=()=>{const n=(mana+1)%(Math.min(4,S.mana[z])+1);zetT('mana',n?{k:'mana',n}:null);teken()};f[id+'k']=()=>{zetT('kaart',l.some(t=>t.k==='kaart')?null:{k:'kaart'});teken()};
+   f[id+'o']=()=>{zetT('vrede',vr&&vr.f===undefined?null:{k:'vrede'});teken()};f[id+'h']=()=>{if(vr&&vr.f!==undefined){zetT('vrede');teken();return}P.kop='Tik op een gebied. De vrede geldt daar en in alles wat eraan grenst.';P.kies=()=>T.flatMap((t,i)=>[i,...t.n].some(n=>S.o[n]===z||S.o[n]===ander)?[i]:[]);P.gekozen=x=>{zetT('vrede',{k:'vrede',f:x});P.kies=null};teken()};
+   [0,1,2,3].forEach(r=>f[id+'a'+r]=()=>{zetT('aanval',aa&&aa.q===r?null:{k:'aanval',q:r});teken()});return s};
+  if(P.soort==='deal')h+=kant('Jij geeft',P.geef,true);h+=kant(P.soort==='deal'?`${PN[q]} geeft`:`${PN[q]} moet geven`,P.vraag,false);
+  if(P.soort==='dreig'){h+=`<h4>Anders pak ik</h4><div class="rij">${B('straf',ic('dreig')+(P.straf===undefined||S.o[P.straf]!==q?'Kies een gebied':naam(P.straf)),'tkr')}</div>`;if(S.o[P.straf]!==q)P.straf=undefined;f.straf=()=>{P.kop=`Tik op een gebied van ${PN[q]} dat je kunt aanvallen.`;P.kies=()=>[...new Set(aanvallers(S,p).flatMap(x=>doelen(S,p,x)))].filter(n=>S.o[n]===q);P.gekozen=x=>{P.straf=x;P.kies=null};teken()}}
+  const lang=P.lang!==false,later=[...P.geef,...P.vraag].some(t=>t.k==='vrede'||t.k==='aanval');if(later)h+=`<div class="rij">${B('lg',lang?'Geldt t/m volgende ronde':'Geldt alleen deze ronde')}</div>`;f.lg=()=>{P.lang=!lang;teken()};
+  const v={van:p,naar:q,geef:P.geef,vraag:P.vraag,tot:Math.min(REGELS.rondes,S.rd+(lang?1:0)),...(P.soort==='dreig'?{straf:P.straf}:{})},goed=P.soort==='dreig'?P.vraag.length&&P.straf!==undefined:P.geef.length||P.vraag.length;
+  if(goed)h+=zinnen(v);h+=`<div class="rij">${B('stuur',mens(q)?'Praat dit aan tafel af':op>=3?'Je hebt al 3 keer gevraagd':'Stuur','go',!goed||op>=3||mens(q))}${terugKnop}</div>`;
+  f.stuur=()=>{S.pol.gevraagd={b:S.beurt,n:op+1};const o=oordeel(S,v);stapelTerug=[];if(o.ja||!o.tegen)verwerk(S,v,o.ja,o);leeg();if(S.vraag&&S.vraag.p===p&&S.vraag.t==='beurt'){ui.praat={soort:P.soort,geef:[],vraag:[],naar:q,uitslag:{v,o}};bewaar();teken()}else{bewaar();verder()}}}
+ else h+=`<p>${P.soort==='deal'?'Kies met wie je iets wilt afspreken.':'Kies wie je onder druk zet.'}</p>`;
+ if(P.naar===undefined)h+=`<div class="rij">${terugKnop}</div>`;zet(W,h,f)};
+const tekenDeals=()=>{const l=S.pol.deals.filter(d=>!d.uit&&d.tot>=S.rd);const br=S.pol.praat.filter(m=>(m.t==='breuk')&&m.b>=S.beurt-2);$('deals').hidden=!l.length&&!br.length;$('deals').innerHTML=br.map(zinnen).join('')+(l.length?`<h4>Wat nu is afgesproken</h4>`+l.map(d=>d.geef.length&&d.vraag.length?zinnen({t:'deal',van:d.a,naar:d.b,geef:d.geef,vraag:d.vraag}):`<div class="zin">${wie(d.geef.length?d.a:d.b)}${(d.geef.length?d.geef:d.vraag).map(tegel).join('')}<span class="pijl" aria-label="belooft dit aan">→</span>${wie(d.geef.length?d.b:d.a)}</div>`).join(''):'')};
+
+// Welke velden kun je nu aantikken?
+const opties=()=>{const v=S.vraag;if(S.pol.wacht)return [];if(ui.praat)return ui.praat.kies?ui.praat.kies():[];if(!v||S.einde||!mens(v.p)||v.p!==scherm)return [];const p=v.p;
+ switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return van(S,p);case 'terug':return terugPlek(S);case 'bouw':return bouwbaar(S,p);case 'verhuisNaar':return [...new Set(S.gebouwd)];case 'bom':return T.map((_,i)=>i);
+ case 'pijl':return ui.van===undefined?v.uit.filter(f=>pijlen(S,f).length):[...pijlen(S,ui.van),...v.uit.filter(f=>pijlen(S,f).length)];
+ case 'aanval':return ui.van===undefined?aanvallers(S,p):[...doelen(S,p,ui.van),...aanvallers(S,p)];
+ case 'loop':{const l=lopers(S,p,v);return ui.van===undefined?Object.keys(l).map(Number):[...Object.keys(l[ui.van]||{}).map(Number),...Object.keys(l).map(Number)]}
+ case 'beurt':return ui.wonder?van(S,p):[]}return []};
+const tik=f=>{const v=S.vraag;if(ui.praat){ui.praat.gekozen(f);teken();return}
+ if(v.t==='plaats'){zeg({f,n:1});return}
+ if(v.t==='aanval'){if(ui.van!==undefined&&doelen(S,v.p,ui.van).includes(f)){ui.naar=f;ui.max=S.a[ui.van]-1;ui.n=ui.max}else{ui.van=ui.van===f?undefined:f;ui.naar=undefined;const d=ui.van===undefined?[]:doelen(S,v.p,f);if(d.length===1){ui.naar=d[0];ui.max=ui.n=S.a[f]-1}}}
+ else if(v.t==='loop'){const l=lopers(S,v.p,v);if(ui.van!==undefined&&ui.van!==f&&l[ui.van]?.[f]){ui.naar=f;ui.max=l[ui.van][f];ui.n=ui.max}else if(l[f]){ui.van=ui.van===f?undefined:f;ui.naar=undefined;const d=Object.keys(l[f]);if(ui.van!==undefined&&(v.naar!==undefined||d.length===1)){ui.naar=+d[0];ui.max=l[f][d[0]];ui.n=ui.max}}}
+ else if(v.t==='pijl'){if(ui.van!==undefined&&pijlen(S,ui.van).includes(f))ui.naar=f;else{ui.van=f;ui.naar=undefined}}
+ else ui.f=ui.f===f?undefined:f;
+ ui.info=undefined;teken()};
+
+const zeg=a=>{const v=S.vraag,mensen=mens(v.p);if(mensen){stapelTerug.push({s:JSON.stringify(S),tv:S.toeval})}else stapelTerug=[];
+ try{zet2(S,a)}catch(e){console.error(e);if(mensen)stapelTerug.pop();else{ // een computerspeler mag het spel nooit laten vastlopen
+   try{antwoord(S,v.t==='beurt'?{k:'pas'}:v.t==='vecht'?{k:S.g.worp?'stop':'gooi'}:{klaar:1})}catch{S.vraag=null;loop(S)}}}
+ if(!S.vraag||S.vraag.p!==v.p)stapelTerug=stapelTerug.filter(x=>x.tv===S.toeval);
+ const pas=ui.van;leeg();if(v.t==='loop'&&!a.klaar&&S.vraag?.t==='loop'&&S.a[pas]>1&&lopers(S,v.p,S.vraag)[pas])ui.van=pas;
+ if(mensen)logVan=Math.min(logVan,S.log.length);bewaar();verder()};
+const terug=()=>{const x=stapelTerug.pop();if(!x)return;S=JSON.parse(x.s);leeg();bewaar();verder()};
+const kanTerug=()=>stapelTerug.length>0&&stapelTerug.at(-1).tv===S.toeval;
+const verder=()=>{clearTimeout(klok);const v=S.vraag;if(S.pol.wacht&&!S.einde){speelPraat();return}
+ if(!S.einde&&v){if(!mens(v.p)){const w={kaartje:50,plaats:35,zien:tempo*1.7,vecht:tempo*.8,steun:80,negeer:tempo*.7,verdeel:60,loop:tempo*.6}[v.t]??tempo;const met=S.g&&(mens(S.g.p)||mens(S.g.v));if(praatBeurt())return;klok=setTimeout(()=>zeg(bedenk2(S)),vlug&&!met?12:v.t==='zien'&&met?Math.max(1700,w):w)}
+  else{if(v.t==='zien'){const g=S.g;if(S.a[g.naar]>0&&g.n>0){zeg({});return}}
+   if(!veel()||['zien'].includes(v.t))scherm=veel()?scherm:v.p;vlug=false}}
+ teken()};
+
+const veldInfo=f=>{const t=T[f],o=S.o[f],s=[];s.push(o>=0?`${PN[o]}, ${leg1(S.a[f])}`:S.a[f]?`${S.a[f]} barbaren`:'Leeg, je kunt zo binnenlopen');
+ if(t.t==='D')s.push('sterker als je vanuit hier aanvalt');if(t.t==='M')s.push('sterker als je hier verdedigt');if(t.t==='F')s.push('+1 leger per ronde');if(t.t==='W')s.push('grenst aan de andere 3 wormgaten');if(f===0)s.push('+2 mana per ronde');
+ if(S.ms.includes(f))s.push('manaplek: +1 mana per ronde');const v=SLOTS[t.t]-S.c[f].length;if(S.c[f].length)s.push(S.c[f].map(c=>`${STAD[c][0].toLowerCase()} (${STAD[c][1]})`).join(', '));if(v)s.push(`nog ${v} ${v>1?'plekken':'plek'} voor een stad`);if(f)s.push('continent '+CN[COF[f]]);
+ const b=S.bom.find(b=>b.f===f);if(b)s.push((b.zwaar?'zware ':'')+'bom: ontploft na '+(o>=0&&!S.pas[o]?`de volgende beurt van ${PN[o]}`:'deze ronde'));if(S.pijl[f]!==undefined)s.push('pijl naar '+naam(S.pijl[f]));
+ const n=naam(f);return `<b>${n[0].toUpperCase()+n.slice(1)}</b>${s.join('. ')}.`};
+const zegelInfo=k=>{const i=zegel(S,k),n=[0,1,2,3].map(i[3]),x=S.straks&&S.straks.k===k;let t='';if(x){const Z={...S,z:{...S.z,...S.straks}};t=` Volgende ronde wordt dit: ${zegel(Z,k)[0].replace('Missiegebieden','gebieden '+S.straks.missie?.join(', '))}.`}
+ return `<b>${i[0]}: ${S.h[k]<0?'van niemand':'van '+PN[S.h[k]]}</b>${i[1]} Stand: ${n.map((x,p)=>`${PN[p]} ${x}`).join(', ')}.${t}`};
+
+const tekenKaart=()=>{const op=new Set(opties()),v=S.vraag,g=S.g,bezig=op.size>0,z=ui.zegel?zegel(S,ui.zegel)[4]:null;let q='';
+ const kies1=[ui.van,ui.naar,ui.f].filter(x=>x!==undefined);
+ q+=T.map((t,i)=>{const o=S.o[i],basis=o>=0?PC[o]:t.t==='C'?'#f4d98c':'#d3dedb',dim=bezig&&!op.has(i)&&!kies1.includes(i)||z&&!z.includes(i)&&!bezig&&z.length;return `<g data-i="${i}" ${op.has(i)?`class="kan" tabindex="0" role="button" aria-label="${naam(i)}"`:''}><path d="${t.d}" fill="${dim?mix(basis,.42,20):basis}" stroke="#0b2d34" stroke-width="6" stroke-linejoin="round"/><path d="${t.l}" stroke="#0b2d34" stroke-width="2" opacity=".3" fill="none"/></g>`}).join('');
+ q+='<g pointer-events="none">';
+ const rand=(f,k,w=7)=>`<path d="${T[f].d}" fill="none" stroke="${k}" stroke-width="${w}" stroke-linejoin="round"/>`;
+ if(z&&z.length)z.forEach(f=>q+=rand(f,'#7ff0dc',9));if(bezig&&op.size<30)op.forEach(f=>q+=rand(f,'#fff',6));kies1.forEach(f=>q+=rand(f,'#f4bd3a',12));if(S.knal!=null)q+=rand(S.knal,'#ff7a4d',14);
+ if(g){q+=rand(g.van,'#fff',9)+rand(g.naar,'#ff7a4d',12)}
+ T.forEach((t,i)=>{const L=PL[i],[x,y]=L.leg,ic={F:'graan',M:'berg',D:'zand'}[t.t],s=(k,a,b,m)=>`<g transform="translate(${a} ${b}) scale(${m})">${IC[k]}</g>`;
+  if(t.t==='C')q+=kroon(0,-32,1.15,'#fff');if(t.t==='W')q+=s('poort',x,y,2.1);if(ic)q+=s(ic,...L.k,1.25);
+  S.c[i].forEach((c,j)=>L.s[j]&&(q+=s(c,...L.s[j],1.5)));
+  const n=S.a[i]+(v&&0||0);if(n){const barb=S.o[i]<0;q+=`<circle cx="${x}" cy="${y}" r="27" fill="${barb?'#3b2a2a':'#10282c'}" stroke="${barb?'#ff9079':'#fff'}" stroke-width="3.5"/><text x="${x}" y="${y+13}" font-size="${n>9?34:39}" fill="${barb?'#ffb9a8':'#fff'}">${n}</text>`}
+  if(S.ms.includes(i))q+=s('ruit',x+30,y-22,1.35);if(S.bom.some(b=>b.f===i))q+=s('bom',x-28,y-26,1.35)});
+ for(const f in S.pijl){const [a,b]=PL[f].leg,[c,d]=PL[S.pijl[f]].leg,l=Math.hypot(c-a,d-b),u=[(c-a)/l,(d-b)/l],k=Math.min(l-32,95),h=[a+u[0]*k,b+u[1]*k];q+=`<path d="M${a+u[0]*32} ${b+u[1]*32}L${h}" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M${a+u[0]*32} ${b+u[1]*32}L${h}" stroke="#c2281a" stroke-width="7" stroke-linecap="round"/><path d="M${h[0]+u[0]*15} ${h[1]+u[1]*15}L${h[0]-u[1]*13} ${h[1]+u[0]*13}L${h[0]+u[1]*13} ${h[1]-u[0]*13}Z" fill="#c2281a" stroke="#fff" stroke-width="3"/>`}
+ const pop=S.z.varia==='karavaan'?S.z.kar:S.z.varia==='draak'?S.z.draak:S.z.varia==='wonder'?S.z.wonder:null;if(pop!=null&&S.rd){const [x,y]=PL[pop].leg;q+=`<g transform="translate(${x+(T[pop].t==='W'?-26:0)} ${y+40}) scale(1.35)">${IC[S.z.varia]}</g>`}
+ if(S.z.missie?.length&&ui.zegel==='missie')S.z.missie.forEach(f=>{const [x,y]=PL[f].leg;q+=`<text x="${x}" y="${y-34}" font-size="34" fill="#fff" stroke="#10282c" stroke-width="8" paint-order="stroke">${f}</text>`});
+ const lijn=g?[g.van,g.naar]:ui.van!==undefined&&ui.naar!==undefined?[ui.van,ui.naar]:null;if(lijn){const [a,b]=lijn.map(f=>PL[f].leg),l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l],e=[b[0]-u[0]*46,b[1]-u[1]*46];q+=`<path d="M${a[0]+u[0]*30} ${a[1]+u[1]*30}L${e}" stroke="#10282c" stroke-width="16" stroke-linecap="round"/><path d="M${a[0]+u[0]*30} ${a[1]+u[1]*30}L${e}" stroke="#f4bd3a" stroke-width="8" stroke-linecap="round"/><path d="M${e[0]+u[0]*18} ${e[1]+u[1]*18}L${e[0]-u[1]*16} ${e[1]+u[0]*16}L${e[0]+u[1]*16} ${e[1]-u[0]*16}Z" fill="#f4bd3a" stroke="#10282c" stroke-width="4"/>`}
+ const m=S.pol.wacht&&S.pol.wacht.nu||ui.praat&&{geef:ui.praat.geef,vraag:ui.praat.vraag,straf:ui.praat.soort==='dreig'?ui.praat.straf:undefined};if(m&&m.geef){for(const t of [...m.geef,...m.vraag])if(t.k==='vrede'&&t.f!==undefined){[t.f,...T[t.f].n].forEach(n=>q+=rand(n,'#9fe0a8',n===t.f?12:5));q+=`<g transform="translate(${PL[t.f].leg[0]} ${PL[t.f].leg[1]-42}) scale(2)">${IC.vrede}</g>`}
+  if(m.straf!==undefined)q+=rand(m.straf,'#ff7a4d',14)+`<g transform="translate(${PL[m.straf].leg[0]} ${PL[m.straf].leg[1]-42}) scale(2.2)">${IC.dreig}</g>`}
+ $('kaart').innerHTML=q+'</g>'};
+
+const B=(id,t,k='',dis=false)=>`<button type="button" id="k-${id}" class="${k}" ${dis?'disabled':''}>${t}</button>`;
+const manat=n=>n?`${n} mana`:'gratis';
+const kaartVak=c=>{const p=scherm,st=plus(S,p,c),k=KAART[c];return `<div class="kaart"><h3>${k[0]}</h3>${st?k[4]:k[3]}${st?'<div class="s">Deze kaart is voor altijd sterk.</div>':k[2]!==null?`<div class="s">Sterk (+${k[2]} mana): ${k[4]}</div>`:''}</div>`};
+const stenen=(w,x,g)=>{const p=w?g.v:g.p,kp=S.gevechtsoort==='klap',l=x.st[w],toon=!kp||x.raak||p===scherm&&mens(p);const c=p<0?'#ff9079':PC[p];
+ return `<div style="--c:${c}" class="${x.gen&&x.gen[w]?'nee':''}">${toon?l.map((d,i)=>`<i class="${kp?(x.keus&&x.raak&&x.keus[w]===i?'h':''):d>=REGELS.raak?'h':''}">${d}</i>`).join(''):'<i>?</i><i>?</i>'}<small>${x.gen&&x.gen[w]?'genegeerd':x.raak?(kp?`klap ${l[x.keus[w]]}${x.bonus&&x.bonus[w]?'+'+x.bonus[w]:''}, dekking ${l[1-x.keus[w]]}: ${x.raak[w]} dood`:`${x.raak[w]} raak`):''}</small></div>`};
+const gevecht=()=>{const g=S.g,d=g.v<0?'Barbaren':PN[g.v],x=g.st?{st:g.st,raak:g.raak,keus:g.keus,gen:g.genegeerd,bonus:g.bonus}:g.vorig,k=pct(kansNu(S,g)[0]),bon=[];
+ if(T[g.van].t==='D')bon.push('aanval uit een woestijn');if(g.heer)bon.push('De Heer');if(T[g.naar].t==='M')bon.push('verdediging op een berg');if(S.c[g.naar].includes('vest'))bon.push('vesting');
+ return `<div class="kracht"><div style="--c:${PC[g.p]}"><span>${PN[g.p]}</span><b>${g.n}</b></div><span>tegen</span><div style="--c:${g.v<0?'#ff9079':PC[g.v]}"><b>${S.a[g.naar]}</b><span>${d}</span></div></div>${g.n>0&&S.a[g.naar]>0&&S.vraag.t!=='negeer'?`<div><div class="balk"><i style="width:${k}%"></i></div><p style="font-size:15px;margin-top:3px">${PN[g.p]} wint ${k} van de 100 keer${bon.length?'. Bonus: '+bon.join(', '):''}.</p></div>`:''}${x&&x.st?`<div class="worp">${stenen(0,x,g)}${stenen(1,x,g)}</div>`:''}`};
+const pct=k=>Math.min(99,Math.max(1,Math.round(k*100)));
+const stapper=(woord)=>`<div class="st0">${B('min','−','',ui.n<=1)}<b>${leg1(ui.n)}</b>${B('plus','+','',ui.n>=ui.max)}${ui.max>1?`<input type="range" id="k-n" min="1" max="${ui.max}" value="${ui.n}" aria-label="Aantal legers">`:''}</div>${B('ok',woord,'go')}`;
+
+const paneel=()=>{const v=S.vraag,W=$('paneel');let h='',f={};if(S.pol.wacht&&!S.einde)return paneelPraat(W);if(ui.praat&&v&&mens(v.p)&&!S.einde)return paneelMaak(W);
+ if(S.einde){const p=S.einde.p,z=CAT.filter(k=>S.h[k]===p);h=`<h2 style="font-size:40px;color:${PC[p]}">${PN[p]} wint!</h2><p>${S.einde.hoe==='zegels'?`Met ${z.length} zegels in ronde ${S.rd}: ${z.map(k=>zegel(S,k)[0]).join(', ')}.`:`Na ronde ${REGELS.rondes} heeft ${PN[p]} de meeste zegels: ${z.length}.`}</p><p>De karakters: ${[0,1,2,3].filter(q=>!mens(q)).map(q=>kl(q)+' was '+kar(S,q).naam).join(', ')}.</p>${B('nieuw','Nog een potje','go')}`;f={nieuw:naarBegin};return zet(W,h,f)}
+ if(!v)return;const p=v.p;
+ if(!mens(p)){const l=S.log.slice(-4);h=(S.g?gevecht():`<h3 style="color:${PC[p]}">${PN[p]} is aan de beurt</h3>`)+`<div class="nieuws">${l.map(regel).join('')}</div>`+(vlug?'':`<div class="rij">${B('vlug','Sla over tot mijn beurt')}</div>`);return zet(W,h,{vlug:()=>{vlug=true;verder()}})}
+ if(p!==scherm){h=`<h3 style="color:${PC[p]}">Geef het scherm aan ${PN[p]}</h3><p>${{negeer:'Er is een worp waar je op mag reageren.',steun:'Je wordt aangevallen.',verdeel:'Kies je klap en dekking.',deal:'Er is een aanbod voor je.'}[v.t]||'Je bent aan de beurt.'}</p>${B('hier',`Ik ben ${PN[p]}`,'go')}`;return zet(W,h,{hier:()=>{scherm=p;leeg();stapelTerug=[];bewaar();teken()}})}
+ const klaar=(id='klaar',t='Klaar',k='go')=>B(id,t,k),ter=kanTerug()?B('terug','Terug'):'';f.terug=terug;
+ const enkel=(kop,tekst,knop,maak)=>{h=`<h3>${kop}</h3><p>${tekst}</p><div class="rij">${B('ok',ui.f===undefined?knop:`${knop}: ${naam(ui.f)}`,'go',ui.f===undefined)}${ter}</div>`;f.ok=()=>zeg(maak?maak():{f:ui.f})};
+ const meth=c=>()=>zeg(c);
+ switch(v.t){
+ case 'kaartje':h=`<h3>Trek 1 kaartje</h3><p>Je begint met ${naam(THUIS[p][0])} en ${naam(THUIS[p][1])}. Dit kaartje geeft je tweede stukje land.</p><div class="st4">${S.vrijStuk.map(i=>`<button type="button" id="k-t${i}" aria-label="Dicht kaartje" style="--c:var(--ink);font-size:26px">?</button>`).join('')}</div>`;S.vrijStuk.forEach(i=>f['t'+i]=meth({i}));break;
+ case 'plaats':h=`<h3>${v.over?`Zet ${leg1(v.over)} neer`:'Alles staat'}</h3><p>${v.over?'Tik op je eigen gebieden. Elke tik is 1 leger.':v.waarom==='start'?'Tik op Klaar om te beginnen.':'Tik op Klaar om verder te gaan.'}</p><div class="rij">${v.over?'':klaar()}${v.over>1&&ui.laatst!==undefined?B('rest',`Rest in ${naam(ui.laatst)}`):''}${ter}</div>`;f.klaar=meth({klaar:1});f.rest=()=>zeg({f:ui.laatst,n:v.over});break;
+ case 'terug':enkel('Je bent alles kwijt, maar je mag terugkomen',`Kies waar je opnieuw begint met ${REGELS.terugLegers} legers.`,'Kom terug');break;
+ case 'beurt':{const c=ui.kaart;
+  if(ui.wonder){h=`<h3>Waar komt het wonder?</h3><p>Het kost ${REGELS.wonder} mana. Wie het gebied bezit, heeft het zegel.</p><div class="rij">${B('ok',ui.f===undefined?'Kies een gebied':'Bouw in '+naam(ui.f),'go',ui.f===undefined)}${B('weg','Toch niet')}</div>`;f.ok=()=>zeg({k:'wonder',f:ui.f});f.weg=()=>{leeg();teken()};break}
+  if(c){const st=plus(S,p,c),k=KAART[c],reden=!kanEffect(S,p,c,false);h=kaartVak(c)+`<div class="rij">${B('speel',`Speel, ${manat(kost(S,p,c,false))}`,'go',reden)}${!st&&k[2]!==null?B('sterk',`Speel sterk, ${manat(kost(S,p,c,true))}`,'go',!kanEffect(S,p,c,true)):''}</div>${reden?`<p style="font-size:15px;color:var(--soft)">${S.mana[p]<kost(S,p,c,false)?'Je hebt te weinig mana voor het effect.':'Het effect kan nu niet.'}</p>`:''}<p>Of leg hem af, gratis:</p><div class="rij">${B('aanval','Val 1 keer aan','',!aanvallers(S,p).length)}${B('loop',`${REGELS.loop} beweging`,'',!Object.keys(lopers(S,p,{over:REGELS.loop})).length)}</div>`;
+   f.speel=meth({k:'effect',c});f.sterk=meth({k:'effect',c,sterk:true});f.aanval=meth({k:'aanval',c});f.loop=meth({k:'loop',c});break}
+  const nieuws=S.log.slice(logVan).filter(l=>l[1]!==p||l[2].startsWith('heeft'));
+  h=`<h3>Jij bent aan de beurt</h3><p>Tik op een kaart om hem te spelen. Je hebt ${S.mana[p]} mana en nog ${S.hand[p].length} ${S.hand[p].length===1?'kaart':'kaarten'}.</p><div class="rij">${ter}${S.z.varia==='wonder'&&S.z.wonder===null?B('wonder',`Bouw het wonder, ${REGELS.wonder} mana`,'',S.mana[p]<REGELS.wonder||!van(S,p).length):''}${B('praat','Praat met tekens')}${B('pas',ui.pas?'Ja, ik pas deze ronde':'Pas',ui.pas?'go':'')}</div>${ui.pas?'<p style="font-size:15px">Daarna gebruik je je kaarten deze ronde alleen nog in gevechten.</p>':''}`;
+  f.praat=()=>{leeg();ui.praat={soort:'deal',geef:[],vraag:[]};teken()};f.pas=()=>{if(ui.pas)zeg({k:'pas'});else{ui.pas=1;teken()}};f.wonder=()=>{leeg();ui.wonder=1;teken()};break}
+ case 'aanval':h=`<h3>${v.nr===2?'Je tweede aanval':'Val aan'}</h3>`;if(ui.naar!==undefined){const g={van:ui.van,naar:ui.naar,heer:v.heer},[k]=kans(S.gevechtsoort,ui.n,S.a[ui.naar],bonusA(S,g),bonusV(S,ui.naar));h+=`<p>Van ${naam(ui.van)} naar ${naam(ui.naar)}. ${S.o[ui.naar]<0?'Barbaren':PN[S.o[ui.naar]]} heeft er ${S.a[ui.naar]}. Je wint ongeveer ${pct(k)} van de 100 keer.</p>${S.o[ui.naar]>=0&&heeftVrede(S,p,S.o[ui.naar],ui.naar)?`<div class="zin breuk">${ic('breuk')}<span>Hiermee breek je je vrede met ${PN[S.o[ui.naar]]}.</span></div>`:''}${stapper(`Val aan met ${ui.n}`)}`}else h+=`<p>${ui.van===undefined?'Tik op het gebied waar je vandaan komt.':'Tik nu op het gebied dat je aanvalt.'}</p>`;h+=`<div class="rij">${ter}${v.nr===2||!ter?B('niet','Niet aanvallen'):''}</div>`;f.ok=()=>zeg({van:ui.van,naar:ui.naar,n:ui.n});f.niet=meth({});break;
+ case 'loop':h=`<h3>${v.strijd?'Haal versterking':'Verplaats legers'}</h3><p>Nog ${v.over} ${v.buur||v.vrij?'legers':'beweging'}. `;if(ui.naar!==undefined)h+=`Van ${naam(ui.van)} naar ${naam(ui.naar)}.</p>${stapper(`Verplaats ${ui.n}`)}`;else h+=`${ui.van===undefined?'Tik op een gebied waar legers weggaan.':'Tik waar ze heen gaan.'}${v.strijd||v.buur||v.vrij?'':v.nieuw?' Je hebt al een leeg gebied ingenomen, dus nu alleen nog naar eigen gebieden.':' Je mag 1 leeg gebied innemen.'}</p>`;h+=`<div class="rij">${B('klaar','Klaar',ui.naar===undefined?'go':'')}${ter}</div>`;f.ok=()=>zeg({van:ui.van,naar:ui.naar,n:ui.n});f.klaar=meth({klaar:1});break;
+ case 'bouw':h=`<h3>${v.tweede?'Bouw je tweede stad':'Bouw een stad'}</h3><p>${ui.f===undefined?'Tik op een gebied met een vrije plek.':`In ${naam(ui.f)}. Kies wat het wordt.`}</p>${ui.f===undefined?'':`<div class="rij">${Object.entries(STAD).map(([s,[n,t]])=>B('s'+s,`${n}<br><span style="font-weight:500">${t}</span>`,'',S.c[ui.f].includes(s))).join('')}</div>`}<div class="rij">${ter}</div>`;Object.keys(STAD).forEach(s=>f['s'+s]=()=>zeg({f:ui.f,s}));break;
+ case 'verhuisNaar':enkel('Waar gaan je legers heen?','Kies één van je nieuwe steden.','Verhuis');break;
+ case 'plaats1':enkel(`Zet ${leg1(v.n)} neer`,'Alles gaat in één gebied. Daar begint ook je pijl.','Zet neer');break;
+ case 'bom':enkel(v.zwaar?'Leg de zware bom':'Leg de bom','Tik op een gebied. Hij ontploft na de beurt van de eigenaar.','Leg hier');break;
+ case 'pijl':h=`<h3>Leg een pijl</h3><p>${v.uit.length===1?`Vanuit ${naam(v.uit[0])}. `:''}${ui.van===undefined?'Tik waar de pijl begint.':ui.naar===undefined?'Tik op het buurgebied waar hij heen wijst.':`Van ${naam(ui.van)} naar ${naam(ui.naar)}.`} Bommen schuiven die kant op.</p><div class="rij">${B('ok','Leg de pijl','go',ui.naar===undefined)}${B('niet','Geen pijl')}${ter}</div>`;f.ok=()=>zeg({f:ui.van,naar:ui.naar});f.niet=meth({});break;
+ case 'kiesKaart':{const l=kaartKeus(S,v);h=`<h3>${v.wat==='terug'?'Welke kaart pak je terug?':'Welke kaart wordt voor altijd sterker?'}</h3><div class="rij">${l.map(c=>B('c'+c,KAART[c][0],ui.keus===c?'go':'')).join('')}</div>${ui.keus?kaartVak(ui.keus)+`<div class="rij">${B('ok','Kies '+KAART[ui.keus][0],'go')}</div>`:''}<div class="rij">${ter}</div>`;l.forEach(c=>f['c'+c]=()=>{ui.keus=c;teken()});f.ok=()=>zeg({c:ui.keus});break}
+ case 'sloop':h=`<h3>Welke stad gaat kapot in ${naam(v.f)}?</h3><div class="rij">${S.c[v.f].map(s=>B('s'+s,STAD[s][0])).join('')}</div>`;S.c[v.f].forEach(s=>f['s'+s]=meth({s}));break;
+ case 'bond':h=`<h3>Wie krijgt een kaart van je?</h3>${v.nee.length?`<p>${v.nee.map(q=>PN[q]).join(' en ')} wilde niet betalen.</p>`:''}<div class="rij">${[0,1,2,3].filter(q=>q!==p).map(q=>B('q'+q,PN[q],ui.q===q?'go':'')).join('')}</div>${ui.q===undefined?'':`<p>Wat vraag je terug? ${PN[ui.q]} heeft ${S.mana[ui.q]} mana.</p><div class="rij">${[0,1,2].map(n=>B('m'+n,n?n+' mana':'Niets','go',n>S.mana[ui.q])).join('')}</div>`}<div class="rij">${ter}</div>`;[0,1,2,3].forEach(q=>f['q'+q]=()=>{ui.q=q;teken()});[0,1,2].forEach(n=>f['m'+n]=()=>zeg({q:ui.q,prijs:n}));break;
+ case 'deal':h=`<h3>${PN[v.van]} biedt je een extra kaart voor ${v.prijs} mana</h3><p>Je hebt ${S.mana[p]} mana.${S.pas[p]?' Je hebt gepast, dus je kunt hem alleen in een gevecht gebruiken.':''}</p><div class="rij">${B('ja','Doen','go')}${B('nee','Nee')}</div>`;f.ja=meth({ja:1});f.nee=meth({});break;
+ case 'vecht':h=`<h3>Je valt ${naam(S.g.naar)} aan</h3>`+gevecht();if(ui.modus)h+=`<p>Tik op de kaart die je aflegt voor ${REGELS.gevechtLoop} beweging versterking.</p><div class="rij">${ui.kaart?B('ok','Leg '+KAART[ui.kaart][0]+' af','go'):''}${B('weg','Toch niet')}</div>`;else h+=`<div class="rij">${B('gooi',S.g.worp?'Gooi nog een keer':'Gooi','go')}${!S.g.kaart[0]&&kanHalen(S,0)?B('hulp','Haal versterking'):''}${S.g.worp?B('stop','Trek terug'):''}${ter}</div>`;f.gooi=meth({k:'gooi'});f.stop=meth({k:'stop'});f.hulp=()=>{ui.modus=1;teken()};f.weg=()=>{leeg();teken()};f.ok=()=>zeg({k:'versterk',c:ui.kaart});break;
+ case 'steun':h=`<h3>${PN[S.g.p]} valt ${naam(S.g.naar)} aan</h3>`+gevecht()+`<p>Wil je versterking halen? Tik dan op een kaart om af te leggen.</p><div class="rij">${ui.kaart?B('ok','Leg '+KAART[ui.kaart][0]+' af','go'):''}${B('niet','Nee, gooi maar',ui.kaart?'':'go')}</div>`;f.niet=meth({});f.ok=()=>zeg({c:ui.kaart});break;
+ case 'verdeel':{const l=S.g.st[v.w];h=`<h3>Met welke steen sla je?</h3>${gevecht()}<p>De andere steen is je dekking. Doden zijn jouw klap min de dekking van de ander.</p><div class="rij st2">${l.map((d,i)=>B('i'+i,`${d}<small>klap, dekking ${l[1-i]}</small>`)).join('')}</div>`;l.forEach((_,i)=>f['i'+i]=meth({i}));break}
+ case 'negeer':h=`<h3>${S.g.raak[1-v.w]===1?'Je verliest 1 leger':`Je verliest ${S.g.raak[1-v.w]} legers`} door deze worp</h3>${gevecht()}<p>Tik op een kaart om de worp te negeren, of laat hem gaan.</p><div class="rij">${ui.kaart?B('ok','Negeer met '+KAART[ui.kaart][0],'go'):''}${B('niet','Laat gaan',ui.kaart?'':'go')}</div>`;f.niet=meth({});f.ok=()=>zeg({c:ui.kaart});break;
+ case 'zien':{const g=S.g,win=S.a[g.naar]<=0&&g.n>0;h=`<h3>${win?'Gewonnen!':'Verloren'}</h3>${gevecht()}<p>${win?`Je ${leg1(g.n)} ${g.n===1?'trekt':'trekken'} ${naam(g.naar)} in.`:S.a[g.naar]<=0?'Iedereen is dood. De verdediger houdt het gebied met 1 leger.':'Al je aanvallers zijn dood.'}</p>${B('ok','Verder','go')}`;f.ok=meth({});break}}
+ zet(W,h,f)};
+const zet=(W,h,f)=>{const a=document.activeElement?.id;W.innerHTML=h;for(const k in f)$('k-'+k)?.addEventListener('click',f[k]);
+ $('k-min')?.addEventListener('click',()=>{ui.n--;teken()});$('k-plus')?.addEventListener('click',()=>{ui.n++;teken()});const r=$('k-n');r?.addEventListener('input',()=>{ui.n=+r.value;W.querySelector('.st0 b').textContent=leg1(ui.n);$('k-ok').textContent=$('k-ok').textContent.replace(/\d+$/,ui.n)});r?.addEventListener('change',teken);if(a?.startsWith('k-'))$(a)?.focus({preventScroll:true})};
+
+// op een telefoon: schuif zo ver dat de knoppen en je kaarten in beeld zijn, maar houd de kaart zichtbaar
+const zichtbaar=()=>{if(innerWidth>820||!S.vraag||!mens(S.vraag.p))return;const o=Math.max($('paneel').getBoundingClientRect().bottom,$('hand').dataset.mag?$('hand').getBoundingClientRect().bottom:0)+8-innerHeight,m=$('kaart').getBoundingClientRect().top;if(o>0&&m>0)scrollBy({top:Math.min(o,m),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const teken=()=>{const v=S.vraag,p=scherm;$('begin').hidden=true;$('spel').hidden=false;
+ $('ronde').textContent=S.rd?`Ronde ${S.rd} van ${REGELS.rondes}`:'Opstelling';
+ $('wie').innerHTML=[0,1,2,3].map(q=>`<button type="button" data-p="${q}" style="--c:${PC[q]}" class="${v&&v.p===q&&!S.einde?'nu':''} ${S.pas[q]?'weg':''}"><b>${PN[q]}<span aria-label="zegels">${aantalZegels(S,q)}★</span></b><span>${S.mana[q]} mana</span><span>${S.pas[q]&&S.rd?'gepast, ':''}${S.hand[q].length} ${S.hand[q].length===1?'kaart':'kaarten'}</span><span class="woord" aria-label="${S.pol.trouw[q]} beloften gehouden, ${S.pol.breuk[q]} gebroken">${ic('vriend')}${S.pol.trouw[q]} ${ic('breuk')}${S.pol.breuk[q]}</span></button>`).join('');
+ $('zegels').hidden=!S.z.terr;if(S.z.terr)$('zegels').innerHTML=CAT.map(k=>`<button type="button" data-k="${k}" aria-pressed="${ui.zegel===k}" aria-label="Zegel ${ZK[k]}, ${S.h[k]<0?'van niemand':'van '+PN[S.h[k]]}">${zegelSvg(icoon(k),S.h[k])}${ZK[k]}</button>`).join('');
+ const g=S.einde?[]:[0,1,2,3].filter(q=>aantalZegels(S,q)>=REGELS.winZegels&&S.rd>=REGELS.vanafRonde-1);$('let').hidden=!g.length;$('let').textContent=g.map(q=>`${PN[q]} heeft ${aantalZegels(S,q)} zegels. ${S.rd>=REGELS.vanafRonde&&!S.gekeken[q]&&!S.pas[q]?`Is dat aan het begin van de tweede beurt van ${PN[q]} nog zo, dan wint ${PN[q]}.`:S.rd>=REGELS.rondes?'Dit is de laatste ronde.':'Dat kan de volgende ronde de winst zijn.'}`).join(' ');
+ const i=$('info');i.hidden=!(ui.zegel||ui.info!==undefined||ui.speler!==undefined);i.innerHTML=ui.speler!==undefined?`<b>${PN[ui.speler]}</b>${van(S,ui.speler).length} gebieden, ${van(S,ui.speler).reduce((n,f)=>n+S.a[f],0)} legers. Volgende ronde: +${manaPlus(S,ui.speler)} mana en +${legerPlus(S,ui.speler)} legers. ${S.up[ui.speler].length?'Voor altijd sterk: '+S.up[ui.speler].map(c=>KAART[c][0]).join(', ')+'.':''}`:ui.info!==undefined?veldInfo(ui.info):ui.zegel?zegelInfo(ui.zegel):'';
+ tekenKaart();paneel();
+ const mag=v&&v.p===p&&mens(p)&&(v.t==='beurt'&&!ui.wonder||v.t==='vecht'&&ui.modus||['steun','negeer'].includes(v.t)),zie=mens(p)&&!S.einde&&(!v||!mens(v.p)||v.p===p);
+ tekenDeals();$('hand').innerHTML=zie&&!ui.praat&&!S.pol.wacht?S.hand[p].map(c=>`<button type="button" data-c="${c}" class="${plus(S,p,c)?'st':''}" aria-pressed="${ui.kaart===c}">${KAART[c][0]}<small>${kost(S,p,c,false)?manat(kost(S,p,c,false)):'gratis'}${plus(S,p,c)?', sterk':''}</small></button>`).join(''):'';$('hand').dataset.mag=mag?1:'';
+ zichtbaar();$('log').innerHTML=S.log.slice(-60).reverse().map(regel).join('')};
+
+$('kaart').addEventListener('click',e=>{const op=opties(),r=$('kaart').getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(r);let f=e.target.closest('[data-i]')?.dataset.i;f=f===undefined?undefined:+f;
+ if(op.length&&!op.includes(f)){let b=null;for(const o of op)for(const c of [PL[o].leg,...T[o].c]){const d=Math.hypot(c[0]-q.x,c[1]-q.y);if(d<78&&(!b||d<b.d))b={d,o}}if(b)f=b.o}
+ if(f===undefined)return;if(op.includes(f)){const pl=S.vraag.t==='plaats';tik(f);if(pl){ui.laatst=f;teken()}}else{ui.info=ui.info===f?undefined:f;ui.speler=undefined;teken()}});
+$('kaart').addEventListener('keydown',e=>{const g=e.target.closest('[data-i]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const f=+g.dataset.i;tik(f);$('kaart').querySelector(`[data-i="${f}"]`)?.focus()}});
+$('zegels').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;ui.zegel=ui.zegel===k?undefined:k;ui.info=ui.speler=undefined;teken();$('zegels').querySelector(`[data-k=${k}]`).focus({preventScroll:true})}});
+$('wie').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){const p=+b.dataset.p;ui.speler=ui.speler===p?undefined:p;teken()}});
+$('hand').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c,n=ui.kaart===c?undefined:c;if($('hand').dataset.mag){const m=ui.modus;leeg();ui.modus=m;ui.kaart=n;teken()}else dialoog(kaartVak(c)+`<div class="rij" style="margin-top:14px">${B('dicht','Sluit','go')}</div>`)});
+
+const dialoog=(h,f={})=>{const d=$('dlg');d.innerHTML=h;for(const k in f)$('k-'+k)?.addEventListener('click',f[k]);$('k-dicht')?.addEventListener('click',()=>d.close());if(!d.open)d.showModal();d.scrollTop=0};
+const TEMPO=[['Rustig',1500],['Gewoon',900],['Snel',350]];
+$('menu').addEventListener('click',()=>{const t=TEMPO.map(([n,m],i)=>B('x'+i,n,tempo===m?'go':'')).join('');dialoog(`<h2>Menu</h2><h3 style="margin-top:0">Hoe snel speelt de computer?</h3><div class="rij">${t}</div>
+<h3>Zo werkt een ronde</h3><ul><li>Je krijgt mana en legers van je gebieden, en 5 kaarten.</li><li>Iedereen speelt om de beurt 1 kaart: voor het effect, om aan te vallen, of voor 10 beweging.</li><li>1 beweging is 1 leger, 1 gebied verder. Een leeg gebied loop je zo binnen, maar hooguit 1 per keer dat je beweegt. Er blijft altijd 1 leger achter.</li></ul>
+<h3>Vechten</h3><ul>${S.gevechtsoort==='klap'?'<li>Jullie gooien allebei 2 stenen. Je kiest in het geheim welke je klap is en welke je dekking.</li><li>Doden: jouw klap min de dekking van de ander, en nooit meer dan je zelf legers hebt.</li><li>+1 op je klap vanaf 5 legers, vanuit een woestijn, op een berg die je verdedigt, en met een vesting.</li>':'<li>Je gooit 1 steen per leger. De aanvaller hoogstens 5, de verdediger hoogstens 4.</li><li>Elke 5 of 6 doodt 1 leger.</li><li>Een woestijn geeft de aanvaller 1 extra steen, een berg en een vesting de verdediger.</li>'}<li>In een gevecht mag je per worp 1 kaart afleggen: om versterking te halen of om de worp van de ander te negeren.</li></ul>
+<h3>Winnen</h3><ul><li>Tik op een zegel om te zien wat je ervoor nodig hebt.</li><li>Aan het begin van je tweede beurt krijg je 1 mana per zegel. Heb je er dan 3 en is het ronde 6 of later, dan win je.</li><li>Elke ronde krijgt één zegel een nieuwe opdracht.</li></ul>
+<p style="margin:16px 0">Alle regels staan in <a href="https://claude.ai/artifact/GxD2LXNS2zNZACSD7WRSXz">Spelregels Risk 3</a>.</p><div class="rij">${B('dicht','Sluit','go')}${B('opnieuw','Stop dit potje')}</div>`,{...Object.fromEntries(TEMPO.map(([,m],i)=>['x'+i,()=>{tempo=m;bewaar();$('dlg').close();verder()}])),opnieuw:()=>dialoog(`<h2>Potje stoppen?</h2><p>Dit potje ben je dan kwijt.</p><div class="rij" style="margin-top:16px">${B('ja','Ja, begin opnieuw','go')}${B('dicht','Speel door')}</div>`,{ja:()=>{$('dlg').close();naarBegin()}})})});
+
+let keuze={mens:[0],soort:'dobbel',sterkte:1};
+const SOORT=[['dobbel','5 of 6 is raak','1 steen per leger. Elke 5 of 6 doodt een leger.'],['klap','Klap en dekking','Ieder 2 stenen. Kies in het geheim je klap en je dekking.']],STERK=[[0,'Rustig','Maakt vaak foutjes. Goed om te leren.'],[1,'Sterk','Kijkt steeds een beurt vooruit.']];
+const naarBegin=()=>{clearTimeout(klok);try{localStorage.removeItem('risk3-politiek')}catch{}S=null;$('spel').hidden=true;$('begin').hidden=false;toonBegin();scrollTo(0,0)};
+const toonBegin=()=>{$('b-wie').innerHTML=PN.map((n,p)=>`<button type="button" data-p="${p}" style="--c:${PC[p]}" aria-pressed="${keuze.mens.includes(p)}">${n}<small>${keuze.mens.includes(p)?'mens':'computer'}</small></button>`).join('');
+ $('b-vecht').innerHTML=SOORT.map(([k,n,t])=>`<button type="button" data-v="${k}" aria-pressed="${keuze.soort===k}">${n}<small>${t}</small></button>`).join('');$('b-sterk').innerHTML=STERK.map(([k,n,t])=>`<button type="button" data-v="${k}" aria-pressed="${keuze.sterkte===k}">${n}<small>${t}</small></button>`).join('');
+ $('start').disabled=!keuze.mens.length;
+ const o={};THUIS.forEach((l,p)=>l.forEach(f=>o[f]=p));STUK.forEach((l,p)=>l.forEach(f=>o[f]=[2,3,0,1][p]));$('bk').innerHTML=T.map((t,i)=>`<path d="${t.d}" fill="${i in o?PC[o[i]]:t.t==='C'?'#f4bd3a':'#d3dedb'}" stroke="#0b2d34" stroke-width="6" stroke-linejoin="round"/>`).join('')+T.map((t,i)=>{const L=PL[i],k={F:'graan',M:'berg',D:'zand',W:'poort'}[t.t];return k?`<g transform="translate(${L.k||L.leg}) scale(${t.t==='W'?2.1:1.4})">${IC[k]}</g>`:''}).join('')+kroon(0,0,2.2)};
+$('b-wie').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){const p=+b.dataset.p;keuze.mens=keuze.mens.includes(p)?keuze.mens.filter(x=>x!==p):[...keuze.mens,p].sort();toonBegin();$('b-wie').children[p].focus()}});
+$('b-vecht').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){keuze.soort=b.dataset.v;toonBegin()}});$('b-sterk').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){keuze.sterkte=+b.dataset.v;toonBegin()}});
+$('spanning').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(SPANNING));scherm=0;logVan=S.log.length;stapelTerug=[];ui={};bewaar();verder();scrollTo(0,0)});
+$('start').addEventListener('click',()=>{S=nieuwePol(nieuwSpel(keuze));scherm=keuze.mens[0];logVan=0;stapelTerug=[];ui={};bewaar();verder();scrollTo(0,0)});
+const begin=d=>{let x=d&&d.S?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('risk3-politiek'))}catch{}
+ if(x&&x.S&&x.S.v===1&&x.S.pol){({S,scherm,tempo=900,logVan=0}=x);keuze={mens:S.mens,soort:S.gevechtsoort,sterkte:S.sterkte};leeg();verder()}else{$('begin').hidden=false;toonBegin()}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S?{S,scherm,tempo,logVan}:{});if(hot?.ready)hot.ready(begin);else begin(hot?.data);
+
+</script></body></html>

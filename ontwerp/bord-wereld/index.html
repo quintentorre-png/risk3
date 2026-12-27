@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kruisvuur als koninkrijk</title>
+<meta name="claude:search" content="Risk 3 bord Kruisvuur als één doorlopend pixelkoninkrijk: eiland met kasteel, rivieren, wegen, bouwplaatsen en steden">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#1d5f9c;color:#fff;font:16px/1.45 system-ui,sans-serif}
+header{padding:16px 16px 10px;max-width:1500px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}
+p{margin:0;max-width:70ch;color:#e4f1fb}
+.bar{position:sticky;top:0;z-index:5;background:#174d80;border-block:2px solid #0f3759}
+.bar div{max-width:1500px;margin:auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 14px;border:2px solid #0f3759;border-radius:4px;background:#f0d58a;color:#33230f;cursor:pointer}
+.bar button[aria-pressed=false]{background:#2c76b5;color:#fff}
+button:focus-visible,.p:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.str{width:2px;height:30px;background:#0f3759}
+#tel{margin-left:auto;font-variant-numeric:tabular-nums}
+.rol{overflow:auto}
+#kaart{position:relative;margin:auto;width:min(100%,1500px);aspect-ratio:1000/864;container-type:inline-size}
+.groot #kaart{width:2000px;max-width:none}
+#kaart>img,#kaart>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#kaart>svg{pointer-events:none}
+.p{position:absolute;padding:0;min-height:0;border:0;border-radius:50%;background:none;cursor:pointer;width:4.4%;height:3.1%;transform:translate(-50%,-50%)}
+.p:hover{background:#fff5}
+.s{position:absolute;width:6.4%;aspect-ratio:1;background-size:800% 800%;pointer-events:none;opacity:0;transform:translateY(-14%)}
+.s.aan{opacity:1;transform:none}
+@media (prefers-reduced-motion:no-preference){.s{transition:opacity .18s,transform .22s cubic-bezier(.3,1.5,.6,1)}}
+@media (max-width:700px){#kaart{width:1000px}.rol{max-height:78vh}#tel{margin:0}}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Kruisvuur als koninkrijk</h1>
+<p>Dezelfde 33 vakken als één eiland, met zeshoeken of grillig. De vier stenen bogen zijn de tunnels. De vier paarse poelen zijn de vaste manabronnen. Elke zandplek met hekje is een open slot. Tik erop en er komt een stad.</p></header>
+<div class="bar"><div>
+<button id="strak" aria-pressed="true">Zeshoeken</button>
+<button id="grillig" aria-pressed="false">Grillig</button>
+<i class="str"></i>
+<button id="bouw">Bouw het hele koninkrijk</button>
+<button id="grens" aria-pressed="false">Vakgrenzen</button>
+<button id="spel" aria-pressed="false">Voorbeeld van een start</button>
+<button id="groot" aria-pressed="false">Groter</button>
+<span id="tel" aria-live="polite"></span></div></div>
+<div class="rol" id="rol"><div id="kaart"></div></div>
+<script src="data-strak.js"></script><script src="data-grillig.js"></script>
+<script>
+const k=document.getElementById('kaart'),$=i=>document.getElementById(i),pc=(v,t)=>v/t*100+'%';
+const kl=['#2f7bff','#ff5fb0','#35d07a','#ff9a2e'];
+let D,st,kn,aan,vg,tm=[],vorm;
+const op={strak:null,grillig:null};
+function maak(v){tm.forEach(clearTimeout);tm=[];vorm=v;D=DATA[v];aan=op[v]??=D.ps.map(()=>false);
+ k.style.aspectRatio=D.W+'/'+D.H;
+ const wie=i=>D.st[i]=='start'?(D.h[i]>=0?D.h[i]:D.lot[i]):-1;
+ k.innerHTML=`<img src="img/${v}.png" alt="Pixelkaart van een eiland met een kasteel in het midden, rivieren, bergen, woestijnen, boerderijen, vier tunnels en vier manabronnen">
+<svg id="svS" viewBox="0 0 ${D.W} ${D.H}"><defs>${D.pol.map((p,i)=>`<clipPath id="c${i}"><path d="${p}"/></clipPath>`).join('')}</defs>${D.pol.map((p,i)=>wie(i)<0?'':`<path d="${p}" clip-path="url(#c${i})" fill="${kl[wie(i)]}" fill-opacity=".2" stroke="${kl[wie(i)]}" stroke-width="9"/>`).join('')}</svg>
+<svg id="svG" viewBox="0 0 ${D.W} ${D.H}">${D.pol.map(p=>`<path d="${p}" fill="none" stroke="#14202c" stroke-width="4"/>`).join('')}${D.pol.map(p=>`<path d="${p}" fill="none" stroke="#fff" stroke-width="1.6"/>`).join('')}</svg>`;
+ st=D.ps.map(([i,x,y],n)=>{const e=document.createElement('i');e.className='s';e.style.cssText=`left:${pc(x,D.W)};top:${pc(y,D.H)};width:${pc(64,D.W)};background-image:url(img/steden-${v}.png);background-position:${n%8/7*100}% ${(n>>3)/7*100}%`;return e});
+ st.map((e,n)=>[D.ps[n][2],e]).sort((a,b)=>a[0]-b[0]).forEach(q=>k.append(q[1]));
+ kn=D.ps.map(([i,x,y],n)=>{const b=document.createElement('button');b.className='p';b.style.left=pc(x+32,D.W);b.style.top=pc(y+38,D.H);b.setAttribute('aria-label',(i?'Vak '+i:'Hoofdstad')+', slot');b.onclick=()=>{zet(n,!aan[n]);tel()};k.append(b);return b});
+ aan.forEach((a,n)=>zet(n,a));
+ const c=D.nat[0],af=n=>Math.hypot(D.ps[n][1]+32-c[0],D.ps[n][2]+38-c[1]);vg=D.ps.map((p,n)=>n).sort((a,b)=>af(a)-af(b));
+ for(const b of ['strak','grillig'])$(b).setAttribute('aria-pressed',b==v);
+ lagen();tel()}
+function lagen(){for(const [b,s] of [['grens','svG'],['spel','svS']])$(s).toggleAttribute('hidden',$(b).getAttribute('aria-pressed')!='true')}
+function zet(n,v){aan[n]=v;st[n].classList.toggle('aan',v);kn[n].setAttribute('aria-pressed',v)}
+function tel(){const a=aan.filter(Boolean).length;$('tel').textContent=`${a} van ${aan.length} steden gebouwd`;$('bouw').textContent=a==aan.length?'Maak alles leeg':'Bouw het hele koninkrijk'}
+$('bouw').onclick=()=>{tm.forEach(clearTimeout);tm=[];const v=!aan.every(Boolean),r=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!v||r){vg.forEach(n=>zet(n,v));return tel()}
+ vg.filter(n=>!aan[n]).forEach((n,i)=>tm.push(setTimeout(()=>{zet(n,true);tel()},i*55)))};
+const tog=(b,f)=>$(b).onclick=()=>{const v=$(b).getAttribute('aria-pressed')!='true';$(b).setAttribute('aria-pressed',v);f(v)};
+tog('grens',lagen);tog('spel',lagen);tog('groot',v=>{$('rol').classList.toggle('groot',v);mid()});
+$('strak').onclick=()=>maak('strak');$('grillig').onclick=()=>maak('grillig');
+function mid(){const r=$('rol');r.scrollLeft=(r.scrollWidth-r.clientWidth)/2;r.scrollTop=(r.scrollHeight-r.clientHeight)/2}
+maak('strak');mid();addEventListener('load',mid);
+</script></body></html>

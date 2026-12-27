@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vervloekt tafelspel, Kruisvuur</title>
+<meta name="claude:search" content="Stijlproef Risk 3: Kruisvuur-bord en UI in de stijl Vervloekt tafelspel">
+<style>
+@font-face{font-family:Snij;src:url(letter.woff2) format("woff2")}
+*{box-sizing:border-box}
+html,body{margin:0;background:#050404;height:100%;overflow:hidden}
+body{font-family:Snij,"Arial Narrow",Impact,sans-serif;color:#e8cf9d;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#raam{position:absolute;inset:0;overflow:hidden}
+#tafel{position:absolute;width:1600px;height:900px;transform-origin:0 0}
+#tafel>*{position:absolute}
+#beeld{left:0;top:0;width:1600px;height:900px;display:block}
+#leeg{left:320px;width:960px;height:324px;top:576px}
+#net{left:0;top:0;width:1600px;height:900px;overflow:visible}
+.veld{fill:#ffd98a;fill-opacity:0;stroke:#fff0c8;stroke-opacity:0;stroke-width:3;stroke-linejoin:round;cursor:pointer;transition:fill-opacity .15s,stroke-opacity .15s;mix-blend-mode:soft-light}
+.veld.aan{fill-opacity:.62}
+.lijn{fill:none;stroke:#fff1cf;stroke-width:2.6;stroke-linejoin:round;pointer-events:none;opacity:0;transition:opacity .15s;filter:url(#krijt)}
+.lijn.aan{opacity:.95}
+.plek{fill:#ffe6a8;fill-opacity:0;stroke:none;cursor:pointer;outline:none}
+.plek:hover,.plek:focus-visible{fill-opacity:.28}
+.stad{width:113.3px;height:126.7px;background:url(steden.webp) 0 0/680px 633.3px;pointer-events:none;animation:neer .28s cubic-bezier(.5,0,.9,.6)}
+@keyframes neer{from{transform:translateY(-70px) rotate(5deg);opacity:0}30%{opacity:1}to{transform:none}}
+.gloed{width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,70,.28),rgba(255,120,30,.09) 28%,transparent 66%);mix-blend-mode:screen;pointer-events:none}
+.lid{width:15px;height:9px;border-radius:50%;background:#120c07;opacity:0;pointer-events:none;filter:blur(1px)}
+#donker{inset:0;background:#000;opacity:0;pointer-events:none}
+.kaart{left:0;top:0;width:250px;height:358px;transform-origin:0 0;pointer-events:none;display:none;filter:drop-shadow(0 16px 14px rgba(0,0,0,.75))}
+.kaart img{width:100%;height:100%;display:block}
+.greep{fill:transparent;cursor:pointer;outline:none}
+.greep:focus-visible{stroke:#fff1cf;stroke-width:2}
+#stem{left:1068px;top:8px;width:186px;height:100px;display:flex;align-items:center;font-size:23px;line-height:1.02;letter-spacing:.02em;color:#f2a24a;text-shadow:0 0 14px rgba(255,120,30,.55),0 0 3px #000;pointer-events:none;filter:url(#ruw);white-space:pre-line}
+#stem span{display:inline-block}
+.tril span{animation:tril .22s steps(2) 1}
+@keyframes tril{from{transform:translate(2px,-1px) rotate(.6deg)}to{transform:translate(-2px,1px)}}
+#mob{display:none}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+ html,body{overflow:auto;overflow-x:hidden;height:auto}
+ #raam{position:relative;inset:auto;height:var(--bh);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ #raam::-webkit-scrollbar{display:none}
+ #rek{width:var(--bw);height:1px}
+ #mob{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:520/560;background:url(mobiel.webp) 50% 0/100% 100%;box-shadow:inset 0 30px 30px -14px #000,inset 0 -40px 40px -20px #000}
+ #mob button{position:absolute;padding:0;border:0;background:none;width:34%;top:47.5%;transition:transform .2s,top .2s;transform-origin:50% 100%;filter:drop-shadow(0 5px 6px rgba(0,0,0,.8)) sepia(.15) brightness(.86);cursor:pointer}
+ #mob button img{width:100%;display:block}
+ #mob button.op{transform:translate(var(--dx),0) scale(1.62)!important;z-index:9!important;filter:drop-shadow(0 8px 12px #000)}
+ #stem{position:sticky;display:block;height:auto;text-align:center;font-size:20px;white-space:normal;z-index:3;left:0;top:0;width:auto;padding:0 10px}
+ #stembak{position:relative;height:0;z-index:4}
+ #stembak #stem{position:absolute;bottom:12px;left:0;right:0}
+}
+@media (prefers-reduced-motion:reduce){.stad,.tril span{animation:none}}
+</style></head><body>
+<div id="raam"><div id="rek"></div><div id="tafel">
+<img id="beeld" src="tafel.webp" alt="Een donkere tafel met een lappenkaart, houten stukken en vijf speelkaarten. Aan de overkant zit iemand met een houten masker.">
+<img id="leeg" src="leeg.webp" alt="">
+<svg id="net" viewBox="0 0 1600 900"><defs>
+<filter id="krijt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+<filter id="ruw"><feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+</defs><g id="gv"></g><g id="gl"></g><g id="gp"></g><g id="gk"></g></svg>
+<i class="lid" style="left:781px;top:39px"></i><i class="lid" style="left:806px;top:39px"></i>
+<div id="donker"></div>
+<div id="stem" role="status" aria-live="polite"><span>Jouw beurt.</span></div>
+</div></div>
+<div id="stembak"></div>
+<div id="mob"></div>
+<script src="data.js"></script>
+<script>
+const $=q=>document.querySelector(q),NS='http://www.w3.org/2000/svg',tafel=$('#tafel'),raam=$('#raam'),stem=$('#stem');
+const SOORT={C:'Hoofdstad',D:'Woestijn',M:'Berg',F:'Boerderij',W:'Tunnel','2':'Open land','3':'Manaveld'};
+const WIE={'-1':'Van niemand','0':'Van jou','1':'Van roze','2':'Van groen','3':'Van oranje','4':'Van de barbaren'};
+const KAART=[['bom','De bom','Die laat bijna niemand over.'],['kolonisten','Kolonisten','Ze weten nog niet waarheen.'],['opmars','Opmars','Hoor je ze lopen?'],['heer','De Heer','Hij slaat altijd twee keer.'],['oogst','Oogst','Er groeit weer iets.']];
+const smal=()=>matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches;
+function zeg(t){const m=smal();stem.innerHTML='';const s=document.createElement('span');s.textContent=m?t.split('\n').join('. ').replace(/([.?])\. /g,'$1 '):t;stem.append(s);stem.classList.remove('tril');void stem.offsetWidth;stem.classList.add('tril')}
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e}
+const pad=p=>'M'+p.map(q=>(q[0]+160).toFixed(1)+','+q[1]).join('L')+'Z';
+const steden=D.veld.map((_,i)=>D.plek.filter(p=>p.v===i&&p.stad).length), open=D.veld.map((_,i)=>D.plek.filter(p=>p.v===i&&!p.stad).length);
+const vp=[],vl=[];let nu=-1;
+function toon(i){
+  if(nu>=0){vp[nu].classList.remove('aan');vl[nu].classList.remove('aan')}
+  nu=i;if(i<0)return;
+  vp[i].classList.add('aan');vl[i].classList.add('aan');
+  const v=D.veld[i];
+  let r=[SOORT[v.t],WIE[v.e],v.l?(v.l===1?'1 leger':v.l+' legers'):'Geen legers'];
+  if(v.t==='W')r.push('Komt overal uit');
+  else r.push(open[i]?(open[i]===1?'1 open plek':open[i]+' open plekken'):(v.t==='D'?'Niets te bouwen':'Volgebouwd'));
+  zeg(r.join('\n'));
+}
+D.veld.forEach((v,i)=>{
+  vp[i]=el('path',{d:pad(v.p),class:'veld','data-i':i},$('#gv'));vl[i]=el('path',{d:pad(v.p),class:'lijn'},$('#gl'));
+  vp[i].addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')toon(i)});vp[i].addEventListener('click',()=>toon(i));
+});
+$('#gv').addEventListener('pointerleave',()=>{});
+D.plek.forEach(p=>{
+  if(p.stad)return;
+  const e=el('ellipse',{cx:p.p[0]+160,cy:p.p[1]-1,rx:25,ry:19,class:'plek',tabindex:0,role:'button','aria-label':'Bouw een stad op '+SOORT[D.veld[p.v].t].toLowerCase()},$('#gp'));
+  e.addEventListener('pointerenter',q=>{if(q.pointerType==='mouse')toon(p.v)});
+  const bouw=()=>{
+    const d=document.createElement('div');d.className='stad';
+    const px=Math.trunc((p.p[0]+160)*1.5)-85,py=Math.trunc(p.p[1]*1.5)-132;
+    d.style.cssText=`left:${px/1.5}px;top:${py/1.5}px;background-position:${-p.s[0]*113.333}px ${-p.s[1]*126.667}px`;
+    tafel.insertBefore(d,$('#net'));e.remove();p.stad=true;open[p.v]--;steden[p.v]++;toon(p.v);zeg('Een stad erbij.\nIk schrijf het op.');
+  };
+  e.addEventListener('click',bouw);e.addEventListener('keydown',q=>{if(q.key==='Enter'||q.key===' '){q.preventDefault();bouw()}});
+});
+/* kaarten: liggen op tafel in het beeld, komen los als je ze aanwijst */
+function matrix(w,h,q){ // rechthoek w*h naar vier hoeken lb rb ro lo
+  const [a,b,c,d]=q,dx1=b[0]-c[0],dx2=d[0]-c[0],dx3=a[0]-b[0]+c[0]-d[0],dy1=b[1]-c[1],dy2=d[1]-c[1],dy3=a[1]-b[1]+c[1]-d[1],n=dx1*dy2-dx2*dy1;
+  const g=(dx3*dy2-dx2*dy3)/n,k=(dx1*dy3-dx3*dy1)/n;
+  return `matrix3d(${(b[0]-a[0]+g*b[0])/w},${(b[1]-a[1]+g*b[1])/w},0,${g/w},${(d[0]-a[0]+k*d[0])/h},${(d[1]-a[1]+k*d[1])/h},0,${k/h},0,0,1,0,${a[0]},${a[1]},0,1)`}
+const K=[];let vast=-1;
+D.kaart.forEach((c,n)=>{
+  const q=c.map(p=>[p[0]+160,p[1]]),cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,w=250,h=358;
+  let x=Math.min(Math.max(cx-w/2,170),1430-w),y=526,t=(n-2)*7;
+  const doel=[[x,y+t*.2],[x+w,y-t*.2],[x+w+1,y+h],[x-1,y+h]];
+  const d=document.createElement('div');d.className='kaart';d.innerHTML=`<img src="kaart-${KAART[n][0]}.webp" alt="">`;tafel.insertBefore(d,$('#donker'));
+  const g=el('polygon',{points:q.map(p=>p.join()).join(' '),class:'greep',tabindex:0,role:'button','aria-label':KAART[n][1]},$('#gk'));
+  const k={q,doel,d,g,s:0,naar:0};K.push(k);
+  const op=()=>{K.forEach((o,j)=>o.naar=j===n?1:0);toon(-1);zeg(KAART[n][1]+'.\n'+KAART[n][2]);loop()},neer=()=>{if(vast!==n){k.naar=0;loop()}};
+  g.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){vast=-1;op()}});g.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')neer()});
+  g.addEventListener('focus',()=>{if(g.matches(':focus-visible'))op()});g.addEventListener('blur',()=>{vast=-1;neer()});
+  g.addEventListener('click',()=>{if(vast===n){vast=-1;neer()}else{vast=n;op()}});
+});
+let bezig=0;
+function loop(){if(!bezig){bezig=1;requestAnimationFrame(stap)}}
+function stap(){let door=false,clip=[];
+  K.forEach(k=>{k.s+=(k.naar-k.s)*.24;if(Math.abs(k.naar-k.s)<.004)k.s=k.naar;else door=true;
+    const los=k.s>0;k.d.style.display=los?'block':'none';
+    if(los){const u=k.s;k.d.style.zIndex=k.naar?3:2;k.d.style.transform=matrix(250,358,k.q.map((p,i)=>[p[0]+(k.doel[i][0]-p[0])*u,p[1]+(k.doel[i][1]-p[1])*u]));k.d.firstChild.style.filter=`brightness(${.80+.16*u}) saturate(1.1)`;
+      const m=[0,1].map(z=>k.q.reduce((s,p)=>s+p[z],0)/4);clip.push('M'+k.q.map(p=>[(p[0]+(p[0]>m[0]?4:-4)-320).toFixed(1),(p[1]+(p[1]>m[1]?6:-5)-576).toFixed(1)].join()).join('L')+'Z')}
+  });
+  $('#leeg').style.clipPath=clip.length?`path("${clip.join('')}")`:'inset(100%)';
+  if(door)requestAnimationFrame(stap);else bezig=0}
+stap();
+/* mobiele hand */
+const mob=$('#mob');
+KAART.forEach((k,n)=>{const b=document.createElement('button');b.setAttribute('aria-label',k[1]);b.innerHTML=`<img src="kaart-${k[0]}.webp" alt="">`;const l=2.5+n*14.8;
+  b.style.cssText=`left:${l}%;z-index:${n+1};--dx:${(32.5-l)/35*100}%;transform:translateY(${Math.abs(n-2)**2*2}%) rotate(${(n-2)*4}deg)`;
+  b.onclick=()=>{const o=b.classList.contains('op');mob.querySelectorAll('.op').forEach(x=>x.classList.remove('op'));if(!o){b.classList.add('op');toon(-1);zeg(k[1]+'.\n'+k[2])}};mob.append(b)});
+/* kaarslicht en ogen */
+const gl=D.vlam.map(f=>{const g=document.createElement('div');g.className='gloed';g.style.left=f[0]+160+'px';g.style.top=f[1]+'px';tafel.append(g);return g});
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const f=gl.map(()=>1);let d=.03;
+  setInterval(()=>{f.forEach((v,i)=>{f[i]+=((.55+Math.random()*.6)-v)*.35;gl[i].style.opacity=f[i];gl[i].style.transform=`scale(${.9+f[i]*.14})`});d+=(Math.random()*.10-d)*.3;$('#donker').style.opacity=d},90);
+  (function knip(){setTimeout(()=>{document.querySelectorAll('.lid').forEach(l=>l.style.opacity=1);setTimeout(()=>document.querySelectorAll('.lid').forEach(l=>l.style.opacity=0),170);knip()},3500+Math.random()*7000)})();
+}
+let was=null;
+function pas(){const m=smal();
+  if(m){const s=.74,W=innerWidth;document.documentElement.style.setProperty('--bh',Math.round(718*s)+'px');document.documentElement.style.setProperty('--bw',Math.round(1240*s)+'px');tafel.style.transform=`translateX(${-180*s}px) scale(${s})`;$('#stembak').append(stem);$('#leeg').style.clipPath='none';
+    if(was!==m)requestAnimationFrame(()=>raam.scrollLeft=(1240*s-W)/2)}
+  else{const s=Math.min(innerWidth/1280,innerHeight/900);tafel.style.transform=`translate(${(innerWidth-1600*s)/2}px,${(innerHeight-900*s)/2}px) scale(${s})`;tafel.append(stem);if(was)stap()}
+  was=m}
+addEventListener('resize',pas);pas();
+</script></body></html>

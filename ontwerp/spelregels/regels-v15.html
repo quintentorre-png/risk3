@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Spelregels Risk 3</title>
+<meta name="claude:search" content="Spelregels van Risk 3, een fantasy-bordspel over gebieden veroveren en mana, voor 4 spelers. Bevat rondeverloop, de 11 kaarten met sterke kant, gevecht, bommen, steden, startopstelling, winnen met zes draaiende zegels en open keuzes. Elke regel is gemarkeerd als vaststaand of voorstel en is goed te keuren of van feedback te voorzien, wat bewaard blijft. Ook wel: rulebook, handleiding, area control, Risk-variant.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#10282c,#e9f3f0);--soft:light-dark(#4a6165,#a5bdbd);--line:light-dark(#cddad8,#2b474b);--field:light-dark(#dff3ee,#12323a);--deep:#0f3f47;--mana:light-dark(#087f78,#45d6c4);--sun:#f4bd3a;--red:light-dark(#b8321f,#ff8a70);--prop:light-dark(#fff1c9,#43370f);--propink:light-dark(#614500,#ffdc83)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:120px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,8vw,72px)}h2{font-size:clamp(34px,5vw,46px);margin-bottom:14px}
+h3{font-size:20px;line-height:1.2;margin:28px 0 8px}p{margin:0 0 12px;max-width:68ch}
+a{color:var(--mana)}
+.band{padding:clamp(32px,5vw,60px) max(5vw,16px)}.in{max-width:1140px;margin:auto}.tint{background:var(--field)}
+header{background:var(--deep);color:#f2fbf8}header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:end}
+header .t{padding:clamp(28px,5vw,60px) 20px clamp(28px,5vw,60px) max(5vw,16px)}header p{font-size:19px;margin:14px 0 0}header svg{display:block;width:100%}
+header .in{max-width:1300px}
+.bar{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.bar .in{padding:8px max(5vw,16px);max-width:none}
+.scroll{overflow-x:auto}nav{display:flex;gap:20px}nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:10px 0}nav a:hover{color:var(--mana)}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:700 16px "Alegreya Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+ul.r{list-style:none;padding:0;margin:0 0 8px;}
+ul.r li{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:14px;padding:9px 0;border-top:1px solid var(--line)}
+.r li::before,.tag{font-weight:700;font-size:14px;line-height:22px;height:22px;border-radius:11px;text-align:center;margin-top:2px}
+.q::before{content:"Van Q";background:var(--deep);color:#fff}.v::before{content:"Voorstel";background:var(--prop);color:var(--propink)}
+.tag{display:inline-block;padding:0 10px;background:var(--prop);color:var(--propink)}
+body[data-f=q] .p,body[data-f=q] .card .b,body[data-f=q] .card .n,body[data-f=q] .v,body[data-f=v] .q{display:none!important}
+ol.s{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ol.s li{background:var(--deep);color:#f2fbf8;padding:16px}ol.s b{display:block;font-size:20px;color:var(--sun)}
+.use{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:16px 0}
+.use div{background:var(--bg);padding:16px}.tint .use b{display:block;font-size:19px;line-height:1.2;margin-bottom:6px;color:var(--mana)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:16px;margin-top:20px}
+.card{border:2px solid var(--deep);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.card>div{padding:14px 16px}.card h3{margin:0;padding:12px 16px;background:var(--deep);color:#fff;display:flex;justify-content:space-between}.card h3 span{color:var(--sun)}
+.card .a{flex:1}.card .b{background:var(--prop);color:var(--propink)}.card small{display:block;font-size:14px;font-weight:700}
+.card .n{font-size:15px;color:var(--red);margin:8px 0 0}
+table{border-collapse:collapse;width:100%;max-width:860px;margin:10px 0 18px}th,td{text-align:left;padding:9px 10px 9px 0;border-top:1px solid var(--line);vertical-align:top}th{font-weight:700}td.n,th.n{text-align:right;padding-right:18px;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 48px}
+.tiles{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 16px}.tiles i{flex:1 1 60px;max-width:118px;height:58px;border-radius:8px;display:grid;place-items:center;text-align:center;line-height:1.15;font-style:normal;font-weight:700;font-size:14px;color:#10282c}
+.ms{padding:0;list-style:none;margin:0}.ms li{border-top:1px solid var(--line);padding:8px 0}
+.pt{font-weight:800;color:var(--mana)}
+.ask{padding:0;margin:0;list-style:none}.ask li{padding:14px 0;border-top:1px solid var(--line)}.ask b{display:block;font-size:19px}
+@media(min-width:901px){.bar{position:sticky;top:0}.bar .in{display:flex;justify-content:space-between;gap:24px;align-items:center}}
+@media(max-width:900px){html{scroll-padding-top:12px}.use{grid-template-columns:repeat(2,minmax(0,1fr))}ol.s{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){header .in,.two{grid-template-columns:minmax(0,1fr)}header .t{padding:32px 16px 8px}ul.r li{grid-template-columns:minmax(0,1fr);gap:3px}.r li::before{width:80px}.use,ol.s{grid-template-columns:minmax(0,1fr)}table{font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.go{padding-bottom:0}.pb{height:12px;border-radius:6px;background:var(--field);overflow:hidden;margin:4px 0 8px}.pb i{display:block;height:100%;width:0;background:var(--mana)}#st{font-weight:700;margin:0}
+.rv{display:flex;gap:6px;align-items:flex-start}.rv button{padding:0 14px;font-size:15px;color:var(--ink)}
+.rv button:disabled{opacity:.5;cursor:default}.rv .ok[aria-pressed=true]{background:var(--mana);border-color:var(--mana);color:var(--bg)}.rv .fb[aria-pressed=true]{background:var(--propink);border-color:var(--propink);color:var(--bg)}
+.bx{grid-column:1/-1;margin-top:4px}.bx:empty{display:none}.bx p{margin:4px 0;max-width:none;white-space:pre-wrap;overflow-wrap:anywhere}.bx .mine{background:var(--prop);color:var(--propink);padding:10px 14px;border-radius:10px}.bx .chg{color:var(--red);font-weight:700}
+textarea{width:100%;min-height:88px;font:16px/1.45 "Alegreya Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--mana);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.bx .f{margin-top:8px}.bx .f button:first-child{background:var(--deep);border-color:var(--deep);color:#fff}.rest{margin-top:22px}
+.card .rv,.card .bx{padding:12px 14px 0;margin:0}.card .rv{padding-bottom:12px}.card .bx{padding-top:0;padding-bottom:12px}.card .k{color:var(--mana)}.ask .rv,.ms+.rv{margin-top:10px}.bx{flex:none}
+.lots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:16px 0}.lot{background:var(--bg);border-radius:14px;padding:16px;display:flex;flex-direction:column}.lot h4{margin:0;font-size:20px}.lot svg{width:100%;margin:10px 0}.lot p{margin:0 0 8px}.lot .big{margin-top:auto;font-size:15px}.lot .big b{font-size:20px;color:var(--mana)}
+@media(max-width:760px){.lots{grid-template-columns:minmax(0,1fr)}}
+.hid{display:none!important}
+@media(max-width:760px){ul.r li{grid-template-columns:88px minmax(0,1fr)}ul.r .rv{grid-column:1/-1}}
+@media(min-width:621px){.two ul.r li{grid-template-columns:88px minmax(0,1fr)}.two .rv{grid-column:2}}
+.wz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px 36px;align-items:start;margin-top:18px}.wz svg{display:block;width:100%;grid-column:1;grid-row:1/4}.wz>div{grid-column:2}
+#wn{background:var(--deep);border-color:var(--deep);color:#fff}.wz button:disabled{opacity:.45;cursor:default}#wm .tap{cursor:pointer}
+#wh h3{font-size:26px;margin:2px 0 8px}#wh p:last-child,#wt>:last-child{margin-bottom:0}#wt ul{margin:0 0 12px;padding-left:20px}#wt li{margin-bottom:6px}#wh .c{font-weight:700;color:var(--mana);margin:0}
+.tafel{font-size:16px;color:var(--soft);margin-top:12px}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 14px;max-width:420px}.pick button{height:76px;border-radius:10px;padding:0;font-size:26px;background:var(--deep);border-color:var(--deep);color:var(--sun)}.pick button.my{color:#fff;opacity:1}.pick button.ot{background:var(--bg);color:var(--soft);border-color:var(--line);opacity:1}
+.pick.duo2 button{height:92px;line-height:1.15}.pick.kl button{height:52px;font-size:17px;color:#fff}.pick.kl button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 48px 36px 48px;align-items:center;gap:6px;max-width:420px;padding:3px 0}.row button{padding:0;font-size:24px}.row b{text-align:center;font-size:22px}.nog{font-size:20px;font-weight:800}
+.chip{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid #0f3f47;vertical-align:-1px;margin-right:5px}
+.dice{display:flex;gap:6px;align-items:center;margin:0 0 8px}.dice span{width:92px;font-weight:700}.dice i{width:36px;height:36px;border-radius:8px;border:2px solid var(--deep);display:grid;place-items:center;font:800 19px "Alegreya Sans",sans-serif;background:#fff;color:#10282c}.dice i.h{background:var(--sun)}
+.lot ol{margin:0 0 10px;padding-left:20px}.lot li{margin-bottom:4px}.lot .rv{padding-top:8px;margin-top:auto}
+@media(max-width:760px){.wz{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.wz svg,.wz>div{grid-column:1;grid-row:auto}.wz svg{width:calc(100% + 20px);margin:0 -10px}.wz.rd #wf{order:1}.wz.rd #wt{order:2}#wf button{flex:1}}
+.five{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 26px}.five>div{background:var(--field);border-radius:14px;padding:16px;display:flex;flex-direction:column}.five svg{width:72px;margin:0 auto 8px}.five h3{margin:0 0 6px;text-align:center}.five p{margin:0 0 12px}.five .rv{margin-top:auto;flex-wrap:wrap}.five .bx{padding:0}
+.zs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;line-height:1.2;margin:0 0 14px;max-width:480px}.zs svg{display:block;width:100%;max-width:58px;margin:0 auto 4px}.zs b{display:block}
+@media(max-width:1000px){.five{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.five{grid-template-columns:minmax(0,1fr)}.five>div{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:14px}.five svg{width:64px;margin:0;grid-row:1/3}.five h3{text-align:left}.five .rv{grid-column:2}}
+.kal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px 0 22px;text-align:center}.kal div{background:var(--deep);color:#f2fbf8;padding:10px 4px;line-height:1.25;font-size:15px}.kal b{display:block;font-size:20px;color:var(--sun)}#con{width:100%;display:block}@media(max-width:620px){.kal{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head><body>
+<header><div class="in"><div class="t"><h1>Spelregels Risk 3</h1><p>Naties vechten om de mana die overal in de wereld opduikt. Je speelt elke ronde 5 van je 11 kaarten, verovert gebieden en vecht om zes zegels.</p><p>4 spelers, 6 tot 8 rondes. Werkversie 15.</p></div>
+<svg viewBox="0 0 640 400" role="img" aria-label="Landschap met een hoofdstad in het midden en drie manaplekken die licht de lucht in sturen">
+<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0f3f47"/><stop offset="1" stop-color="#2d8a86"/></linearGradient><linearGradient id="g2" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#8ffbe6" stop-opacity=".95"/><stop offset="1" stop-color="#8ffbe6" stop-opacity="0"/></linearGradient></defs>
+<path fill="url(#g1)" d="M0 0h640v400H0z"/><circle cx="505" cy="92" r="38" fill="#f4bd3a"/>
+<path fill="#23686d" d="M0 262 92 150l58 62 88-104 92 118 70-66 92 92 60-52 88 72v130H0z"/><path fill="#d7efe9" d="m238 108 34 44-20-6-15 12-14-13-16 0zM92 150l22 24-20-3-19 1z"/>
+<path fill="url(#g2)" d="M92 40h44l12 262H80zM480 70h40l14 232h-68z"/>
+<path fill="#1a555b" d="M0 292q120-52 260-12t380-14v134H0z"/>
+<g><path fill="#f3e6c4" d="M268 178h22v-40l17-26 17 26v22h14v-54l22-34 22 34v54h14v-14l16-25 16 25v132H268z"/><path fill="#c9ad74" d="M360 72l22 34v172h-22zM307 112l17 26v22h-17zM412 121l16 25v132h-16z"/><path fill="#b8321f" d="m290 138 17-30 17 30zM334 108l26-44 26 44zM394 148l18-32 18 32z"/><path fill="#0f3f47" d="M346 278v-34a14 14 0 0 1 28 0v34zM353 126h12v20h-12zM301 160h11v18h-11zM406 168h11v18h-11z"/></g>
+<path fill="#f4bd3a" d="M0 330q90-34 206-14t214 0 220-18v102H0z"/><path fill="#d99a22" d="M0 356q150-30 300-8t340-14v66H0z"/>
+<g fill="#8ffbe6"><ellipse cx="114" cy="304" rx="40" ry="11"/><ellipse cx="500" cy="304" rx="38" ry="10"/><ellipse cx="318" cy="366" rx="56" ry="13"/></g><path fill="url(#g2)" d="M284 200h68l18 164H266z" opacity=".55"/>
+<g fill="#0f3f47"><path d="M176 372v-26h8v26zM170 346l10-16 10 16zM196 380v-26h8v26zM190 354l10-16 10 16zM446 378v-26h8v26zM440 352l10-16 10 16z"/></g></svg></div></header>
+
+<div class="bar"><div class="in"><nav class="scroll" aria-label="Onderdelen"><a href="#spelen">Opstelling</a><a href="#ronde">Ronde</a><a href="#kaarten">Kaarten</a><a href="#gevecht">Gevecht</a><a href="#bom">Bom</a><a href="#mana">Mana</a><a href="#steden">Steden</a><a href="#start">Start</a><a href="#winnen">Winnen</a><a href="#open">Open keuzes</a></nav>
+<div class="f" role="group" aria-label="Filter regels"><button id="f-a" data-v="" aria-pressed="true">Alles</button><button id="f-q" data-v="q" aria-pressed="false">Van Q</button><button id="f-v" data-v="v" aria-pressed="false">Voorstellen</button><button id="f-t" data-v="t" aria-pressed="false">Nog te doen</button></div></div></div>
+
+<section class="band tint" id="spelen"><div class="in"><h2 id="w2">Doe zelf een opstelling</h2>
+<div class="f"><button type="button" id="w-a" aria-pressed="true">Opstelling</button><button type="button" id="w-b" aria-pressed="false">Voorbeeldronde</button><button type="button" id="w-c" aria-pressed="false">Zo win je</button><button type="button" id="wr">Opnieuw beginnen</button></div>
+<div class="wz" id="wz"><div id="wh" aria-live="polite"></div><svg id="wm" viewBox="-545 -402 1090 804" role="img" aria-label="Kaart Kruisvuur bij deze stap"></svg><div id="wt"></div><div class="f" id="wf"><button type="button" id="wp">Vorige</button><button type="button" id="wn">Volgende</button></div></div>
+</div></section>
+<section class="band go"><div class="in"><h2>Loop de regels na</h2><p>Tik bij elke regel op Akkoord, of op Feedback als het anders moet. Alles wordt meteen bewaard. Zeg daarna in de chat “verwerk mijn feedback”, dan pas ik de regels aan.</p><div class="pb"><i id="pb"></i></div><p id="st" role="status">Keuzes laden…</p></div></section>
+<section class="band" id="ronde"><div class="in"><h2>Zo loopt een ronde</h2>
+<ol class="s"><li><b>Inkomen</b>Krijg mana en legers van je gebieden.</li><li><b>Trekken</b>Trek 5 kaarten van je eigen stapel.</li><li><b>Spelen</b>Speel om de beurt 1 kaart, tot iedereen klaar is.</li><li><b>Einde</b>Eén zegel krijgt een nieuwe opdracht en er komt een manaplek bij.</li></ol>
+<ul class="r">
+<li class="v" data-id="ronde-woorden"><span>Een <b>ronde</b> is alles hierboven. Een <b>beurt</b> is één speler die één kaart speelt. Deze twee woorden houden we overal uit elkaar, want de bom hangt ervan af.</span></li>
+<li class="q" data-id="ronde-deck"><span>Elke speler heeft een eigen deck van 11 kaarten en trekt er elke ronde 5.</span></li>
+<li class="q" data-id="ronde-beurtvolgorde"><span>De startspeler begint, daarna gaat het de tafel rond. Pas je, dan speel je deze ronde geen beurten meer.</span></li>
+<li class="v" data-id="ronde-klaar"><span>Heb je geen kaarten meer, dan pas je vanzelf. De ronde is klaar als iedereen heeft gepast.</span></li>
+<li class="v" data-id="ronde-einde"><span><b>Einde van de ronde</b>, in deze volgorde: bommen die nog liggen in een gebied van niemand of van iemand die gepast heeft, ontploffen. De karavaan of de draak verplaatst zich. Eén zegel krijgt zijn nieuwe opdracht. Er komt een manaplek bij. Iedereen legt zijn kaarten af. De startspeler schuift door.</span></li>
+<li class="v" data-id="ronde-schudden"><span>Is je trekstapel op, schud dan je aflegstapel en trek verder tot je er 5 hebt. Je hele deck komt zo elke 2,2 rondes langs.</span></li>
+<li class="q" data-id="ronde-passen"><span>Na passen mag je de kaarten die je nog hebt alleen in een gevecht gebruiken: om een worp te negeren, of voor 6 beweging aan versterking. Aan het einde van de ronde leg je alles af.</span></li>
+<li class="v" data-id="ronde-startspeler"><span>De startspeler schuift elke ronde één plek met de klok mee.</span></li></ul></div></section>
+
+<section class="band tint" id="kaarten"><div class="in"><h2>Elke kaart kun je op 5 manieren gebruiken</h2>
+<div class="use"><div><b>Effect</b>Doe wat er op de kaart staat.</div><div><b>Aanvallen</b>Start één gevecht.</div><div><b>10 beweging</b>Verplaats troepen, buiten een gevecht.</div><div><b>Negeren</b>In een gevecht: één worp van de tegenstander doet geen schade.</div><div><b>6 beweging</b>In een gevecht: haal versterking.</div></div>
+<ul class="r"><li class="q" data-id="kaarten-vijf-gebruiken"><span>Eén kaart is één van deze vijf dingen. De eerste drie kosten je beurt.</span></li>
+<li class="v" data-id="kaarten-beweging"><span><b>1 beweging = 1 leger, 1 gebied verder.</b> Op Kruisvuur is de hoofdstad 1 tot 3 stappen van je startgebieden en ligt geen enkel gebied meer dan 5 stappen van een ander. Met 10 beweging gaan 10 legers naar een buurgebied, 5 legers 2 stappen of 3 legers 3 stappen. Een heel leger verplaats je nooit in één kaart naar de andere kant van het bord. 10 is daarom een goed getal.</span></li>
+<li class="v" data-id="kaarten-lopen"><span>Je loopt door je eigen gebieden en mag een leeg gebied binnenlopen. Dat is dan van jou. Er blijft altijd minstens 1 leger achter in elk gebied dat je bezit.</span></li>
+<li class="v" data-id="kaarten-geen-vijand"><span>Een vijand of barbaren binnenlopen kan niet. Daarvoor moet je aanvallen.</span></li></ul>
+<div class="p"><h3>Zo ver kom je op Kruisvuur</h3><table><thead><tr><th>Van een startgebied naar</th><th class="n">Stappen</th><th class="n">Legers met 10</th><th class="n">Legers met 6</th></tr></thead><tbody><tr><td>Een buurgebied</td><td class="n">1</td><td class="n">10</td><td class="n">6</td></tr><tr><td>De hoofdstad, gemiddeld</td><td class="n">2</td><td class="n">5</td><td class="n">3</td></tr><tr><td>Een gebied op 3 stappen</td><td class="n">3</td><td class="n">3</td><td class="n">2</td></tr><tr><td>De verste hoek van het bord</td><td class="n">5</td><td class="n">2</td><td class="n">1</td></tr></tbody></table><p>Nageteld op de kaart, met wormgaten.</p></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>De 11 kaarten</h2><p>De bovenkant is wat Q vertelde. De sterke kant en de meeste namen zijn een voorstel. De kosten zijn ook een voorstel. Bij een upgrade haal je de kaart uit het hoesje en draai je hem om, voor de rest van het spel.</p><div class="cards" id="cards"></div></div></section>
+
+<section class="band tint" id="gevecht"><div class="in"><h2>Gevecht: elke 5 of 6 is een dood leger</h2>
+<ul class="r">
+<li class="q" data-id="gevecht-start"><span>Een kaart afleggen start een aanval. In het gevecht mag je kaarten gebruiken om een worp te negeren of om versterking te halen.</span></li>
+<li class="v" data-id="gevecht-kies"><span><b>Kies.</b> Val aan vanuit één gebied naar één aangrenzend gebied. Zeg hoeveel legers meedoen. Er blijft er minstens 1 achter.</span></li>
+<li class="v" data-id="gevecht-versterk"><span><b>Versterk.</b> Eerst de aanvaller, dan de verdediger mag een kaart afleggen voor 6 beweging naar het gevecht. De aanvaller voegt toe aan zijn aanval, de verdediger aan het verdedigde gebied.</span></li>
+<li class="v" data-id="gevecht-gooien"><span><b>Gooi tegelijk.</b> 1 dobbelsteen per leger. De aanvaller gooit er maximaal 5, de verdediger maximaal 4.</span></li>
+<li class="q" data-id="gevecht-raak"><span><b>Raak is 5 of 6.</b> Elke 5 of 6 doodt één leger van de ander. Een 4 is mis.</span></li>
+<li class="v" data-id="gevecht-negeer"><span><b>Negeer.</b> Eerst de aanvaller, dan de verdediger mag een kaart afleggen. De laatste worp van de ander doet dan geen schade. Een negeerkaart kun je niet zelf negeren.</span></li>
+<li class="v" data-id="gevecht-doden"><span><b>Haal doden weg</b>, aan beide kanten tegelijk. De aanvaller kiest daarna: doorgaan of terugtrekken.</span></li>
+<li class="v" data-id="gevecht-een-kaart"><span>Per worp speelt elke speler hoogstens 1 kaart, dus versterken óf negeren.</span></li>
+<li class="v" data-id="gevecht-afloop"><span>Verdediger op? De overgebleven aanvallers trekken het gebied in. Is iedereen dood, dan houdt de verdediger het gebied met 1 leger.</span></li></ul>
+<h3>Bonussen</h3><ul class="r">
+<li class="q" data-id="gevecht-terrein"><span>Een woestijn helpt bij aanvallen, een berg bij verdedigen.</span></li>
+<li class="v" data-id="gevecht-terreinbonus"><span>Aanvallen <b>vanuit</b> een woestijn: +1 dobbelsteen. Verdedigen <b>op</b> een berg: +1 dobbelsteen. De extra steen komt boven op het maximum.</span></li></ul>
+<div class="p"><h3>Kans dat de aanvaller wint</h3><p>Exact uitgerekend met deze regels, zonder kaarten in het gevecht en als de aanvaller doorgaat tot het einde.</p>
+<table><thead><tr><th>Aanval tegen verdediging</th><th class="n">Gewoon</th><th class="n">Vanuit woestijn</th><th class="n">Tegen berg</th></tr></thead><tbody id="odds"></tbody></table>
+<p>Een volle worp van 5 stenen doodt gemiddeld 1,7 leger. Een gewone worp negeren is dus ongeveer 2 legers waard. Bewaar je kaart voor een worp met veel vijven en zessen.</p></div></div></section>
+
+<section class="band" id="bom"><div class="in"><h2>De bom ontploft na de beurt van de eigenaar</h2><ul class="r">
+<li class="q" data-id="bom-leggen"><span>Leg de bom in een gebied. Hij gaat af na de beurt van de speler van wie dat gebied is. Alle troepen daar gaan dood, op 1 na.</span></li>
+<li class="v" data-id="bom-een-beurt"><span>De eigenaar heeft dus precies één beurt om weg te lopen of de bom door te schuiven. Leg je hem bij jezelf, dan telt je volgende beurt.</span></li>
+<li class="q" data-id="bom-pijl"><span>Met een pijl schuift een bom door naar een aangrenzend gebied. De pijl blijft liggen, dus ook latere bommen schuiven door. Twee pijlen mogen niet naar elkaar wijzen.</span></li>
+<li class="q" data-id="bom-opnieuw"><span>Na het doorschuiven begint het opnieuw: hij gaat af na de beurt van de nieuwe eigenaar.</span></li>
+<li class="v" data-id="bom-kring"><span>Een pijl mag ook geen grotere kring sluiten, zoals A naar B naar C naar A. Anders blijft een bom eeuwig rondgaan.</span></li>
+<li class="v" data-id="bom-pijlketen"><span>Per gebied ligt er hoogstens 1 uitgaande pijl. Een nieuwe pijl vervangt de oude. Liggen er meer pijlen achter elkaar, dan volgt de bom ze tot het einde.</span></li>
+<li class="v" data-id="bom-geen-eigenaar"><span>Is het gebied van niemand, of heeft de eigenaar gepast of geen kaarten meer? Dan gaat de bom af aan het einde van de ronde.</span></li>
+<li class="v" data-id="bom-verovering"><span>Wordt het gebied veroverd, dan is de bom het probleem van de nieuwe eigenaar.</span></li>
+<li class="q" data-id="bom-stad"><span>De bom sloopt ook 1 stad in het gebied waar hij ontploft.</span></li>
+<li class="v" data-id="bom-stad-keuze"><span>Staan er meer steden, dan kiest de speler die de bom legde welke stad weg is.</span></li></ul></div></section>
+
+<section class="band tint" id="mana"><div class="in"><h2>Mana: waar je voor vecht</h2><div class="two"><div>
+<h3>Zo krijg je mana, elke ronde</h3><ul class="r">
+<li class="v" data-id="mana-basis"><span><b>2 mana</b> van jezelf. Q zei dat je eigen mana krijgt, het aantal is een voorstel.</span></li>
+<li class="q" data-id="mana-plek"><span><b>1 mana</b> per manaplek die je bezit.</span></li><li class="v" data-id="mana-zegels"><span><b>1 mana per zegel</b> dat je hebt aan het begin van je tweede beurt.</span></li>
+<li class="q" data-id="mana-hoofdstad"><span><b>2 mana</b> voor wie de hoofdstad bezit.</span></li></ul>
+<h3>Nieuwe manaplekken</h3><ul class="r">
+<li class="q" data-id="mana-nieuw"><span>Er liggen bij de start 3 manaplekken. Aan het einde van elke ronde komt er 1 bij.</span></li>
+<li class="q" data-id="mana-plekkaarten"><span>Alleen een aantal logische, centrale gebieden heeft een plekkaart.</span></li>
+<li class="q" data-id="mana-kandidaten"><span>Een manaplek kan komen in de 4 velden met 3 slots en in de hoofdstad. Nooit in een woestijn.</span></li>
+<li class="q" data-id="mana-hoofdstad-extra"><span>Is de hoofdstad ook een manaplek, dan geeft hij extra mana: 3 per ronde in plaats van 2.</span></li>
+<li class="v" data-id="mana-kandidaten-rest"><span>Ook de 4 bergen en de 4 wormgaten blijven kandidaat. Met alleen de velden met 3 slots en de hoofdstad heb je 5 plekken, en in 8 rondes komen er 10.</span></li>
+<li class="v" data-id="mana-twaalf"><span>Er zijn dus 13 plekkaarten. Leg de eerste 3 open uit de 8 bergen en wormgaten. Schud daarna de velden met 3 slots en de hoofdstad erbij. Vanaf het einde van ronde 1 kan er dus ook mana thuis bij een speler komen. Elke speler heeft daar evenveel kans op.</span></li>
+<li class="v" data-id="mana-volgende-open"><span>De volgende plekkaart ligt altijd al open. Iedereen ziet een ronde van tevoren waar mana verschijnt, en daar ontstaat het gevecht.</span></li></ul></div><div>
+<h3>Zo geef je mana uit</h3><ul class="r">
+<li class="q" data-id="mana-versterken"><span>Met mana maak je je kaarten sterker.</span></li>
+<li class="q" data-id="mana-standaardkost"><span>Sommige kaarten hebben een standaardkost. Die betaal je om het effect te spelen.</span></li>
+<li class="v" data-id="mana-een-keer"><span><b>Eén keer sterker.</b> Betaal bij het spelen ook de pluskost en gebruik de sterke kant. De kaart draait niet om.</span></li>
+<li class="v" data-id="mana-voor-altijd"><span><b>Voor altijd sterker.</b> Met Meesterschap draai je een kaart om. De pluskost vervalt dan. De standaardkost blijft, behalve als de sterke kant gratis zegt.</span></li>
+<li class="v" data-id="mana-alleen-effect"><span>Je betaalt alleen voor het effect. Aanvallen, bewegen en negeren met een kaart is altijd gratis.</span></li>
+<li class="v" data-id="mana-prijzen"><span>De prijzen gaan uit van ongeveer 1 mana voor 1 extra leger. Met 2 manaplekken krijg je 4 mana per ronde: genoeg voor een bom en één versterkte Opmars.</span></li>
+<li class="v" data-id="mana-bewaren"><span>Mana die je overhoudt, bewaar je. Er is geen maximum.</span></li></ul></div></div></div></section>
+
+<section class="band" id="steden"><div class="in"><h2>Gebieden, legers en steden</h2>
+<table><thead><tr><th>Gebied</th><th class="n">Slots</th><th class="n">Vrij</th><th>Bonus</th></tr></thead><tbody>
+<tr><td>Woestijn</td><td class="n">1</td><td class="n">0</td><td>Aanval</td></tr><tr><td>Berg</td><td class="n">2</td><td class="n">1</td><td>Verdediging</td></tr><tr><td>Boerderij</td><td class="n">2</td><td class="n">1</td><td>+1 leger per ronde</td></tr><tr><td>Leeg veld</td><td class="n">2 of 3</td><td class="n">alles</td><td>Ruimte voor steden</td></tr><tr><td>Wormgat</td><td class="n">1</td><td class="n">0</td><td>Grenst aan de andere 3 wormgaten</td></tr><tr><td>Hoofdstad</td><td class="n">3</td><td class="n">3</td><td>+2 mana per ronde</td></tr></tbody></table>
+<ul class="r"><li class="q" data-id="steden-zeshoek"><span>Een gebied heeft evenveel slots als zeshoeken. Alleen voor de woestijn geldt dat niet.</span></li>
+<li class="q" data-id="steden-natuur"><span>Iets natuurlijks, zoals een berg, een boerderij of een tunnel, vult 1 slot. De rest is vrij om te bouwen.</span></li>
+<li class="q" data-id="steden-hoofdstad"><span>De hoofdstad heeft 3 slots, net als de grootste velden. Alle 3 zijn vrij, dus wie de hoofdstad bezit kan er steden bouwen.</span></li>
+<li class="q" data-id="steden-slot"><span>Een stad neemt een vrij slot in van je eigen gebied. Je bouwt met de twee bouwkaarten.</span></li>
+<li class="v" data-id="steden-soorten"><span>Bij het bouwen kies je wat voor stad het wordt: een <b>boerderij</b> (+1 leger per ronde), een <b>vesting</b> (+1 dobbelsteen bij verdedigen) of een <b>toren</b> (+1 mana per ronde).</span></li>
+<li class="v" data-id="steden-een-per-soort"><span>In één gebied mag van elk soort 1 gebouwde stad staan. Een veld met 3 slots kan dus alles hebben, en is het meest waard. Een vesting op een berg telt op: +2 dobbelstenen.</span></li>
+<li class="v" data-id="steden-veroveren"><span>Verover je een gebied, dan krijg je de steden erbij.</span></li>
+<li class="v" data-id="steden-inkomen"><span>Elke speler krijgt per ronde 2 legers, plus 1 per boerderij. Je zet ze in je eigen gebieden, in speelvolgorde.</span></li>
+<li class="v" data-id="steden-terugkomen"><span>Heb je geen gebieden meer? Dan begin je de volgende ronde met 5 legers in een leeg gebied naar keuze. Is er geen leeg gebied, neem dan het gebied met de minste legers dat geen hoofdstad is. Niemand ligt eruit.</span></li></ul>
+<h3>Wormgaten: vier gebieden die altijd buren zijn</h3><ul class="r">
+<li class="q" data-id="wormgat-werking"><span>Er zijn precies 4 wormgaten in het spel: de gebieden van 1 zeshoek. Ze liggen ver uit elkaar, maar elk wormgat telt als aangrenzend aan de andere drie.</span></li>
+<li class="v" data-id="wormgat-gevolg"><span>Dat geldt voor alles. Van wormgat naar wormgat lopen is 1 stap. Je kunt er ook doorheen aanvallen, versterking halen en met een pijl een bom doorschuiven.</span></li>
+<li class="v" data-id="wormgat-veilig"><span>De tunnel vult het enige slot van een wormgat, dus je kunt er geen stad bouwen. Oversteken is zonder risico.</span></li></ul></div></section>
+
+<section class="band tint" id="start"><div class="in"><h2>De start is voor iedereen gelijk</h2><div class="p"><p>We spelen op Kruisvuur. Die kaart heeft 8 gebieden per speler, plus de hoofdstad in het midden. Samen 33. Dit ligt er per speler:</p>
+<div class="tiles" id="tiles"></div></div>
+<ul class="r"><li class="q" data-id="start-verdeling"><span>Je begint met 2 losse stukjes van 2 gebieden. Het ene stukje ligt vast, dicht bij jezelf, en heeft altijd een veld met 3 slots. Het andere krijg je willekeurig, door een kaartje te trekken.</span></li>
+<li class="q" data-id="start-woestijn"><span>De woestijnen beginnen altijd leeg.</span></li>
+<li class="v" data-id="start-leeg"><span>Er beginnen 12 gebieden leeg: de 4 woestijnen, de 4 bergen en de 4 velden met 2 slots naast je vaste stukje.</span></li>
+<li class="q" data-id="start-vast"><span>Welke gebieden leeg zijn, barbaren hebben of startgebied zijn, staat altijd vast.</span></li>
+<li class="v" data-id="start-kwart"><span>Je vaste stukje is een veld met 3 slots en een boerderij. Voor het tweede stukje schud je 4 kaartjes. Op elk kaartje staan een veld met 2 slots en een boerderij die eraan vastzit.</span></li>
+<li class="v" data-id="start-legers"><span>Zet daarna 12 legers neer in je 4 gebieden, in speelvolgorde en minstens 2 per gebied.</span></li>
+<li class="v" data-id="start-barbaren"><span>In elk wormgat staan 3 barbaren. De hoofdstad heeft er 6. Ze gooien als een gewone verdediger, spelen geen kaarten en vallen nooit aan. De speler links van de aanvaller gooit voor ze.</span></li>
+<li class="v" data-id="start-buit"><span>Versla je barbaren, dan krijg je eenmalig 2 mana.</span></li>
+<li class="v" data-id="start-zegels"><span>Leg de 6 zegels klaar. Geef Missie, Continent, Terrein en Varia elk een opdracht. Draai ook alvast de opdracht voor ronde 2 om.</span></li>
+<li class="q" data-id="start-plekken"><span>Leg 3 plekkaarten open: dat zijn de eerste manaplekken.</span></li>
+<li class="v" data-id="start-plekken-spreiding"><span>Trek die eerste 3 uit de 8 plekkaarten van de bergen en de wormgaten. Zo begint niemand met een manaplek in een eigen gebied.</span></li>
+<li class="v" data-id="start-begin"><span>Begin met 2 mana en een geschud deck. Gooi een dobbelsteen: de hoogste is startspeler.</span></li></ul>
+<p>De precieze plekken staan op de kaart <a href="https://claude.ai/artifact/JSqpzkVdsexurfj1KW4nxv">Kruisvuur</a>.</p>
+<p id="loten"><a href="#spelen">Doe zelf een opstelling op de kaart.</a></p></div></section>
+
+<section class="band" id="winnen"><div class="in"><h2>Winnen: heb 3 van de 6 zegels</h2><p><span class="tag">Voorstel</span> Zes zegels liggen op tafel. Elk zegel is van de speler die er nu recht op heeft, dus ze wisselen steeds van eigenaar. Elke ronde krijgt één zegel een nieuwe opdracht. <a href="#spelen" id="w-link">Bekijk het stap voor stap op de kaart.</a></p>
+<div class="five"><div data-id="zes-hoofdstad"><svg data-z="0" viewBox="-34 -34 68 68" aria-hidden="true"></svg><h3>Hoofdstad</h3><p>Vast. Je bezit de hoofdstad.</p></div><div data-id="zes-steden"><svg data-z="1" viewBox="-34 -34 68 68" aria-hidden="true"></svg><h3>Steden</h3><p>Vast. Je hebt de meeste zelfgebouwde steden, minstens 2. Veroverde steden tellen mee.</p></div><div data-id="zes-missie"><svg data-z="2" viewBox="-34 -34 68 68" aria-hidden="true"></svg><h3>Missie</h3><p>Draait. Er liggen 3 gebiedskaartjes open, uit 3 verschillende continenten. Je bezit 2 van die 3 gebieden.</p></div><div data-id="zes-continent"><svg data-z="3" viewBox="-34 -34 68 68" aria-hidden="true"></svg><h3>Continent</h3><p>Draait. Gooi 1 dobbelsteen voor het continent. Je hebt daar de meeste gebieden, minstens 3.</p></div><div data-id="zes-terrein"><svg data-z="4" viewBox="-34 -34 68 68" aria-hidden="true"></svg><h3>Terrein</h3><p>Draait. Gooi 1 dobbelsteen. Bij 1 of 2: de meeste gebieden met een boerderij, minstens 3. Een gebouwde boerderij telt mee. Bij 3 of 4: de meeste bergen, minstens 2. Bij 5 of 6: de meeste gebieden die aan de hoofdstad grenzen, minstens 3.</p></div><div data-id="zes-varia"><svg data-z="5" viewBox="-34 -34 68 68" aria-hidden="true"></svg><h3>Varia</h3><p>Draait. Er ligt 1 van de 4 variakaarten open: Karavaan, Draak, Wonder of Brug.</p></div></div>
+<div class="two"><div><h3>Zo win je</h3><ul class="r"><li class="v" data-id="zes-tweede-beurt"><span><b>Je tweede beurt is het moment.</b> Aan het begin van je tweede beurt in een ronde tel je je zegels. Alle anderen hebben dan een beurt gehad om ze af te pakken.</span></li><li class="v" data-id="zes-mana"><span>Je krijgt dan 1 mana per zegel. Pas je al in je eerste beurt, dan tel je deze ronde niet mee. Heb je bij je tweede beurt geen kaarten meer, dan tel je wel.</span></li><li class="v" data-id="zes-winnen"><span>Heb je op dat moment 3 of meer zegels, dan win je het spel. Dat kan pas vanaf ronde 6.</span></li><li class="v" data-id="zes-einde"><span>Heeft na ronde 8 niemand gewonnen? Dan wint wie de meeste zegels heeft. Bij gelijk wint wie de hoofdstad heeft, daarna wie de meeste gebieden heeft, en daarna wie de meeste mana heeft.</span></li></ul></div><div><h3>Van wie is een zegel?</h3><ul class="r"><li class="v" data-id="zes-meteen"><span>Een zegel verhuist meteen als iemand anders er recht op krijgt, ook midden in een beurt. Haalt niemand het minimum, dan is het zegel van niemand.</span></li><li class="v" data-id="zes-gelijk"><span>Bij gelijk houdt de eigenaar het zegel. Had nog niemand het, dan blijft het liggen.</span></li><li class="v" data-id="zes-nieuw"><span>Krijgt een zegel een nieuwe opdracht, dan begint het opnieuw. Heeft iemand er meteen recht op, dan krijgt die speler het.</span></li></ul></div></div>
+<h3>Wanneer draait welk zegel?</h3><ul class="r"><li class="v" data-id="zes-draaien"><span>Bij de start krijgen alle vier de draaiende zegels een opdracht. Daarna krijgt elke ronde één zegel een nieuwe, volgens dit schema. Je draait of gooit die een ronde van tevoren, zodat iedereen hem ziet aankomen.</span></li></ul>
+<div class="kal"><div><b>1</b>alle vier</div><div><b>2</b>Missie</div><div><b>3</b>Continent</div><div><b>4</b>Terrein</div><div><b>5</b>Varia</div><div><b>6</b>Missie</div><div><b>7</b>Continent</div><div><b>8</b>Terrein</div></div>
+<ul class="r"><li class="v" data-id="zes-anders"><span>Een nieuwe opdracht is altijd anders dan de vorige. Gooi of draai anders opnieuw. Heeft bij Missie iemand al 2 van de 3 gebieden als je de kaartjes omdraait, dan draai je 3 nieuwe om.</span></li><li class="v" data-id="zes-kaartjes"><span>Voor Missie en Draak gebruik je 32 gebiedskaartjes, één voor elk gebied behalve de hoofdstad. Schud gebruikte kaartjes daarna terug.</span></li></ul>
+<div class="two"><div><h3>De 6 continenten</h3><svg id="con" viewBox="-545 -402 1090 804" role="img" aria-label="De kaart verdeeld in zes genummerde continenten"></svg></div><div><h3>&nbsp;</h3><ul class="r"><li class="v" data-id="zes-continenten"><span><b>1 Noord:</b> 6, 8, 23, 24, 27, 28. <b>2 Zuid:</b> 5, 7, 21, 22, 25, 26. <b>3 Oost:</b> 3, 13, 16, 17, 20. <b>4 West:</b> 4, 14, 15, 18, 19. <b>5 Ochtendpoort:</b> 1, 9, 12, 29, 32. <b>6 Avondpoort:</b> 2, 10, 11, 30, 31. De hoofdstad hoort nergens bij.</span></li></ul></div></div>
+<h3>De 4 variakaarten</h3><ul class="r"><li class="v" data-id="varia-karavaan"><span><b>Karavaan.</b> Het zegel is van wie het gebied bezit waar de karavaan staat. Draai gebiedskaartjes om tot je een gebied van de route hebt: daar begint hij. Aan het einde van elke ronde loopt hij 3 gebieden verder, met de klok mee. De route is 13, 17, 29, 25, 7, 26, 30, 18, 14, 4, 15, 19, 31, 27, 8, 28, 32, 20, 16, 3 en dan weer 13.</span></li><li class="v" data-id="varia-draak"><span><b>Draak.</b> Het zegel is van wie de meeste gebieden naast de draak heeft, minstens 2. Zijn eigen gebied telt niet. Draai een gebiedskaartje om voor zijn plek, en aan het einde van elke ronde weer. Hij doet verder geen schade.</span></li><li class="v" data-id="varia-wonder"><span><b>Wonder.</b> Wie als eerste in zijn beurt 4 mana betaalt, zet het wonder in een eigen gebied. Dat kost geen kaart en geen slot. Het zegel is van wie dat gebied bezit. Het wonder verhuist niet.</span></li><li class="v" data-id="varia-brug"><span><b>Brug.</b> Verbind Noord met Zuid, of Oost met West, met eigen gebieden die aan elkaar vastzitten. Wormgaten en de hoofdstad tellen mee. Hebben meer spelers een brug, dan wint de groep met de meeste gebieden.</span></li></ul>
+<div class="p"><h3>Hoe lang duurt een potje?</h3><p>In 1100 testpotjes met vier computerspelers was 71% klaar in ronde 6, 7 of 8. Bij de rest besliste de telling na ronde 8. De startspeler had het lastiger dan de anderen, met 18% van de overwinningen. In die test zaten nog tien variakaarten, en de computer sluit geen deals.</p></div></div></section>
+
+<section class="band tint" id="open"><div class="in"><h2>Open keuzes, nu ingevuld</h2><p><span class="tag">Voorstel</span> Hiermee kun je een compleet potje spelen. Q kan elke keuze nog veranderen.</p><ul class="ask">
+<li data-id="vraag-zegels"><span><b>Hoe win je?</b>Met de zes draaiende zegels, 4 variakaarten en 1 mana per zegel.</span></li>
+<li data-id="vraag-versterken"><span><b>Versterk je een kaart per keer of voor altijd?</b>Allebei. Mana versterkt een kaart voor één keer, en Meesterschap draait hem voor altijd om.</span></li>
+<li data-id="vraag-bondgenoot"><span><b>Wat krijg je terug als je een ander een kaart geeft?</b>Wat je samen afspreekt, bijvoorbeeld mana. Mana betaal je meteen. Andere beloftes hoeft niemand na te komen.</span></li>
+<li data-id="vraag-stadsoort"><span><b>Mag je zelf kiezen wat voor stad je bouwt?</b>Ja: een boerderij, een vesting of een toren.</span></li>
+<li data-id="vraag-hoofdstad"><span><b>Doet de hoofdstad nog iets speciaals?</b>Nee. Hij geeft 2 mana per ronde, heeft 3 slots om in te bouwen en hoort bij een vast zegel.</span></li></ul>
+<h3>Let op bij de eerste testpartij</h3><p>4 spelers met 5 kaarten en 7 rondes is 140 kaarten. Bij een minuut per kaart duurt dat ruim 2 uur. Duurt het te lang, begin dan met 4 kaarten per ronde, of laat winnen al vanaf ronde 5 toe.</p></div></section>
+
+<script>{
+const $=i=>document.getElementById(i);
+const K=[[2,null],[2,4],[0,null],[2,2],[0,2],[1,3],[1,3],[0,2],[0,2],[1,2],[0,2]];
+const cards=[
+["Terughalen","Pak 1 kaart uit je aflegstapel en neem hem op hand.","Gratis. Pak 1 kaart uit je aflegstapel en neem hem op hand."],
+["Meesterschap","Upgrade 1 kaart.","Upgrade ook een tweede kaart.","Voorstel: kies uit je hand of aflegstapel, niet deze kaart zelf."],
+["Manabron","Krijg 4 mana.","Krijg 6 mana.","Niet te versterken met mana, anders koop je mana met winst."],
+["De bom","Leg een bom in een gebied naar keuze. Hij sloopt ook 1 stad.","Zware bom. Ook het laatste leger gaat dood, en het gebied is daarna van niemand."],
+["Doorschuiven","Plaats 2 legers in een gebied en leg een pijl naar een aangrenzend gebied. Bommen schuiven die kant op.","Plaats 4 legers in een gebied en leg 2 pijlen, waarvan 1 in een ander eigen gebied.","Aanname: het is een eigen gebied, en de pijl begint daar."],
+["Kolonisten","Bouw een stad en plaats er 2 legers.","Bouw een stad en plaats er 5 legers."],
+["Volksverhuizing","Bouw een stad en verplaats tot 10 legers uit aangrenzende gebieden daarheen.","Bouw 2 steden en verplaats tot 10 legers naar één ervan, uit al je gebieden."],
+["Bondgenoot","Kies een andere speler. Die trekt 1 kaart.","Jij trekt ook 1 kaart.","Aanname: iedereen trekt van de eigen stapel. Heeft die speler al gepast, dan is de kaart alleen nog in een gevecht te gebruiken."],
+["Opmars","Plaats 3 legers en verplaats troepen, tot 10.","Plaats 5 legers en verplaats troepen, tot 15."],
+["De Heer","Val 2 keer achter elkaar aan.","Val 2 keer aan, met +1 dobbelsteen in elke worp.","Voorstel: de tweede aanval mag vanuit het net veroverde gebied."],
+["Oogst","Plaats 1 leger op elke boerderij die je hebt, ook zelfgebouwde.","Plaats 2 legers op elke boerderij die je hebt."]];
+$('cards').innerHTML=cards.map((c,i)=>`<article class="card" data-id="kaart-${i+1}" data-n="Kaart ${i+1}"><h3>${c[0]}<span>${i+1}</span></h3><div class="a"><small class="k">${K[i][0]?`Kost ${K[i][0]} mana`:'Gratis'}</small>${c[1]}${c[3]?`<p class="n">${c[3]}</p>`:''}</div><div class="b"><small>Sterke kant${K[i][1]?`, +${K[i][1]} mana`:', alleen via Meesterschap'}</small>${c[2]}</div></article>`).join('');
+$('odds').innerHTML=[["3 tegen 3",47,65,27],["4 tegen 3",78,89,58],["5 tegen 3",94,97,82],["6 tegen 6",58,75,37],["8 tegen 6",87,94,69],["10 tegen 10",66,84,41]].map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td class="n">${x}%</td>`).join('')}</tr>`).join('');
+const T=[["Start","#5fc9b8",4],["2 slots, leeg","#d9e6b5",1],["Woestijn, leeg","#f6e08a",1],["Berg, leeg","#e7ece9",1],["Wormgat, barbaren","#f28c6f",1]];
+$('tiles').innerHTML=T.map(t=>`<i style="background:${t[1]}">${t[0]}</i>`.repeat(t[2])).join('');
+const P=["M-97,-56L-146,-28L-146,28L-97,56L-48,28L0,56L48,28L97,56L146,28L146,-28L97,-56L48,-28L0,-56L-48,-28Z", "M194,-56L146,-28L146,28L194,56L242,28L291,56L340,28L340,-28L291,-56L242,-28Z", "M-291,-56L-340,-28L-340,28L-291,56L-242,28L-194,56L-146,28L-146,-28L-194,-56L-242,-28Z", "M388,-56L340,-28L340,28L388,56L436,28L485,56L534,28L534,-28L485,-56L436,-28Z", "M-485,-56L-534,-28L-534,28L-485,56L-436,28L-388,56L-340,28L-340,-28L-388,-56L-436,-28Z", "M-48,28L-97,56L-97,112L-48,140L-48,196L0,224L48,196L48,140L97,112L97,56L48,28L0,56Z", "M48,-196L0,-224L-48,-196L-48,-140L-97,-112L-97,-56L-48,-28L0,-56L48,-28L97,-56L97,-112L48,-140Z", "M-48,196L-97,224L-97,280L-48,308L0,280L48,308L97,280L97,224L48,196L0,224Z", "M-48,-308L-97,-280L-97,-224L-48,-196L0,-224L48,-196L97,-224L97,-280L48,-308L0,-280Z", "M146,28L97,56L97,112L146,140L194,112L242,140L242,196L291,224L340,196L340,140L291,112L291,56L242,28L194,56Z", "M-194,112L-146,140L-97,112L-97,56L-146,28L-194,56L-242,28L-291,56L-291,112L-340,140L-340,196L-291,224L-242,196L-242,140Z", "M-242,-196L-291,-224L-340,-196L-340,-140L-291,-112L-291,-56L-242,-28L-194,-56L-146,-28L-97,-56L-97,-112L-146,-140L-194,-112L-242,-140Z", "M340,-140L340,-196L291,-224L242,-196L242,-140L194,-112L146,-140L97,-112L97,-56L146,-28L194,-56L242,-28L291,-56L291,-112Z", "M340,28L291,56L291,112L340,140L388,112L436,140L485,112L485,56L436,28L388,56Z", "M-436,28L-485,56L-485,112L-436,140L-388,112L-340,140L-291,112L-291,56L-340,28L-388,56Z", "M-436,-140L-485,-112L-485,-56L-436,-28L-388,-56L-340,-28L-291,-56L-291,-112L-340,-140L-388,-112Z", "M340,-140L291,-112L291,-56L340,-28L388,-56L436,-28L485,-56L485,-112L436,-140L388,-112Z", "M436,196L436,140L388,112L340,140L340,196L291,224L291,280L340,308L388,280L388,224Z", "M-340,140L-388,112L-436,140L-436,196L-388,224L-388,280L-340,308L-291,280L-291,224L-340,196Z", "M-291,-224L-291,-280L-340,-308L-388,-280L-388,-224L-436,-196L-436,-140L-388,-112L-340,-140L-340,-196Z", "M388,-280L340,-308L291,-280L291,-224L340,-196L340,-140L388,-112L436,-140L436,-196L388,-224Z", "M97,112L48,140L48,196L97,224L146,196L194,224L242,196L242,140L194,112L146,140Z", "M-194,112L-242,140L-242,196L-194,224L-146,196L-97,224L-48,196L-48,140L-97,112L-146,140Z", "M-194,-224L-242,-196L-242,-140L-194,-112L-146,-140L-97,-112L-48,-140L-48,-196L-97,-224L-146,-196Z", "M97,-224L48,-196L48,-140L97,-112L146,-140L194,-112L242,-140L242,-196L194,-224L146,-196Z", "M194,224L146,196L97,224L97,280L146,308L146,364L194,392L242,364L242,308L194,280Z", "M-97,280L-97,224L-146,196L-194,224L-194,280L-242,308L-242,364L-194,392L-146,364L-146,308Z", "M-146,-364L-194,-392L-242,-364L-242,-308L-194,-280L-194,-224L-146,-196L-97,-224L-97,-280L-146,-308Z", "M242,-308L242,-364L194,-392L146,-364L146,-308L97,-280L97,-224L146,-196L194,-224L194,-280Z", "M291,280L291,224L242,196L194,224L194,280L242,308Z", "M-194,280L-194,224L-242,196L-291,224L-291,280L-242,308Z", "M-194,-224L-194,-280L-242,-308L-291,-280L-291,-224L-242,-196Z", "M291,-224L291,-280L242,-308L194,-280L194,-224L242,-196Z"],CEL=[[[0,0],[-97,0],[97,0]],[[268,0]],[[-217,0]],[[485,0],[388,0]],[[-485,0],[-388,0]],[[0,116]],[[0,-109]],[[48,252],[-48,252]],[[-48,-252],[48,-252]],[[242,84],[146,84],[291,168]],[[-242,84],[-146,84],[-291,168]],[[-242,-84],[-146,-84],[-291,-168]],[[242,-84],[146,-84],[291,-168]],[[340,84],[436,84]],[[-340,84],[-436,84]],[[-340,-84],[-436,-84]],[[340,-84],[436,-84]],[[388,168],[340,252]],[[-388,168],[-340,252]],[[-388,-168],[-340,-252]],[[388,-168],[340,-252]],[[194,168],[97,168]],[[-194,168],[-97,168]],[[-194,-168],[-97,-168]],[[194,-168],[97,-168]],[[194,336],[146,252]],[[-194,336],[-146,252]],[[-194,-336],[-146,-252]],[[194,-336],[146,-252]],[[242,252]],[[-242,252]],[[-242,-252]],[[242,-252]]],XY=CEL.map(c=>c[0]),IN=["M-48,28L-48,-28M48,28L48,-28", "", "", "M436,28L436,-28", "M-436,28L-436,-28", "", "", "M0,280L0,224", "M0,-224L0,-280", "M194,112L194,56M242,140L291,112", "M-194,112L-194,56M-291,112L-242,140", "M-194,-56L-194,-112M-242,-140L-291,-112", "M194,-56L194,-112M291,-112L242,-140", "M388,112L388,56", "M-388,112L-388,56", "M-388,-56L-388,-112", "M388,-56L388,-112", "M340,196L388,224", "M-388,224L-340,196", "M-340,-196L-388,-224", "M388,-224L340,-196", "M146,196L146,140", "M-146,196L-146,140", "M-146,-140L-146,-196", "M146,-140L146,-196", "M194,280L146,308", "M-146,308L-194,280", "M-194,-280L-146,-308", "M146,-308L194,-280", "", "", "", ""],SL=()=>IN.map(d=>d&&`<path d="${d}" stroke="#0f3f47" stroke-width="3" stroke-dasharray="9 8" opacity=".6" pointer-events="none"/>`).join('');
+const F3=[[9,17],[10,18],[11,19],[12,20]],PR=[[21,25],[22,26],[23,27],[24,28]],PC=['#2f7fd1','#d9569b','#3a9d5d','#e8792b'];
+const N=i=>i===0?'#f4bd3a':i>28?'#33444a':[1,2,5,6].includes(i)?'#f6e08a':i<9?'#c3cdca':i>12&&i<17?'#d9e6b5':'#e6f0ec';
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// Speel mee: elke stap = [titel, tekst, kaartstand]
+const NM=['Blauw','Roze','Groen','Oranje'],chip=(c,t)=>`<span class="chip" style="background:${c}"></span>${t}`,ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const dice=(n,a)=>`<div class="dice"><span>${n}</span>${a.map(x=>`<i${x>4?' class="h"':''}>${x}</i>`).join('')}</div>`;
+const DV=[[23,27],[24,28],[21,25],[22,26]];
+const home=()=>{const o={};F3.forEach((f,p)=>f.forEach(i=>o[i]=p));return o},full=()=>{const o=home();DV.forEach((d,p)=>d.forEach(i=>o[i]=p));return o};
+const each=(o,v)=>Object.fromEntries(Object.keys(o).map(i=>[i,v])),BA={0:6,29:3,30:3,31:3,32:3};
+const inc=()=>({...each(full(),3),17:7,18:7,19:7,20:7}),MA=[29,4,8];
+const st3=()=>({o:{...full(),29:0},a:{...inc(),17:2,29:4},b:{0:6,30:3,31:3,32:3},m:MA}),st4=()=>{const x=st3();return{...x,o:{...x.o,14:1},a:{...x.a,10:2,14:4}}},st5=()=>{const x=st4();return{...x,a:{...x.a,12:5},t:[12]}};
+const wat=i=>i===0?'hoofdstad':i<3||i===5||i===6?'woestijn '+i:i<9?'berg '+i:i<13?'veld '+i+' (3 slots)':i<17||i>20&&i<25?'veld '+i:i<29?'boerderij '+i:'wormgat '+i;
+// g = jouw opstelling
+let g,mode=0,ws=0,wr=0;
+const nieuw=()=>{const berg=mix([3,4,7,8,29,30,31,32]);g={me:null,d:mix(PR),k:null,a:{},m:[],pile:berg,next:null};ws=0};
+const mine=()=>g.me===null?[]:[...F3[g.me],...g.k===null?[]:g.d[g.k]];
+const own=()=>{const o=home();if(g.k===null)return o;let j=0;g.d.forEach((f,x)=>{let p=g.me;if(x!==g.k){if(j===g.me)j++;p=j++}f.forEach(i=>o[i]=p)});return o};
+const over=()=>12-mine().reduce((n,i)=>n+g.a[i],0);
+const plus=(i,d)=>{if(d>0?over()>0:g.a[i]>2){g.a[i]+=d;paintW()}};
+const arm=()=>{const o=own(),a={};mine().forEach(i=>a[i]=g.a[i]);if(ws>3){for(const i in o)if(o[i]!==g.me)a[i]=g.o[i]}return a};
+const kaartjes=()=>`<div class="pick duo2">${g.d.map((f,x)=>{const my=g.k===x,op=g.k!==null;return `<button type="button" data-k="${x}" ${op?'disabled':''} class="${my?'my':op?'ot':''}" ${my?`style="background:${PC[g.me]};border-color:${PC[g.me]}"`:''} aria-label="${op?'Gebieden '+f.join(' en '):'Dicht kaartje '+(x+1)}">${op?f.join('<br>'):'?'}</button>`}).join('')}</div>`;
+const G=[
+{t:'Kies je kleur',h:()=>g.me===null?'Tik op een kleur, of op een hoek van de kaart.':`Jij bent ${NM[g.me]}. Veld ${F3[g.me][0]} met 3 slots en boerderij ${F3[g.me][1]} zijn je vaste thuis. Die krijg je in elk potje.`,
+ b:()=>`<div class="pick kl">${NM.map((n,p)=>`<button type="button" data-c="${p}" aria-pressed="${g.me===p}" style="background:${PC[p]};border-color:${PC[p]}">${n}</button>`).join('')}</div>`,ok:()=>g.me!==null,s:()=>({o:home(),hi:g.me===null?[]:F3[g.me]}),tap:i=>{const p=F3.findIndex(f=>f.includes(i));if(p>=0)kies(p)}},
+{t:'Barbaren en lege gebieden',h:()=>'Dit is elk potje hetzelfde. Je hoeft hier niets te kiezen.',
+ b:()=>ul([chip('#33444a','In elk van de 4 wormgaten staan 3 barbaren.'),chip('#f4bd3a','In de hoofdstad staan 6 barbaren.'),chip('#f6e08a','De 4 woestijnen zijn leeg.'),chip('#c3cdca','De 4 bergen zijn leeg.'),chip('#d9e6b5','4 velden met 2 slots zijn leeg.'),chip('#e6f0ec','De 8 lichte gebieden worden zo verdeeld.')]),ok:()=>true,s:()=>({o:home(),b:BA})},
+{t:'Trek 1 kaartje',h:()=>g.k===null?'Tik op 1 kaartje. Er staan 2 gebieden op die aan elkaar vastzitten. Dat wordt je tweede stukje.':`Jij krijgt veld ${g.d[g.k][0]} en boerderij ${g.d[g.k][1]}. De andere spelers kregen de rest.`,
+ b:()=>`${kaartjes()}<p class="tafel">Aan tafel: schud de 4 kaartjes. Iedereen trekt er 1.</p>`,ok:()=>g.k!==null,s:()=>({o:own(),b:BA,hi:mine().slice(2)})},
+{t:'Zet je 12 legers neer',h:()=>'In elk gebied van jou staan er al 2, want dat moet minstens. Tik op je gebieden om de laatste 4 te zetten.',
+ b:()=>`<p class="nog" role="status">${over()?`Nog ${over()} te zetten`:'Alle 12 legers staan'}</p>${mine().map(i=>{const n=wat(i);return `<div class="row"><span>${n[0].toUpperCase()+n.slice(1)}</span><button type="button" data-p="${i},-1" aria-label="Leger weg uit ${n}" ${g.a[i]<3?'disabled':''}>−</button><b>${g.a[i]}</b><button type="button" data-p="${i},1" aria-label="Leger erbij in ${n}" ${over()?'':'disabled'}>+</button></div>`}).join('')}<p class="tafel">Aan tafel zet de startspeler eerst alles neer, daarna de volgende. De andere drie doen dat hier vanzelf.</p>`,ok:()=>!over(),s:()=>({o:own(),a:arm(),b:BA,hi:mine()}),tap:i=>{if(mine().includes(i))plus(i,1)}},
+{t:'Draai 3 manaplekken om',h:()=>g.m.length<3?`Een manaplek geeft elke ronde 1 mana aan de eigenaar. Draai er nog ${3-g.m.length} om.`:`Hier ligt mana: ${g.m.map(wat).join(', ')}. Na ronde 1 komt er mana bij in: ${wat(g.next)}.`,
+ b:()=>`<button type="button" data-m ${g.m.length>2?'disabled':''}>Draai een plekkaart om</button><p class="tafel">De eerste 3 liggen altijd in een berg of een wormgat. Daarna doen ook de 4 velden met 3 slots en de hoofdstad mee. Een woestijn krijgt nooit mana.</p>`,ok:()=>g.m.length===3,s:()=>({o:own(),a:arm(),b:BA,m:g.m,hi:g.m.length?[g.m[g.m.length-1]]:[]})},
+{t:'Je opstelling staat',h:()=>`Jij bent ${NM[g.me]} en begint met 4 gebieden en 12 legers. Hieronder staat wat je in ronde 1 krijgt.`,
+ b:()=>ul(['<b>4 legers:</b> 2 voor jezelf en 1 voor elk van je 2 boerderijen.','<b>2 mana,</b> bij de 2 mana waarmee je begint.','<b>5 kaarten</b> van je eigen stapel van 11.'])+`<p class="tafel">Aan tafel leggen jullie ook de <a href="#winnen">6 zegels</a> klaar. Gooi een dobbelsteen: de hoogste begint.</p><p><button type="button" data-n>Nog een opstelling</button></p>`,ok:()=>false,s:()=>({o:own(),a:arm(),b:BA,m:g.m,hi:mine()})}];
+const kies=p=>{if(p!==g.me){g.me=p;g.k=null;g.a={}}paintW()};
+const S=[
+["Iedereen krijgt inkomen",()=>`<p>Dit doe je aan het begin van elke ronde.</p>`+ul(['<b>Mana:</b> 2, plus 1 per manaplek die van jou is, plus 2 voor de hoofdstad.','<b>Legers:</b> 2, plus 1 per boerderij. Zet ze in je eigen gebieden.'])+`<p>Nu krijgt iedereen 2 mana en 4 legers, want iedereen heeft 2 boerderijen. Je hebt dan 4 mana. In dit voorbeeld is Blauw startspeler en staan er overal 3 legers. Iedereen zet de 4 nieuwe legers in de boerderij thuis. Daar staan er nu 7.</p>`,()=>({o:full(),a:inc(),b:BA,m:MA,hi:['17','18','19','20']})],
+["Trek 5 kaarten",()=>`<p>Iedereen trekt 5 kaarten van de eigen stapel. Blauw heeft bijvoorbeeld:</p>`+ul(['Opmars','De bom','Kolonisten','Manabron','Bondgenoot'])+`<p>Ben je aan de beurt, dan speel je 1 kaart. Je kiest zelf waarvoor:</p>`+ul(['doe wat er op de kaart staat,','of leg hem af en val aan,','of leg hem af en verplaats legers met 10 beweging.'])+`<p>Wil je niets meer doen, dan pas je.</p>`,()=>({o:full(),a:inc(),b:BA,m:MA})],
+["Blauw valt aan",()=>`<p>Blauw legt Bondgenoot af om aan te vallen, van 17 naar wormgat 29. 5 legers doen mee en 2 blijven achter. Daar staan 3 barbaren.</p><p>Je gooit 1 dobbelsteen per leger. Elke 5 of 6 doodt een leger van de ander.</p>`+dice('Blauw',[2,5,6,4,5])+dice('Barbaren',[3,6,4])+`<p>Blauw raakt 3 keer: alle barbaren zijn dood. De barbaren raken 1 keer. De 4 legers die over zijn, trekken wormgat 29 in.</p><p>Voor het verslaan van barbaren krijgt Blauw 2 mana. En 29 is een manaplek, dus die geeft vanaf nu elke ronde 1 mana.</p>`,()=>({...st3(),hi:['17','29'],l:[17,29]})],
+["Roze speelt Opmars",()=>`<p>Roze doet wat er op de kaart staat: plaats 3 legers en verplaats troepen, tot 10.</p>`+ul(['Roze zet 3 legers in veld 10. Daar staan er nu 6.','4 daarvan lopen naar het lege veld 14. Dat is 1 stap per leger, dus 4 beweging. Er blijven er 2 achter.'])+`<p>Een leeg gebied mag je zo inlopen. Veld 14 is nu van Roze. Het heeft 2 slots, dus er is plek voor 2 steden.</p>`,()=>({...st4(),hi:['14','10'],l:[10,14]})],
+["Groen en Oranje zijn aan de beurt",()=>ul(['<b>Groen</b> speelt Manabron en krijgt 4 mana.','<b>Oranje</b> speelt Kolonisten voor 1 mana: bouw een stad en plaats er 2 legers. Oranje bouwt een toren in 12, een veld met 3 lege slots. Die toren geeft elke ronde 1 mana.'])+`<p>Daarna begint de tweede beurt van Blauw. Blauw telt nu eerst de zegels en krijgt voor elk zegel 1 mana. Zo gaat het rond tot iedereen heeft gepast of geen kaarten meer heeft.</p><p>Heb je gepast, dan mag je de kaarten die je nog hebt alleen in een gevecht gebruiken: om een worp te negeren of om versterking te halen.</p>`,()=>({...st5(),hi:['12']})],
+["Sluit de ronde af",()=>`<p>Stel dat er op de kaart verder niets veranderde.</p>`+ul(['<b>Draai een zegel.</b> Het zegel Missie krijgt de nieuwe opdracht die al klaarlag. Gooi daarna alvast voor Continent, dat is voor ronde 3.','<b>Leg een manaplek bij.</b> Hier is dat de hoofdstad. Die geeft vanaf nu 3 mana per ronde. Draai meteen de volgende plekkaart om.','<b>Leg al je kaarten af.</b> Mana bewaar je.','<b>Schuif de startspeler door.</b> Roze begint de volgende ronde.'])+`<p>Begin nu weer bij het inkomen. Je kent alles wat je voor een ronde nodig hebt. De rest zoek je hieronder op als het voorkomt, zoals <a href="#gevecht">gevecht</a> en <a href="#bom">de bom</a>.</p>`,()=>({...st5(),m:[...MA,0],hi:['0']})]];
+const ZN=['Hoofdstad','Steden','Missie','Continent','Terrein','Varia'],SO='stroke="#10282c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const seal=(i,p)=>`<path d="${Array.from({length:24},(_,j)=>{const a=j/24*6.283,q=j%2?31:27;return(j?'L':'M')+(q*Math.cos(a)).toFixed(1)+' '+(q*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${p<0?'#48686d':PC[p]}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>${['<path d="M-15 9L-17-8L-8 0L0-13L8 0L17-8L15 9ZM-15 12h30v5h-30Z" fill="#f4bd3a" stroke="#10282c" stroke-width="1.5"/>',`<path d="M-13 12V-3L0-15L13-3V12Z" fill="#fff" ${SO}/>`,`<path d="M-15 17V-13L-5-17V13ZM-5-17L5-13V17L-5 13ZM5-13L15-17V13L5 17Z" fill="#fff" ${SO}/><path d="M-1-5l7 7m0-7l-7 7" stroke="#c2281a" stroke-width="3.5" stroke-linecap="round"/>`,`<rect x="-15" y="-15" width="30" height="30" rx="6" fill="#fff" ${SO}/><g fill="#10282c"><circle cx="-7" cy="-7" r="3"/><circle cx="7" cy="-7" r="3"/><circle cx="-7" r="3"/><circle cx="7" r="3"/><circle cx="-7" cy="7" r="3"/><circle cx="7" cy="7" r="3"/></g>`,`<path d="M0 19V-4M0-20q7 7 0 15q-7-8 0-15M-2 4q-11 0-12-11q11 0 12 11M2 4q11 0 12-11q-11 0-12 11" fill="#f4bd3a" ${SO}/>`,'<text y="12" text-anchor="middle" font-size="36" font-weight="800" fill="#fff">?</text>'][i]}`;
+document.querySelectorAll('[data-z]').forEach(e=>e.innerHTML=seal(+e.dataset.z,-1));
+const zs=z=>`<div class="zs">${z.map((p,i)=>`<div><svg viewBox="-34 -34 68 68" aria-hidden="true">${seal(i,p)}</svg><b>${ZN[i]}</b>${NM[p]||'niemand'}</div>`).join('')}</div>`;
+const CON=[[6,8,23,24,27,28],[5,7,21,22,25,26],[3,13,16,17,20],[4,14,15,18,19],[1,9,12,29,32],[2,10,11,30,31]],CC=['#b9a8dd','#e3ad8c','#ecd07f','#9cc7a5','#e8a6b0','#96c0db'];
+$('con').innerHTML=P.map((p,i)=>`<path d="${p}" fill="${i?CC[CON.findIndex(c=>c.includes(i))]:'#f4bd3a'}" stroke="#0f3f47" stroke-width="5"/>`).join('')+XY.map(([x,y],i)=>i?`<text x="${x}" y="${y+11}" text-anchor="middle" font-size="32" font-weight="700" fill="#10282c">${i}</text>`:'').join('')+[[0,-166],[0,205],[425,-14],[-425,-14],[200,-28],[-268,-28]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="27" fill="#0f3f47" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y+14}" text-anchor="middle" font-size="40" font-weight="800" fill="#f4bd3a">${i+1}</text>`).join('');
+const O6={9:0,13:0,17:0,1:0,3:0,29:0,23:0,27:0,10:1,14:1,18:1,2:1,4:1,24:1,28:1,0:1,11:2,15:2,19:2,31:2,32:2,21:2,25:2,12:3,16:3,20:3,22:3,26:3,30:3,8:3};
+const W=[
+["De zegels in ronde 6",()=>zs([1,3,-1,0,-1,0])+`<p>Vanaf nu kun je winnen. Dit zijn de opdrachten:</p>`+ul(['<b>Hoofdstad:</b> van Roze.','<b>Steden:</b> Oranje heeft de meeste.','<b>Missie:</b> bezit 2 van 12, 21 en 24. Niemand heeft er 2.','<b>Continent 3, Oost:</b> Blauw heeft er 3 gebieden: 3, 13 en 17.','<b>Terrein:</b> de meeste gebieden rond de hoofdstad, minstens 3. Die heeft nog niemand.','<b>Varia:</b> de karavaan staat in 29, en dat is van Blauw.']),()=>({o:O6,k:29})],
+["Blauw pakt een derde zegel",()=>zs([1,3,-1,0,0,0])+`<p>Eerste beurt van Blauw. Blauw loopt de lege woestijn 5 in en heeft nu 1, 5 en 9 rond de hoofdstad. Dat zijn er 3, dus het zegel Terrein is voor Blauw.</p><p>Blauw heeft 3 zegels, maar wint nog niet. Eerst krijgt iedereen een beurt.</p>`,()=>({o:{...O6,5:0},hi:[1,5,9],k:29})],
+["Groen steekt er een stokje voor",()=>zs([1,3,-1,0,0,2])+`<p>Groen valt vanuit 21 het wormgat 29 aan en wint. Daar staat de karavaan, dus Varia gaat naar Groen.</p><p>De tweede beurt van Blauw begint. Blauw heeft er nog 2. Dat levert 2 mana op, maar geen winst.</p>`,()=>({o:{...O6,5:0,29:2},hi:[21,29],k:29})],
+["De zegels draaien",()=>zs([1,3,-1,-1,0,3])+`<p>Einde van ronde 6. De karavaan loopt 3 gebieden verder, van 29 naar 26. Dat is van Oranje.</p><p>Continent krijgt een nieuwe opdracht: continent 5, Ochtendpoort. Blauw heeft daar 1 en 9, Groen 29 en 32. Niemand heeft er 3, dus het zegel ligt weer open.</p>`,()=>({o:{...O6,5:0,29:2},hi:[1,9,12,29,32],k:26})],
+["Blauw slaat twee keer toe",()=>zs([0,3,-1,0,0,3])+`<p>Ronde 7. Blauw speelt De Heer en mag 2 keer aanvallen. Vanuit 9 verovert Blauw eerst wormgat 29 en daarna de hoofdstad.</p><p>Blauw heeft nu Hoofdstad, Continent en Terrein. Dat zijn er weer 3.</p>`,()=>({o:{...O6,5:0,0:0},hi:[9,29,0],k:26})],
+["Blauw wint",()=>zs([0,3,-1,0,0,3])+`<p>Roze valt de hoofdstad aan en Groen valt 29 aan, maar ze verliezen allebei. Oranje kan nergens bij.</p><p>De tweede beurt van Blauw begint. Blauw heeft nog steeds 3 zegels en wint het spel.</p>`,()=>({o:{...O6,5:0,0:0},hi:[],k:26})]];
+let ww=0;
+const paintW=()=>{
+  const L=mode===2?W:S,q=mode?L[mode===2?ww:wr]:null,z=mode?null:G[ws],{o,a={},b={},m=[],hi=[],t:tw=[],k:kv}=(mode?q[2]:z.s)();
+  const dot=(x,y,c,n,k)=>`<circle cx="${x}" cy="${y}" r="25" fill="${c}" stroke="#0f3f47" stroke-width="4"/><text x="${x}" y="${y+11}" text-anchor="middle" font-size="33" font-weight="800" fill="${k}">${n}</text>`;
+  $('wm').innerHTML=P.map((p,i)=>`<path data-i="${i}" ${z&&z.tap&&o[i]!==undefined&&(!ws||o[i]===g.me)?'class="tap"':''} d="${p}" fill="${i in o?PC[o[i]]:N(i)}" stroke="#0f3f47" stroke-width="5"/>`).join('')
+  +SL()+'<g pointer-events="none">'+hi.map(i=>`<path d="${P[i]}" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><path d="${P[i]}" fill="none" stroke="#b8321f" stroke-width="8" stroke-linejoin="round"/>`).join('')
+  +P.map((p,i)=>{const [x,y]=XY[i],n=a[i]||b[i],q=i>28||i in o?'#fff':'#10282c',dy=n?-10:12,c2=CEL[i][1],wm=i>28&&n&&m.includes(i);
+    return (i?`<text x="${x}" y="${y+dy}" text-anchor="middle" font-size="34" font-weight="700" fill="${q}">${i}</text>`:`<path transform="translate(${n?CEL[0][2]:XY[0]}) scale(.72)" d="M-46 26V-26L-22 0 0-36 22 0 46-26V26z" fill="#0f3f47"/>`)
+    +(n?dot(wm?x-19:x,i?y+22:0,a[i]?'#fff':'#b8321f',n,a[i]?'#10282c':'#fff'):'')
+    +(m.includes(i)?`<path transform="translate(${c2||(wm?[x+26,y+20]:[x+46,y+20])})" d="M0-23 17 0 0 23-17 0z" fill="#45e0cc" stroke="#0f3f47" stroke-width="4"/>`:'')
+    +(tw.includes(i)?`<path transform="translate(${c2||[x-46,y+22]})" d="M-14 22V-20h7v7h4v-7h6v7h4v-7h7v42z" fill="#f4bd3a" stroke="#0f3f47" stroke-width="4"/>`:'')}).join('')+(kv?`<g transform="translate(${(CEL[kv][1]||[XY[kv][0]+22,XY[kv][1]+18]).join(' ')}) scale(${CEL[kv][1]?1.25:.95})"><circle r="26" fill="#fff" stroke="#10282c" stroke-width="3"/><path d="M-17 5V-5Q-17-16 0-16Q17-16 17-5V5Z" fill="#c2703d" ${SO}/><circle cx="-9" cy="9" r="6" fill="#f4bd3a" ${SO}/><circle cx="9" cy="9" r="6" fill="#f4bd3a" ${SO}/></g>`:'')+'</g>';
+  const N1=mode?L.length:G.length,n=mode===2?ww:mode?wr:ws;
+  $('wh').innerHTML=`<p class="c">Stap ${n+1} van ${N1}</p><h3>${mode?q[0]:z.t}</h3>${z?`<p>${z.h()}</p>`:''}`;
+  $('wt').innerHTML=mode?q[1]():z.b();$('wz').classList.toggle('rd',!!mode);
+  $('wp').disabled=!n;$('wn').hidden=n===N1-1;$('wn').disabled=!!z&&!z.ok();$('wr').hidden=!!mode;
+  $('w2').textContent=mode===2?'Zo win je':mode?'Zo speel je een ronde':'Doe zelf een opstelling';
+  $('w-a').setAttribute('aria-pressed',!mode);$('w-b').setAttribute('aria-pressed',mode===1);$('w-c').setAttribute('aria-pressed',mode===2)};
+const naar=()=>{paintW();const y=$('wz').getBoundingClientRect().top;if(y<0||y>innerHeight*.6)$('wz').scrollIntoView()};
+const stap=d=>{if(mode===2)ww+=d;else if(mode)wr+=d;else{ws+=d;
+  if(ws===3&&d>0&&!mine().every(i=>g.a[i])){g.a=Object.fromEntries(mine().map(i=>[i,2]));g.o={};const o=own();[0,1,2,3].filter(p=>p!==g.me).forEach(p=>{const f=Object.keys(o).filter(i=>o[i]===p);f.forEach(i=>g.o[i]=2);for(let j=0;j<4;j++)g.o[f[Math.floor(Math.random()*4)]]++})}}naar()};
+nieuw();
+$('wp').addEventListener('click',()=>stap(-1));$('wn').addEventListener('click',()=>stap(1));
+$('w-a').addEventListener('click',()=>{mode=0;naar()});$('w-b').addEventListener('click',()=>{mode=1;naar()});$('w-c').addEventListener('click',()=>{mode=2;naar()});$('w-link').addEventListener('click',()=>{mode=2;ww=0;paintW()});
+$('wr').addEventListener('click',()=>{nieuw();naar()});
+$('wm').addEventListener('click',e=>{const i=e.target.dataset.i;if(!mode&&i!==undefined&&G[ws].tap)G[ws].tap(+i)});
+$('wt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.c)kies(+d.c);
+  else if(d.k){g.k=+d.k;paintW()}
+  else if(d.p){const [i,v]=d.p.split(',').map(Number);plus(i,v);$('wt').querySelector(`[data-p="${d.p}"]:enabled`)?.focus()}
+  else if('m' in d){g.m.push(g.pile.pop());if(g.m.length===3){g.pile=mix([...g.pile,9,10,11,12,0]);g.next=g.pile.pop()}paintW()}
+  else if('n' in d){nieuw();naar()}});
+paintW();
+
+const B=document.querySelectorAll('.bar .f button');
+let todo=()=>false;
+const set=v=>{document.body.dataset.f=v;document.querySelectorAll('[data-id]').forEach(e=>e.classList.toggle('hid',v==='t'&&!todo(e.dataset.id)));B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+B.forEach(b=>b.addEventListener('click',()=>set(b.dataset.v)));
+
+// Akkoord en feedback. Eén document per regel: reviews/<id> = {status:'ok'|'feedback', text, rule, at}
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const draft={get:i=>{try{return localStorage.getItem('fb-'+i)}catch{return null}},set:(i,v)=>{try{v?localStorage.setItem('fb-'+i,v):localStorage.removeItem('fb-'+i)}catch{}}};
+const items={};let col=null,ready=false;
+const norm=x=>x.replace(/\s+/g,' ').trim();
+for(const el of document.querySelectorAll('[data-id]')){
+  const id=el.dataset.id,rule=norm(el.textContent);
+  const rv=mk('div','rv'),ok=mk('button','ok',el.dataset.ok||'Akkoord'),fb=mk('button','fb','Feedback'),bx=mk('div','bx');
+  ok.id='ok-'+id;fb.id='fb-'+id;ok.type=fb.type='button';rv.append(ok,fb);el.append(rv,bx);
+  const o=items[id]={g:el.dataset.g||'',el,id,rule:rule,ok,fb,bx,d:null,busy:false,open:draft.get(id)!==null,err:''};
+  ok.addEventListener('click',()=>o.d&&o.d.status==='ok'&&!changed(o)?save(o,null):save(o,{status:'ok',text:''}));
+  fb.addEventListener('click',()=>{o.open=!o.open;if(!o.open)draft.set(id,'');paint(o);o.bx.querySelector('textarea')?.focus()});
+}
+const all=Object.values(items);
+const changed=o=>!!o.d&&o.d.rule!==o.rule;
+todo=id=>{const o=items[id],mine=x=>!x.d||changed(x);return mine(o)&&!(o.g&&all.some(x=>x.g===o.g&&x!==o&&!mine(x)&&x.d.status==='ok'))};
+function paint(o){
+  const s=o.d&&!changed(o)?o.d.status:'';
+  o.ok.setAttribute('aria-pressed',s==='ok');o.fb.setAttribute('aria-pressed',s==='feedback');
+  o.ok.disabled=o.fb.disabled=!ready||o.busy;
+  const had=o.bx.querySelector('textarea');
+  if(o.open&&had){const b=o.bx.querySelector('.save');b.disabled=!ready||o.busy;o.bx.querySelector('.chg').textContent=o.err;return}
+  o.bx.replaceChildren();
+  if(changed(o))o.bx.append(mk('p','chg',o.d.status==='ok'?'Gewijzigd sinds je akkoord. Kijk nog eens.':'Aangepast na je feedback. Klopt het zo?'));
+  if(o.d&&o.d.status==='feedback'&&!o.open)o.bx.append(mk('p','mine',String(o.d.text||'')));
+  if(o.open){
+    const t=mk('textarea'),f=mk('div','f'),sv=mk('button','save','Bewaar'),no=mk('button','','Annuleer');
+    t.id='t-'+o.id;t.placeholder='Wat moet er anders?';t.setAttribute('aria-label','Feedback');t.value=draft.get(o.id)||(o.d&&o.d.text)||'';
+    sv.type=no.type='button';sv.disabled=!ready||o.busy;
+    t.addEventListener('input',()=>draft.set(o.id,t.value));
+    sv.addEventListener('click',()=>{const v=t.value.trim();if(!v){t.focus();return}save(o,{status:'feedback',text:v})});
+    no.addEventListener('click',()=>{draft.set(o.id,'');o.open=false;o.err='';paint(o)});
+    f.append(sv,no);o.bx.append(t,mk('p','chg',o.err),f);
+  }else if(o.err)o.bx.append(mk('p','chg',o.err));
+}
+async function save(o,v){
+  if(!col||!ready||o.busy)return;
+  o.busy=true;o.err='';paint(o);
+  try{
+    const d=v&&{...v,rule:o.rule,at:new Date().toISOString()};
+    await(d?col.doc(o.id).set(d):col.doc(o.id).delete());
+    o.d=d;o.open=false;draft.set(o.id,'');
+    if(o.g&&d&&d.status==='ok')for(const x of all)if(x.g===o.g&&x!==o&&x.d?.status==='ok'){await col.doc(x.id).delete();x.d=null;paint(x)}
+  }catch(e){o.err='Niet bewaard. Probeer het nog eens.'}
+  o.busy=false;paint(o);count();
+}
+function count(){
+  const a=all.filter(o=>!changed(o)&&o.d?.status==='ok').length,f=all.filter(o=>!changed(o)&&o.d?.status==='feedback').length;
+  $('pb').style.width=100*(1-all.filter(o=>todo(o.id)).length/all.length)+'%';
+  if(ready)$('st').textContent=`${a} akkoord, ${f} met feedback, ${all.filter(o=>todo(o.id)).length} nog te doen`;
+  rests.forEach(r=>{const n=r.list.filter(o=>!o.d&&!o.open).length;r.b.hidden=!n;r.b.disabled=!ready||r.busy;if(!r.busy)r.b.textContent=`Rest van dit deel akkoord (${n})`});
+}
+const rests=[...document.querySelectorAll('section.band')].map(sec=>{
+  const list=all.filter(o=>sec.contains(o.el)&&!o.g);if(!list.length||sec.id==='open')return null;
+  const b=mk('button','rest'),r={b,list,busy:false};b.type='button';sec.querySelector('.in').append(b);
+  b.addEventListener('click',async()=>{r.busy=true;b.textContent='Bewaren…';b.disabled=true;
+    for(const o of list.filter(o=>!o.d&&!o.open)){await save(o,{status:'ok',text:''});if(o.err)break}
+    r.busy=false;count()});
+  return r}).filter(Boolean);
+all.forEach(paint);count();
+const say=x=>{$('st').textContent=x};
+(async()=>{
+  let db=null;try{db=await window.claude?.use('db')}catch{}
+  if(!db){say('Bewaren werkt hier niet. Open de pagina in Claude terwijl je bent ingelogd.');return}
+  col=db.collection('reviews');
+  const slow=setTimeout(()=>say('Je keuzes zijn nog niet bereikbaar. Ik blijf proberen.'),10000);
+  col.limit(1000).onSnapshot(s=>{
+    if(s.metadata.fromCache&&!ready)return;
+    clearTimeout(slow);ready=true;
+    const m={};s.docs.forEach(d=>m[d.id]=d.data());
+    all.forEach(o=>{if(!o.busy)o.d=m[o.id]||null;paint(o)});count();
+  },()=>{clearTimeout(slow);ready=false;all.forEach(paint);count();say('De verbinding is weg. Open de pagina opnieuw om verder te gaan.')});
+})();
+}</script></body></html>

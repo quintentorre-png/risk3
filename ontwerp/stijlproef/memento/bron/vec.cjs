@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:1040},deviceScaleFactor:2});await p.goto('file:///home/claude/proef-memento/vec.html');await p.waitForTimeout(400);await p.screenshot({path:'vec.png',omitBackground:true});await b.close()})()

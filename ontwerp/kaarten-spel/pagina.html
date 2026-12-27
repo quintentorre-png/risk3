@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Kaarten van Risk 3</title>
+<meta name="claude:search" content="De 11 speelkaarten van het bordspel Risk 3, elk met de gewone kant, de huidige sterke kant en twee nieuwe ideeën voor een interessantere upgrade. Per kaart kies je een idee en typ je feedback, die bewaard blijft. Ook wel: kaartoverzicht, card list, upgrade-ideeën.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#10282c,#e9f3f0);--soft:light-dark(#4a6165,#a5bdbd);--line:light-dark(#cddad8,#2b474b);--field:light-dark(#dff3ee,#12323a);--deep:#0f3f47;--mana:light-dark(#087f78,#45d6c4);--sun:#f4bd3a;--red:light-dark(#b8321f,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,52px)}h3{font-size:20px;line-height:1.2;margin:0 0 4px}p{margin:0}
+.w{padding:0 max(5vw,16px)}.in{max-width:1140px;margin:auto}
+header.w{background:var(--deep);color:#f2fbf8;padding-block:clamp(28px,4vw,48px)}header p{font-size:19px;margin-top:12px;max-width:62ch}
+.bar.w{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.bar p{font-weight:700}
+article{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,4vw,48px);padding-block:clamp(26px,4vw,44px);align-items:start}
+section:nth-child(even){background:var(--field)}
+.kaart{background:var(--deep);color:#f2fbf8;border-radius:16px;padding:14px 16px 18px;border:2px solid #2c6a72}
+.kaart header,.kop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kop h2{font-size:29px}.kop b{flex:none;width:36px;height:36px;border-radius:50%;background:#8ff0e2;color:#0c2f35;display:grid;place-items:center;font-size:20px}
+.kaart svg{display:block;width:112px;height:112px;margin:12px auto;fill:none;stroke:var(--sun);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nu{margin-top:12px;padding-top:12px;border-top:1px solid #3d7a81;font-size:16px;color:#c9e2df}.nu b{display:block;color:#fff}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{font-weight:700;padding:0;margin-bottom:10px}
+label.o{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+label.o:hover{border-color:var(--mana)}label.o:has(:checked){border-color:var(--mana);box-shadow:inset 0 0 0 1px var(--mana)}
+label.o input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--mana)}
+label.o i{display:block;font-style:normal;color:var(--soft);margin-top:4px}
+.fav{color:var(--mana);font-size:15px;font-weight:700}
+.fb{margin-top:16px}.fb label{font-weight:700;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:84px;font:16px/1.45 "Alegreya Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.f{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
+button{font:700 16px "Alegreya Sans",sans-serif;min-height:44px;padding:0 20px;border-radius:22px;border:0;background:#0b6f69;color:#fff;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}.st{color:var(--soft)}.st.err{color:var(--red);font-weight:700}
+@media(max-width:760px){article{grid-template-columns:minmax(0,1fr)}.kaart svg{width:84px;height:84px}}
+</style></head><body>
+<header class="w"><div class="in"><h1>De 11 kaarten, met nieuwe upgrades</h1><p>Elke upgrade laat je iets nieuws doen in plaats van hetzelfde met een hoger getal. Kies per kaart een idee en typ erbij wat je ervan vindt. De ideeën zijn een voorstel en nog niet getest. De prijzen op de kaarten zijn verlaagd en wel getest. <b>Je feedback is verwerkt in de <a style="color:#8ff0e2" href="https://claude.ai/artifact/8NWBLuiV7uoASzw8DBFAjC">Kaartbibliotheek</a>.</b></p></div></header>
+<div class="bar w"><div class="in"><p id="stand" role="status">Je keuzes worden opgehaald.</p></div></div>
+<main id="lijst"></main>
+<script>
+__KAARTEN__
+{
+// Per kaart: [idee, wat het doet, waarom], het eerste is Claudes favoriet
+const IDEE=[
+[["Echo","Speel meteen het effect van een kaart uit je aflegstapel. Je betaalt de gewone prijs van die kaart, en hij blijft in je aflegstapel liggen.","Elke kaart die je weglegt wordt een plan voor later. Anderen kunnen het zien aankomen."],
+ ["Ruil met vroeger","Leg tot 2 kaarten uit je hand af en pak evenveel kaarten uit je aflegstapel.","Je bouwt je hand om naar wat je nu nodig hebt."]],
+[["Meteen meester","Draai een kaart uit je hand om en speel hem direct, in dezelfde beurt.","Nu kost Meesterschap een hele beurt en merk je er pas later iets van."],
+ ["Leerling","Draai een kaart om. Een andere speler mag dat ook doen met een eigen kaart, voor wat jullie afspreken.","Je maakt een ander sterker, dus wat vraag je ervoor terug?"]],
+[["Geldschieter","Krijg 4 mana en leen een andere speler zoveel mana als jullie afspreken. Volgende ronde betaalt hij 1 meer terug. Doet hij dat niet, dan mag jij hem een keer gratis aanvallen, zonder kaart.","Mana wordt iets om over te onderhandelen, en niet terugbetalen heeft een prijs."],
+ ["Aftappen","Krijg 4 mana en kies een manaveld van een ander. Volgende ronde krijg jij die mana.","Een klein dreigement dat iedereen ziet liggen."]],
+[["Echt of nep","Leg 2 bommen dicht neer, in 2 gebieden. Eén is echt en één is nep. Alleen jij weet welke.","De ander moet gokken welk leger hij weghaalt."],
+ ["Losgeld","Noem een prijs. De eigenaar van het gebied mag betalen, dan haal je de bom weg. Betaalt hij niet, dan ontploft hij gewoon.","De bom wordt een onderhandeling en levert je zelf ook iets op."]],
+[["Stroming","Plaats 2 legers en leg een pijl. Jouw legers lopen voortaan gratis mee over al je pijlen.","Een pijl is dan ook een weg. Dezelfde weg brengt wel de bommen."],
+ ["Omleiding","Plaats 2 legers en draai een pijl op het bord een andere kant op, ook die van een ander.","De veilige route van een ander wijst ineens naar hemzelf."]],
+[["Buitenpost","Bouw de stad in een leeg gebied naast je. Dat gebied is meteen van jou, met 2 legers.","Je kunt bouwen waar je nog niet bent, precies op een plek die een ander wil."],
+ ["Samen bouwen","Bouw een stad in het gebied van een ander, als die het goed vindt. Jullie krijgen allebei de opbrengst, tot een van jullie de ander aanvalt.","Een reden om vrienden te blijven, en een prijs op verraad."]],
+[["Hele stad op reis","In plaats van bouwen til je een eigen stad op en zet je hem ergens anders neer. Tot 10 legers uit het oude gebied reizen mee.","Je kunt je hart verplaatsen als het te heet wordt, of een vesting naar het front brengen."],
+ ["Landruil","Ruil een gebied met een andere speler die ja zegt. De steden blijven staan en ieder neemt de eigen legers mee.","Twee spelers kunnen elkaar aan een zegel helpen."]],
+[["De eed","De ander trekt een kaart. Deze ronde vallen jullie elkaar niet aan. Wie de eed breekt, mag dat, maar betaalt de ander eerst 3 mana.","Verraad blijft mogelijk, maar krijgt een prijs die iedereen kent."],
+ ["Doe jij het maar","Wijs een gebied aan. De ander mag daar meteen gratis aanvallen, buiten zijn beurt.","Zo laat je een ander de winnaar stoppen."]],
+[["Vrije doorgang","Plaats 3 legers en verplaats met 10 beweging. Je mag ook door gebieden van anderen heen lopen, maar er niet stoppen.","Een muur van legers houdt je niet meer tegen. Niemand is achter de linie veilig."],
+ ["Verlaten kamp","Plaats 3 legers en verplaats met 10 beweging. Je mag 1 gebied helemaal leeg achterlaten met een val: wie er als eerste binnenkomt, verliest 2 legers.","Weglopen wordt een zet, en je lokt een ander naar binnen."]],
+[["Geef je over","Voor elk gevecht mag de verdediger zich overgeven: zijn legers lopen naar een eigen gebied ernaast en jij krijgt het gebied. Weigert hij, dan mag hij in dat gevecht geen worp negeren.","Iedereen moet nadenken of een gebied het waard is. Past bij De Heer."],
+ ["Stormloop","Blijf aanvallen zolang je wint, steeds vanuit het gebied dat je net hebt veroverd.","Hoe verder je gaat, hoe dunner je leger en hoe leger je thuis."]],
+[["Marktdag","Kies per boerderij: 1 leger, 1 mana, of 3 beweging voor de legers die daar staan.","Dezelfde kaart is elke ronde een andere keuze."],
+ ["Tol","Plaats 1 leger op elke boerderij. Elke speler die naast een van je boerderijen woont, kiest: 1 mana aan jou geven, of jij plaatst daar nog 1 leger.","Je buren beslissen mee, en geen van beide keuzes is leuk."]]];
+const TEKEN=[
+'<path d="M50 20a30 30 0 1 1-28 20M50 20l-12-10M50 20L38 32M42 42h18v26H42z"/>',
+'<path d="M50 12l10 24 26 2-20 17 7 26-23-14-23 14 7-26-20-17 26-2z"/>',
+'<path d="M50 12c14 20 24 31 24 45a24 24 0 0 1-48 0c0-14 10-25 24-45zM38 58a12 12 0 0 0 12 12"/>',
+'<circle cx="46" cy="60" r="26"/><path d="M62 39l8-9c4-5 10-4 14 0M86 18v8M94 26h-8M34 54a14 14 0 0 1 10-9"/>',
+'<path d="M14 34h42M44 20l14 14-14 14M86 68H44M56 54L42 68l14 14"/>',
+'<path d="M20 84V46l18-14 18 14v38zM56 84V30l14-14 14 14v54zM12 84h78M34 84V66h8v18M66 44h8M66 58h8"/>',
+'<path d="M12 62h60V40H34L12 52zM72 50h16M34 40c6-16 32-16 38 0"/><circle cx="28" cy="70" r="9"/><circle cx="62" cy="70" r="9"/>',
+'<path d="M10 42l20-12 20 10 20-10 20 12M10 42v22l14 4M90 42v22l-14 4M50 40L36 52c6 6 12 4 18-2l22 18c-4 8-10 8-14 4-2 8-10 8-14 3-6 5-12 2-14-3l-10-4"/>',
+'<path d="M24 88V14M24 18c20-10 32 12 54 0v32c-22 12-34-10-54 0M50 88l14-14 14 14M50 74l14-14 14 14"/>',
+'<path d="M18 74L12 32l22 18 16-30 16 30 22-18-6 42zM18 84h64"/><circle cx="50" cy="60" r="5"/>',
+'<path d="M50 90V34M50 34c-8-8-8-16 0-24 8 8 8 16 0 24M50 52c-14 0-20-6-20-18 14 0 20 6 20 18zM50 52c14 0 20-6 20-18-14 0-20 6-20 18zM50 72c-14 0-20-6-20-18 14 0 20 6 20 18zM50 72c14 0 20-6 20-18-14 0-20 6-20 18z"/>'];
+const $=i=>document.getElementById(i),sl=n=>n.toLowerCase().replace(/ /g,'-');
+const optie=(i,w,h,rest)=>`<label class="o" for="k${i}-${w}"><input type="radio" name="k${i}" id="k${i}-${w}" value="${w}" disabled><span><h3>${h}</h3>${rest}</span></label>`;
+$('lijst').innerHTML=KAARTEN.map((k,i)=>`<section class="w" id="${sl(k[0])}"><article class="in"><div class="kaart"><div class="kop"><h2>${k[0]}</h2><b title="Kost ${k[1]} mana">${k[1]}</b></div><svg viewBox="0 0 100 100" aria-hidden="true">${TEKEN[i]}</svg><p>${k[3]}</p><p class="nu"><b>Upgrade nu</b>${k[4]}</p></div>
+<div><fieldset><legend>Welke upgrade wordt het?</legend>${IDEE[i].map((d,j)=>optie(i,'ab'[j],d[0],`${j?'':'<span class="fav">Mijn favoriet</span> '}<p>${d[1]}</p><i>${d[2]}</i>`)).join('')}${optie(i,'nu','Houden zoals nu','')}${optie(i,'anders','Geen van deze','<p>Ik bedenk iets nieuws met jouw feedback.</p>')}</fieldset>
+<div class="fb"><label for="t${i}">Jouw feedback op ${k[0]}</label><textarea id="t${i}" placeholder="Wat is leuk, wat moet er anders?"></textarea><div class="f"><button type="button" id="b${i}" disabled>Bewaar feedback</button><span class="st" id="s${i}" role="status"></span></div></div></div></article></section>`).join('');
+const kladk=i=>'kaart-klad-'+i,klad={get:i=>{try{return localStorage.getItem(kladk(i))}catch{return null}},set:(i,v)=>{try{v===null?localStorage.removeItem(kladk(i)):localStorage.setItem(kladk(i),v)}catch{}}};
+let col=null,klaar=false;
+const st=KAARTEN.map((k,i)=>({d:null,rij:Promise.resolve(),open:0,vuil:klad.get(i)!==null}));
+const teken=i=>{const o=st[i],d=o.d||{};for(const r of document.getElementsByName('k'+i)){r.disabled=!klaar;r.checked=r.value===d.keuze}
+ if(!o.vuil)$('t'+i).value=d.text||'';$('b'+i).disabled=!klaar||!o.vuil};
+const tel=()=>{if(klaar)$('stand').textContent=`${st.filter(o=>o.d?.keuze).length} van de 11 gekozen, ${st.filter(o=>o.d?.text).length} met feedback`};
+const zeg=(i,t,e)=>{$('s'+i).textContent=t;$('s'+i).className='st'+(e?' err':'')};
+const bewaar=(i,deel)=>{const o=st[i],oud=o.d;o.open++;o.d={keuze:'',text:'',...o.d,...deel,kaart:KAARTEN[i][0],at:new Date().toISOString()};
+ const j='ab'.indexOf(o.d.keuze);o.d.idee=o.d.keuze&&j>=0?IDEE[i][j][0]+': '+IDEE[i][j][1]:'';
+ const d=o.d;zeg(i,'Bewaren…');tel();o.rij=o.rij.then(()=>col.doc('kaart-'+(i+1)).set(d)).then(()=>{if(o.d===d)zeg(i,'Bewaard')
+  if('text' in deel&&$('t'+i).value===deel.text){o.vuil=false;klad.set(i,null)}},()=>{if(o.d===d)o.d=oud;zeg(i,'Niet bewaard. Probeer het nog eens.',1)}).then(()=>{o.open--;teken(i);tel()})};
+KAARTEN.forEach((k,i)=>{const k0=klad.get(i);if(k0!==null)$('t'+i).value=k0;
+ for(const r of document.getElementsByName('k'+i))r.addEventListener('change',()=>bewaar(i,{keuze:r.value}));
+ $('t'+i).addEventListener('input',e=>{st[i].vuil=true;klad.set(i,e.target.value);$('b'+i).disabled=!klaar;zeg(i,'Nog niet bewaard')});
+ $('b'+i).addEventListener('click',()=>bewaar(i,{text:$('t'+i).value}))});
+if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+(async()=>{let db=null;try{db=await window.claude?.use('db')}catch{}
+ if(!db){$('stand').textContent='Bewaren werkt hier niet. Open de pagina in Claude terwijl je bent ingelogd.';return}
+ col=db.collection('kaarten');const t=setTimeout(()=>{$('stand').textContent='Je keuzes zijn nog niet bereikbaar. Ik blijf proberen.'},10000);
+ col.onSnapshot(s=>{if(s.metadata.fromCache&&!klaar)return;clearTimeout(t);klaar=true;const m={};s.docs.forEach(d=>m[d.id]=d.data());
+  st.forEach((o,i)=>{if(!o.open)o.d=m['kaart-'+(i+1)]||null;teken(i)});tel()},()=>{clearTimeout(t);klaar=false;st.forEach((o,i)=>teken(i));$('stand').textContent='De verbinding is weg. Open de pagina opnieuw om verder te gaan.'})})();
+}</script></body></html>

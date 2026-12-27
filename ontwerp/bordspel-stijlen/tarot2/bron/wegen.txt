@@ -1,0 +1,59 @@
+# ------------------------------------------------ één wegennet: elke weg begint en eindigt bij een plek, poort, hoeve of burcht
+from skimage.graph import MCP_Geometric
+from scipy.ndimage import gaussian_filter as GF
+nb=np.zeros(q4.shape,bool); nb[:,1:]|=q4[:,1:]!=q4[:,:-1]; nb[1:]|=q4[1:]!=q4[:-1]; dn=DT(~nb)*f
+h2=q4[::2,::2]; g=4.; hy_,hx_=np.mgrid[0:h2.shape[0],0:h2.shape[1]]*g; ty=np.array([T[i]['t'] for i in range(33)])[np.clip(h2,0,32)]
+ko=np.where(h2<0,1e6,np.where(ty=='M',3.2,np.where(ty=='D',1.5,1.))); ko=np.where(DT(h2>=0)*g<12,ko+6,ko)+np.where(dn[::2,::2]<7,2.2,0)
+for nr,(x,y,rx,ry) in enumerate(bez):
+    d=np.hypot((hx_-x)/(rx+3),(hy_-y)/(ry+3)); ko=np.where((d<1)&(ko<1e5),ko+(9 if nr<43 else 7),ko)
+ru=GF(np.random.default_rng(4).normal(size=h2.shape),7); ko=ko*(1+.28*np.clip(ru/ru.std(),-1.5,1.5))
+knoop=[('burcht',0,BX,BY+5)]+[('p',i,x,y) for i,s in sl.items() for x,y in s]
+for i in range(33):
+    for so,x,y,w,h in vw.get(i,[]):
+        if so in('poort','mana'): knoop.append((so,i,x,y+(9 if so=='poort' else 4)))
+        if so=='hoeve': knoop.append((so,i,x+w*.12,y+3))
+cel=lambda k:(int(round(knoop[k][3]/g)),int(round(knoop[k][2]/g))); los_=list(range(1,len(knoop))); bron_=[cel(0)]; wegen=[]; kk=ko.copy()
+def leg_(p):
+    global bron_
+    wegen.append(np.array(p,float)[:,::-1]*g); bron_=bron_+[tuple(q) for q in p]
+    for a,c in p: kk[a,c]=min(kk[a,c],.28)
+while los_:       # steeds de goedkoopste nog losse plek aan het net knopen
+    m_=MCP_Geometric(kk); C_,_=m_.find_costs(bron_); j=min(los_,key=lambda k:C_[cel(k)]); los_.remove(j); leg_(m_.traceback(cel(j)))
+net=[]; tot=None        # gladstrijken en elke zijweg precies op de weg laten uitkomen waar hij begint
+for p in wegen:
+    q=np.stack([G1(p[:,j],3.,mode='nearest') for j in(0,1)],1); q[-1]=p[-1]
+    if tot is not None and len(q)>1: e=tot[np.argmin(np.hypot(*(tot-q[0]).T))]; k=np.clip(1-np.arange(len(q))/8,0,1)[:,None]; q=q+(e-q[0])*k
+    if len(q)<3: q=np.r_[q,q[-1:]+.1,q[-1:]+.2]
+    net.append(q); u=np.linspace(0,len(q)-1,len(q)*4); d_=np.stack([np.interp(u,np.arange(len(q)),q[:,j]) for j in(0,1)],1); tot=d_ if tot is None else np.r_[tot,d_]
+wegen=net
+wl=[LineString(p) for p in wegen]; print('wegen',len(wegen),time.time()-t0)
+over=[]            # waar een weg een grens oversteekt
+for p in wegen:
+    k=q4[np.clip((p[:,1]/f).astype(int),0,q4.shape[0]-1),np.clip((p[:,0]/f).astype(int),0,q4.shape[1]-1)]
+    for a in np.where(k[1:]!=k[:-1])[0]:
+        c=(p[a]+p[a+1])/2; t_=p[min(a+3,len(p)-1)]-p[max(a-2,0)]
+        if k[a]>=0 and k[a+1]>=0 and all(np.hypot(*(c-o[0]))>16 for o in over): over.append((c,t_/np.hypot(*t_),k[a],k[a+1]))
+INKT_='inkt'
+from shapely.ops import linemerge
+def weg_(i):
+    g_=unary_union([l for l in wl if l.intersects(VP[i])]).intersection(VP[i].buffer(4))
+    if g_.is_empty: return
+    if T[i]['t']=='D':       # door het zand: een spoor van stippen
+        for l in getattr(linemerge(g_) if g_.geom_type!='LineString' else g_,'geoms',[g_]):
+            if l.geom_type!='LineString': continue
+            for u in np.arange(4,l.length-3,12.): p=[l.interpolate(u+o_) for o_ in (0,3.5,7)]; b.pen([(q.x,q.y) for q in p],5.6,(132,84,44),spits=False)
+        return
+    for br,kl in ((5.1,INKT_),(3.5,(228,208,160) if T[i]['t']!='C' else (216,188,150))):
+        v=g_.buffer(br)
+        for q in getattr(v,'geoms',[v]):
+            c=b.i if kl is INKT_ else b.c; c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+            for c in ((b.i,) if kl is INKT_ else (b.c,b.i)):
+                c.new_path()
+                for r_ in [q.exterior,*q.interiors]: e=np.array(r_.coords); e=e+.35*np.sin(e[:,::-1]/5.); c.move_to(*e[0]); [c.line_to(*k) for k in e[1:]]; c.close_path()
+                c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+                if kl is INKT_: c.set_source_rgba(0,0,0,1); c.fill()
+                elif c is b.i: c.set_operator(cairo.OPERATOR_CLEAR); c.fill(); c.set_operator(cairo.OPERATOR_OVER)
+                else: c.set_source_rgba(*[k/255 for k in kl],1); c.fill()
+                c.set_fill_rule(cairo.FILL_RULE_WINDING)
+wegpunten=np.concatenate(wegen); _vrij=vrij
+def vrij(x,y,r,extra=0): return _vrij(x,y,r,extra) and np.min(np.hypot(wegpunten[:,0]-x,wegpunten[:,1]-y))>r+5

@@ -1,0 +1,21 @@
+/* Lagen van de animaties. Ze liggen boven het spel en vangen nooit een tik of klik. */
+#anidoek{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:79}
+#kaart-fx{position:fixed;pointer-events:none;z-index:78;overflow:visible}
+#ani-dom{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.ani-kaart{width:190px;aspect-ratio:70/120;border-radius:14px;background:linear-gradient(160deg,#f6ecd2,#e6d5ad);color:#18121e;border:5px solid var(--c);box-shadow:0 0 0 2px #18121e,0 18px 40px #000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center}
+.ani-kaart b{font:700 54px/1 "Grenze Gotisch",serif;color:var(--c);-webkit-text-stroke:1.5px #18121e}
+.ani-kaart h3{font:700 27px/1.05 "Grenze Gotisch",serif;margin:0}
+.ani-kaart small{font-size:15px;font-weight:700;color:#5a4a30}
+.ani-kaart.goud,.goud.ani-kaart{background:linear-gradient(160deg,#fff3c4,#f4bd3a 60%,#b97f12)}
+.ani-banier{display:grid;justify-items:center;gap:6px;color:#fff;text-shadow:0 3px 0 #10282c,0 0 28px #000c;white-space:nowrap}
+.ani-banier h2{font:700 clamp(56px,9vw,120px)/1 "Grenze Gotisch",serif;margin:0;display:flex;overflow:hidden;padding:4px 10px}
+.ani-banier h2 span{display:inline-block}
+.ani-banier p{font:700 22px/1 "Alegreya Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f4bd3a}
+.ani-banier i{display:block;height:4px;width:min(520px,70vw);background:linear-gradient(90deg,transparent,#f4bd3a 20%,#f4bd3a 80%,transparent)}
+.ani-banier.groot h2{color:var(--c);font-size:clamp(64px,11vw,150px)}
+.ani-lint{height:74px;background:linear-gradient(90deg,transparent,var(--c) 12%,var(--c) 88%,transparent);display:grid;place-items:center;box-shadow:0 0 0 3px #10282c inset}
+.ani-lint span{font:700 40px/1 "Grenze Gotisch",serif;color:#10282c}
+/* het lab */
+#lab{position:fixed;right:10px;top:10px;bottom:10px;width:min(340px,92vw);z-index:90;background:#0b2d34f2;border:1.5px solid #2b636d;border-radius:14px;padding:12px;overflow-y:auto;display:grid;gap:8px;align-content:start;font-size:15px}
+#lab h2{font-size:26px}#lab .sc{background:#123f48;border-radius:10px;padding:8px 10px;display:grid;gap:6px}#lab .sc b{font-size:16px}#lab .sc code{color:#a9c8c6;font-size:13px}
+#lab .rij button{min-height:38px;padding:4px 12px}#lab label{display:flex;gap:8px;align-items:center}

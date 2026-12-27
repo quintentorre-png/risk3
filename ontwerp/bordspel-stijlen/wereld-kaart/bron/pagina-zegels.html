@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>De zegels van De Wereld</title>
+<meta name="claude:search" content="Ontwerp van de negen zegels van het bordspel Risk 3 in de tarotstijl van de kaart: zeven voorkanten, één gelijke achterkant, en het bord met zes plekken voor de zegels en een leger ernaast.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}
+body{margin:0;background:#f0e4c4;color:#18121e;font:17px/1.5 Georgia,serif}
+h1,h2{line-height:1.15;margin:0;text-wrap:balance}h1{font-size:44px;padding:24px 36px}h2{font-size:28px;padding:32px 36px 4px}
+p{margin:0}.uit{padding:0 36px 20px;max-width:70ch}
+ul{list-style:none;margin:0;padding:28px 36px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px 24px;background:#244264;color:#f0e4c4;border-block:3px solid #18121e}
+li{text-align:center}li img{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 10px}li h3{margin:0;font-size:20px}li p{font-size:16px}
+.scherm{background:#0f1524;overflow-x:auto}.scherm svg{display:block;width:100%;max-width:1635px;margin:auto;min-width:820px}
+.zeg{cursor:pointer}.zeg:focus-visible{outline:none}.zeg:focus-visible .ring{stroke:#ecc43e}
+@media(max-width:900px){ul{grid-template-columns:repeat(2,1fr);padding:24px 16px;gap:24px 16px}h1{font-size:34px;padding:20px 16px}h2{padding:28px 16px 4px;font-size:24px}.uit{padding:0 16px 16px}li h3{font-size:18px}}
+</style></head><body>
+<h1>De zegels van De Wereld</h1>
+<ul id="rij"></ul>
+<h2>Op het bord</h2>
+<p class="uit">Tik op een zegel om het om te draaien. Het leger ernaast laat zien wie het zegel nu heeft.</p>
+<div class="scherm" tabindex="0" role="group" aria-label="Het bord met zegels"><svg id="bord" viewBox="0 0 1635 1090"></svg></div>
+<script>
+{const Z=/*DATA*/;
+const T=[['hoofdstad','Hoofdstad','Bezit de hoofdstad.'],['steden','Meeste steden','Heb de meeste steden, minstens 6.'],['gebieden','Meeste gebieden','Heb de meeste gebieden, minstens 8.'],['holy','De Heilige Grond','Heb de meeste gebieden in de provincie die je dobbelt, minstens 3. Zit er 2 keer in.'],['tweede','Tweede hoofdstad','Bezit het gebied dat is aangewezen. Zit er 2 keer in.'],['boerderijen','Boerderijen','Heb de meeste boerderijen van de kaart, minstens 3.'],['rond','Rond de hoofdstad','Heb de meeste gebieden rond de hoofdstad, minstens 4.'],['achter','Achterkant','Voor alle negen gelijk, zodat een dicht zegel niets verraadt.']];
+document.getElementById('rij').innerHTML=T.map(([k,n,u])=>`<li><img src="img/${k}.webp" width="720" height="720" alt=""><h3>${n}</h3><p>${u}</p></li>`).join('');
+const R=54*240/225.2,L=['#c9302c','#3b7dd8','#c9302c','#f0c02c',0,0],B=['hoofdstad','holy','steden','rond','tweede','gebieden'],open=[1,1,1,1,0,0];
+const leger=k=>k?`<ellipse cx="0" cy="20" rx="17" ry="6" fill="#0f1524" opacity=".5"/><path d="M-15 19q0-8 8-11l3-13a10 10 0 1 1 8 0l3 13q8 3 8 11z" fill="${k}" stroke="#18121e" stroke-width="2.500" stroke-linejoin="round"/>`:'';
+const s=document.getElementById('bord');
+s.innerHTML='<image href="img/kaart.webp" width="1635" height="1090"/>'+Z.map(([x,y],i)=>`<g class="zeg" tabindex="0" role="button" data-i="${i}"><circle cx="${x+1}" cy="${y+4}" r="55" fill="#0f1524" opacity=".5"/><image x="${x-R}" y="${y-R}" width="${2*R}" height="${2*R}"/><circle class="ring" cx="${x}" cy="${y}" r="57" fill="none" stroke="none" stroke-width="4"/></g><g class="man" transform="translate(${x+100} ${y})"></g>`).join('');
+const g=[...s.querySelectorAll('.zeg')],m=[...s.querySelectorAll('.man')];
+const toon=i=>{const k=open[i]?B[i]:'achter';g[i].querySelector('image').setAttribute('href',`img/${k}.webp`);g[i].setAttribute('aria-label',open[i]?T.find(t=>t[0]===k)[1]:'Dicht zegel');m[i].innerHTML=open[i]?leger(L[i]):''};
+g.forEach((e,i)=>{toon(i);const f=()=>{open[i]^=1;toon(i)};e.addEventListener('click',f);e.addEventListener('keydown',v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();f()}})});
+}
+</script></body></html>

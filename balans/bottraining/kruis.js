@@ -1,0 +1,4 @@
+// node kruis.js A.json B.json bots N : 'a' speelt met net A, 'b' met net B (nieuw), wisselt stoelen
+const fs=require('fs'),G=require('./sim2.js');const nets={};const laad=f=>nets[f]||(nets[f]=G.NW.maakNet(JSON.parse(fs.readFileSync(f))));
+exports.doe=t=>{const w={},M={a:laad(t.A),b:laad(t.B)};for(let i=0;i<t.n;i++){const r=(t.van+i)%4,b=[0,1,2,3].map(p=>t.bots[(p+r)%4]);const S=G.speel({zaad:t.van+i,bots:'nnnn',nets:b.map(k=>M[k]),soort:t.soort});const k=b[S.einde.p];w[k]=(w[k]||0)+1}return w};
+if(require.main===module){const [,,A,B,bots,N,start=8e6,soort='dobbel']=process.argv,T=[];for(let i=0;i<N/10;i++)T.push({A,B,bots,van:+start+i*10,n:10,soort});require('./pool.js')(__filename,T).then(r=>{const w={a:0,b:0};for(const x of r)for(const k in x)w[k]+=x[k];const n=[...bots].filter(c=>c==='a').length,q=w.a/N;console.log(A,'tegen',B,bots,soort,`A wint ${(100*q/n).toFixed(1)}% per bot ±${(196*Math.sqrt(q*(1-q)/N)/n).toFixed(1)} (eerlijk 25)`)})}

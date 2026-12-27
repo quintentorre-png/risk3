@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kruisvuur, gloeiend bord</title>
+<meta name="claude:search" content="Stijlproef van het bord van Risk 3: de kaart Kruisvuur met zeshoeken in een donkere, gloeiende stijl. Je wisselt tussen een kleur per terrein en alles in een kleur, en zet spelers aan of uit. Met schedels, bergen, paddenstoelenboerderijen en wormgaten. Speelbord, fantasykaart, moodboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--gl:#6ff0e6;--ink:#f1ece2;--stil:#bdb4a5}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#1a1715;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding:28px max(16px,2.5vw) 0}h1,h2{font:600 clamp(38px,5vw,52px)/1.05 "Grenze Gotisch",Georgia,serif;margin:0}h2{font-size:32px}p{margin:8px 0 0;max-width:68ch}
+.kn{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}button{font:500 16px Figtree,system-ui,sans-serif;color:var(--ink);background:none;border:1px solid #51483d;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--gl);color:#07282b;border-color:var(--gl)}:focus-visible{outline:3px solid var(--gl);outline-offset:2px}
+#wrap{overflow-x:auto;margin-top:14px}#bord{display:block;width:100%;min-width:760px;height:auto}
+#bord.een .land{filter:grayscale(1) sepia(1) hue-rotate(118deg) saturate(2.6)}#bord.zonder .sp{display:none}
+.t{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-top:18px;padding-bottom:56px}.t div{background:#26211c;padding:16px}.t img{height:120px;display:block;margin:0 auto 10px;max-width:100%;object-fit:contain}.t p{margin:2px 0 0;font-size:15px;color:var(--stil)}
+</style></head><body><div class="in"><h1>Kruisvuur, gloeiend bord</h1><p>Elk terrein heeft een eigen lichtkleur op bijna zwart. Een dikke gekleurde rand is van een speler, en cyaan is altijd mana. Zet hem op één kleur om te zien wat je dan kwijtraakt.</p>
+<div class="kn"><button id="k1" aria-pressed="true">Kleur per terrein</button><button id="k2" aria-pressed="false">Alles één kleur</button><button id="k3" aria-pressed="true">Spelers</button></div></div>
+<div class="in" style="padding-top:0"><div id="wrap" tabindex="0" aria-label="Het bord"><svg id="bord" viewBox="-552 -412 1104 824" role="img" aria-label="Kaart Kruisvuur met 32 velden rond de hoofdstad"></svg></div></div>
+<div class="in"><h2>De terreinen</h2><div class="t" id="t"></div></div>
+<script src="kaart.js"></script><script>{
+const $=i=>document.getElementById(i),SP=['#4aa8ff','#ff62ae','#69e36f','#ff9838'],LOT=[2,0,3,1],MANA=[3,8,30];
+const G={C:['#41330f','#ffd76a'],D:['#4a2a08','#ffab3d'],M:['#2a2346','#b7a4ff'],F:['#123620','#58d977'],W:['#42103a','#ff6fd8'],2:['#1c2530','#61748a'],3:['#1c2530','#61748a']};
+const hex=(x,y,r)=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i+Math.PI/6;return(x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}).join(' ');
+const im=(n,x,y,w,h)=>`<image href="img/${n}.png" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}"/>`;
+const eig=t=>t.h>=0?t.h:t.lot!==undefined?LOT.indexOf(t.lot):-1;
+const schedel=(x,y,c,n)=>`<g transform="translate(${x} ${y})"><path d="M0-17c12 0 17 8 17 16 0 6-3 9-6 11v6h-22v-6c-3-2-6-5-6-11 0-8 5-16 17-16z" fill="#0c0b0c" stroke="${c}" stroke-width="2.4"/><circle cx="-7" cy="-1" r="3.6" fill="${c}"/><circle cx="7" cy="-1" r="3.6" fill="${c}"/><path d="M-4 16v-4M0 16v-4M4 16v-4" stroke="${c}" stroke-width="1.6"/><circle cx="17" cy="15" r="10" fill="${c}"/><text x="17" y="19.6" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0c0b0c">${n}</text></g>`;
+let land='',sp='',man='';
+KAART.forEach((t,i)=>{const [g,l]=G[t.t],e=eig(t),cel=t.cel||[];
+land+=`<path d="${t.d}" fill="${g}"/>`;
+if(t.t==='D'){land+=`<clipPath id="w${i}"><path d="${t.d}"/></clipPath><g clip-path="url(#w${i})">${im('woestijn',t.num<3?Math.sign(t.x)*242.5:0,t.y,t.num<3?86:112,t.num<3?86:112)}</g>`}
+cel.forEach(([x,y],j)=>{const nat=(t.t==='M'||t.t==='F'||t.t==='W')&&j===0;
+if(!nat&&t.t!=='C')land+=`<polygon points="${hex(x,y,34)}" fill="#0003" stroke="${l}" stroke-opacity=".5" stroke-dasharray="4 5" stroke-width="1.4"/>`;
+if(nat)land+=t.t==='M'?im('berg',x,y-2,92,100):t.t==='F'?im('boerderij',x,y,84,102):im('wormgat',x,y,88,86)});
+if(t.t==='C')land+=im('hoofdstad',0,-1,88,108)+[-97,97].map(x=>`<polygon points="${hex(x,0,34)}" fill="#0003" stroke="${l}" stroke-opacity=".7" stroke-dasharray="4 5" stroke-width="1.4"/>`).join('');
+if(t.in)land+=`<path d="${t.in}" stroke="${l}" stroke-opacity=".28" stroke-width="1.2" fill="none"/>`;
+land+=`<path d="${t.d}" fill="none" stroke="${l}" stroke-opacity=".75" stroke-width="1.8"/>`;
+if(e>=0){const c=SP[e],[x,y]=cel[cel.length>1?1:0];sp+=`<clipPath id="c${i}"><path d="${t.d}"/></clipPath><g clip-path="url(#c${i})"><path d="${t.d}" fill="${c}" fill-opacity=".06" stroke="${c}" stroke-opacity=".28" stroke-width="22"/><path d="${t.d}" fill="none" stroke="${c}" stroke-width="9"/></g>`+(t.t==='3'&&e<2?im('stad',...cel[2],80,72):'')+schedel(x,y,c,t.t==='3'?5:t.t==='F'?2:3)}
+if(MANA.includes(t.num)){const [x,y]=t.t==='W'?[cel[0][0],cel[0][1]]:cel[1];man+=`<circle cx="${x}" cy="${y}" r="34" fill="url(#m)"/><path d="M${x} ${y-15}l10 15-10 15-10-15z" fill="#0b3a3c" stroke="#7ffcf0" stroke-width="2.4"/><path d="M${x} ${y-7}v14" stroke="#d8fffa" stroke-width="2"/>`}});
+$('bord').innerHTML='<defs><radialGradient id="m"><stop stop-color="#5ff5ea" stop-opacity=".6"/><stop offset="1" stop-color="#5ff5ea" stop-opacity="0"/></radialGradient></defs><g class="land">'+land+'</g><g class="sp">'+sp+'</g>'+man;
+const zet=x=>{$('bord').classList.toggle('een',x);$('k1').setAttribute('aria-pressed',!x);$('k2').setAttribute('aria-pressed',x)};
+$('k1').onclick=()=>zet(false);$('k2').onclick=()=>zet(true);$('k3').onclick=()=>$('k3').setAttribute('aria-pressed',!$('bord').classList.toggle('zonder'));
+$('t').innerHTML=[['berg','Berg','Botten en sneeuw met een paarse gloed'],['boerderij','Boerderij','Lichtgevende groene paddenstoelen'],['woestijn','Woestijn','Amberkleurige duinen met een hoornschedel'],['wormgat','Wormgat','Slang rond een roze draaikolk'],['hoofdstad','Hoofdstad','Paleis van bot met een gouden kroon'],['stad','Stad','Warme raampjes in het donker']].map(a=>`<div><img src="img/${a[0]}.png" alt=""><b>${a[1]}</b><p>${a[2]}</p></div>`).join('');
+}</script></body></html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Negen zegels</title>
+<meta name="claude:search" content="De negen zegels van Risk 3, een fantasy-bordspel voor 4 spelers: hoofdstad, meeste steden, meeste gebieden, twee Holy Lands, twee tweede hoofdsteden, boerderijen en rond de hoofdstad. Zes per potje, twee open aan het begin. Met speelbare kaart en testresultaten. Ook: win conditions, objectives.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#10282c,#e9f3f0);--soft:light-dark(#4a6165,#a5bdbd);--line:light-dark(#cddad8,#2b474b);--field:light-dark(#dff3ee,#12323a);--deep:#0f3f47;--mana:light-dark(#087f78,#45d6c4);--sun:#f4bd3a;--red:light-dark(#b8321f,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,7vw,64px)}h2{font-size:clamp(34px,5vw,48px)}h3{font-size:19px;line-height:1.2;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+.band{padding:clamp(30px,5vw,60px) max(16px,calc((100vw - 1180px)/2),4vw)}.tint{background:var(--field)}
+header{background:var(--deep);color:#f2fbf8;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;overflow:hidden}
+header div{padding:clamp(28px,5vw,60px) 24px clamp(28px,5vw,60px) max(16px,calc((100vw - 1180px)/2),4vw)}header p{font-size:19px;margin:14px 0 0}header svg{width:100%;height:100%;min-height:280px;max-height:460px;display:block}
+nav{display:flex;gap:20px;overflow-x:auto;padding:0 max(16px,4vw);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:14px 0}
+button{font:700 16px "Alegreya Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--mana);border-color:var(--mana);color:var(--bg)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ol.s{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}ol.s li{background:var(--deep);color:#f2fbf8;padding:16px}ol.s b{display:block;font-size:20px;line-height:1.2;color:var(--sun);margin-bottom:4px}ol.s svg{width:92px;display:block;margin-bottom:10px}
+.lead{font-size:20px;margin:8px 0 20px}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.board{background:var(--deep);color:#f2fbf8;border-radius:16px;overflow:hidden}.board>svg{display:block;width:100%}
+.board .c{padding:4px 18px 18px}.cap{min-height:104px;margin:8px 0 12px;font-size:18px;line-height:1.4}
+.go{background:var(--sun);border-color:var(--sun);color:#10282c}.board .f span{margin-left:auto;color:#bfe0da}
+.mt{display:grid;grid-template-columns:112px minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:15px;line-height:1.25;padding:3px 0}.mt i{display:block;height:12px;border-radius:6px;background:#1d5660;overflow:hidden}.mt u{display:block;height:100%}.mt b{text-align:right;font-variant-numeric:tabular-nums}
+.seals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;line-height:1.2}.seals svg{width:100%;max-width:58px;display:block;margin:0 auto 4px}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px}ol.s li{margin:0}
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:460px;margin:8px 0 6px}.bars div{text-align:center;font-size:14px;line-height:1.3}.bars i{display:flex;height:76px;align-items:flex-end}.bars u{display:block;width:100%;background:var(--mana);border-radius:4px 4px 0 0}.bars .o u{background:var(--soft)}
+.small{font-size:15px;color:var(--soft)}
+.vote{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.vote textarea{width:100%;min-height:80px;margin-top:10px;font:16px/1.45 "Alegreya Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.vote p{margin:6px 0 0;font-size:15px}
+.oaths{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:22px 0 0}.oaths div{background:var(--deep);color:#f2fbf8;border-radius:10px;padding:14px}.oaths b{display:block;color:var(--sun);font-size:18px}
+.pact{margin-top:24px;background:var(--deep);color:#f2fbf8;border-radius:16px;padding:18px}.pact h3{margin-top:0}.pact .f{margin-bottom:10px}.pact .f b{width:62px}#pr{font-size:19px;margin:12px 0 0;min-height:56px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 12px 11px 0;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;color:var(--soft)}
+@media(min-width:901px){nav{position:sticky;top:0}}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}ol.s{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){header{grid-template-columns:minmax(0,1fr)}header div{padding-bottom:8px}header svg{min-height:0;height:250px}thead{display:none}tr{display:grid;border-top:1px solid var(--line);padding:10px 0}td,tbody th{border:0;padding:2px 0}td::before{content:attr(data-l);display:inline-block;width:92px;color:var(--soft)}}
+@media(max-width:420px){ol.s{grid-template-columns:minmax(0,1fr)}}
+
+header .hs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:24px max(16px,4vw) 24px 16px;align-self:stretch;align-items:center;background:#17545d}
+header .hs svg{min-height:0;height:auto;max-height:none}header .hs div{padding:0;text-align:center;font-weight:700;font-size:16px;line-height:1.2;grid-column:span 2}
+.zg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 32px;margin-top:24px}@media(min-width:761px){.zg>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:center}}.zg h3{font-size:26px;margin:14px 0 4px;display:flex;align-items:center;gap:10px}.zg h3 svg{width:46px;flex:none}.zg p{margin-bottom:8px}.cap{min-height:78px}
+.ms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px;margin-top:22px}.ms>div{display:flex;flex-direction:column}.ms .im{background:var(--deep);border-radius:12px;display:block;width:100%}.ms h3{margin:10px 0 2px;font-size:21px}.ms p{margin-bottom:8px}.ms .f{margin-top:auto}
+.top{display:inline-block;background:var(--sun);color:#10282c;font-weight:700;font-size:14px;border-radius:11px;padding:1px 10px;margin-left:6px;vertical-align:2px}
+.id{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}.id>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line);align-content:start;align-items:start}.id b{font-size:19px}.id p{margin:0}.id .why{color:var(--soft);font-size:16px}
+.wr{display:grid;grid-template-columns:130px minmax(0,1fr) 46px;gap:10px;align-items:center;max-width:620px;padding:3px 0}.wr i{height:16px;background:var(--mana);border-radius:3px}
+.lg{max-width:820px}.said{min-height:1.5em;margin:8px 0 0;font-size:15px}
+@media(max-width:900px){.ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.zg,.id{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){header .hs{padding:16px}header .hs div{font-size:14px;padding:0}header .hs svg{height:auto}}
+@media(max-width:380px){.ms{grid-template-columns:minmax(0,1fr)}}
+
+header .hs{grid-template-columns:repeat(3,minmax(0,1fr))!important}header .hs svg{max-width:92px!important;margin:0 auto 6px}
+.sp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}.board>svg{touch-action:manipulation}
+.zr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:10px 8px 4px}.zr button{background:none;border:2px solid transparent;border-radius:12px;color:#f2fbf8;padding:6px 0;min-height:0;font-size:14px;line-height:1.2}.zr button[aria-pressed=true]{background:#1d5660;border-color:var(--sun);color:#f2fbf8}.zr svg{width:100%;max-width:62px;display:block;margin:0 auto 3px}.zr b,.zr span{display:block}.zr span{font-weight:500}
+.tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px 12px 14px}.tools button{padding:0 4px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;background:#17545d;color:#f2fbf8;border-color:#2d6b74}.tools button[aria-pressed=true]{background:#f2fbf8;color:#10282c;border-color:#f2fbf8}.tools i{width:15px;height:15px;border-radius:50%;background:var(--c);border:1.500px solid #10282c}
+#kaart [data-i]{cursor:pointer}.gt{font-size:26px;font-weight:800!important;line-height:1.1}.rd{border-top:1px solid var(--line);padding-top:18px}[hidden]{display:none!important}
+.kal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:18px}.kal>div{background:var(--deep);color:#f2fbf8;padding:10px 6px 12px;text-align:center;font-size:15px}.kal b{display:block;color:var(--sun);font-size:19px}.kal svg{width:54px;display:block;margin:4px auto}.kal .nu{outline:3px solid var(--sun);outline-offset:-3px}
+@media(max-width:820px){.sp{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.zr button{font-size:12.500px}.kal{grid-template-columns:repeat(4,minmax(0,1fr))}#spelen{padding-left:10px;padding-right:10px}}
+header .hs{grid-template-columns:repeat(4,minmax(0,1fr))}header .hs div{grid-column:auto}
+.r{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start;padding:34px 0;border-top:1px solid var(--line)}.r:first-of-type{border:0}
+.r h3{font-size:30px;line-height:1.1;margin:0 0 10px}.r .rule{font-size:19px}.r ul{margin-bottom:16px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:4px 0 6px}.tri h4{margin:0 0 4px;font-size:15px;line-height:1.2;min-height:36px}.tri .bars{gap:3px;margin:0}.tri .bars div{font-size:13px}.tri .bars i{height:58px}
+.bars .hot u{background:var(--red)}
+.pn{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;min-height:62px;font-size:15px;line-height:1.25}.pn>div{display:flex;align-items:center;gap:8px}.pn svg{width:50px;flex:none}.pn b{display:block}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:14px;line-height:1.25;width:100%}.four>div{border-radius:9px;padding:8px 4px;color:#10282c;font-weight:700}.four svg{width:44px;display:block;margin:0 auto 4px}.four span{display:block;font-weight:500}
+.st{display:flex;gap:5px;margin:3px 0}.st i{width:20px;height:20px;border-radius:50%;border:2px solid #9cc4c0}
+.old{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:20px 0 8px}.old h3{margin:0 0 4px}.old .bars{margin:0}
+.fix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:18px 0 0}.fix div{background:var(--deep);color:#f2fbf8;padding:16px}.fix b{display:block;color:var(--sun);font-size:20px;line-height:1.2;margin-bottom:4px}
+.sy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}.sy>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 16px;padding:20px 0;border-top:1px solid var(--line);align-content:start}.sy svg{width:64px}.sy h3{margin:0 0 4px;font-size:22px}.sy p{margin-bottom:8px}.sy .small{color:var(--soft)}
+.stijl{margin:30px 0 0;font-size:24px}
+.ms{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pk{background:var(--deep);color:#f2fbf8;border-radius:16px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.pk h3{margin:0 0 8px;color:var(--sun);font-size:24px}.pk ol{padding-left:22px;margin:0}.pk .bars u{background:#45d6c4}.pk .bars .o u{background:#8fb0b0}
+article .cap{min-height:104px}td .top{margin-left:0}
+@media(max-width:900px){.old{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.r,.pk{grid-template-columns:minmax(0,1fr)}.fix{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.sy{grid-template-columns:minmax(0,1fr)}.ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#zg .ms{grid-template-columns:minmax(0,1fr);gap:22px}#zg .ms>div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:0 14px;align-content:start}#zg .im{grid-row:1/4}#zg .ms h3{margin-top:0}}
+@media(max-width:640px){header .hs svg{max-width:64px;margin:0 auto}}
+</style></head><body>
+<header><div><h1>Negen zegels, zes per potje</h1><p>Er zitten negen zegels in de doos. Elk potje speel je er met zes, dus je weet nooit welke er komen.</p><p>Je begint met twee open zegels. Daarna draai je er elke ronde één om.</p></div><div class="hs" id="hs"></div></header>
+<nav aria-label="Onderdelen"><a href="#spelen">Probeer het</a><a href="#hoe">Zo werkt het</a><a href="#negen">De negen zegels</a><a href="#holy">Holy Land</a><a href="#test">De test</a></nav>
+<section class="band tint" id="spelen"><h2>Probeer het</h2><p class="lead">Tik op “Volgende ronde” om een zegel te openen. Kies een kleur en tik op de kaart om een gebied aan die speler te geven. De zegels verhuizen meteen mee.</p>
+<div class="sp"><div class="board"><div class="zr" id="zr"></div><svg id="kaart" viewBox="-552 -410 1104 820" role="img" aria-label="Kaart van Kruisvuur, tik op een gebied om het te geven aan de gekozen speler"></svg><div class="tools" id="tools" role="group" aria-label="Wat doet een tik op de kaart?"></div></div>
+<div><div class="rd" style="border:0;padding:0 0 18px"><h3 style="margin-top:0" id="rn"></h3><p id="rt" aria-live="polite"></p><div class="f"><button type="button" id="vr" class="go">Volgende ronde</button><button type="button" id="hu">Nieuw potje</button></div></div><div style="border-top:1px solid var(--line);padding-top:18px"><h3 id="zn" style="margin-top:0;font-size:28px"></h3><p id="zt" style="font-size:19px" aria-live="polite"></p><div id="stand"></div></div></div></div></section>
+<section class="band" id="hoe"><h2>Zo werkt het</h2><ol class="big lg" style="margin-top:14px"><li>Leg de Hoofdstad open. Schud de andere acht en leg er vijf dicht op tafel. De laatste drie gaan ongezien terug in de doos.</li><li>Draai meteen één dicht zegel om. Zo begin je met twee.</li><li>Aan het begin van elke volgende ronde draai je er één om. Vanaf ronde 5 liggen alle zes open.</li><li>Heb jij de meeste, dan heb jij het zegel. Bij gelijk houdt wie het al had.</li><li>Vanaf ronde 6 win je met 3 zegels, als je ze aan het begin van je tweede beurt nog hebt. Is na ronde 8 nog niemand klaar, dan wint wie de meeste zegels heeft.</li></ol></section>
+<section class="band tint" id="negen"><h2>De negen zegels</h2><div class="sy" id="cat" style="margin-top:18px"></div></section>
+<section class="band" id="holy"><h2>Holy Land</h2><div class="duo" style="margin-top:18px"><svg id="con" viewBox="-552 -410 1104 820" role="img" aria-label="Kaart verdeeld in zes delen"></svg><div><p class="lead" style="margin-top:0">Gooi een dobbelsteen als je dit zegel omdraait. Dat deel van de kaart is de rest van het potje het Holy Land.</p><p>Wie daar de meeste gebieden heeft, minstens 3, heeft het zegel. Elk deel ligt tussen twee spelers in, dus niemand begint met een voorsprong van meer dan 2 gebieden.</p><p>Komt het tweede Holy Land ook op tafel, gooi dan opnieuw. Is het hetzelfde deel, dan gooi je nog een keer.</p></div></div></section>
+<section class="band tint" id="test"><h2>Wat de test liet zien</h2><div class="duo" style="margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><div><h3 style="margin-top:0">Klaar in ronde</h3><div id="t1"></div><p class="small">Telling betekent dat na ronde 8 de meeste zegels winnen.</p></div><div><h3 style="margin-top:0">Welke stijl wint?</h3><div id="t2"></div><p class="small">Vier computerspelers met elk een eigen lievelingsstijl. Eerlijk is 25%.</p></div></div>
+<h3>Twee dingen om op te letten</h3><ul class="lg"><li><b>6 steden halen lukt zelden.</b> In 35% van de potjes had aan het eind iemand 6 steden of meer. Met 5 is dat ongeveer 54%. Het Stedenzegel telde daardoor maar bij 14% van de winnaars mee.</li><li><b>De tweede hoofdstad is vaak een cadeautje.</b> In 92% van de keren had iemand dat gebied al. Het is wel spannend, want daarna werd het vaak veroverd.</li></ul>
+<h3>Wat je nodig hebt</h3><ul class="lg"><li><b>9 zegels</b>, met een dichte achterkant.</li><li><b>16 gebiedskaartjes</b> voor de tweede hoofdstad, en <b>2 kroontjes</b> om op de kaart te zetten.</li><li><b>Een gewone dobbelsteen</b> voor het Holy Land, en dikke lijnen op de kaart tussen de zes delen.</li></ul><p class="small">700 potjes met raak op 5 en 6 en 2 mana per zegel per ronde en 1 mana per manaveld. De computerspelers denken één zet vooruit, dus ze sparen niet slim voor steden. Echte spelers halen er misschien meer.</p>
+<div class="vote"><h3 style="margin-top:0">Wat moet anders?</h3><textarea id="t-alles" aria-label="Feedback op de negen zegels" placeholder="Typ hier wat je wilt veranderen"></textarea><div class="f" style="margin-top:8px"><button id="w-alles" type="button" disabled>Bewaar feedback</button></div><p id="said" class="said" role="status">Keuzes laden…</p></div></section>
+
+<script>{
+const T=__TILES__,$=i=>document.getElementById(i);
+const PC=['#3f8fe0','#e0609f','#43a868','#ee8233'],PN=['Blauw','Roze','Groen','Oranje'];
+const vlag=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="2" cy="2" rx="13" ry="4" fill="#10282c" opacity=".35"/><path d="M-2.500 2V-62h5V2z" fill="#fff" stroke="#10282c" stroke-width="2"/><path d="M2.500-60C16-68 26-52 44-60L38-44L44-28C26-20 16-36 2.500-28Z" fill="${c}" stroke="#10282c" stroke-width="2.500" stroke-linejoin="round"/></g>`;
+const kroon=(x,y,s,c='#fff')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-16 9L-18-8L-8 0L0-13L8 0L18-8L16 9ZM-16 12h32v5h-32Z" fill="${c}" stroke="#10282c" stroke-width="1.500"/>`;
+const ruit=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-14L10-2L0 14L-10-2Z" fill="#8ffbe6" stroke="#10282c" stroke-width="2.500" stroke-linejoin="round"/>`;
+const spi=(()=>{let d='';for(let i=0;i<=46;i++){const a=i*.36,r=.9+i*.27;d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}return d})();
+const poort=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="16" fill="#2a2470"/><path d="${spi}" fill="none" stroke="#7ff0ff" stroke-width="2.500" stroke-linecap="round"/></g>`;
+const huis=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-12 11V-3L0-14L12-3V11Z" fill="#fff" stroke="#10282c" stroke-width="2.500" stroke-linejoin="round"/>`;
+const hart=(x,y,c,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 19C-26 2-22-18-9-18C-3-18 0-13 0-10C0-13 3-18 9-18C22-18 26 2 0 19Z" fill="${c}" stroke="#10282c" stroke-width="3.500" stroke-linejoin="round"/><path d="M-11-10q-5 5 0 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>`;
+const mix=(c,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+255*k).toString(16).padStart(2,'0')).join('');
+const hex=(own,d)=>T.map((t,i)=>`<path d="${t.d}" fill="${own[i]>=0?mix(PC[own[i]],d?0:.42):t.t==='C'?'#f4bd3a':'#dfe8e4'}" stroke="#0f3f47" stroke-width="${d||4}" stroke-linejoin="round"/>`).join('');
+
+const S='stroke="#10282c" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"';
+const IC={kroon:kroon(0,0,.95),ring:`<circle r="17" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="9 4.350"/>${kroon(0,0,.5)}`,
+reis:`<path d="M-9-19H9V-2L19 8V17H-9Z" fill="#fff" ${S}/><path d="M-9 9H19" ${S}/>`,
+bouw:huis(-8,3,.9)+huis(9,6,.75),toren:`<path d="M-10 18V-10H-14V-19H-7V-15H-3V-19H3V-15H7V-19H14V-10H10V18Z" fill="#fff" ${S}/><path d="M-3 18V8a3 3 0 0 1 6 0V18" fill="#10282c"/>`,
+dorp:huis(-11,-5,.6)+huis(11,-5,.6)+huis(0,11,.6),
+graan:`<path d="M0 19V-4M0-20q7 7 0 15q-7-8 0-15M-2 4q-11 0-12-11q11 0 12 11M2 4q11 0 12-11q-11 0-12 11" fill="#f4bd3a" ${S}/>`,
+berg:`<path d="M-21 14L-6-15L3 1L9-7L21 14Z" fill="#fff" ${S}/><path d="M-11-5l4 4 5-3" fill="none" ${S}/>`,
+zand:`<circle cx="9" cy="-9" r="6" fill="#fff" ${S}/><path d="M-21 14Q-9-8 1 6Q9-7 21 14Z" fill="#f4bd3a" ${S}/>`,
+mana:ruit(0,0,1.25),poort:poort(0,0,1.1),
+keten:`<g fill="none" stroke="#10282c" stroke-width="9"><rect x="-20" y="-7" width="20" height="14" rx="7"/><rect x="0" y="-7" width="20" height="14" rx="7"/></g><g fill="none" stroke="#fff" stroke-width="4.500"><rect x="-20" y="-7" width="20" height="14" rx="7"/><rect x="0" y="-7" width="20" height="14" rx="7"/></g><path d="M-6 0H6" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/>`,
+vraag:'<text y="12" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" font-family="Alegreya Sans,sans-serif">?</text>'};
+const sealg=(i,p)=>`<path d="${Array.from({length:24},(_,j)=>{const a=j/24*6.283,r=j%2?31:27;return(j?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${p<0?'#48686d':PC[p]}" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/>${IC[i]}`;
+const seal=(i,p=-1)=>`<svg viewBox="-34 -34 68 68" aria-hidden="true">${sealg(i,p)}</svg>`;
+const keuze=(id,a)=>`<div class="f">${a.map(([v,t])=>`<button type="button" id="v-${id}-${v}" data-s="${id}" data-v="${v}" aria-pressed="false" disabled>${t}</button>`).join('')}</div>`;
+const CON=[[8,23,24,27,28,6],[7,21,22,25,26,5],[3,13,16,17,20],[4,14,15,18,19],[1,9,12,29,32],[2,10,11,30,31]],CN=['Noord','Zuid','Oost','West','Midden-oost','Midden-west'],CC=['#8a6fc4','#c2703d','#d6a51f','#4b8f5a','#d0607a','#3f86b5'];
+const COF={};CON.forEach((c,i)=>c.forEach(f=>COF[f]=i));
+const RT=[13,17,29,25,7,26,30,18,14,4,15,19,31,27,8,28,32,20,16,3];
+Object.assign(IC,{stad:IC.bouw,missie:`<path d="M-15 17V-13L-5-17V13ZM-5-17L5-13V17L-5 13ZM5-13L15-17V13L5 17Z" fill="#fff" ${S}/><path d="M-1-5l7 7m0-7l-7 7" stroke="#c2281a" stroke-width="3.500" stroke-linecap="round"/>`,
+cont:`<rect x="-15" y="-15" width="30" height="30" rx="6" fill="#fff" ${S}/><g fill="#10282c"><circle cx="-7" cy="-7" r="3"/><circle cx="7" cy="-7" r="3"/><circle cx="-7" r="3"/><circle cx="7" r="3"/><circle cx="-7" cy="7" r="3"/><circle cx="7" cy="7" r="3"/></g>`,
+karavaan:`<path d="M-17 7V-3Q-17-15 0-15Q17-15 17-3V7Z" fill="#fff" ${S}/><path d="M-6-14V6M6-14V6" ${S}/><circle cx="-9" cy="11" r="6" fill="#f4bd3a" ${S}/><circle cx="9" cy="11" r="6" fill="#f4bd3a" ${S}/>`,
+draak:`<path d="M-3 17Q-12 8-4 1Q-20 4-20-13Q-10-13-5-6Q-6-17 5-17L17-9L9-5Q11 0 6 3Q14 8 3 17Q6 9 1 8Q-3 11-3 17Z" fill="#e2553d" ${S}/><circle cx="7" cy="-11" r="2" fill="#10282c"/>`,
+wonder:`<path d="M-17 16H17L11 6H-11ZM-10 6H10L6-4H-6ZM-5-4H5L0-18Z" fill="#f4bd3a" ${S}/>`,
+brug:`<path d="M-20 10V0Q0-18 20 0V10H12Q12-2 0-2Q-12-2-12 10Z" fill="#fff" ${S}/>`,
+binnenland:`<path d="M0-18L15-12V0Q15 12 0 18Q-15 12-15 0V-12Z" fill="#fff" ${S}/><path d="M-6 0l5 5 8-10" fill="none" ${S}/>`,
+vol:huis(-9,-7,.6)+huis(9,-7,.6)+huis(-9,10,.6)+huis(9,10,.6),reiziger:IC.reis,terr:IC.graan,varia:IC.vraag});
+const FREE={C:3,D:0,M:1,F:1,2:2,3:3,W:0},is=t=>T.flatMap((x,i)=>x.t===t?[i]:[]),FARM=is('F'),MNT=is('M'),WG=is('W'),RING=[1,2,5,6,9,10,11,12];
+Object.assign(IC,{holy:`<path d="M0-19V-9M-5-14H5" ${S}/><path d="M-16 16V0L0-10L16 0V16H5V8a5 5 0 0 0-10 0V16Z" fill="#fff" ${S}/>`,hs:kroon(0,-6,.75)+`<path d="M-14 17V10H14V17Z" fill="#f4bd3a" ${S}/>`,land:`<path d="M-9-17L0-12L9-17L18-12V-1L9 4L0-1L-9 4L-18-1V-12Z" fill="#fff" ${S}/><path d="M-9 4L0-1L9 4V14L0 19L-9 14Z" fill="#f4bd3a" ${S}/><path d="M0-12V-1" ${S}/>`,dicht:IC.vraag});
+const G={o:Array(33).fill(-1),c:Array(33).fill(0),hl:[0,1],h2:[13,14],h:{},rd:1,set:[]};
+const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
+const cnt=(p,l)=>l.filter(f=>G.o[f]===p).length,mijn=p=>T.flatMap((_,i)=>G.o[i]===p?[i]:[]);
+const groups=p=>{const s=new Set(mijn(p)),out=[];while(s.size){const q=[[...s][0]];s.delete(q[0]);for(const x of q)for(const n of T[x].n)if(s.delete(n))q.push(n);out.push(q)}return out};
+const sum=a=>a.reduce((x,y)=>x+y,0),mx=a=>Math.max(0,...a);
+const VELD=T.flatMap((t,i)=>t.t==='2'||t.t==='F'?[i]:[]);
+const AL={kroon:['Hoofdstad','kroon'],stad:['Steden','stad'],land:['Gebieden','land'],holy1:['Holy Land','holy'],holy2:['Holy Land 2','holy'],hs1:['2e hoofdstad','hs'],hs2:['3e hoofdstad','hs'],graan:['Boerderijen','graan'],ring:['Rond hoofdstad','ring']};
+const gb=(n,l)=>[n,'',1,p=>+(G.o[l]===p),[l]];
+const info=k=>({kroon:()=>['Hoofdstad','Bezit de hoofdstad.',1,p=>+(G.o[0]===p),[0]],
+stad:()=>['Meeste steden','De meeste gebouwde steden, minstens 6.',6,p=>sum(mijn(p).map(f=>G.c[f])),T.flatMap((_,i)=>G.c[i]?[i]:[])],
+land:()=>['Meeste gebieden','De meeste gebieden op de hele kaart, minstens 8.',8,p=>mijn(p).length,[]],
+holy1:()=>[`Holy Land: ${CN[G.hl[0]]}`,`De meeste gebieden in ${CN[G.hl[0]]}, minstens 3.`,3,p=>cnt(p,CON[G.hl[0]]),CON[G.hl[0]]],
+holy2:()=>[`Tweede Holy Land: ${CN[G.hl[1]]}`,`De meeste gebieden in ${CN[G.hl[1]]}, minstens 3.`,3,p=>cnt(p,CON[G.hl[1]]),CON[G.hl[1]]],
+hs1:()=>[`Tweede hoofdstad: gebied ${G.h2[0]}`,'Bezit het gebied met het extra kroontje.',1,p=>+(G.o[G.h2[0]]===p),[G.h2[0]]],
+hs2:()=>[`Derde hoofdstad: gebied ${G.h2[1]}`,'Bezit het gebied met het extra kroontje.',1,p=>+(G.o[G.h2[1]]===p),[G.h2[1]]],
+graan:()=>['Boerderijen','De meeste boerderijen, minstens 3.',3,p=>cnt(p,FARM),FARM],
+ring:()=>['Rond de hoofdstad','De meeste gebieden die aan de hoofdstad grenzen, minstens 3.',3,p=>cnt(p,RING),RING]}[k]());
+const open_=()=>G.set.slice(0,Math.min(6,G.rd+1));
+const wie=k=>{const i=info(k),n=[0,1,2,3].map(i[3]),m=Math.max(...n),h=G.h[k];if(m<i[2])return -1;if(h>=0&&n[h]===m)return h;return n.filter(x=>x===m).length===1?n.indexOf(m):-1};
+const hou=()=>open_().forEach(k=>G.h[k]=wie(k));
+const schud=a=>{a=[...a];for(let i=a.length-1;i;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nieuwspel=()=>{G.rd=1;G.h={};Object.keys(AL).forEach(k=>G.h[k]=-1);G.set=['kroon',...schud(Object.keys(AL).slice(1)).slice(0,5)];['holy','hs'].forEach(x=>{let n=0;G.set=G.set.map(k=>k.startsWith(x)?x+ ++n:k)});G.hl=schud([0,1,2,3,4,5]).slice(0,2);G.h2=schud(VELD).slice(0,2);stand0();hou();act=G.set[1]};
+const stand0=()=>{const pr=[1,0,2,3];G.o.fill(-1);G.c.fill(0);[[9,17,21,25,13],[10,18,22,26,4],[11,19,23,27,15],[12,20,24,28,16]].forEach((l,p)=>l.forEach(f=>G.o[f]=p));
+ [0,1,2,3,5,6,7,8,14,29,30,31,32].forEach(f=>{if(Math.random()<.75){const b=[...new Set(T[f].n.map(n=>G.o[n]).filter(x=>x>=0))];if(b.length)G.o[f]=pick(b)}});
+ [0,1,2,3].forEach(p=>{for(let i=0,n=1+R(3);i<n;i++){const l=mijn(p).filter(f=>G.c[f]<FREE[T[f].t]);if(l.length)G.c[pick(l)]++}});};
+let act='kroon',tool=0;
+const tegel=(i,fill,sw=4)=>`<path d="${T[i].d}" fill="${fill}" stroke="#0f3f47" stroke-width="${sw}" stroke-linejoin="round"/><path d="${T[i].l}" stroke="#0f3f47" stroke-width="2" opacity=".28" fill="none"/>`;
+const teken=i=>{const t=T[i];return t.t==='C'?'':t.t==='W'?poort(t.x,t.y,1.4):''};
+const huizen=()=>T.map((t,i)=>{let g='';const vrij=t.t==='F'||t.t==='M'?[t.c[1]]:t.c;for(let j=0;j<G.c[i];j++){const [x,y]=vrij[j]||[t.x,t.y];g+=huis(x,y,1.35)}return g}).join('');
+const grond=(l=T.map((_,i)=>i))=>l.map(i=>{const t=T[i],[x,y]=t.c[0]||[t.x,t.y];return t.t==='F'?`<g transform="translate(${x} ${y}) scale(1.150)">${IC.graan}</g>`:t.t==='M'?`<g transform="translate(${x} ${y}) scale(1.150)">${IC.berg}</g>`:t.t==='D'?`<g transform="translate(${t.x} ${t.y}) scale(1.150)">${IC.zand}</g>`:''}).join('');
+const teken2=()=>{const i=info(act);let g=T.map((t,j)=>`<g data-i="${j}"${i[4].length&&!i[4].includes(j)?' opacity=".55"':''}>${tegel(j,G.o[j]>=0?mix(PC[G.o[j]],.42):j?'#dfe8e4':'#f6dc93')}</g>`).join('');
+ g+='<g pointer-events="none">'+i[4].map(j=>`<path d="${T[j].d}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/><path d="${T[j].d}" fill="none" stroke="#10282c" stroke-width="4" stroke-linejoin="round"/>`).join('')+grond()+T.map((_,j)=>teken(j)).join('')+kroon(0,-34,1.3)+huizen();
+ open_().filter(k=>k.startsWith('hs')).forEach(k=>{const t=T[G.h2[+k[2]-1]];g+=`<circle cx="${t.x}" cy="${t.y}" r="36" fill="#fff" stroke="#10282c" stroke-width="5"/>`+kroon(t.x,t.y-3,1.35,'#f4bd3a')});
+ $('kaart').innerHTML=g+'</g>'};
+const show=()=>{const i=info(act),w=wie(act),op=open_();teken2();$('zr').innerHTML=G.set.map((k,j)=>{if(j>=op.length)return `<button type="button" disabled>${seal('dicht')}<b>Dicht</b><span>ronde ${j}</span></button>`;const p=wie(k);return `<button type="button" data-k="${k}" aria-pressed="${k===act}">${seal(AL[k][1],p)}<b>${AL[k][0]}</b><span>${p<0?'niemand':PN[p]}</span></button>`}).join('');
+ $('zn').textContent=i[0];$('zt').textContent=i[1];const n=[0,1,2,3].map(i[3]);
+ $('stand').innerHTML=`<div class="four">${n.map((x,p)=>`<div style="background:${mix(PC[p],w===p?0:.45)}">${PN[p]}<span class="gt">${i[2]===1?(x?'ja':'nee'):x}</span>${w===p?'heeft het zegel':'&nbsp;'}</div>`).join('')}</div>`;
+ const tel=[0,1,2,3].map(p=>op.filter(k=>wie(k)===p).length),m=Math.max(...tel);
+ $('rn').textContent=`Ronde ${G.rd}`;$('rt').textContent=(G.rd===1?'Twee zegels liggen open. ':G.rd<6?`Nieuw: ${info(op.at(-1))[0]}. `:'Alle zes liggen open. ')+(m?`${tel.flatMap((x,p)=>x===m?[PN[p]]:[]).join(' en ')} ${tel.filter(x=>x===m).length>1?'hebben':'heeft'} de meeste zegels: ${m}.`:'Nog niemand heeft een zegel.')+(G.rd>5&&m>2?' Dat zijn er genoeg om te winnen.':'');
+ $('vr').disabled=G.rd===8;document.querySelectorAll('#tools button').forEach((b,j)=>b.setAttribute('aria-pressed',j===tool))};
+$('tools').innerHTML=[...PN.map((n,p)=>`<button type="button" style="--c:${PC[p]}"><i></i>${n}</button>`),'<button type="button" style="--c:#dfe8e4"><i></i>Leeg</button>','<button type="button" style="--c:#fff">Stad erbij</button>'].join('');
+document.querySelectorAll('#tools button').forEach((b,j)=>b.addEventListener('click',()=>{tool=j;show()}));
+$('zr').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){act=b.dataset.k;show();$('zr').querySelector(`[data-k=${act}]`).focus({preventScroll:true})}});
+$('kaart').addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(!g)return;const i=+g.dataset.i;if(tool===5){const m=FREE[T[i].t];if(m&&G.o[i]>=0)G.c[i]=(G.c[i]+1)%(m+1)}else{G.o[i]=tool===4?-1:tool;if(tool===4)G.c[i]=0}hou();show()});
+$('hu').addEventListener('click',()=>{nieuwspel();show()});
+$('vr').addEventListener('click',()=>{if(G.rd<8)G.rd++;if(G.rd<6)act=G.set[G.rd];hou();show()});
+nieuwspel();
+$('hs').innerHTML=['kroon','stad','land','holy','hs','ring'].map((k,i)=>`<div>${seal(k,[3,0,1,2,0,-1][i])}${['Hoofdstad','Steden','Gebieden','Holy Land','2e hoofdstad','Rond hoofdstad'][i]}</div>`).join('');
+$('cat').innerHTML=[['kroon','kroon','Hoofdstad','altijd open','Bezit de hoofdstad.'],['stad','stad','Meeste steden','','De meeste gebouwde steden, maar pas vanaf 6. Hij ligt niet meer standaard op tafel.'],['land','land','Meeste gebieden','','De meeste gebieden op de hele kaart. Ik heb er minstens 8 van gemaakt, want je begint met 4.'],['holy','holy','Holy Land','2 keer','De meeste gebieden in een deel van de kaart, minstens 3. De dobbelsteen kiest welk deel.'],['hs','hs','Tweede hoofdstad','2 keer','Trek een gebiedskaartje en zet daar een kroontje. Bezit dat gebied. Het geeft geen mana. Het is nooit een berg, woestijn, wormgat of manaplek.'],['graan','graan','Boerderijen','','De meeste boerderijen, minstens 3. Iedereen begint met 2.'],['ring','ring','Rond de hoofdstad','','De meeste gebieden die aan de hoofdstad grenzen, minstens 3. Iedereen begint met 1.']].map(([id,k,n,x,t])=>`<div>${seal(k)}<div><h3>${n}${x?` <span class="top">${x}</span>`:''}</h3><p>${t}</p>${keuze('n-'+id,[['ja','Goed'],['nee','Anders']])}</div></div>`).join('');
+const bar=(v,l,o)=>`<div class="bars" style="grid-template-columns:repeat(4,minmax(0,1fr))">${v.map((x,i)=>`<div${i===o?' class="o"':''}><b>${x}%</b><i><u style="height:${x/50*100}%"></u></i>${l[i]}</div>`).join('')}</div>`;
+$('t1').innerHTML=bar([43,19,14,23],['6','7','8','Telling'],3);$('t2').innerHTML=bar([26,25,25,24],['Veroveren','Bouwen','Land','Mana']);
+$('con').innerHTML=T.map((t,i)=>tegel(i,i?mix(CC[COF[i]],.35):'#f4bd3a')).join('')+T.flatMap((t,i)=>i?t.n.filter(n=>n>i&&n&&COF[n]!==COF[i]&&!(t.t==='W'&&T[n].t==='W')).map(n=>[i,n]):[]).map(([a,b])=>{const pt=d=>new Set(d.replace(/[MLZ]/g,' ').trim().split(/\s+/)),A=pt(T[a].d),B=pt(T[b].d);const l=[...A].filter(x=>B.has(x));return l.length<2?'':(()=>{const q=T[a].d.replace(/[MZ]/g,'').split('L'),s=[];q.forEach((x,i)=>{const y=q[(i+1)%q.length];if(B.has(x)&&B.has(y))s.push(`M${x}L${y}`)});return `<path d="${s.join('')}" stroke="#10282c" stroke-width="13" stroke-linecap="round" fill="none"/>`})()}).join('')+kroon(0,0,1.8)+grond()+T.map((_,i)=>teken(i)).join('')+CON.map((c,i)=>{const [x,y]=[[0,-165],[0,205],[435,0],[-435,0],[245,20],[-245,20]][i];return `<g><circle cx="${x}" cy="${y}" r="38" fill="#fff" stroke="#10282c" stroke-width="5"/><text x="${x}" y="${y+17}" text-anchor="middle" font-size="50" font-weight="800" fill="#10282c">${i+1}</text></g>`}).join('');
+show();
+// Keuzes: keuzes/<id> = {vote,text,naam,at}; id begint met n- (zegel); oudere c-, v-, i- horen bij de vorige versie of is 'alles' (feedback)
+const D={};let col=null;const say=x=>$('said').textContent=x,LS={g:()=>{try{return localStorage.getItem('z6')}catch{return null}},s:v=>{try{v===null?localStorage.removeItem('z6'):localStorage.setItem('z6',v)}catch{}}},ta=$('t-alles');
+const btn=[...document.querySelectorAll('[data-s]')];
+const paint=()=>{btn.forEach(b=>{b.disabled=!col;b.setAttribute('aria-pressed',D[b.dataset.s]?.vote===b.dataset.v)});$('w-alles').disabled=!col;if(document.activeElement!==ta&&LS.g()===null)ta.value=D.alles?.text||''};
+const save=async(id,c)=>{const old=D[id],d={vote:'',text:'',...(old||{}),...c,at:new Date().toISOString()};D[id]=d;paint();try{await col.doc(id).set(d);if(id==='alles'){if(ta.value.trim()===c.text)LS.s(null);say('Bewaard.')}else say('Je keuzes zijn bewaard.')}catch{D[id]=old;say('Niet bewaard. Probeer het nog eens.');const b=btn.find(b=>b.dataset.s===id);if(b){b.textContent='Niet bewaard, tik opnieuw'}}paint()};
+ta.value=LS.g()||'';ta.addEventListener('input',()=>LS.s(ta.value));$('w-alles').addEventListener('click',()=>save('alles',{text:ta.value.trim()}));
+btn.forEach(b=>b.addEventListener('click',()=>save(b.dataset.s,{vote:D[b.dataset.s]?.vote===b.dataset.v?'':b.dataset.v})));
+(async()=>{let db=null;try{db=await window.claude?.use('db')}catch{}
+ if(!db){say('Bewaren werkt hier niet. Open de pagina in Claude terwijl je bent ingelogd.');return}
+ const c=db.collection('keuzes'),slow=setTimeout(()=>say('Je keuzes zijn nog niet bereikbaar.'),10000);
+ c.onSnapshot(q=>{if(q.metadata.fromCache&&!col)return;clearTimeout(slow);if(!col)say('Alles wat je aantikt wordt meteen bewaard.');col=c;for(const k in D)delete D[k];q.docs.forEach(d=>D[d.id]=d.data());paint()},()=>{clearTimeout(slow);col=null;say('De verbinding is weg. Open de pagina opnieuw.');paint()})})();
+}</script></body></html>

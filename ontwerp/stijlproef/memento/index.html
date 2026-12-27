@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memento mori, Kruisvuur</title>
+<meta name="claude:search" content="Stijlproef Risk 3: Kruisvuur-bord en UI in de stijl Memento mori">
+<style>
+@font-face{font-family:"Fell";src:url(font/im-fell-english-latin-400-normal.woff2)}
+@font-face{font-family:"Fell";font-style:italic;src:url(font/im-fell-english-latin-400-italic.woff2)}
+@font-face{font-family:"Fell SC";src:url(font/im-fell-english-sc-latin-400-normal.woff2)}
+@font-face{font-family:"Fell";src:url(font/cijfers-dun.woff2);unicode-range:U+30-39;size-adjust:88%}
+@font-face{font-family:"Fell SC";src:url(font/cijfers-dun.woff2);unicode-range:U+30-39;size-adjust:84%}
+@font-face{font-family:"Cijfer";src:url(font/cijfers.woff2);size-adjust:88%}
+*{box-sizing:border-box}
+html{background:#2b1d19}
+body{margin:0;color:#2e211b;font-family:Fell,Georgia,serif;-webkit-tap-highlight-color:transparent}
+.vel{width:100%;max-width:1500px;margin:0 auto;container-type:inline-size;position:relative;overflow:hidden}
+.rol{position:relative}
+.boven{position:relative;width:100%;aspect-ratio:1280/1040;background:url(img/boven.webp) 0 0/100% 100%}
+.boven svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sc{font-family:"Fell SC",Fell,serif}
+.veld{fill:#fff;fill-opacity:0;cursor:pointer;outline:none}
+.glans{fill:#fff6d8;fill-opacity:.30;stroke:#fff4cf;stroke-width:4.5;stroke-linejoin:round;pointer-events:none;opacity:0;transition:opacity .15s}
+.glansl{fill:none;stroke:#2e211b;stroke-width:1.3;stroke-linejoin:round;pointer-events:none;opacity:0}
+.aan{opacity:1}
+.schild{pointer-events:none}
+.plek{cursor:pointer;outline:none}
+.plek .b{fill:#f6ebca;fill-opacity:.86;transition:fill-opacity .15s,fill .15s}
+.plek:hover .b,.plek:focus-visible .b{fill:#fffbe6;fill-opacity:1}
+.plek .p{transition:transform .25s;transform-box:fill-box;transform-origin:center}
+.plek:hover .p{transform:rotate(45deg)}
+.stad{pointer-events:none}
+.stad.nieuw{animation:druk .7s cubic-bezier(.2,.8,.3,1)}
+@keyframes druk{0%{opacity:0;clip-path:inset(100% 0 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.vlam{animation:vl 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes vl{0%,100%{transform:scale(1,1)}40%{transform:scale(.93,1.07) skewX(2deg)}70%{transform:scale(1.04,.95) skewX(-2deg)}}
+.lint{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .15s;text-align:center;line-height:1.15;padding:9px 30px 13px;white-space:nowrap;z-index:3;filter:drop-shadow(1px 2px 0 rgba(46,33,27,.45))}
+.lint.aan{opacity:1}
+.lint svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.lint b{display:block;font:400 19px "Fell SC",Fell,serif}.lint span{font-size:15.5px}
+.voet{position:relative;background:url(img/voet.webp) 50% 100%/100% 100%;padding:0 1.9cqw 2.3cqw}
+.fries{display:block;height:7.25cqw;margin:0 -1.25cqw 2.1cqw;background:url(img/fries.webp) 50% 50%/cover;border:solid #2e211b;border-width:3px 0;outline:1px solid #2e211b;outline-offset:-6px;box-shadow:0 0 0 2px #cdb27c,0 0 0 3px #2e211b}
+.hand{display:flex;gap:1.15cqw;justify-content:center;margin:0;padding:0;list-style:none}
+.kaart{flex:1 1 0;min-width:0;display:block;font:inherit;color:inherit;text-align:center;cursor:pointer;padding:.55cqw;position:relative;
+ background:#efe0b8;border:1px solid #2e211b;box-shadow:inset 0 0 0 3px #efe0b8,inset 0 0 0 4px #2e211b,inset 0 0 2.4cqw rgba(140,92,40,.38),2px 3px 0 rgba(46,33,27,.5);
+ transition:transform .25s,filter .25s,box-shadow .25s}
+.kaart h2{font:400 1.95cqw/1 "Fell SC",Fell,serif;margin:.45cqw 0 .5cqw;letter-spacing:.03em}
+.kaart .pr{position:relative;display:block;border:1px solid #2e211b;outline:1px solid #2e211b;outline-offset:2px;margin:0 .35cqw;aspect-ratio:640/860;background-size:cover;background-position:50% 100%}
+.kaart .kost{position:absolute;left:50%;top:0;width:3.5cqw;height:3.5cqw;transform:translate(-50%,-28%);z-index:2}
+.kaart .spr{display:block;position:relative;margin:-1.25cqw -.3cqw 0;height:2.7cqw}
+.kaart .spr svg{position:absolute;inset:0;width:100%;height:100%}
+.kaart .spr i{position:relative;font-size:1.32cqw;line-height:2.15cqw}
+.kaart p{margin:.35cqw .5cqw .3cqw;font-size:1.36cqw;line-height:1.16;min-height:4.9cqw;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.hand:has(.kaart:hover) .kaart:not(:hover):not([aria-pressed=true]),.hand.kies .kaart:not([aria-pressed=true]):not(:hover){filter:brightness(.8) sepia(.25)}
+.kaart:hover,.kaart:focus-visible,.kaart[aria-pressed=true]{transform:translateY(-1.1cqw);outline:none;background:#fbf0cd;box-shadow:inset 0 0 0 3px #fbf0cd,inset 0 0 0 4px #2e211b,0 0 0 3px #d9ab4a,0 0 0 4px #2e211b,3px 12px 14px rgba(46,33,27,.5)}
+.balk{display:none}
+@media (max-width:760px){
+ .rol{overflow-x:auto;-webkit-overflow-scrolling:touch}.boven{width:1000px}
+ .balk{display:flex;justify-content:space-around;padding:9px 8px 8px;font:400 17px "Fell SC",Fell,serif;background:#e9d9ad;border-bottom:3px double #2e211b}
+ .fries{height:62px;margin:0}.voet{padding:0 0 22px;background-size:cover}
+ .hand{overflow-x:auto;justify-content:flex-start;gap:12px;padding:28px 16px 10px;scroll-snap-type:x proximity}
+ .hand li{scroll-snap-align:center}
+ .kaart{width:232px;height:100%;padding:7px}.kaart h2{font-size:25px;margin:6px 0 7px}.kaart .pr{margin:0 4px}
+ .kaart .kost{width:44px;height:44px}.kaart .spr{height:34px;margin:-15px -3px 0}.kaart .spr i{font-size:17px;line-height:27px}.kaart p{font-size:17px;min-height:62px;margin:5px 6px}
+ .kaart:hover,.kaart:focus-visible,.kaart[aria-pressed=true]{transform:translateY(-8px)}
+ .lint{position:fixed;left:50%!important;top:auto!important;bottom:10px;transform:translateX(-50%)!important}
+}
+@media (min-width:761px){.hand li{flex:1 1 0;min-width:0;display:flex}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main class="vel">
+<div class="balk"><span>Ronde 5 van 8</span><span>Mana 4</span><span>Zegels 2 van 3</span></div>
+<div class="rol" id="rol"><div class="boven" id="boven"><svg id="s" viewBox="0 0 1280 1040" role="group" aria-label="Speelbord"></svg>
+<div class="lint" id="lint" aria-live="polite"><svg viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0,12H22V56H0L9,34ZM200,12H178V56H200L191,34Z" fill="#cdb27c" stroke="#2e211b" vector-effect="non-scaling-stroke"/><path d="M12,3Q100,-1 188,3V50Q100,54 12,50Z" fill="#f4e7c2" stroke="#2e211b" stroke-width="1.3" vector-effect="non-scaling-stroke"/><path d="M15,7Q100,3 185,7M15,46Q100,50 185,46" fill="none" stroke="#2e211b" stroke-width=".6" vector-effect="non-scaling-stroke"/></svg><b></b><span></span></div>
+</div></div>
+<section class="voet"><span class="fries"></span><ul class="hand" id="hand" aria-label="Jouw kaarten"></ul></section>
+</main>
+<script src="velden.js"></script>
+<script src="spel.js"></script>
+</body></html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Strakke stripkleuren, Kruisvuur</title>
+<meta name="claude:search" content="Stijlproef Risk 3: Kruisvuur-bord en UI in de stijl Strakke stripkleuren">
+<style>
+@font-face{font-family:Citadel;src:url(citadel.ttf);font-weight:400}
+@font-face{font-family:Citadel;src:url(citadel-vet.ttf);font-weight:700}
+:root{--l:#6B0F2E;--p:#FFFBEE;--v:#7B3FE4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--p);color:var(--l);font:400 14px/1.45 Citadel,"Comic Neue",sans-serif;padding:20px}
+.blad{max-width:1400px;margin:auto}
+.l{stroke:#6B0F2E;stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.n{stroke:none}.dun{opacity:.5}
+.rand{fill:none;stroke-width:9}.rand0{fill:none;stroke:#6B0F2E;stroke-width:11}
+.tal{font:700 15.5px Citadel;text-anchor:middle}
+/* groot kader */
+.kader{position:relative;background:#A6F0CB;outline:1px solid var(--l);overflow:hidden}
+.rol svg{display:block;width:100%;height:auto;touch-action:manipulation}
+#dingen{pointer-events:none}.plek:not(.vol){pointer-events:auto;cursor:pointer}
+.veld{cursor:pointer;outline:none}
+.veld.aan .rand{stroke:#fff;stroke-width:13}.veld.aan .rand0{stroke-width:15}
+.plek:not(.vol):hover>path:nth-of-type(3),.plek:not(.vol):focus>path:nth-of-type(3){fill:#fff}
+.plek{outline:none}
+.plek.nieuw .stad{animation:op .7s steps(7) both}
+@keyframes op{from{clip-path:inset(100% -20% 0 -20%)}to{clip-path:inset(-20% -20% -5% -20%)}}
+.boven{position:absolute;left:20px;top:18px}
+.boven h1{font-weight:700;font-size:21px;line-height:1.1;margin:0 0 2px}
+.boven svg{display:block;width:150px;overflow:visible}
+.mana{display:flex;align-items:center;gap:3px;margin-top:7px}.mana svg{width:11px;height:19px}.mana b{font-size:15px;margin-right:3px}
+.zegels{position:absolute;right:12px;top:18px;width:142px;list-style:none;margin:0;padding:0}
+.zegels h2{font-size:15px;margin:0 0 12px;font-weight:700}
+.zegels li{display:grid;grid-template-columns:46px 1fr;gap:9px;align-items:center;margin-bottom:12px;font-size:12px;line-height:1.3}
+.zegels svg{width:46px;height:46px;display:block;overflow:visible}
+.zegels b{display:block;font-size:12px}
+.tekst{position:absolute;left:26px;bottom:24px;background:#FFF6BE;border:1px solid var(--l);padding:12px 16px 11px;width:246px;min-height:84px}
+.tekst b{display:block;font-size:18px;line-height:1.2;margin-bottom:4px}
+.tekst span{display:block}
+/* strook met kaarten */
+.hand{display:grid;grid-template-columns:1.62fr 1fr 1fr 1fr 1fr;gap:12px;margin-top:12px}
+.kaart{all:unset;box-sizing:border-box;position:relative;height:352px;outline:1px solid var(--l);overflow:hidden;cursor:pointer;background:#fff;display:block}
+.kaart>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kaart .kop{position:absolute;left:10px;top:10px;background:#FFFBEE;border:1px solid var(--l);padding:7px 10px 6px;display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;line-height:1}
+.kaart .kop svg{width:9px;height:16px;margin:-2px 0}
+.kaart .uit{position:absolute;left:10px;right:10px;bottom:10px;background:#FFFBEE;border:1px solid var(--l);padding:8px 10px 7px;font-size:13px;line-height:1.4}
+.kaart:first-child .uit{left:auto;width:238px}
+.kaart:hover .kop,.kaart:hover .uit,.kaart:focus-visible .kop,.kaart:focus-visible .uit{background:#fff}
+.kaart.op,.kaart:hover,.kaart:focus-visible{outline:4px solid #fff;box-shadow:0 0 0 5px var(--l);z-index:2}
+.kaart.op .kop,.kaart.op .uit{background:#FFE04A}
+.kaart{transition:transform .16s}.kaart.op,.kaart:hover{transform:translateY(-8px)}
+@media(max-width:1100px){
+ body{padding:10px}
+ .kader{display:flex;flex-direction:column;overflow:visible}
+ .boven,.zegels,.tekst{position:static;width:auto}
+ .boven{display:grid;grid-template-columns:auto 1fr;gap:0 18px;padding:14px 14px 6px;align-items:end}.boven h1{font-size:20px;grid-column:1/3}.boven svg.trap{width:176px}.mana{flex-wrap:wrap;margin:0}
+ .zegels{order:3;display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;padding:14px;border-top:1px solid var(--l)}.zegels h2{grid-column:1/3;margin:0}.zegels li{display:grid;margin:0;grid-template-columns:44px 1fr}.zegels li span{display:block}.zegels svg{width:44px;height:44px}
+ .rol{overflow:auto;-webkit-overflow-scrolling:touch}.rol svg{width:max(100%,1010px)}
+ .tekst{position:sticky;bottom:0;z-index:1;border-width:1px 0;min-height:96px}
+ .hand{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 6px 14px;margin:0 -6px}
+ .kaart{flex:0 0 216px;scroll-snap-align:center}.kaart:first-child{flex-basis:318px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="blad">
+<section class="kader">
+ <div class="boven"><h1>Ronde 5 van 8</h1><div id="trap"></div><div class="mana" aria-label="4 mana"></div></div>
+ <div class="rol"><svg id="bord" viewBox="-563 -405 1230 812" role="img" aria-label="Het bord"></svg></div>
+ <div class="tekst" aria-live="polite"><b>Jij bent blauw</b><span>Wijs een veld aan.</span></div>
+ <ul class="zegels"><h2>Zegels: 2 van 3</h2></ul>
+</section>
+<section class="hand" aria-label="Je hand"></section>
+</div>
+<script src="data.js"></script><script src="bord.js"></script><script src="kaarten.js"></script>
+<script>
+const $=q=>document.querySelector(q),L='#6B0F2E',B=BORD,V=B.V,P=B.PAL;
+const kr=(vol=1)=>`<svg viewBox="-9 -16 18 32"><path class="l" fill="${vol?'#D9C2FF':'none'}" d="M0 -15L-8 0L0 15Z"/><path class="l" fill="${vol?'#7B3FE4':'none'}" d="M0 -15L8 0L0 15Z"/></svg>`;
+B.bouw($('#bord'));
+// wolken: ver weg en aan de voet
+$('#lucht').innerHTML=WOLK(-500,-6,.62)+WOLK(250,-352,.7)+WOLK(540,130,.75)+`<path class="l" fill="none" d="M330 -330q6 -6 9 0q4 -6 10 -1M360 -346q5 -5 8 0q4 -5 9 -1M354 -318q4 -4 6 0q3 -4 7 -1"/>`;
+$('#voor').innerHTML=WOLK(-452,232,1.15)+WOLK(-352,296,.95)+WOLK(-100,352,1.25)+WOLK(150,396,1.1)+WOLK(330,358,1)+WOLK(470,290,1.1);
+// ronde: acht treden
+let t='';for(let i=0;i<8;i++){const x=i*26,h=12+i*7,y=78-h,nu=i===4;t+=`<path class="l" fill="${nu?'#FFE04A':i<4?'#FFB08A':'#FFF8E1'}" d="M${x} 78V${y}h26V78z"/><path class="n" fill="${i<=4?'#E4602C':'#F0DDB4'}" d="M${x+19} 77.500V${y+.5}h6.500V77.500z"/>`;if(nu)t+=FIG(x+11,y,.62,P.b.d,P.b.dd,0)}
+$('#trap').innerHTML=`<svg class="trap" viewBox="-1 0 210 80" aria-hidden="true">${t}</svg>`;
+$('.mana').innerHTML='<b>Mana 4</b>'+kr().repeat(4);
+// zegels: hemellichamen
+const Z=[
+ ['Hoofdstad','x','Barbaren','<path class="l" fill="#FFE04A" d="M-14 9L-18 -9L-8 0L0 -14L8 0L18 -9L14 9Z"/><path class="l" fill="none" d="M-14 13H14"/>'],
+ ['Meeste steden','b','Jij','<path class="l" fill="#FFF8E1" d="M-16 12V-2H-6V-10H6V-2H16V12Z"/><path class="l" fill="#FFE04A" d="M-6 -10Q0 -20 6 -10ZM-16 -2Q-11 -9 -6 -2ZM6 -2Q11 -9 16 -2Z"/><path class="n" fill="#6B0F2E" d="M-3 12V5a3 3 0 0 1 6 0V12Z"/>'],
+ ['Missie','a','Oranje','<path class="l" fill="none" d="M-9 16V-16"/><path class="l" fill="#FFF8E1" d="M-9 -15L15 -9L-9 0Z"/><path class="l" fill="#FFE04A" d="M-16 16Q-6 8 14 16Z"/>'],
+ ['Continent','g','Groen','<path class="l" fill="#FFE04A" d="M-17 2L-4 -5L4 -1L17 -7V3L4 9L-4 5L-17 12Z"/><path class="l" fill="#FFF8E1" d="M-12 -4L-3 -13L5 -8L12 -13V-5L4 -1L-4 -5L-12 -1Z"/>'],
+ ['Terrein','b','Jij','<path class="l" fill="#FFF8E1" d="M-17 12L-3 -15L5 12Z"/><path class="l" fill="#FFE04A" d="M-3 12L8 -5L17 12Z"/><path class="n" fill="#E88FA0" d="M-3 -14L-5 2L4 11Z"/>'],
+ ['Varia','r','Roze','<path class="l" fill="#FFE04A" d="M0 -17L4 -5L17 -5L7 3L11 15L0 8L-11 15L-7 3L-17 -5L-4 -5Z"/>']];
+$('.zegels').insertAdjacentHTML('beforeend',Z.map(([n,e,w,q])=>`<li><svg viewBox="-29 -29 58 58" aria-hidden="true"><circle class="n" r="28" fill="${P[e].f}"/><path class="n" fill="${P[e].s}" d="M12 -25.300A28 28 0 1 1 -22 17.300A31 31 0 0 0 12 -25.300Z"/>${e==='b'?'<circle class="l" r="28" fill="none"/>':'<circle class="l" r="28" fill="none"/>'}${q}</svg><span><b>${n}</b>${w}</span></li>`).join(''));
+// hand
+$('.hand').innerHTML=KAARTEN.map((k,i)=>`<button class="kaart" aria-pressed="false">${k.a()}<span class="kop">${k.n}${kr().repeat(k.k)}</span><span class="uit">${k.t}</span></button>`).join('');
+document.querySelectorAll('.kaart').forEach(b=>b.onclick=()=>{const a=!b.classList.contains('op');document.querySelectorAll('.kaart').forEach(o=>{o.classList.remove('op');o.setAttribute('aria-pressed','false')});if(a){b.classList.add('op');b.setAttribute('aria-pressed','true')}});
+// veld aanwijzen
+const S={C:'Hoofdstad',D:'Woestijn',M:'Berg',F:'Boerderij',W:'Tunnel',2:'Vlakte',3:'Manabron'},E={b:'Van jou',r:'Van roze',g:'Van groen',a:'Van oranje',n:'Leeg',x:'Barbaren'};
+const velden=[...document.querySelectorAll('.veld')].reduce((a,e)=>(a[e.dataset.i]=e,a),{});let nu=-1,vast=-1;
+const mid=v=>{const c=v.c[0];return B.P(B.X(c[0]),B.Y(c[1]),v.z+24)};
+function toon(i){Object.values(velden).forEach(e=>e.classList.remove('aan'));$('#licht').innerHTML='';nu=i;if(i<0){$('.tekst').innerHTML='<b>Jij bent blauw</b><span>Wijs een veld aan.</span>';return}
+ const v=V[i],o=v.s.length-v.b.length;velden[i].classList.add('aan');
+ let x='';if(v.b.length)x+=v.b.length+(v.b.length>1?' steden':' stad');if(v.s.length)x+=(x?', ':'')+(o?o+(o>1?' open plekken':' open plek'):'vol');
+ if(v.t==='W'){x='Leidt naar 3 andere tunnels';let l='';V.forEach((w,j)=>{if(w.t==='W'&&j!==i){velden[j].classList.add('aan');const a=mid(v),b=mid(w);l+=`<path d="M${a}Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2-70} ${b}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>`}});$('#licht').innerHTML=l}
+ if(v.t==='D')x='Hier kun je niet bouwen';
+ $('.tekst').innerHTML=`<b>${S[v.t]}</b><span>${E[v.e]}${v.a?', '+v.a+(v.a>1?' legers':' leger'):''}</span><span>${x}</span>`}
+const bij=e=>{const q=e.target.closest('[data-i]');return q?+q.dataset.i:-1};
+const svg=$('#bord');
+svg.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const i=bij(e);const j=i<0?vast:i;if(j!==nu)toon(j)});
+svg.addEventListener('pointerleave',()=>nu!==vast&&toon(vast));
+function bouwStad(g){const v=V[+g.dataset.i],k=+g.dataset.k;if(v.b.includes(k))return;v.b.push(k);const[x,y]=B.plek(v,k);g.querySelector('.stad').innerHTML=B.stad(x,y,v.z,v.e);g.classList.add('vol','nieuw');g.removeAttribute('tabindex');g.removeAttribute('role');document.getElementById('sh'+g.dataset.i).insertAdjacentHTML('beforeend',B.sch(x-14,y-10,x+15,y+10,38));toon(+g.dataset.i)}
+svg.addEventListener('click',e=>{const p=e.target.closest('.plek:not(.vol)');vast=bij(e);if(p)bouwStad(p);else toon(vast)});
+document.querySelectorAll('.plek:not(.vol)').forEach(g=>{g.setAttribute('tabindex',0);g.setAttribute('role','button');g.setAttribute('aria-label','Bouw een stad op '+S[V[g.dataset.i].t].toLowerCase());g.addEventListener('focus',()=>toon(+g.dataset.i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bouwStad(g)}})});
+$('.rol').scrollLeft=innerWidth<600?400:90;
+</script></body></html>

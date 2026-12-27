@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>De drie steden van De Wereld</title>
+<meta name="claude:search" content="Ontwerp van de drie steden in het bordspel Risk 3: een paarse boerderij, een blauwe vesting en een rode schutterstoren. Je kiest een stad en zet die op de kaart, waar hij de lege plek vervangt. De steden bewegen subtiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f0e4c4;--ink:#18121e;--rood:#8a1e26}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,serif}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0}h2{font-size:24px;line-height:1.15;margin:0}
+p{margin:0}
+.w{max-width:1240px;margin:auto;padding:24px 16px}
+.drie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:3px solid var(--ink)}
+.drie div{padding:12px 8px 20px;text-align:center}.drie div+div{border-left:3px solid var(--ink)}
+.drie svg{width:100%;max-height:440px;display:block}
+.drie p{font-size:16px;max-width:34ch;margin:4px auto 0}
+#balk{display:flex;flex-wrap:wrap;gap:8px;padding:8px;justify-content:center}
+button{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:inherit;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--rood);color:var(--bg);border-color:var(--bg)}
+button:focus-visible,.plek:focus-visible{outline:3px solid #ecc43e;outline-offset:2px}
+#kaart{background:#0f1524}#kaart svg{display:block;width:100%;height:auto}
+#kaart:fullscreen{display:flex;flex-direction:column}#kaart:fullscreen svg{flex:1;height:0}
+.plek{cursor:pointer}.plek:hover .ring{opacity:1}.ring{opacity:0}
+.op{animation:op .45s cubic-bezier(.2,1.4,.5,1) both;transform-box:fill-box;transform-origin:50% 85%}
+@keyframes op{from{transform:scale(.2);opacity:0}}
+.vlag{animation:vlag 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}
+@keyframes vlag{0%,100%{transform:skewY(5deg) scaleX(1)}50%{transform:skewY(-6deg) scaleX(.86)}}
+.licht{animation:lamp 4.300s ease-in-out infinite}
+.pijl{animation:pijl 8s ease-in infinite}
+@keyframes pijl{0%,58%{transform:translateX(-9px);opacity:0}64%{transform:none;opacity:1}72%{transform:none;opacity:1}82%{transform:translate(34px,9px);opacity:0}100%{transform:translate(34px,9px);opacity:0}}
+.links .pijl{animation-delay:-3.700s}
+/*CSS*/
+@media(prefers-reduced-motion:reduce){.op,.vlag,.licht,.pluim{animation:none}.pijl{display:none}}
+@media(max-width:700px){.drie p{display:none}.drie div{padding:6px 2px 10px}h2{font-size:17px}}
+</style></head><body>
+<div class="w"><h1>De drie steden</h1></div>
+<div class="drie" id="drie"></div>
+<div class="w"><p>Een stad vervangt het pentagram op een lege plek.</p></div>
+<div id="kaart"><div id="balk"></div><svg id="bord" viewBox="0 0 1635 1090" aria-label="Kaart waarop je steden kunt bouwen"></svg></div>
+<script>
+{
+/*JS*/
+const D=/*DATA*/,$=i=>document.getElementById(i),I='#18121e';
+const NAAM={boerderij:'Boerderij',vesting:'Vesting',schutterstoren:'Schutterstoren'};
+const vlag=(x,y,s,k)=>`<g transform="translate(${x} ${y}) scale(${s})"><path class="vlag" d="M0 0l14 2-4 3.400 4 3.600-14 .4z" fill="${k}" stroke="${I}" stroke-width="1.300" stroke-linejoin="round"/></g>`;
+const rook=[0,1,2].map(k=>`<g transform="translate(62.500 66)"><circle class="pluim" r="3.400" fill="#f0e4c4" stroke="${I}" stroke-width=".9" style="animation-delay:-${k*2.33}s"/></g>`).join('');
+const pijl=`<g class="pijl"><path d="M70 50l14 1.500" stroke="${I}" stroke-width="1.700"/><path d="M91 52.300l-7-3.200-.6 5.600z" fill="#dadcdc" stroke="${I}" stroke-width="1.100" stroke-linejoin="round"/></g>`;
+const los={boerderij:rook,vesting:vlag(55,32,1,'#406cac')+'<ellipse class="licht" cx="50.500" cy="78" rx="8" ry="9" fill="url(#la)"/>',schutterstoren:vlag(55,3,.8,'#b2242a')+pijl+`<g class="links" transform="translate(110 0) scale(-1 1)">${pijl}</g>`};
+// een stad: tekening van 110 bij 152, met het midden van de plek op 55,112
+const stad=(n,g='')=>`<image href="img/${n}${g}.webp" width="110" height="152"/>${los[n]}`;
+const uitleg={boerderij:['#8fa94c','Paars. Een huis met rieten dak, een hooiberg en kippen op het erf.'],vesting:['#c9d3dc','Blauw. Een witte burcht met vijf blauwe daken en een ijzeren poort.'],schutterstoren:['#d9a27c','Rood. Een hoge toren met schutters en scherpe palen eromheen.']};
+$('drie').innerHTML=Object.entries(uitleg).map(([n,[k,t]])=>`<div style="background:${k}"><svg viewBox="4 0 102 150" role="img" aria-label="${NAAM[n]}">${stad(n,'g')}</svg><h2>${NAAM[n]}</h2><p>${t}</p></div>`).join('');
+let keus='boerderij';const st={...D.begin},KEUS=['boerderij','vesting','schutterstoren','weg'];
+$('balk').innerHTML=KEUS.map(k=>`<button id="b-${k}" aria-pressed="${k===keus}">${k==='weg'?'Weghalen':NAAM[k]}</button>`).join('')+'<button id="vol">Volledig scherm</button>';
+$('bord').innerHTML=`<image href="img/kaart.webp" width="1635" height="1090"/><g>${molens(D)}</g><g class="leven">${leven(D)}</g><g id="plekken"></g>`;
+const plek={};
+for(const {i,k,p} of Object.entries(D.sl).flatMap(([i,s])=>s.map((p,k)=>({i,k,p}))).sort((a,b)=>a.p[1]-b.p[1])){
+ const id=i+'.'+k,g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ for(const [a,v] of Object.entries({class:'plek',tabindex:0,role:'button',transform:`translate(${p[0]-55} ${p[1]-112})`}))g.setAttribute(a,v);
+ g.innerHTML='<ellipse class="ring" cx="55" cy="112" rx="29" ry="22" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="55" cy="113" rx="30" ry="24" fill="#fff" fill-opacity="0"/><g class="in"></g>';
+ $('plekken').append(g);plek[id]=g;
+ const doe=()=>{if(keus==='weg'||st[id]===keus)delete st[id];else st[id]=keus;teken(id)};
+ g.addEventListener('click',doe);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doe()}});
+}
+const teken=id=>{const n=st[id];plek[id].querySelector('.in').innerHTML=n?`<g class="op">${stad(n)}</g>`:'';plek[id].setAttribute('aria-label',n?NAAM[n]:'Lege plek')};
+for(const id in plek)teken(id);
+$('balk').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='vol'){try{document.fullscreenElement?await document.exitFullscreen():await $('kaart').requestFullscreen()}catch(_){b.textContent='Lukt hier niet'}return}
+ keus=b.id.slice(2);for(const k of KEUS)$('b-'+k).setAttribute('aria-pressed',k===keus)});
+document.addEventListener('fullscreenchange',()=>$('vol').textContent=document.fullscreenElement?'Sluiten':'Volledig scherm');
+if(!$('kaart').requestFullscreen)$('vol').hidden=true;
+}
+</script></body></html>

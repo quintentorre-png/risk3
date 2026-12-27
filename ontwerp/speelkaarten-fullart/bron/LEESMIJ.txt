@@ -1,0 +1,1 @@
+Volgorde: beeld3.py (bron2/*.png -> k/img), shot2.cjs (k/kaart2.html -> png met 3 mm snijrand), uit2.py <map>.

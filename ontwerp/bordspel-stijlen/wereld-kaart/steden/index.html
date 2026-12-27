@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>De drie steden van De Wereld</title>
+<meta name="claude:search" content="Ontwerp van de drie steden in het bordspel Risk 3: een paarse boerderij, een blauwe vesting en een rode schutterstoren. Je kiest een stad en zet die op de kaart, waar hij de lege plek vervangt. De steden bewegen subtiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f0e4c4;--ink:#18121e;--rood:#8a1e26}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,serif}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0}h2{font-size:24px;line-height:1.15;margin:0}
+p{margin:0}
+.w{max-width:1240px;margin:auto;padding:24px 16px}
+.drie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:3px solid var(--ink)}
+.drie div{padding:12px 8px 20px;text-align:center}.drie div+div{border-left:3px solid var(--ink)}
+.drie svg{width:100%;max-height:440px;display:block}
+.drie p{font-size:16px;max-width:34ch;margin:4px auto 0}
+#balk{display:flex;flex-wrap:wrap;gap:8px;padding:8px;justify-content:center}
+button{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:inherit;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--rood);color:var(--bg);border-color:var(--bg)}
+button:focus-visible,.plek:focus-visible{outline:3px solid #ecc43e;outline-offset:2px}
+#kaart{background:#0f1524}#kaart svg{display:block;width:100%;height:auto}
+#kaart:fullscreen{display:flex;flex-direction:column}#kaart:fullscreen svg{flex:1;height:0}
+.plek{cursor:pointer}.plek:hover .ring{opacity:1}.ring{opacity:0}
+.op{animation:op .45s cubic-bezier(.2,1.4,.5,1) both;transform-box:fill-box;transform-origin:50% 85%}
+@keyframes op{from{transform:scale(.2);opacity:0}}
+.vlag{animation:vlag 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}
+@keyframes vlag{0%,100%{transform:skewY(5deg) scaleX(1)}50%{transform:skewY(-6deg) scaleX(.86)}}
+.licht{animation:lamp 4.300s ease-in-out infinite}
+.pijl{animation:pijl 8s ease-in infinite}
+@keyframes pijl{0%,58%{transform:translateX(-9px);opacity:0}64%{transform:none;opacity:1}72%{transform:none;opacity:1}82%{transform:translate(34px,9px);opacity:0}100%{transform:translate(34px,9px);opacity:0}}
+.links .pijl{animation-delay:-3.700s}
+.leven *{pointer-events:none}
+.golf{animation:golf 9s ease-in-out infinite;opacity:0}@keyframes golf{0%,100%{transform:translateX(-7px);opacity:0}50%{transform:translateX(7px);opacity:.85}}
+.pluim{animation:pluim 7s linear infinite;opacity:0}@keyframes pluim{0%{transform:scale(.3);opacity:0}15%{opacity:.95}65%{opacity:.6}100%{transform:translate(9px,-27px) scale(1.5);opacity:0}}
+.gloed{animation:gloed 5s ease-in-out infinite}@keyframes gloed{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.glans{animation:glans 5s ease-in-out infinite}@keyframes glans{0%,100%{opacity:0;transform:scale(.7)}50%{opacity:.85;transform:scale(1.04)}}
+.drup{animation:drup 3.2s ease-in infinite}@keyframes drup{0%{transform:none;opacity:0}15%{opacity:1}75%{transform:translateY(27px);opacity:1}85%,100%{transform:translateY(29px);opacity:0}}
+.vonk{animation:vonk 4.2s ease-out infinite;opacity:0}@keyframes vonk{0%{opacity:0}20%{opacity:1}100%{transform:translateY(-36px);opacity:0}}
+.lamp{animation:lamp 3.7s ease-in-out infinite}@keyframes lamp{0%,100%{opacity:.45}30%{opacity:.85}45%{opacity:.55}70%{opacity:1}}
+.wolk{animation:wolk 95s linear infinite}.wolk.later{animation-duration:120s;animation-delay:-70s}@keyframes wolk{from{transform:translateX(-300px)}to{transform:translateX(1720px)}}
+.wolk{animation-delay:-30s}
+.zwerm{animation:zwerm 48s linear infinite -14s}@keyframes zwerm{0%{transform:translate(-80px,640px)}60%,100%{transform:translate(1500px,130px)}}
+.slag{animation:slag .8s ease-in-out infinite alternate}@keyframes slag{from{transform:scaleY(1)}to{transform:scaleY(.25)}}
+.val{animation:val 1.3s linear infinite}@keyframes val{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+.wiek{animation:wiek 26s linear infinite;transform-origin:0 0}@keyframes wiek{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.leven{display:none}.wiek{animation:none}}
+
+@media(prefers-reduced-motion:reduce){.op,.vlag,.licht,.pluim{animation:none}.pijl{display:none}}
+@media(max-width:700px){.drie p{display:none}.drie div{padding:6px 2px 10px}h2{font-size:17px}}
+</style></head><body>
+<div class="w"><h1>De drie steden</h1></div>
+<div class="drie" id="drie"></div>
+<div class="w"><p>Een stad vervangt het pentagram op een lege plek.</p></div>
+<div id="kaart"><div id="balk"></div><svg id="bord" viewBox="0 0 1635 1090" aria-label="Kaart waarop je steden kunt bouwen"></svg></div>
+<script>
+{
+// kleine beweging boven op de getekende kaart, in kaartmaten (1635 bij 1090)
+const leven=D=>{const I='#18121e',r=(a,b,k)=>a+(b-a)*((Math.sin(k*127.1+9.7)*43758.5453%1+1)%1);
+const zee=D.zee.map(([x,y],k)=>`<g transform="translate(${x} ${y})"><path class="golf" style="animation-delay:-${r(0,9,k).toFixed(1)}s" d="M0 0q5-5 10 0t10 0 10 0 10 0" fill="none" stroke="#b4dcd4" stroke-width="1.800" stroke-linecap="round"/></g>`).join('');
+const rook=D.rook.map(([x,y],h)=>[0,1,2].map(k=>`<g transform="translate(${x} ${y})"><circle class="pluim" r="3.400" fill="#f0e4c4" stroke="${I}" stroke-width=".9" style="animation-delay:-${(k*2.33+h*.9).toFixed(1)}s"/></g>`).join('')).join('');
+const ster=R=>Array.from({length:16},(_,k)=>{const a=k*Math.PI/8-Math.PI/2,q=k%2?R*.36:k%4?R*.7:R;return (q*Math.cos(a)).toFixed(1)+','+(q*Math.sin(a)).toFixed(1)}).join(' ');
+const gloed=(R,h)=>`<circle class="gloed" r="${R*1.7}" fill="url(#gl)" style="animation-delay:-${h*1.3}s"/><polygon class="glans" points="${ster(R)}" fill="#fff" style="animation-delay:-${h*1.3}s"/>`;
+const vonken=(h,b,y)=>[0,1,2].map(k=>`<g transform="translate(${(k-1)*b} ${y})"><circle class="vonk" r="1.700" fill="#fffbe0" style="animation-delay:-${(k*1.4+h*.8).toFixed(1)}s"/></g>`).join('');
+const kelk=D.kelk.map(([x,y],h)=>`<g transform="translate(${x} ${y-84}) scale(1.2)">${gloed(16,h)}${[-1,1].map(s=>`<g transform="translate(${s*19.4} 25)"><path class="drup" d="M0-3c2 3 2.400 6 0 6s-2-3 0-6z" fill="#d6f6f2" stroke="${I}" stroke-width=".7" style="animation-delay:-${h*.7+(s>0?1.6:0)}s"/></g>`).join('')}${vonken(h,9,14)}</g>`).join('')
++`<g transform="translate(${D.top[0]} ${D.top[1]-22})">${gloed(23,2)}${vonken(2,18,16)}</g>`
++[-1,1].map(s=>[41.4,43.6].map((q,k)=>`<path class="val" style="animation-delay:-${k*.6}s" d="M${D.top[0]+s*q} ${D.top[1]+8}l${s} 38 ${s*.4} 38" fill="none" stroke="#f2fffc" stroke-width="1.500" stroke-linecap="round" stroke-dasharray="7 15"/>`).join('')).join('');
+const mijn=D.mijn.map(([x,y],h)=>`<g transform="translate(${x} ${y-15})"><circle class="lamp" r="15" fill="url(#la)" style="animation-delay:-${h*.8}s"/></g>`).join('');
+const vogel=(x,y,k)=>`<path class="slag" style="animation-delay:-${k*.23}s" transform-origin="${x} ${y}" d="M${x-8} ${y-4}q5-2 8 4q3-6 8-4" fill="none" stroke="${I}" stroke-width="2.200" stroke-linecap="round"/>`;
+return `<defs><radialGradient id="gl"><stop offset="0" stop-color="#d6f6f2" stop-opacity=".75"/><stop offset="1" stop-color="#d6f6f2" stop-opacity="0"/></radialGradient><radialGradient id="la"><stop offset="0" stop-color="#f6b040" stop-opacity=".8"/><stop offset="1" stop-color="#f6b040" stop-opacity="0"/></radialGradient><radialGradient id="wo"><stop offset="0" stop-color="#0f1430" stop-opacity=".2"/><stop offset=".6" stop-color="#0f1430" stop-opacity=".13"/><stop offset="1" stop-color="#0f1430" stop-opacity="0"/></radialGradient><clipPath id="kader"><rect x="22" y="22" width="1591" height="1046"/></clipPath></defs>
+<g clip-path="url(#kader)">${zee}${mijn}${rook}${kelk}
+<g class="wolk"><ellipse cx="0" cy="330" rx="190" ry="78" fill="url(#wo)"/><ellipse cx="120" cy="365" rx="150" ry="62" fill="url(#wo)"/></g>
+<g class="wolk later"><ellipse cx="0" cy="760" rx="220" ry="84" fill="url(#wo)"/><ellipse cx="-130" cy="730" rx="140" ry="56" fill="url(#wo)"/></g>
+<g class="zwerm">${[[0,0],[-20,11],[-22,-10],[-41,21],[-44,-19]].map(([x,y],k)=>vogel(x,y,k)).join('')}</g></g>`};
+const molens=D=>D.wiek.map(([x,y],k)=>`<g transform="translate(${x} ${y}) scale(1.12)"><image class="wiek" style="animation-delay:-${k*5}s" href="img/wiek.webp" x="-32" y="-32" width="64" height="64"/></g>`).join('');
+
+const D={"zeg":[[1465,107.0],[1465,282.2],[1465,457.4],[1465,632.5999999999999],[1465,807.8],[1465,983.0]],"zee":[[1405,895],[1117,37],[1444,369],[1543,227],[1345,880],[1355,320],[49,235],[1393,525],[1346,379],[335,1044],[1350,203],[956,1035],[1480,547],[1499,177],[1104,1051],[1541,341],[1385,165],[1468,903],[1323,825],[1496,701],[1325,262],[1413,1052],[237,47],[655,52],[1549,376],[235,81],[1528,751],[930,46],[57,844],[1354,438],[1532,38],[1428,702],[1445,741],[595,1052],[1536,854],[1543,596],[756,47],[1383,733]],"top":[672.0,412.0],"rook":[[1262.6,536.4],[338.6,852.4],[166.2,337.4],[1015.0,97.1],[1148.6,811.4],[732.6,928.9],[414.6,95.9],[782.6,81.7]],"wiek":[[1300.0,548.7],[376.0,864.7],[203.6,349.7],[1052.4,109.4],[1186.0,823.7],[770.0,941.2],[452.0,108.2],[820.0,94.0]],"kelk":[[1030.1,613.6],[491.2,801.2],[371.4,507.4],[909.4,389.1]],"mijn":[[1212.0,746.0],[530.0,956.0],[258.0,254.0],[924.0,172.0]],"sl":{"0":[],"1":[],"2":[],"3":[[1180.9,341.2]],"4":[[191.0,628.3]],"5":[],"6":[],"7":[[938.6,925.2]],"8":[[605.0,225.3]],"9":[[964.5,565.0],[1097.5,502.0],[1097.5,607.0]],"10":[[499.0,665.0],[562.0,770.0],[422.0,742.0]],"11":[[349.6,367.0],[300.6,472.0],[440.6,458.0]],"12":[[844.0,345.0],[977.0,338.0],[802.0,443.0]],"13":[[1199.0,453.0],[1276.0,425.0]],"14":[[248.0,792.0],[171.0,764.0]],"15":[[212.6,489.0],[135.6,517.0]],"16":[[1201.0,223.0],[1124.0,251.0]],"17":[[1188.0,612.0]],"18":[[264.0,921.0]],"19":[[168.6,294.0]],"20":[[1122.4,144.7]],"21":[[990.3,742.0],[913.3,714.0]],"22":[[744.0,847.5],[667.0,819.5]],"23":[[478.2,323.0],[401.2,295.0]],"24":[[802.0,269.0],[725.0,297.0]],"25":[[1074.0,873.0]],"26":[[658.0,962.5]],"27":[[340.0,157.5]],"28":[[708.0,136.3]],"29":[],"30":[],"31":[],"32":[]},"begin":{"10.0":"boerderij","10.1":"schutterstoren","11.0":"vesting","11.2":"boerderij","22.0":"vesting","22.1":"boerderij","16.0":"vesting","16.1":"schutterstoren","13.0":"boerderij","9.0":"schutterstoren","9.2":"vesting","18.0":"boerderij","7.0":"vesting","15.0":"boerderij","24.1":"schutterstoren","8.0":"schutterstoren","14.1":"vesting","19.0":"vesting"}},$=i=>document.getElementById(i),I='#18121e';
+const NAAM={boerderij:'Boerderij',vesting:'Vesting',schutterstoren:'Schutterstoren'};
+const vlag=(x,y,s,k)=>`<g transform="translate(${x} ${y}) scale(${s})"><path class="vlag" d="M0 0l14 2-4 3.400 4 3.600-14 .4z" fill="${k}" stroke="${I}" stroke-width="1.300" stroke-linejoin="round"/></g>`;
+const rook=[0,1,2].map(k=>`<g transform="translate(62.500 66)"><circle class="pluim" r="3.400" fill="#f0e4c4" stroke="${I}" stroke-width=".9" style="animation-delay:-${k*2.33}s"/></g>`).join('');
+const pijl=`<g class="pijl"><path d="M70 50l14 1.500" stroke="${I}" stroke-width="1.700"/><path d="M91 52.300l-7-3.200-.6 5.600z" fill="#dadcdc" stroke="${I}" stroke-width="1.100" stroke-linejoin="round"/></g>`;
+const los={boerderij:rook,vesting:vlag(55,32,1,'#406cac')+'<ellipse class="licht" cx="50.500" cy="78" rx="8" ry="9" fill="url(#la)"/>',schutterstoren:vlag(55,3,.8,'#b2242a')+pijl+`<g class="links" transform="translate(110 0) scale(-1 1)">${pijl}</g>`};
+// een stad: tekening van 110 bij 152, met het midden van de plek op 55,112
+const stad=(n,g='')=>`<image href="img/${n}${g}.webp" width="110" height="152"/>${los[n]}`;
+const uitleg={boerderij:['#8fa94c','Paars. Een huis met rieten dak, een hooiberg en kippen op het erf.'],vesting:['#c9d3dc','Blauw. Een witte burcht met vijf blauwe daken en een ijzeren poort.'],schutterstoren:['#d9a27c','Rood. Een hoge toren met schutters en scherpe palen eromheen.']};
+$('drie').innerHTML=Object.entries(uitleg).map(([n,[k,t]])=>`<div style="background:${k}"><svg viewBox="4 0 102 150" role="img" aria-label="${NAAM[n]}">${stad(n,'g')}</svg><h2>${NAAM[n]}</h2><p>${t}</p></div>`).join('');
+let keus='boerderij';const st={...D.begin},KEUS=['boerderij','vesting','schutterstoren','weg'];
+$('balk').innerHTML=KEUS.map(k=>`<button id="b-${k}" aria-pressed="${k===keus}">${k==='weg'?'Weghalen':NAAM[k]}</button>`).join('')+'<button id="vol">Volledig scherm</button>';
+$('bord').innerHTML=`<image href="img/kaart.webp" width="1635" height="1090"/><g>${molens(D)}</g><g class="leven">${leven(D)}</g><g id="plekken"></g>`;
+const plek={};
+for(const {i,k,p} of Object.entries(D.sl).flatMap(([i,s])=>s.map((p,k)=>({i,k,p}))).sort((a,b)=>a.p[1]-b.p[1])){
+ const id=i+'.'+k,g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ for(const [a,v] of Object.entries({class:'plek',tabindex:0,role:'button',transform:`translate(${p[0]-55} ${p[1]-112})`}))g.setAttribute(a,v);
+ g.innerHTML='<ellipse class="ring" cx="55" cy="112" rx="29" ry="22" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="55" cy="113" rx="30" ry="24" fill="#fff" fill-opacity="0"/><g class="in"></g>';
+ $('plekken').append(g);plek[id]=g;
+ const doe=()=>{if(keus==='weg'||st[id]===keus)delete st[id];else st[id]=keus;teken(id)};
+ g.addEventListener('click',doe);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doe()}});
+}
+const teken=id=>{const n=st[id];plek[id].querySelector('.in').innerHTML=n?`<g class="op">${stad(n)}</g>`:'';plek[id].setAttribute('aria-label',n?NAAM[n]:'Lege plek')};
+for(const id in plek)teken(id);
+$('balk').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='vol'){try{document.fullscreenElement?await document.exitFullscreen():await $('kaart').requestFullscreen()}catch(_){b.textContent='Lukt hier niet'}return}
+ keus=b.id.slice(2);for(const k of KEUS)$('b-'+k).setAttribute('aria-pressed',k===keus)});
+document.addEventListener('fullscreenchange',()=>$('vol').textContent=document.fullscreenElement?'Sluiten':'Volledig scherm');
+if(!$('kaart').requestFullscreen)$('vol').hidden=true;
+}
+</script></body></html>

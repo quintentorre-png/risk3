@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const f='file:///home/claude/proef-boete/uit/index.html';const err=[];
+const p=await b.newPage({viewport:{width:1280,height:900}});p.on('pageerror',e=>err.push(e.message));p.on('requestfailed',r=>err.push(r.url()));await p.goto(f);await p.waitForTimeout(500);await p.screenshot({path:'/tmp/s1.png'});
+const n=await p.locator('.plek').count();console.log('lege plekken',n,'vakken',await p.locator('.vak').count(),'stukken',await p.locator('.stuk').count());
+await p.locator('.plek').nth(6).click();console.log(await p.locator('#regel').innerText(),await p.locator('.plek').count());await p.hover('.kaart:nth-child(4)');await p.waitForTimeout(400);await p.screenshot({path:'/tmp/s2.png'});
+const m=await b.newPage({viewport:{width:390,height:800},hasTouch:true,isMobile:true,deviceScaleFactor:2});m.on('pageerror',e=>err.push(e.message));await m.goto(f);await m.waitForTimeout(400);console.log('mobiel breed',await m.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]));await m.screenshot({path:'/tmp/m1.png'});await m.evaluate(()=>scrollTo(0,420));await m.locator('.kaart').nth(1).tap();await m.waitForTimeout(400);await m.screenshot({path:'/tmp/m2.png'});
+const d=await b.newPage({viewport:{width:1280,height:900},deviceScaleFactor:2});await d.goto(f);await d.waitForTimeout(400);await d.screenshot({path:'/tmp/d.png',clip:{x:480,y:280,width:600,height:450}});
+console.log('fouten',err);await b.close()})()

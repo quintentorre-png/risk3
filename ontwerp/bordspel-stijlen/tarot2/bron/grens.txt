@@ -1,0 +1,47 @@
+b.pen(kust,4.6,spits=False)
+if V=='a':
+    # gewone grens: één stevige penlijn met een smalle lichte rand; tussen twee werelddelen een rood koord
+    for p,d_ in zip(gr,gd):
+        if not d_: streep(p,5.4,(236,224,190),'k'); streep(p,5.4,BEEN,'w'); b.pen(p,2.9,spits=False)
+    for p,d_ in zip(gr,gd):
+        if d_: b.pen(p,9.4,spits=False)
+    for p,d_ in zip(gr,gd):
+        if d_: streep(p,6.2,ROOD,'k'); streep(p,6.2,ROOD,'w')
+    for p,d_ in zip(gr,gd):
+        if d_:
+            for k in range(1,len(p)-2,3):
+                t_=p[k+1]-p[k]; t_=t_/(np.hypot(*t_)+1e-6); o_=np.array([-t_[1],t_[0]]); b.pen([p[k]-o_*2.2-t_*1.2,p[k]+o_*2.2+t_*1.2],1.4,(226,176,120)); b.pen([p[k]-o_*2.6+t_*1.6,p[k]+o_*2.6+t_*4.4],.8)
+else:
+    # gewone grens: laag stenen muurtje; tussen twee werelddelen stroomt een rivier
+    for p,d_ in zip(gr,gd):
+        if not d_: b.pen(p,8.4,spits=False)
+    for p,d_ in zip(gr,gd):
+        if not d_:
+            streep(p,5.2,(228,218,192),'k'); streep(p,5.2,BEEN,'w')
+            for k in range(1,len(p)-1,3): t_=p[k+1]-p[k-1]; o_=np.array([-t_[1],t_[0]])/(np.hypot(*t_)+1e-6); b.pen([p[k]-o_*2.8,p[k]+o_*2.8],1.1)
+    R_=[p for p,d_ in zip(gr,gd) if d_]
+    # doortrekken tot in zee waar de grens de kust raakt
+    for n_,p in enumerate(R_):
+        for e_ in (0,-1):
+            q=p[e_]
+            if land.exterior.distance(Point(*q))<7: t_=(p[0]-p[4]) if e_==0 else (p[-1]-p[-5]); t_=t_/np.hypot(*t_); z=q+t_*9; p=np.r_[[z],p] if e_==0 else np.r_[p,[z]]
+        R_[n_]=p
+    for p in R_: b.pen(p,14.5,spits=False)
+    for p in R_: streep(p,11,(66,118,146),'k'); streep(p,11,(0,0,0),'w')
+    for p in R_:
+        for o_ in (-2.4,1.8):
+            k=2
+            while k<len(p)-5: l=int(rg.integers(4,10)); b.pen(p[k:k+l]+o_,1.0,(164,204,198)); k+=l+int(rg.integers(3,8))
+# waar een weg oversteekt: brug over de rivier, anders een doorgang in de grens
+for c,t_,i,j in over:
+    O=np.array([-t_[1],t_[0]]); dl=van[i]!=van[j]; l=12 if dl and V=='b' else 6.5; B_=7.5 if dl and V=='b' else 3.6
+    if T[i]['t']=='D' and T[j]['t']=='D': continue
+    b.vorm([c+O*B_-t_*l,c+O*B_+t_*l,c-O*B_+t_*l,c-O*B_-t_*l],(228,208,160) if l<10 else (216,196,152),0)
+    if l>10:
+        for s in (-1,1): b.pen([c+O*s*B_-t_*l,c+O*s*B_*1.12,c+O*s*B_+t_*l],2.6,spits=False)
+        for v in (-8,-4,0,4,8): b.pen([c-O*B_+t_*v,c+O*B_+t_*v],.9)
+    else:
+        for s in (-1,1): b.vorm(blob(*(c+O*s*(B_+2.2)),3.3,3.3,rg,10,.1),ROOD if dl else (200,190,170),1.5)
+for so in vw[0]:
+    if so[0]=='burcht': burcht(so[1],so[2]+3,104,0)
+# werelddeel: een klein cijfer in steen, hetzelfde als op de dobbelsteen voor Holy Land

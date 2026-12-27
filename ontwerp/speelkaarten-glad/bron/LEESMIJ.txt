@@ -1,0 +1,3 @@
+Beelden: PixelLab-prent -> Canva upload-asset-from-url -> Canva generate-image met die prent als imageReference ("redraw this exact illustration ... remove every trace of pixel art", PORTRAIT_9_16) -> upscale-image.
+Canva-links zijn vanuit de container geblokkeerd: de prent is in de ingebouwde browser getoond en in drie schermfoto's opgehaald (stik.py plakt ze). zwaard.py tekent het zwaard van de voorste ruiter.
+Kaart: maak3.py maakt k/kaart3.html (uit kaart2.html van ronde 2), shot3.cjs rendert met 3 mm snijrand, uit3.py <map> maakt webp en A4.

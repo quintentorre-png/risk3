@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Balans van Risk 3</title>
+<meta name="claude:search" content="Balanstest van het bordspel Risk 3 met de regels van 27 december: negen zegels, nieuwe kaarten, 4 startmana. Laat zien wat elke kaart en upgrade waard is, hoeveel mana en steden er zijn, welk zegel beslist en wie voordeel heeft in ronde 8, met voorstellen. Ook wel: playtest-rapport, balansanalyse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#10282c,#e9f3f0);--soft:light-dark(#4a6165,#a5bdbd);--line:light-dark(#cddad8,#2b474b);--field:light-dark(#dff3ee,#12323a);--deep:#0f3f47;--mana:light-dark(#087f78,#2fb5a6);--red:light-dark(#c2452f,#f0745a);--track:light-dark(#edf3f2,#17353b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,52px)}h2{font-size:clamp(30px,4.5vw,40px);margin-bottom:12px}
+h3{font-size:20px;line-height:1.25;margin:0 0 4px}p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(30px,5vw,56px) max(5vw,16px)}.in{max-width:1140px;margin:auto}.tint{background:var(--field)}
+header{background:var(--deep);color:#f2fbf8}header p{font-size:19px;margin:14px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+header .two{align-items:center}
+.pl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;height:220px}
+.pl div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-weight:700}
+.pl i{display:block;background:#8fc9c0;border-radius:4px 4px 0 0;margin-top:4px}.pl .top i{background:#ff8a70}
+.pl b{font-size:24px;line-height:1.1}.lab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;text-align:center;font-size:15px;border-top:1px solid #6e9a9d;padding-top:6px}
+ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(24px,4vw,56px)}
+ol p{margin:0}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center;padding:5px 0}
+.row span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.t{height:18px;background:var(--track);border-radius:4px}.t i{display:block;height:100%;border-radius:4px;background:var(--mana)}.t .z{background:var(--red)}
+.tint .t{background:var(--bg)}
+small{font-size:15px;color:var(--soft);display:block;max-width:70ch}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:15px;color:var(--soft)}td,th{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:760px){.two,ol{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:118px minmax(0,1fr) 54px;gap:8px}}
+@media(max-width:600px){table{font-size:15px}}
+.kn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;text-align:left;text-decoration:underline dotted 1.5px var(--mana);text-underline-offset:3px}.kn:focus-visible{outline:3px solid #f4bd3a;outline-offset:2px}
+#tip{position:fixed;z-index:9;width:min(330px,calc(100vw - 24px));background:#0f3f47;color:#f2fbf8;border:2px solid #45d6c4;border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.4;box-shadow:0 10px 30px #0006}#tip[hidden]{display:none}
+#tip h3{display:flex;justify-content:space-between;gap:10px;font-size:21px;margin-bottom:6px}#tip h3 span{color:#8ff0e2;font-size:16px;white-space:nowrap}#tip p{margin:0 0 8px}#tip p b{display:block}#tip a{color:#8ff0e2;display:inline-block;padding:6px 0}
+</style></head><body>
+<header class="band"><div class="in two"><div>
+<h1>Er is nog te veel mana, en de kaart loopt snel vol steden</h1>
+<p>55.000 nieuwe potjes met vier computerspelers en al je regels van 27 december, tot 13:24. De startplekken zijn eerlijk. In ronde 8 heeft de laatste speler nog steeds voordeel.</p><p><b>Let op:</b> deze cijfers zijn van vóór je regels van 14:41 en later. Als je een kaartnaam aanwijst, zie je wel de nieuwste tekst en prijs.</p></div>
+<div><div class="pl" role="img" aria-label="Winstkans in de eindtelling: eerste 21, tweede 22, derde 25, laatste 33 procent">
+<div><b>21%</b><i style="height:54%"></i></div><div><b>22%</b><i style="height:57%"></i></div><div><b>25%</b><i style="height:65%"></i></div><div class="top"><b>33%</b><i style="height:86%"></i></div></div>
+<div class="lab"><span>eerste</span><span>tweede</span><span>derde</span><span>laatste</span></div>
+<p style="font-size:16px">Wie wint als er na ronde 8 geteld wordt, naar speelvolgorde in die ronde. Eerlijk zou 25% zijn.</p></div></div></header>
+
+<section class="band"><div class="in"><h2>Wat niet klopt, belangrijkste eerst</h2><ol>
+<li><h3>Je houdt 21 mana over</h3><p>Tot ronde 5 is mana best krap, met zo'n 7 op zak. Daarna geven de zegels meer dan je kunt uitgeven. Wie met 10 mana extra begint, wint maar 27% in plaats van 25%.</p></li>
+<li><h3>Steden bouwen gaat heel hard</h3><p>Kolonisten en Het Beloofde Land zijn gratis en bouwen er bijna altijd 2. Aan het eind zijn 28 van de 43 bouwplekken vol.</p></li>
+<li><h3>De laatste speler in ronde 8 heeft voordeel</h3><p>Een kwart van de potjes eindigt met de telling. Dan wint de laatste speler 33%, want niemand kan nog antwoorden.</p></li>
+<li><h3>De Volle Kelk is nu een zwakke kaart</h3><p>Spelers zonder De Volle Kelk wonnen zelfs iets vaker. Dat komt door het manaoverschot: 4 mana extra is dan niets waard.</p></li>
+</ol></div></section>
+
+<section class="band tint"><div class="in two"><div><h2>Mana: wat helpt?</h2>
+<p>Dit houdt een speler aan het eind gemiddeld over als je één ding verandert.</p>
+<p><b>Je koos voor beide: een zegel geeft 1 mana en een worp negeren kost 1 mana.</b> Negeren gebeurde ongeveer 45 keer per potje, helemaal gratis. Je houdt dan zo'n 7 over in plaats van 21.</p>
+<small>800 tot 7.000 potjes per rij. “Beide” is een zegel dat 1 mana geeft én negeren voor 1 mana.</small></div>
+<div><h3>Mana over aan het eind, per speler</h3><div id="m"></div></div></div></section>
+
+<section class="band"><div class="in two"><div><h2>Steden per speler</h2>
+<p>In 76% van de potjes heeft iemand aan het begin van ronde 5 al 6 steden. Het minimum van 6 voor het zegel Meeste steden is dus goed gekozen. <b>Laat het op 6 staan.</b></p>
+<p>Wil je langzamer bouwen, laat de tweede stad dan 4 mana kosten. Dat haalt ook 5 mana uit het overschot.</p>
+<p>Ongeveer 70% van de gebouwde steden is een boerderij, omdat legers voor de computerspelers het meest opleveren. De vesting bouwen ze bijna nooit.</p></div>
+<div><h3>Gemiddeld aantal steden bij de start van een ronde</h3><div id="s"></div></div></div></section>
+
+<section class="band tint"><div class="in two"><div><h2>Wat elke kaart waard is</h2>
+<p>Eén speler mocht het effect van een kaart niet gebruiken, de andere drie wel. De balk laat zien hoeveel procentpunt winstkans dat kost.</p>
+<p>Het Beloofde Land is nu je sterkste kaart, maar niet te sterk. Kolonisten doet weinig. Het Beloofde Land bouwt net zo veel steden, en 10 beweging is meer waard dan 2 legers.</p>
+<p>Geen enkele upgrade is te sterk. Alleen die van Het Oordeel leverde meetbaar iets op: bijna 3 punten als je hem vanaf het begin hebt.</p>
+<small>2.400 potjes per kaart, beide gevechtssystemen samen. Verschillen onder 2 punten kunnen toeval zijn. Rood: zonder deze kaart won je iets vaker.</small></div><div id="k"></div></div></section>
+
+<section class="band"><div class="in two"><div><h2>Welk zegel beslist?</h2>
+<p>Zo vaak heeft de winnaar dit zegel aan het eind, in potjes waarin het meedoet.</p>
+<p><b>Meeste gebieden en Meeste steden</b> gaan vaak samen naar wie al groot is. Liggen ze allebei open, dan heb je er al snel twee van de drie.</p>
+<p><b>Holy Land</b> doet het minst. Aan het begin van een ronde heeft in een derde van de gevallen niemand het. Met minstens 2 gebieden in plaats van 3 wordt het vaker een gevecht. Dat heb ik nog niet getest.</p></div>
+<div id="z"></div></div></section>
+
+<section class="band tint"><div class="in"><h2>Wat er sindsdien veranderd is</h2><p>De cijfers op deze pagina zijn van vóór deze wijzigingen.</p><ol>
+<li><h3>1. Gekozen: een worp negeren kost 1 mana</h3><p>Getest. Bijna de helft van het overschot verdwijnt, en potjes duren maar iets langer.</p></li>
+<li><h3>2. Winnen: 3 zegels aan het eind van de ronde</h3><p>Zo wil jij het, vanaf ronde 6. In 6.000 nieuwe potjes wint de laatste speler van de slotronde 35% en de eerste 18%. Voorstel: vanaf ronde 6 begint wie de meeste zegels heeft. Dan is het voordeel niet voor de koploper.</p></li>
+<li><h3>3. Voorstel: houd 6 steden als minimum</h3><p>Met 4 of 5 verandert er bijna niets, want 6 lukt nu toch.</p></li>
+<li><h3>4. Voorstel: geef Kolonisten iets eigens</h3><p>Bijvoorbeeld: bouw de stad in een leeg buurgebied en neem dat meteen in. Dan is hij voor uitbreiden en Het Beloofde Land voor verplaatsen. Niet getest.</p></li>
+</ol></div></section>
+
+<section class="band"><div class="in"><h2>Wat al goed zit</h2><ol>
+<li><h3>De startplekken zijn eerlijk</h3><p>De vier kleuren winnen 23 tot 26%, en wie in ronde 1 begint 24%. Je nieuwe opzet met 4, 3, 2 en 1 legers werkt.</p></li>
+<li><h3>Het spel komt op tijd klaar</h3><p>76% eindigt met drie zegels, waarvan 44% van alle potjes al in ronde 6.</p></li>
+<li><h3>Een voorsprong beslist het spel niet</h3><p>Wie aan het begin van ronde 5 de meeste zegels heeft, wint 38%.</p></li>
+<li><h3>Terugtrekken werkt</h3><p>Per potje stopt de aanvaller 3 tot 4 keer en loopt de verdediger bijna 5 keer weg, op ongeveer 44 gevechten.</p></li>
+</ol></div></section>
+
+<section class="band tint"><div class="in"><h2>Hoe zeker is dit?</h2><div class="two"><div><h3>Dit ligt aan de regels</h3><p>Het manaoverschot en het voordeel van de laatste speler zag ik bij beide gevechtssystemen, en ook in de vorige test.</p></div>
+<div><h3>Dit kan aan de computerspelers liggen</h3><p>Ze denken één beurt vooruit, sluiten geen vriendschappen en bluffen niet. De Geliefden, De Herinnering, De Magiër en Het Oordeel kunnen met echte mensen dus meer waard zijn.</p></div></div></div></section>
+<script>{
+const $=i=>document.getElementById(i),rij=(n,w,t,z)=>`<div class="row"><span>${n}</span><div class="t"><i class="${z?'z':''}" style="width:${w}%"></i></div><span>${t}</span></div>`,pt=v=>v.toLocaleString('nl')+' pt';
+const K=[["Het Beloofde Land", 3.5], ["De Heer", 2.7], ["De Opmars", 2.4], ["De Oogst", 2.2], ["Het Oordeel", 1.1], ["De Wending", 0.8], ["Kolonisten", 0.3], ["De Herinnering", 0.2], ["De Magiër", 0.2], ["De Geliefden", 0.2], ["De Volle Kelk", -2.1]],mx=l=>Math.max(...l.map(x=>Math.abs(x[1])));
+for(const [id,l] of [['k',K]])$(id).innerHTML=l.map(([n,v])=>rij(n,Math.abs(v)/mx(l)*100,pt(v),v<0)).join('');
+$('m').innerHTML=[['Voor je keuze',21],['Tweede stad kost 4',16],['Zegel geeft 1',15],['Negeren kost 1',12],['Beide, gekozen',7]].map(([n,v])=>rij(n,v/21*100,v)).join('');
+$('s').innerHTML=[['Ronde 2',1.7],['Ronde 3',3.1],['Ronde 4',4.2],['Ronde 5',5.2],['Ronde 6',6],['Ronde 7',6.5],['Ronde 8',6.9]].map(([n,v])=>rij(n,v/6.9*100,v.toLocaleString('nl'))).join('');
+$('z').innerHTML=[['Meeste gebieden',79],['Meeste steden',76],['Boerderijen',62],['Rond de hoofdstad',58],['Hoofdstad',57],['Tweede hoofdstad',50],['Holy Land',37]].map(([n,v])=>rij(n,v,v+'%')).join('');
+}</script><div id="tip" role="tooltip" hidden></div><script>
+// De 11 kaarten: [naam, kost, (leeg), gewone kant, huidige sterke kant]
+const KAARTEN=[["De Geliefden",0,null,"Kies een andere speler. Die trekt 1 kaart. Je mag er iets voor vragen. Je mag 2 mana betalen om zelf ook 1 kaart te trekken.","Zelf een kaart trekken is gratis.","bondgenoot"],["De Wending",0,null,"Plaats 2 legers in een gebied naar keuze en leg daar een pijl naar een buurgebied. De hele ronde schuift elk Oordeel die kant op, als een krachtveld. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers en leg 2 pijlen, waarvan 1 in een ander gebied.","doorschuiven"],["Kolonisten",0,null,"Bouw een stad en plaats er 2 legers. Je mag 2 mana betalen om nog een stad te bouwen.","De tweede stad is gratis, en je plaatst 4 legers in plaats van 2.","kolonisten"],["Het Beloofde Land",0,null,"Bouw een stad. Verplaats daarna met 10 beweging. Leg je hem in een gevecht af om te bewegen, dan krijg je ook 10 beweging in plaats van 6.","Je krijgt 15 beweging in plaats van 10, ook in een gevecht. Je mag door gebieden van anderen heen, maar er niet stoppen. Ook tijdens een aanval of verdediging.","volksverhuizing"],["De Opmars",0,null,"Plaats 3 legers en verplaats met 10 beweging. Leg je hem in een gevecht af om te bewegen, dan krijg je ook 10 beweging in plaats van 6.","Je krijgt 15 beweging in plaats van 10, ook in een gevecht. Je mag door gebieden van anderen heen, maar er niet stoppen. Ook tijdens een aanval of verdediging.","opmars"],["De Oogst",0,null,"Plaats 1 leger op elke boerderij die je hebt.","Plaats 3 legers op één eigen boerderij. Plaats daarna 1 leger op elke boerderij die je hebt.","oogst"],["De Heer",1,null,"Val aan of verdedig. Bij aanvallen kies je: 1 keer met een gevechtsbonus, of 2 keer zonder. Een leeg gebied neem je zo over, zonder te gooien. Word je aangevallen, dan mag je hem voor de eerste worp spelen. Jij krijgt dan de bonus, en het kost je geen beurt. Met een bonus in het gevecht mag de aanvaller niet gratis stoppen. Terugtrekken kan alleen met een kaart, voor allebei de kanten.","Val 2 keer aan, allebei met de gevechtsbonus. De kaart kost je geen mana meer.","de-heer"],["Het Oordeel",0,null,"Vel een oordeel over een gebied. Na de beurt van de eigenaar gaan daar alle legers en steden kapot, en is het van niemand. Met een vesting sterft maar de helft van de legers, naar beneden afgerond, en gaat er één vesting kapot in plaats van alle steden. De hoofdstad is altijd een vesting, en die gaat nooit kapot. De 4 manavelden zijn veilig.","Krijg 1 mana voor elk leger dat sterft, behalve voor je eigen legers.","de-bom"],["De Volle Kelk",0,null,"Krijg 4 mana.","Krijg 7 mana.","manabron"],["De Magiër",0,null,"Plaats 2 legers in een eigen gebied. Upgrade daarna 1 kaart uit je hand, voor de rest van het spel. Betaal 3 mana extra om nog een kaart uit je hand te upgraden.",null,"meesterschap"],["De Herinnering",1,null,"Pak 1 kaart uit je aflegstapel en neem hem op hand.","Hetzelfde, maar gratis.","terughalen"]];
+{
+// Kaartnamen aanwijsbaar: hover, tik of tab toont de kaart
+const re=/(Het Beloofde Land|De Herinnering|De Volle Kelk|De Geliefden|Het Oordeel|De Wending|Kolonisten|De Opmars|De Magiër|De Oogst|De Heer)(?![a-zë])/,tip=document.getElementById('tip'),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),l=[];
+while(w.nextNode())if(re.test(w.currentNode.data)&&!w.currentNode.parentElement.closest('script,#tip'))l.push(w.currentNode);
+for(const n of l)n.replaceWith(...n.data.split(re).map((t,i)=>{if(!(i%2))return t;const b=document.createElement('button');b.type='button';b.className='kn';b.textContent=t;b.setAttribute('aria-describedby','tip');return b}));
+let t=0,nu=null;const dicht=()=>{tip.hidden=true;nu=null},straks=()=>{clearTimeout(t);t=setTimeout(dicht,250)};
+const toon=b=>{clearTimeout(t);if(nu===b)return;nu=b;const k=KAARTEN.find(k=>k[0].toLowerCase()===b.textContent.toLowerCase());
+ tip.innerHTML=`<h3>${k[0]}<span>${k[1]?`kost ${k[1]} mana`:'gratis'}</span></h3><p>${k[3]}</p>${k[4]?`<p><b>Upgrade</b>${k[4]}</p>`:""}<a href="https://claude.ai/artifact/8NWBLuiV7uoASzw8DBFAjC#${k[5]}">Bekijk in de Kaartbibliotheek</a>`;
+ tip.hidden=false;const r=b.getBoundingClientRect(),h=tip.offsetHeight,v=document.documentElement;tip.style.left=Math.max(12,Math.min(r.left,v.clientWidth-tip.offsetWidth-12))+'px';tip.style.top=(r.bottom+8+h<innerHeight?r.bottom+8:Math.max(8,r.top-h-8))+'px'};
+for(const b of document.querySelectorAll('.kn')){b.addEventListener('pointerenter',()=>toon(b));b.addEventListener('pointerleave',straks);b.addEventListener('focus',()=>toon(b));b.addEventListener('blur',straks);b.addEventListener('click',()=>toon(b))}
+tip.addEventListener('pointerenter',()=>clearTimeout(t));tip.addEventListener('pointerleave',straks);tip.addEventListener('focusin',()=>clearTimeout(t));tip.addEventListener('focusout',straks);
+addEventListener('scroll',dicht,{passive:true});addEventListener('keydown',e=>{if(e.key==='Escape')dicht()});addEventListener('pointerdown',e=>{if(!e.target.closest('.kn,#tip'))dicht()});
+}</script></body></html>

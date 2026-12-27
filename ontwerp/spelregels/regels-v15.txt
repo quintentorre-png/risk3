@@ -1,0 +1,90 @@
+ronde-woorden [Voorstel] Een ronde is alles hierboven. Een beurt is één speler die één kaart speelt. Deze twee woorden houden we overal uit elkaar, want de bom hangt ervan af.
+ronde-deck [Van Q] Elke speler heeft een eigen deck van 11 kaarten en trekt er elke ronde 5.
+ronde-beurtvolgorde [Van Q] De startspeler begint, daarna gaat het de tafel rond. Pas je, dan speel je deze ronde geen beurten meer.
+ronde-klaar [Voorstel] Heb je geen kaarten meer, dan pas je vanzelf. De ronde is klaar als iedereen heeft gepast.
+ronde-einde [Voorstel] Einde van de ronde, in deze volgorde: bommen die nog liggen in een gebied van niemand of van iemand die gepast heeft, ontploffen. De karavaan of de draak verplaatst zich. Eén zegel krijgt zijn nieuwe opdracht. Er komt een manaplek bij. Iedereen legt zijn kaarten af. De startspeler schuift door.
+ronde-schudden [Voorstel] Is je trekstapel op, schud dan je aflegstapel en trek verder tot je er 5 hebt. Je hele deck komt zo elke 2,2 rondes langs.
+ronde-passen [Van Q] Na passen mag je de kaarten die je nog hebt alleen in een gevecht gebruiken: om een worp te negeren, of voor 6 beweging aan versterking. Aan het einde van de ronde leg je alles af.
+ronde-startspeler [Voorstel] De startspeler schuift elke ronde één plek met de klok mee.
+kaarten-vijf-gebruiken [Van Q] Eén kaart is één van deze vijf dingen. De eerste drie kosten je beurt.
+kaarten-beweging [Voorstel] 1 beweging = 1 leger, 1 gebied verder. Op Kruisvuur is de hoofdstad 1 tot 3 stappen van je startgebieden en ligt geen enkel gebied meer dan 5 stappen van een ander. Met 10 beweging gaan 10 legers naar een buurgebied, 5 legers 2 stappen of 3 legers 3 stappen. Een heel leger verplaats je nooit in één kaart naar de andere kant van het bord. 10 is daarom een goed getal.
+kaarten-lopen [Voorstel] Je loopt door je eigen gebieden en mag een leeg gebied binnenlopen. Dat is dan van jou. Er blijft altijd minstens 1 leger achter in elk gebied dat je bezit.
+kaarten-geen-vijand [Voorstel] Een vijand of barbaren binnenlopen kan niet. Daarvoor moet je aanvallen.
+gevecht-start [Van Q] Een kaart afleggen start een aanval. In het gevecht mag je kaarten gebruiken om een worp te negeren of om versterking te halen.
+gevecht-kies [Voorstel] Kies. Val aan vanuit één gebied naar één aangrenzend gebied. Zeg hoeveel legers meedoen. Er blijft er minstens 1 achter.
+gevecht-versterk [Voorstel] Versterk. Eerst de aanvaller, dan de verdediger mag een kaart afleggen voor 6 beweging naar het gevecht. De aanvaller voegt toe aan zijn aanval, de verdediger aan het verdedigde gebied.
+gevecht-gooien [Voorstel] Gooi tegelijk. 1 dobbelsteen per leger. De aanvaller gooit er maximaal 5, de verdediger maximaal 4.
+gevecht-raak [Van Q] Raak is 5 of 6. Elke 5 of 6 doodt één leger van de ander. Een 4 is mis.
+gevecht-negeer [Voorstel] Negeer. Eerst de aanvaller, dan de verdediger mag een kaart afleggen. De laatste worp van de ander doet dan geen schade. Een negeerkaart kun je niet zelf negeren.
+gevecht-doden [Voorstel] Haal doden weg, aan beide kanten tegelijk. De aanvaller kiest daarna: doorgaan of terugtrekken.
+gevecht-een-kaart [Voorstel] Per worp speelt elke speler hoogstens 1 kaart, dus versterken óf negeren.
+gevecht-afloop [Voorstel] Verdediger op? De overgebleven aanvallers trekken het gebied in. Is iedereen dood, dan houdt de verdediger het gebied met 1 leger.
+gevecht-terrein [Van Q] Een woestijn helpt bij aanvallen, een berg bij verdedigen.
+gevecht-terreinbonus [Voorstel] Aanvallen vanuit een woestijn: +1 dobbelsteen. Verdedigen op een berg: +1 dobbelsteen. De extra steen komt boven op het maximum.
+bom-leggen [Van Q] Leg de bom in een gebied. Hij gaat af na de beurt van de speler van wie dat gebied is. Alle troepen daar gaan dood, op 1 na.
+bom-een-beurt [Voorstel] De eigenaar heeft dus precies één beurt om weg te lopen of de bom door te schuiven. Leg je hem bij jezelf, dan telt je volgende beurt.
+bom-pijl [Van Q] Met een pijl schuift een bom door naar een aangrenzend gebied. De pijl blijft liggen, dus ook latere bommen schuiven door. Twee pijlen mogen niet naar elkaar wijzen.
+bom-opnieuw [Van Q] Na het doorschuiven begint het opnieuw: hij gaat af na de beurt van de nieuwe eigenaar.
+bom-kring [Voorstel] Een pijl mag ook geen grotere kring sluiten, zoals A naar B naar C naar A. Anders blijft een bom eeuwig rondgaan.
+bom-pijlketen [Voorstel] Per gebied ligt er hoogstens 1 uitgaande pijl. Een nieuwe pijl vervangt de oude. Liggen er meer pijlen achter elkaar, dan volgt de bom ze tot het einde.
+bom-geen-eigenaar [Voorstel] Is het gebied van niemand, of heeft de eigenaar gepast of geen kaarten meer? Dan gaat de bom af aan het einde van de ronde.
+bom-verovering [Voorstel] Wordt het gebied veroverd, dan is de bom het probleem van de nieuwe eigenaar.
+bom-stad [Van Q] De bom sloopt ook 1 stad in het gebied waar hij ontploft.
+bom-stad-keuze [Voorstel] Staan er meer steden, dan kiest de speler die de bom legde welke stad weg is.
+mana-basis [Voorstel] 2 mana van jezelf. Q zei dat je eigen mana krijgt, het aantal is een voorstel.
+mana-plek [Van Q] 1 mana per manaplek die je bezit.
+mana-zegels [Voorstel] 1 mana per zegel dat je hebt aan het begin van je tweede beurt.
+mana-hoofdstad [Van Q] 2 mana voor wie de hoofdstad bezit.
+mana-nieuw [Van Q] Er liggen bij de start 3 manaplekken. Aan het einde van elke ronde komt er 1 bij.
+mana-plekkaarten [Van Q] Alleen een aantal logische, centrale gebieden heeft een plekkaart.
+mana-kandidaten [Van Q] Een manaplek kan komen in de 4 velden met 3 slots en in de hoofdstad. Nooit in een woestijn.
+mana-hoofdstad-extra [Van Q] Is de hoofdstad ook een manaplek, dan geeft hij extra mana: 3 per ronde in plaats van 2.
+mana-kandidaten-rest [Voorstel] Ook de 4 bergen en de 4 wormgaten blijven kandidaat. Met alleen de velden met 3 slots en de hoofdstad heb je 5 plekken, en in 8 rondes komen er 10.
+mana-twaalf [Voorstel] Er zijn dus 13 plekkaarten. Leg de eerste 3 open uit de 8 bergen en wormgaten. Schud daarna de velden met 3 slots en de hoofdstad erbij. Vanaf het einde van ronde 1 kan er dus ook mana thuis bij een speler komen. Elke speler heeft daar evenveel kans op.
+mana-volgende-open [Voorstel] De volgende plekkaart ligt altijd al open. Iedereen ziet een ronde van tevoren waar mana verschijnt, en daar ontstaat het gevecht.
+mana-versterken [Van Q] Met mana maak je je kaarten sterker.
+mana-standaardkost [Van Q] Sommige kaarten hebben een standaardkost. Die betaal je om het effect te spelen.
+mana-een-keer [Voorstel] Eén keer sterker. Betaal bij het spelen ook de pluskost en gebruik de sterke kant. De kaart draait niet om.
+mana-voor-altijd [Voorstel] Voor altijd sterker. Met Meesterschap draai je een kaart om. De pluskost vervalt dan. De standaardkost blijft, behalve als de sterke kant gratis zegt.
+mana-alleen-effect [Voorstel] Je betaalt alleen voor het effect. Aanvallen, bewegen en negeren met een kaart is altijd gratis.
+mana-prijzen [Voorstel] De prijzen gaan uit van ongeveer 1 mana voor 1 extra leger. Met 2 manaplekken krijg je 4 mana per ronde: genoeg voor een bom en één versterkte Opmars.
+mana-bewaren [Voorstel] Mana die je overhoudt, bewaar je. Er is geen maximum.
+steden-zeshoek [Van Q] Een gebied heeft evenveel slots als zeshoeken. Alleen voor de woestijn geldt dat niet.
+steden-natuur [Van Q] Iets natuurlijks, zoals een berg, een boerderij of een tunnel, vult 1 slot. De rest is vrij om te bouwen.
+steden-hoofdstad [Van Q] De hoofdstad heeft 3 slots, net als de grootste velden. Alle 3 zijn vrij, dus wie de hoofdstad bezit kan er steden bouwen.
+steden-slot [Van Q] Een stad neemt een vrij slot in van je eigen gebied. Je bouwt met de twee bouwkaarten.
+steden-soorten [Voorstel] Bij het bouwen kies je wat voor stad het wordt: een boerderij (+1 leger per ronde), een vesting (+1 dobbelsteen bij verdedigen) of een toren (+1 mana per ronde).
+steden-een-per-soort [Voorstel] In één gebied mag van elk soort 1 gebouwde stad staan. Een veld met 3 slots kan dus alles hebben, en is het meest waard. Een vesting op een berg telt op: +2 dobbelstenen.
+steden-veroveren [Voorstel] Verover je een gebied, dan krijg je de steden erbij.
+steden-inkomen [Voorstel] Elke speler krijgt per ronde 2 legers, plus 1 per boerderij. Je zet ze in je eigen gebieden, in speelvolgorde.
+steden-terugkomen [Voorstel] Heb je geen gebieden meer? Dan begin je de volgende ronde met 5 legers in een leeg gebied naar keuze. Is er geen leeg gebied, neem dan het gebied met de minste legers dat geen hoofdstad is. Niemand ligt eruit.
+wormgat-werking [Van Q] Er zijn precies 4 wormgaten in het spel: de gebieden van 1 zeshoek. Ze liggen ver uit elkaar, maar elk wormgat telt als aangrenzend aan de andere drie.
+wormgat-gevolg [Voorstel] Dat geldt voor alles. Van wormgat naar wormgat lopen is 1 stap. Je kunt er ook doorheen aanvallen, versterking halen en met een pijl een bom doorschuiven.
+wormgat-veilig [Voorstel] De tunnel vult het enige slot van een wormgat, dus je kunt er geen stad bouwen. Oversteken is zonder risico.
+start-verdeling [Van Q] Je begint met 2 losse stukjes van 2 gebieden. Het ene stukje ligt vast, dicht bij jezelf, en heeft altijd een veld met 3 slots. Het andere krijg je willekeurig, door een kaartje te trekken.
+start-woestijn [Van Q] De woestijnen beginnen altijd leeg.
+start-leeg [Voorstel] Er beginnen 12 gebieden leeg: de 4 woestijnen, de 4 bergen en de 4 velden met 2 slots naast je vaste stukje.
+start-vast [Van Q] Welke gebieden leeg zijn, barbaren hebben of startgebied zijn, staat altijd vast.
+start-kwart [Voorstel] Je vaste stukje is een veld met 3 slots en een boerderij. Voor het tweede stukje schud je 4 kaartjes. Op elk kaartje staan een veld met 2 slots en een boerderij die eraan vastzit.
+start-legers [Voorstel] Zet daarna 12 legers neer in je 4 gebieden, in speelvolgorde en minstens 2 per gebied.
+start-barbaren [Voorstel] In elk wormgat staan 3 barbaren. De hoofdstad heeft er 6. Ze gooien als een gewone verdediger, spelen geen kaarten en vallen nooit aan. De speler links van de aanvaller gooit voor ze.
+start-buit [Voorstel] Versla je barbaren, dan krijg je eenmalig 2 mana.
+start-zegels [Voorstel] Leg de 6 zegels klaar. Geef Missie, Continent, Terrein en Varia elk een opdracht. Draai ook alvast de opdracht voor ronde 2 om.
+start-plekken [Van Q] Leg 3 plekkaarten open: dat zijn de eerste manaplekken.
+start-plekken-spreiding [Voorstel] Trek die eerste 3 uit de 8 plekkaarten van de bergen en de wormgaten. Zo begint niemand met een manaplek in een eigen gebied.
+start-begin [Voorstel] Begin met 2 mana en een geschud deck. Gooi een dobbelsteen: de hoogste is startspeler.
+zes-tweede-beurt [Voorstel] Je tweede beurt is het moment. Aan het begin van je tweede beurt in een ronde tel je je zegels. Alle anderen hebben dan een beurt gehad om ze af te pakken.
+zes-mana [Voorstel] Je krijgt dan 1 mana per zegel. Pas je al in je eerste beurt, dan tel je deze ronde niet mee. Heb je bij je tweede beurt geen kaarten meer, dan tel je wel.
+zes-winnen [Voorstel] Heb je op dat moment 3 of meer zegels, dan win je het spel. Dat kan pas vanaf ronde 6.
+zes-einde [Voorstel] Heeft na ronde 8 niemand gewonnen? Dan wint wie de meeste zegels heeft. Bij gelijk wint wie de hoofdstad heeft, daarna wie de meeste gebieden heeft, en daarna wie de meeste mana heeft.
+zes-meteen [Voorstel] Een zegel verhuist meteen als iemand anders er recht op krijgt, ook midden in een beurt. Haalt niemand het minimum, dan is het zegel van niemand.
+zes-gelijk [Voorstel] Bij gelijk houdt de eigenaar het zegel. Had nog niemand het, dan blijft het liggen.
+zes-nieuw [Voorstel] Krijgt een zegel een nieuwe opdracht, dan begint het opnieuw. Heeft iemand er meteen recht op, dan krijgt die speler het.
+zes-draaien [Voorstel] Bij de start krijgen alle vier de draaiende zegels een opdracht. Daarna krijgt elke ronde één zegel een nieuwe, volgens dit schema. Je draait of gooit die een ronde van tevoren, zodat iedereen hem ziet aankomen.
+zes-anders [Voorstel] Een nieuwe opdracht is altijd anders dan de vorige. Gooi of draai anders opnieuw. Heeft bij Missie iemand al 2 van de 3 gebieden als je de kaartjes omdraait, dan draai je 3 nieuwe om.
+zes-kaartjes [Voorstel] Voor Missie en Draak gebruik je 32 gebiedskaartjes, één voor elk gebied behalve de hoofdstad. Schud gebruikte kaartjes daarna terug.
+zes-continenten [Voorstel] 1 Noord: 6, 8, 23, 24, 27, 28. 2 Zuid: 5, 7, 21, 22, 25, 26. 3 Oost: 3, 13, 16, 17, 20. 4 West: 4, 14, 15, 18, 19. 5 Ochtendpoort: 1, 9, 12, 29, 32. 6 Avondpoort: 2, 10, 11, 30, 31. De hoofdstad hoort nergens bij.
+varia-karavaan [Voorstel] Karavaan. Het zegel is van wie het gebied bezit waar de karavaan staat. Draai gebiedskaartjes om tot je een gebied van de route hebt: daar begint hij. Aan het einde van elke ronde loopt hij 3 gebieden verder, met de klok mee. De route is 13, 17, 29, 25, 7, 26, 30, 18, 14, 4, 15, 19, 31, 27, 8, 28, 32, 20, 16, 3 en dan weer 13.
+varia-draak [Voorstel] Draak. Het zegel is van wie de meeste gebieden naast de draak heeft, minstens 2. Zijn eigen gebied telt niet. Draai een gebiedskaartje om voor zijn plek, en aan het einde van elke ronde weer. Hij doet verder geen schade.
+varia-wonder [Voorstel] Wonder. Wie als eerste in zijn beurt 4 mana betaalt, zet het wonder in een eigen gebied. Dat kost geen kaart en geen slot. Het zegel is van wie dat gebied bezit. Het wonder verhuist niet.
+varia-brug [Voorstel] Brug. Verbind Noord met Zuid, of Oost met West, met eigen gebieden die aan elkaar vastzitten. Wormgaten en de hoofdstad tellen mee. Hebben meer spelers een brug, dan wint de groep met de meeste gebieden.

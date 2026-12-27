@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kruisvuur</title>
+<style>
+@font-face{font-family:Houtblok;src:url(Houtblok.woff2)}
+@font-face{font-family:Vetdruk;src:url(Vetdruk.woff2)}
+@font-face{font-family:Krant;src:url(Krant.woff2)}
+@font-face{font-family:Schuin;src:url(Schuin.woff2)}
+:root{--ink:#181310;--pap:#e9e1cc;--rood:#c33a26;--e0:#4f8fbe;--e1:#dc6a92;--e2:#6fa351;--e3:#e08e2c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(9.2px,.78125vw,15px);background:var(--pap)}
+body{background:var(--pap) url(papier.webp);color:var(--ink);font:1.35rem/1.2 Krant,Georgia,serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:.3rem solid var(--rood);outline-offset:.2rem}
+.blad{width:min(100%,128rem);margin:auto;padding:.3rem 1.1rem .4rem;display:grid;grid-template-columns:22rem minmax(0,1fr) 22rem;column-gap:1rem;position:relative}
+/* kop */
+.kop{grid-column:1/-1;display:grid;grid-template-columns:15.5rem 1fr auto 1fr 15.5rem;align-items:end;border-bottom:.55rem solid var(--ink);padding-bottom:.35rem;position:relative;margin-bottom:.8rem}
+.kop:after{content:"";position:absolute;left:0;right:0;bottom:-.95rem;border-bottom:.15rem solid}
+h1{font:normal 9rem/.8 Vetdruk,serif;letter-spacing:-.02em;text-align:center;transform:scaleY(1.02);padding:0 .8rem;position:relative}
+h1 i{position:absolute;inset:0;font-style:normal;color:var(--rood);transform:translate(.38rem,.32rem);z-index:-1}
+.optocht{height:8.8rem;width:24.1rem;margin:0 auto;background:url(stoet.webp) -3.4rem 100%/auto 9rem no-repeat}
+.optocht.r{background-position:100% 100%;width:25.2rem}
+.oor{border:.25rem solid;outline:.1rem solid;outline-offset:.2rem;margin:.3rem;height:7.7rem;display:flex;align-items:center;justify-content:center;gap:.7rem;font:2.1rem/.92 Houtblok}
+.oor b{font:normal 6.6rem/.8 Houtblok}
+.oor small{display:block;font:1.35rem/1 Schuin}
+/* zegels */
+.kol{display:flex;flex-direction:column}
+.balk{background:var(--ink);color:#f3ecd8;font:2.5rem/1 Houtblok;text-align:center;padding:.35rem 0 .3rem;letter-spacing:.03em}
+.zeg{position:relative;flex:1;display:grid;grid-template-columns:8.6rem 1fr;align-items:center;column-gap:.5rem;border-bottom:.15rem solid;padding:.35rem 0;min-height:0}
+.zeg:nth-child(odd){grid-template-columns:1fr 8.6rem}.zeg:nth-child(odd) img{order:2}
+.zeg:last-of-type{border-bottom:.5rem double}
+.zeg img{width:8.6rem;height:8.2rem;object-fit:contain}
+.zeg h3{font:normal 2.4rem/.86 Houtblok;text-transform:uppercase}
+.zeg p{font:1.45rem/1 Schuin;margin-top:.4rem}
+.zeg .st{display:inline-block;font:1.75rem/1 Houtblok;letter-spacing:.05em;color:var(--k);border:.28rem solid var(--k);padding:.25rem .5rem .2rem;transform:rotate(-7deg);margin-top:.6rem;mix-blend-mode:multiply;text-transform:uppercase;filter:brightness(.82)}
+.zeg.mij .st{background:var(--k);color:#fff9e8;mix-blend-mode:normal;filter:brightness(.86)}
+/* prent */
+.prent{border:.4rem solid var(--ink);outline:.12rem solid var(--ink);outline-offset:.25rem;margin:.25rem;background:var(--ink);overflow:hidden;align-self:start}
+.prent svg{display:block;width:100%;height:auto}
+.v{fill:transparent;cursor:pointer}
+.v:hover{fill:rgba(255,250,230,.14)}
+.licht{fill:none;stroke:#fffaf0;stroke-width:9;stroke-linejoin:round;pointer-events:none}
+.licht2{fill:none;stroke:var(--rood);stroke-width:4.5;stroke-linejoin:round;pointer-events:none}
+.kv{cursor:pointer;fill:transparent}
+.kv:hover{fill:rgba(195,58,38,.28)}
+.leger{pointer-events:none}
+.leger text{font:27px Houtblok;text-anchor:middle;fill:#181310}
+.leger.b text{fill:#fffaf0}
+.stad{pointer-events:none}
+.nieuw{animation:stempel .28s cubic-bezier(.2,1.6,.5,1)}
+@keyframes stempel{from{transform:scale(1.9);opacity:0}}
+.stad{transform-box:fill-box;transform-origin:center}
+/* rechts */
+.veldvak{flex:none;border:.25rem solid;padding:.6rem .7rem .7rem;margin:.7rem 0;min-height:16rem;position:relative;text-align:center}
+.veldvak:before{content:"";position:absolute;inset:.22rem;border:.1rem solid;pointer-events:none}
+.veldvak .hand{font:1.4rem/1 Schuin}
+.veldvak h2{font:normal 3.5rem/.9 Houtblok;text-transform:uppercase;margin:.3rem 0 .5rem}
+.veldvak .wie{display:block;background:var(--k,transparent);color:var(--kt,inherit);font:2rem/1 Houtblok;padding:.35rem;margin:0 .1rem;border-block:.18rem solid var(--ink);text-transform:uppercase}
+.veldvak dl{display:flex;justify-content:space-around;margin-top:.7rem}
+.veldvak dt{font:1.25rem/1 Schuin}.veldvak dd{font:4rem/.9 Houtblok}
+.dans{display:grid;grid-template-columns:3.6rem 1fr repeat(3,3.7rem);align-items:center;border-bottom:.15rem solid;padding:.3rem 0;font:2.1rem/1 Houtblok;text-align:center}
+.dans img{width:3.3rem}.dans span:nth-child(2){text-align:left;text-transform:uppercase;font-size:2rem}
+.dans.k{font:1.1rem/1 Schuin;padding:.4rem 0 .2rem}
+.klaar{margin-top:auto;background:var(--rood);color:#fff8e6;font:2.9rem/.9 Houtblok;text-align:center;padding:1rem .4rem .9rem;border:.3rem solid var(--ink);box-shadow:.4rem .4rem 0 var(--ink);text-transform:uppercase;margin-right:.4rem;margin-bottom:.4rem}
+.klaar:hover{background:#a92d1c}.klaar:active{transform:translate(.3rem,.3rem);box-shadow:.1rem .1rem 0 var(--ink)}
+.reclame{text-align:center;padding:.7rem 0;margin:0 0 .6rem;border-bottom:.15rem solid}
+.reclame b{display:block;font:normal 2.3rem/.9 Vetdruk}.reclame img{width:88%;margin-inline:auto;margin-top:.3rem;display:block}
+/* hand */
+.hand5{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem;margin-top:.5rem;border-top:.5rem double;padding-top:.6rem}
+.lot{position:relative;display:grid;grid-template-columns:13.3rem minmax(0,1fr);height:16.4rem;background:var(--p);--g:.42rem;padding:.75rem;transition:transform .16s;transform-origin:50% 100%;filter:drop-shadow(0 0 .1rem #181310) drop-shadow(.15rem .2rem 0 rgba(24,19,16,.55))}
+.lot>.rand{position:absolute;inset:0;background:var(--p);z-index:-1;-webkit-mask:radial-gradient(circle at 0 50%,transparent .36rem,#000 .4rem) 0 0/51% 1.38rem,radial-gradient(circle at 100% 50%,transparent .36rem,#000 .4rem) 100% 0/51% 1.38rem;mask:radial-gradient(circle at 0 50%,transparent .36rem,#000 .4rem) 0 0/51% 1.38rem,radial-gradient(circle at 100% 50%,transparent .36rem,#000 .4rem) 100% 0/51% 1.38rem;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y}
+.lot{background:none;isolation:isolate}
+.lot:first-child{transform-origin:0 100%}.lot:last-child{transform-origin:100% 100%}
+.lot .im{border:.25rem solid;height:14.9rem;overflow:hidden}
+.lot .im img{width:100%;height:100%;object-fit:cover;object-position:var(--op,50%) 50%;display:block}
+.lot .tx{border:.25rem solid;border-left:0;padding:.35rem .45rem .3rem;display:flex;flex-direction:column;text-align:center;min-width:0}
+.lot .tx em{font:1.05rem/1 Schuin}
+.lot h3{font:normal var(--fs,2.3rem)/.88 Houtblok;text-transform:uppercase;margin:.25rem -.3rem .35rem;border-bottom:.15rem solid;padding-bottom:.25rem;white-space:nowrap}
+.lot p{font-size:1.2rem;line-height:1.08;hyphens:auto}
+.lot .pr{margin-top:auto;font:1.3rem/1 Houtblok;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.lot .pr b{font:normal 2.7rem/1.02 Houtblok;background:var(--ink);color:var(--p);border-radius:50%;width:2.8rem;height:2.8rem}
+@media(hover:hover) and (min-width:900px){.lot:hover{transform:scale(1.9);z-index:9}}
+.lot.op{transform:scale(1.9);z-index:8}
+.lot.op .tx h3{color:var(--rood)}
+.roep{position:fixed;left:50%;top:5rem;transform:translate(-50%,-50%) rotate(-3deg);background:var(--ink);color:#f5eeda;font:3.4rem/1 Houtblok;padding:1rem 3rem;white-space:nowrap;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;text-align:center;box-shadow:0 0 0 .3rem #f0e8d2,0 0 0 .6rem var(--ink)}
+.roep.aan{opacity:1}
+@media(max-width:899px){
+ html{font-size:10px}
+ .blad>*{min-width:0;width:100%;max-width:100%}
+ .blad{display:flex;flex-direction:column;padding:.6rem .9rem 2rem}
+ .kop{grid-template-columns:1fr 1fr;row-gap:.5rem;width:100%}
+ h1{grid-column:1/-1;font-size:min(7.7rem,20vw);order:-2;padding:0}
+ .optocht{order:-1;grid-column:1/-1;height:8.8rem;width:100%;max-width:24.1rem}.optocht.r{display:none}
+ .oor{height:6rem}.oor b{font-size:5rem}
+ .prent{overflow-x:auto;order:1;margin:.4rem 0;outline:0}.prent svg{width:80rem;max-width:none}
+ .kol.re{display:contents}#dans,.re .balk{order:3}.re .balk{margin-top:1rem}.klaar{order:3}.kol.li{order:4;margin-top:1.4rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1rem}.li .balk{grid-column:1/-1}.zeg{grid-template-columns:7rem minmax(0,1fr)}.zeg:nth-child(odd){grid-template-columns:minmax(0,1fr) 7rem}.zeg img{width:7rem}.zeg h3{font-size:2.1rem}
+ .hand5{order:2;display:flex;overflow-x:auto;gap:1.2rem;padding:1rem .2rem 1rem;margin-top:.4rem}
+ .lot{flex:0 0 28rem;height:19rem;grid-template-columns:16.4rem 1fr}.lot .im{height:17.5rem}.lot p{font-size:1.35rem}.lot.op{transform:none}.lot.op .rand{box-shadow:inset 0 0 0 .7rem var(--rood)}
+ .reclame{display:none}.klaar{margin-top:1.2rem}.veldvak{min-height:0}
+ .veldvak{order:1;margin:.5rem 0}
+ .roep{font-size:2.4rem}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main class="blad">
+ <header class="kop">
+  <div class="oor"><b>5</b><span><small>ronde</small>van 8</span></div>
+  <div class="optocht" aria-hidden="true"></div>
+  <h1>Kruisvuur<i aria-hidden="true">Kruisvuur</i></h1>
+  <div class="optocht r" aria-hidden="true"></div>
+  <div class="oor"><span><small>jij hebt nog</small>mana</span><b>4</b></div>
+ </header>
+ <section class="kol li" id="zeg"><h2 class="balk">Zes zegels</h2></section>
+ <section class="prent" aria-label="Het bord"><svg id="bord"></svg></section>
+ <section class="kol re">
+  <h2 class="balk">Wie wordt koning?</h2>
+  <div id="dans"></div>
+  <div class="veldvak" id="vak" aria-live="polite"></div>
+  <div class="reclame"><b>Drie zegels</b>en jij draagt de kroon.<img src="stoet2.webp" alt=""></div>
+  <button class="klaar" id="klaar">Beurt klaar</button>
+ </section>
+ <section class="hand5" id="hand" aria-label="Jouw kaarten"></section>
+</main><div class="roep" id="roep" role="status"></div>
+<script>
+const D=/*DATA*/;
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',S=$('#bord');
+const KL=['blauw','roze','groen','oranje'],SOORT={C:'Hoofdstad',D:'Woestijn',M:'Berg',F:'Boerderij',W:'Tunnel','2':'Vlakte','3':'Manaveld'};
+const el=(n,a,p=S)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+S.setAttribute('viewBox',`${D.x0} ${D.y0} ${D.w} ${D.h}`);
+el('image',{href:'bord.webp',x:D.x0,y:D.y0,width:D.w,height:D.h});
+const gV=el('g',{}),gL=el('g',{}),gK=el('g',{}),gS=el('g',{}),gA=el('g',{});
+D.velden.forEach((v,i)=>{const p=el('path',{d:v.d,class:'v'},gV);p.onmouseenter=()=>toon(i);p.onclick=()=>toon(i)});
+function toon(i){const v=D.velden[i];gL.innerHTML='';el('path',{d:v.d,class:'licht'},gL);el('path',{d:v.d,class:'licht2'},gL);
+ const open=D.kavels.filter(k=>k.v==i&&!k.s).length,st=D.kavels.filter(k=>k.v==i&&k.s).length,b=$('#vak');
+ b.style.setProperty('--k',v.e>=0?`var(--e${v.e})`:v.e==-2?'var(--ink)':'transparent');b.style.setProperty('--kt',v.e==-2?'#f5eeda':'var(--ink)');
+ b.innerHTML=`<div class="hand">aangewezen</div><h2>${SOORT[v.t]}</h2><span class="wie">${v.e==-2?'barbaren':v.e==-1?'van niemand':v.e?KL[v.e]:'blauw, van jou'}</span><dl><div><dt>legers</dt><dd>${v.l}</dd></div><div><dt>steden</dt><dd>${st}</dd></div><div><dt>open</dt><dd>${open}</dd></div></dl>`}
+function zetStad(k,n,nieuw){const e=el('image',{href:`stad${n%3}.webp`,x:k.x-45,y:k.y-46,width:90,height:90,class:'stad'+(nieuw?' nieuw':'')},gS);k.el=e}
+D.kavels.forEach((k,n)=>{if(k.s){k.vast=1;zetStad(k,n);}
+ const e=el('ellipse',{cx:k.x,cy:k.y,rx:35,ry:28,class:'kv',tabindex:k.vast?-1:0,role:'button','aria-label':(k.vast?'Stad in ':'Open bouwplek in ')+SOORT[D.velden[k.v].t].toLowerCase()+' '+k.v},gK);
+ if(k.vast)e.style.fill='transparent';
+ e.onmouseenter=()=>toon(k.v);
+ const doe=()=>{if(!k.vast){if(k.s){k.s=0;k.el.remove();roep('Stad weer weg')}else{k.s=1;zetStad(k,n,1);roep('Stad gebouwd')}dans()}toon(k.v)};
+ e.onclick=doe;e.onkeydown=x=>{if(x.key=='Enter'||x.key==' '){x.preventDefault();doe()}}});
+D.velden.forEach((v,i)=>{if(!v.l)return;let x=0,y=0,c=v.c;
+ if(!c)c={1:[[194,0],[291,0]],2:[[-194,0],[-291,0]],5:[[-48,84],[48,84],[0,130]],6:[[-48,-84],[48,-84],[0,-130]]}[i];
+ c.forEach(q=>{x+=q[0]/c.length;y+=q[1]/c.length});
+ if(v.t=='C')y=39;if(v.t=='W'){x+=Math.sign(x)*17;y+=18}else if(v.t!='C')y+=5;
+ const g=el('g',{class:'leger'+(v.e<0?' b':''),transform:`translate(${x} ${y})`},gA);
+ el('image',{href:`leger${v.e<0?'b':v.e}.webp`,x:-23,y:-25.5,width:46,height:51},g);
+ el('text',{x:0,y:-1},g).textContent=v.l});
+const T0=el('g',{class:'leger b',transform:'translate(0 -42)'},gA);el('path',{d:'M-47,-8L-20,-9.5L22,-8.5L48,-9L44,0L49,8.5L15,8L-25,9L-48,8L-43,0Z',fill:'#181310',stroke:'#fffaf0','stroke-width':1.6},T0);const t0=el('text',{x:0,y:5.8,style:'font-size:16.5px;letter-spacing:.5px'},T0);t0.textContent='HOOFDSTAD';
+/* zegels */
+[['Hoofd-stad',-1],['Meeste steden',0],['Missie-gebieden',0],['Conti-nent',2],['Ter-rein',3],['Varia',1]].forEach(([n,w],i)=>{
+ n=['Hoofd<wbr>stad','Meeste steden','Missie<wbr>gebieden','Continent','Terrein','Varia'][i];
+ $('#zeg').insertAdjacentHTML('beforeend',`<div class="zeg ${w==0?'mij':''}" style="--k:var(--e${w})"><img src="z${i}.webp" alt=""><div><h3>${n}</h3>${w<0?'<p>nog van niemand</p>':`<span class="st">${w?KL[w]:'van jou'}</span>`}</div></div>`)});
+function dans(){const Z=[2,1,1,1];$('#dans').innerHTML='<div class="dans k"><span></span><span></span><span>zegels</span><span>steden</span><span>legers</span></div>'+KL.map((k,e)=>{
+ const s=D.kavels.filter(q=>q.s&&D.velden[q.v].e==e).length,l=D.velden.filter(v=>v.e==e).reduce((a,v)=>a+v.l,0);
+ return `<div class="dans"><img src="leger${e}.webp" alt=""><span>${k}</span><span>${Z[e]}</span><span>${s}</span><span>${l}</span></div>`}).join('')}
+dans();
+/* kaarten */
+[['bom','De bom',1,'Na de beurt van de eigenaar gaat hier alles dood op 1 leger na.','#efd9a2','2.35rem','58%'],
+ ['kolonisten','Kolonisten',1,'Bouw een stad en plaats er 2 legers.','#e9c4b4','1.72rem','22%'],
+ ['opmars','Opmars',0,'Plaats 3 legers en verplaats met 10 beweging.','#cbd8b8','2.15rem','60%'],
+ ['heer','De Heer',1,'Val 2 keer achter elkaar aan.','#ebe3cd','2.2rem','62%'],
+ ['oogst','Oogst',0,'Plaats 1 leger op elke boerderij die je hebt.','#c3d3d8','2.6rem','48%']].forEach(([f,n,m,t,p,fs,op],i)=>{
+ $('#hand').insertAdjacentHTML('beforeend',`<button class="lot" style="--p:${p};--fs:${fs};--op:${op}" aria-pressed="false"><span class="rand"></span><span class="im"><img src="k-${f}.webp" alt=""></span><span class="tx"><em>lot nr. ${i+1}</em><h3>${n}</h3><p>${t}</p><span class="pr"><b>${m}</b>mana</span></span></button>`)});
+const loten=[...document.querySelectorAll('.lot')];
+loten.forEach(l=>l.onclick=e=>{e.stopPropagation();const a=!l.classList.contains('op');loten.forEach(q=>{q.classList.remove('op');q.setAttribute('aria-pressed','false')});l.classList.toggle('op',a);l.setAttribute('aria-pressed',a)});
+document.addEventListener('click',()=>loten.forEach(q=>{q.classList.remove('op');q.setAttribute('aria-pressed','false')}));
+let tm;function roep(t){const r=$('#roep');r.textContent=t;r.classList.add('aan');clearTimeout(tm);tm=setTimeout(()=>r.classList.remove('aan'),1100)}
+$('#klaar').onclick=()=>roep('Roze is aan de beurt');
+toon(9);gL.innerHTML='';
+if(innerWidth<900){const p=$('.prent');const c=()=>p.scrollLeft=(p.scrollWidth-p.clientWidth)*.82;c();addEventListener('load',c)}
+</script></body></html>

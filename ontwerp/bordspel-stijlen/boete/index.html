@@ -1,0 +1,114 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Barokke boetedoening, Risk 3</title>
+<style>
+@font-face{font-family:G;src:url(font/grenze-gotisch-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:G;src:url(font/grenze-gotisch-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:A;src:url(font/almendra-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:A;src:url(font/almendra-latin-700-normal.woff2);font-weight:700}
+*{box-sizing:border-box;margin:0}
+:root{--goud:#e9bf62;--licht:#f7e6bd;--b0:#4c9be0;--b1:#f0587e;--b2:#62bd58;--b3:#f6a02e;--bb:#d8cdb8}
+body{background:#120507 url(img/damast.webp) center top/256px;color:var(--licht);font:400 17px/1.2 A,Georgia,serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 45%,#0009);pointer-events:none}
+h1,h2,h3{font-family:G,serif;font-weight:500}
+.retabel{position:relative;width:1280px;max-width:100%;margin:0 auto;padding:8px 0 150px;display:grid;grid-template-columns:210px minmax(0,860px) 210px;justify-content:center}
+.paneel{position:relative;grid-column:2;grid-row:1}
+.schuif{position:relative}
+.bord{position:relative;isolation:isolate;width:860px;aspect-ratio:1020/965;background:#1a0a0c}
+.bord>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bord svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vak{fill:transparent;stroke:transparent;cursor:pointer;outline:none}
+.vak.aan{fill:#ffe9a826;stroke:#fff0b8;stroke-width:5;stroke-linejoin:round;filter:drop-shadow(0 0 5px #ffcf5c)}
+.stuk{position:absolute;transform:translate(-50%,-91%);pointer-events:none;filter:drop-shadow(0 0 .7px #000) drop-shadow(0 0 .7px #000)}
+.sch{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#000d,#0008 55%,transparent);transform:translate(-32%,-58%)}
+.plek{position:absolute;width:44px;height:36px;transform:translate(-50%,-50%);border:0;background:none;border-radius:50%;cursor:pointer;padding:0}
+.plek:hover,.plek:focus-visible{outline:none;background:radial-gradient(closest-side,#ffe39a99,#ffd46a44 70%,transparent)}
+.lijst{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.kroon{position:absolute;left:50%;top:-8px;width:150px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 4px 5px #000c)}
+.regel{position:absolute;right:24px;bottom:40px;width:252px;min-height:88px;padding:12px 16px 12px;text-align:center;border:9px solid;border-image:url(img/rand.webp) 18;background:linear-gradient(#3a0d12,#1b0709);background-clip:padding-box;box-shadow:0 5px 14px #000c;pointer-events:none}
+.regel b{display:block;font:700 23px/1 G,serif;color:var(--goud);margin-bottom:5px}
+.regel span{display:block;font-size:16px;line-height:1.18}
+.vleugel{position:relative;grid-row:1;height:814px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 6px 20px}
+.vleugel.l{grid-column:1;margin-right:52px;margin-left:6px}.vleugel.r{grid-column:3;margin-left:52px;margin-right:6px}
+.vleugel:after{content:"";position:absolute;top:-2px;height:818px;width:60px;background:url(img/zuil.webp) center/100% 100%;filter:drop-shadow(0 0 8px #000)}
+.vleugel.l:after{right:-54px}.vleugel.r:after{left:-54px;transform:scaleX(-1)}
+.stand{text-align:center;width:100%}
+.stand h2{font-size:25px;line-height:1;color:var(--goud);margin-bottom:6px}
+.stand small{display:block;font-size:16px;margin-top:4px}
+.kaarsen,.tranen{display:flex;justify-content:center;gap:4px;align-items:flex-end;height:44px}
+.kaars{width:9px;border-radius:2px 2px 1px 1px;background:linear-gradient(90deg,#fff3cf,#d8b67c 60%,#8d6337);position:relative;height:24px}
+.kaars:nth-child(1){height:15px}.kaars:nth-child(2){height:19px}.kaars:nth-child(3){height:22px}.kaars:nth-child(4){height:26px}.kaars:nth-child(5){height:29px}
+.kaars:before{content:"";position:absolute;left:50%;top:-14px;width:8px;height:13px;transform:translateX(-50%);border-radius:50% 50% 50% 50%/70% 70% 35% 35%;background:radial-gradient(ellipse at 50% 75%,#fffbe0,#ffc24a 50%,#f0641e);box-shadow:0 0 10px 3px #ff9a2c88}
+.kaars.uit{background:linear-gradient(90deg,#8a7a63,#5d4a37 60%,#3a2a20)}.kaars.uit:before{width:1.5px;height:5px;top:-5px;background:#000;box-shadow:none;border-radius:0}
+.traan{width:19px;height:25px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;clip-path:path("M9.5 0C12 7 19 12 19 17.500a9.500 7.500 0 0 1-19 0C0 12 7 7 9.500 0z");background:radial-gradient(circle at 35% 62%,#d8fbff 0 12%,#46b9e8 34%,#0d4f86 85%)}
+.tranen{height:32px;align-items:center}
+.zegel{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+.zegel i{width:88px;height:88px;border-radius:50%;background-size:cover;position:relative;border:3px solid #2a1206;box-shadow:0 0 0 2px #7c5218,0 0 0 6px #d9a742,0 0 0 7px #fbe3a0,0 0 0 9px #6b4413,0 5px 12px 9px #000a,inset 0 0 12px #000c;margin:9px 0 13px}
+.zegel h3{font-size:19.500px;line-height:.95;color:var(--licht)}
+.zegel p{font-size:16px;margin-top:3px;display:flex;align-items:center;gap:6px}
+.zegel p:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--k,transparent);border:1.5px solid #f7e6bd}
+.zegel.leeg p{opacity:.78}
+.hand{position:fixed;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:10px;z-index:9;height:90px;pointer-events:none}
+.kaart{pointer-events:auto;position:relative;width:176px;height:292px;flex:none;border:12px solid;border-image:url(img/rand2.webp) 28;background:#1d080a;background-clip:padding-box;color:var(--licht);text-align:center;padding:0;font:inherit;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.3,1);box-shadow:0 0 16px #000d;display:block}
+.kaart:hover,.kaart:focus-visible,.kaart.op{transform:translateY(-206px);outline:none;z-index:2}
+.kaart .kop{position:absolute;inset:0 0 auto;height:36px;display:flex;align-items:center;gap:7px;padding:0 6px 0 5px;background:linear-gradient(#4a1016,#260a0d);border-bottom:1.500px solid #c08d36;z-index:1}
+.kaart .kop b{font:500 23px/1 G,serif;color:#fbe2a0;flex:1;text-align:left;white-space:nowrap}
+.kost{width:26px;height:26px;border-radius:50%;font:700 19px/24px G,serif;color:#fff;background:radial-gradient(circle at 35% 30%,#8fe0f8,#1c78b0 45%,#0a3560);box-shadow:0 0 0 1.500px #f3cf7c,0 0 0 3px #5a3510;text-align:center;text-shadow:0 1px 2px #000}
+.prent{position:absolute;left:0;right:0;top:37px;height:152px;background-size:cover;background-position:center 20%}
+.kaart p{position:absolute;left:0;right:0;top:189px;bottom:0;padding:6px 7px;font-size:16px;line-height:1.13;display:flex;align-items:center;justify-content:center;border-top:1.500px solid #c08d36;background:linear-gradient(#2c0b0f,#180608)}
+@media(max-width:1279px){
+.retabel{grid-template-columns:minmax(0,1fr);padding:0 0 110px;gap:0}
+.paneel{grid-column:1;grid-row:2}.schuif{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#b98832 #1b0709}
+.schuif .bord{margin:0 auto}
+.kroon{display:none}
+.regel{position:sticky;right:auto;bottom:98px;width:auto;margin:8px 8px 0;min-height:0;padding:2px 8px;z-index:8}.regel b{margin-bottom:2px;font-size:20px}.regel span{font-size:15px}
+.vleugel,.vleugel.l,.vleugel.r{grid-column:1;height:auto;margin:0;padding:10px 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;align-items:start}
+.vleugel.l{grid-row:1}.vleugel.r{grid-row:3}.vleugel:after{display:none}
+.stand{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px}.stand h2,.stand small{margin:0}.stand h2{font-size:23px}
+.zegel i{width:66px;height:66px}.zegel h3{font-size:18px}.zegel p{font-size:15px}
+}
+@media(max-width:940px){.hand{left:0;right:0;transform:none;overflow:visible;gap:0;padding:0 4px;justify-content:space-between}
+.kaart{margin-right:calc((100vw - 8px - 5*176px)/4)}.kaart:last-child{margin-right:0}
+.kaart:hover,.kaart:focus-visible,.kaart.op{z-index:5}}
+@media(max-width:560px){.kaart{margin-right:0;width:75px;padding:0;border-width:7px;transition:none}.kaart .kop{height:58px;flex-direction:column;justify-content:center;gap:4px;padding:0}.kaart .kop b{font-size:15px;flex:none;text-align:center;letter-spacing:-.1px}.kost{width:22px;height:22px;font-size:16px;line-height:21px}.prent{top:59px;height:140px}.kaart p{top:200px}
+.kaart:hover:not(.op){transform:none}
+.kaart.op,.kaart:focus-visible{position:fixed;left:50%;bottom:0;width:190px;height:300px;transform:translate(-50%,0);border-width:12px}.kaart.op .kop,.kaart:focus-visible .kop{height:36px;flex-direction:row;padding:0 5px}.kaart.op .kop b,.kaart:focus-visible .kop b{font-size:23px;text-align:left;flex:1}.kaart.op .prent,.kaart:focus-visible .prent{top:37px;height:158px}.kaart.op p,.kaart:focus-visible p{top:195px}
+.gat{width:75px;flex:none}}
+@media(prefers-reduced-motion:reduce){.kaart{transition:none}}
+</style></head><body>
+<main class="retabel">
+<aside class="vleugel l"><div class="stand"><h2>Ronde</h2><div class="kaarsen" id="ka"></div><small>5 van 8</small></div>
+<div class="zegel leeg"><i style="background-image:url(img/z_hoofd.webp)"></i><h3>Hoofdstad</h3><p>Niemand</p></div>
+<div class="zegel leeg"><i style="background-image:url(img/z_steden.webp)"></i><h3>Steden</h3><p>Niemand</p></div>
+<div class="zegel" style="--k:var(--b0)"><i style="background-image:url(img/z_meest.webp)"></i><h3>Meeste gebieden</h3><p>Blauw</p></div>
+<div class="stand"><small>Je hebt er 2 van de 3 die je nodig hebt.</small></div></aside>
+<section class="paneel" aria-label="Speelbord"><div class="schuif"><div class="bord" id="bord"><img src="img/bord.webp" alt="Geschilderd bedevaartsland onder een rode avondlucht"><svg viewBox="0 0 1020 965" id="svg"></svg><div id="los"></div><img class="lijst" src="img/lijst.webp" alt=""></div></div>
+<img class="kroon" src="img/kroon.webp" alt=""><div class="regel" id="regel" aria-live="polite"></div></section>
+<aside class="vleugel r"><div class="stand"><h2>Mana</h2><div class="tranen"><i class="traan"></i><i class="traan"></i><i class="traan"></i><i class="traan"></i><i class="traan"></i></div><small>5 over</small></div>
+<div class="zegel" style="--k:var(--b3)"><i style="background-image:url(img/z_holy.webp)"></i><h3>Holy Land</h3><p>Oranje</p></div>
+<div class="zegel" style="--k:var(--b2)"><i style="background-image:url(img/z_boer.webp)"></i><h3>Boerderijen</h3><p>Groen</p></div>
+<div class="zegel" style="--k:var(--b0)"><i style="background-image:url(img/z_rond.webp)"></i><h3>Rond de hoofdstad</h3><p>Blauw</p></div>
+<div class="stand"><small>Jij speelt met blauw.</small></div></aside>
+</main>
+<div class="hand" id="hand"></div>
+<script src="bord.js"></script><script>
+const $=i=>document.getElementById(i),N={0:'Blauw, dat ben jij',1:'Roze',2:'Groen',3:'Oranje',b:'Barbaren'},S=860/1020;
+$('ka').innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<i class="kaars${i>5?' uit':''}"></i>`).join('');
+const pc=(x,m)=>(x/m*100)+'%',los=$('los');let gekozen=null;
+const stad=new Map(BORD.st.map(s=>[s,1]));
+function zet(img,x,y,b,cls){const s=document.createElement('i');s.className='sch';s.style.cssText=`left:${pc(x,BORD.w)};top:${pc(y,BORD.h)};width:${b*1.05}px;height:${b*.46}px;z-index:${Math.round(y)}`;
+ const i=new Image;i.src='img/'+img+'.webp';i.className='stuk';i.alt='';i.style.cssText=`left:${pc(x,BORD.w)};top:${pc(y,BORD.h)};width:${b}px;z-index:${Math.round(y)+1}`;los.append(s,i)}
+function toon(i,sel){const v=BORD.v[i];document.querySelectorAll('.vak').forEach(e=>e.classList.toggle('aan',+e.dataset.i===i));
+ const open=v.b.filter((_,k)=>!stad.has(i+'.'+k)).length,n=v.b.length;
+ $('regel').innerHTML=`<b>${v.s}</b><span>${v.e===null?'Van niemand':N[v.e]}${v.l?', '+v.l+(v.l===1?' leger':' legers'):', geen legers'}</span><span>${n?open+' van '+n+(n===1?' bouwplek':' bouwplekken')+' vrij':'Geen bouwplekken'}</span>`}
+function rust(){if(gekozen!==null)return toon(gekozen);document.querySelectorAll('.aan').forEach(e=>e.classList.remove('aan'));$('regel').innerHTML='<b>Het land</b><span>Wijs een vak aan. Tik op een lege bouwplek voor een stad.</span>'}
+BORD.v.forEach((v,i)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',v.p);p.setAttribute('class','vak');p.dataset.i=i;p.setAttribute('tabindex','0');p.setAttribute('role','button');p.setAttribute('aria-label',v.s+' '+(i+1));
+ p.onpointerenter=e=>e.pointerType==='mouse'&&toon(i);p.onfocus=()=>toon(i);p.onclick=()=>{gekozen=gekozen===i?null:i;gekozen===null?rust():toon(i)};p.onkeydown=e=>{if(e.key==='Enter')p.onclick()};$('svg').append(p);
+ v.t.forEach(([k,x,y])=>zet(k+v.e,x,y,k==='leger'?27:39));
+ v.b.forEach(([x,y],k)=>{const id=i+'.'+k,kl=v.e===null||v.e==='b'?0:v.e;if(stad.has(id))return zet('stad'+kl,x,y+11,35);
+  const b=document.createElement('button');b.className='plek';b.style.cssText=`left:${pc(x,BORD.w)};top:${pc(y,BORD.h)};z-index:1`;b.setAttribute('aria-label','Lege bouwplek, '+v.s);b.onpointerenter=e=>e.pointerType==='mouse'&&toon(i);b.onclick=()=>{stad.set(id,1);b.remove();zet('stad'+kl,x,y+11,35);gekozen=i;toon(i)};los.append(b)})});
+$('bord').onpointerleave=rust;rust();
+[['De bom',0,'bom','Na jouw volgende beurt gaat hier alles kapot.'],['Kolonisten',1,'kolonisten','Bouw een stad en zet er 2 legers bij.'],['Opmars',0,'opmars','Zet 3 legers neer en loop daarna 10 stappen.'],['De Heer',1,'heer','Eén aanval met bonus, of twee gewone.'],['Oogst',0,'oogst','Zet 1 leger op elke boerderij die je hebt.']].forEach(([n,k,f,t])=>{const b=document.createElement('button');b.className='kaart';b.setAttribute('aria-label',`${n}, kost ${k} mana. ${t}`);b.innerHTML=`<span class="kop"><b>${n}</b><span class="kost">${k}</span></span><span class="prent" style="background-image:url(img/${f}.webp)"></span><p>${t}</p>`;
+ b.onclick=()=>{const o=b.classList.contains('op');sluit();if(!o)b.classList.add('op');else b.blur()};$('hand').append(b)});
+function sluit(){document.querySelectorAll('.kaart.op').forEach(e=>e.classList.remove('op'))}
+addEventListener('pointerdown',e=>{if(!e.target.closest('.kaart'))sluit()});
+const sc=document.querySelector('.schuif');sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
+</script></body></html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Kaartbibliotheek Risk 3</title>
+<meta name="claude:search" content="Kaartbibliotheek van het bordspel Risk 3: alle 12 kaarten van het deck (11 soorten, De Heer zit er twee keer in) met hun upgrade en manakost, plus acht voorstellen voor nieuwe kaarten, wat het deck mist en een keuze over Het Oordeel. Je filtert op soort, kiest wat in het deck komt en typt feedback, die bewaard blijft. Ook wel: card library, card list, deckoverzicht.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#10282c,#e9f3f0);--soft:light-dark(#4a6165,#a5bdbd);--line:light-dark(#b9cbc8,#2b474b);--field:light-dark(#dff3ee,#12323a);--deep:#0f3f47;--mana:light-dark(#087f78,#45d6c4);--sun:#f4bd3a;--red:light-dark(#b8321f,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.kop h3{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,52px)}h2{font-size:clamp(30px,4.5vw,40px);margin-bottom:10px}h4{font-size:20px;line-height:1.2;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}[hidden]{display:none!important}
+.b{padding:clamp(30px,4.5vw,54px) max(5vw,16px)}.in{max-width:1180px;margin:auto}.tint{background:var(--field)}
+header{background:var(--deep);color:#f2fbf8}header p{font-size:19px;margin:12px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+.r{display:grid;grid-template-columns:150px minmax(0,1fr) 24px;gap:12px;align-items:center;padding:5px 0}.r div{height:20px}.r i{display:block;height:100%;border-radius:4px;background:#8fc9c0}.r.laag i{background:#ff8a70}.r b{text-align:right}
+.balk{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.balk .in{display:flex;gap:8px;overflow-x:auto;align-items:center;padding:3px}
+button{font:700 16px "Alegreya Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:none}
+button[aria-pressed=true],.bw{background:var(--deep);border-color:var(--deep);color:#fff}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.st{color:var(--soft)}.st.err{color:var(--red);font-weight:700}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:22px;margin-top:20px}
+.g article{display:flex;flex-direction:column;gap:10px}
+.kaart{background:var(--deep);color:#f2fbf8;border-radius:16px;border:2px solid #2c6a72;padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
+.kop{display:flex;justify-content:space-between;align-items:center;gap:8px}.kop h3{font-size:29px}.kop b{flex:none;width:38px;height:38px;border-radius:50%;background:#8ff0e2;color:#0c2f35;display:grid;place-items:center;font-size:20px}
+.srt{color:#a9d3ce;font-size:15px}.kaart svg{width:92px;height:92px;margin:8px auto 10px;fill:none;stroke:var(--sun);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kaart>p{flex:1}.up{background:#f4bd3a;color:#2b2000;border-radius:10px;padding:10px 12px;margin:0}.up b{display:block}
+.w{margin:0;font-size:16px;color:var(--soft)}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0;margin-bottom:6px;font-weight:700}
+.kz{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.kz:has(:checked){border-color:var(--mana);box-shadow:inset 0 0 0 1px var(--mana)}.kz input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--mana)}
+.groot{flex-direction:column;flex-wrap:nowrap;margin-top:12px}.groot .kz{align-items:flex-start;padding:12px 14px}.groot input{margin-top:3px}
+summary{cursor:pointer;font-weight:700;color:var(--mana);padding:8px 0}
+textarea{width:100%;min-height:78px;font:16px/1.45 "Alegreya Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.f{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
+.vr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);padding:26px 0;border-top:1px solid var(--line)}
+.kn{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;min-height:0;cursor:help;text-decoration:underline dotted 1.5px var(--mana);text-underline-offset:3px}
+#tip{position:fixed;z-index:9;width:min(330px,calc(100vw - 24px));background:var(--deep);color:#f2fbf8;border:2px solid #45d6c4;border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.4;box-shadow:0 10px 30px #0006}#tip h4{display:flex;justify-content:space-between;gap:10px}#tip h4 span{color:#8ff0e2;font-size:16px;white-space:nowrap}#tip p{margin:0 0 6px}#tip p b{display:block}
+@media(max-width:760px){.two,.vr{grid-template-columns:minmax(0,1fr)}.r{grid-template-columns:130px minmax(0,1fr) 24px}}
+</style></head><body>
+<header class="b"><div class="in two"><div><h1>Je deck kan bouwen, maar nauwelijks liegen of verdedigen</h1><p>Ieders deck heeft 12 kaarten: 11 verschillende, en De Heer zit er twee keer in. Namen, prijzen en teksten zijn die van jou. Daaronder staan 8 nieuwe kaarten die ik heb bedacht om de gaten te vullen.</p></div><div id="gat" role="img" aria-label="Aantal kaarten per soort in het deck"></div></div></header>
+<div class="balk"><div class="in" id="flt"></div></div>
+<section class="b" id="deck"><div class="in"><h2>Het deck van nu</h2><p>Het getal rechtsboven is wat je betaalt om de kaart te spelen. In het gele vak staat de upgrade. Die krijg je alleen met De Magiër, en dan geldt hij voor de rest van het spel.</p><p>Elke kaart mag je ook afleggen om 1 keer aan te vallen of 10 te bewegen. Een leeg gebied aanvallen mag ook: dan neem je het zonder gevecht over.</p><p class="st" id="stand" role="status">Je keuzes worden opgehaald.</p><div class="g" id="g1"></div></div></section>
+<section class="b tint" id="nieuw"><div class="in"><h2>Nieuwe kaarten</h2><p>Voorstellen, nog niet getest. Kies per kaart of hij in het deck mag.</p><div class="g" id="g2"></div></div></section>
+<section class="b" id="vragen"><div class="in"><h2>Een keuze voor jou</h2><div id="vr"></div></div></section>
+<section class="b tint" id="advies"><div class="in"><h2>Mijn advies: hooguit één kaart erbij</h2><p>Houd de 12 kaarten en voeg Prijs op je hoofd toe. Daarmee laat je anderen het vuile werk doen.</p><p>Groter dan 13 zou ik het niet maken. Je trekt 5 kaarten per ronde, dus met 13 kaarten zie je elke kaart in 7 rondes ongeveer 2 tot 3 keer. Wil je er meer in, haal er dan ook een uit. De Herinnering deed in de test het minst.</p></div></section>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+__KAARTEN__
+{
+const VRAGEN=[
+{id:'tegen-de-bom',h:'Hoe wapen je je op lange termijn tegen Het Oordeel?',t:'<p>De vesting beschermt nu al tegen Het Oordeel, dat is jouw regel. Wil je daarnaast nog iets, als upgrade van De Wending?</p><p>Los daarvan stel ik één regel voor tegen een winst op het laatste moment: in ronde 7, de laatste ronde, mag niemand Het Oordeel meer spelen.</p>',
+ o:[['afleider','Bliksemafleider','Upgrade van De Wending: zet een afleider in een eigen gebied. Elk Oordeel in een gebied ernaast schuift daarheen. Je offert dus één plek op om de rest te redden.'],
+ ['kelder','Schuilkelder','Upgrade van De Wending: verstop tot 4 legers onder een eigen gebied. Na Het Oordeel komen ze boven en houd je het gebied. Niemand weet hoeveel er zitten.'],
+ ['genoeg','De vesting is genoeg','Dan blijft de upgrade van De Wending zoals hij nu is.'],['anders','Iets anders','Typ hieronder wat je zoekt.']]}];
+const $=i=>document.getElementById(i),sl=n=>n.toLowerCase().replace(/ /g,'-'),ALLE=[...DECK,...NIEUW],SOORT=['Legers en bouwen','Kaarten en mana','Aanval','Verdediging','Politiek','Bluf'];
+$('gat').innerHTML=SOORT.map(s=>{const n=DECK.filter(k=>k.s===s).reduce((a,k)=>a+(k.x||1),0);return `<div class="r${n<2?' laag':''}"><span>${s}</span><div><i style="width:${n?n*25:1.5}%"></i></div><b>${n}</b></div>`}).join('');
+const items={};
+const fb=(id,n)=>`<details id="d-${id}"><summary>Feedback</summary><textarea id="t-${id}" aria-label="Feedback op ${n}" placeholder="Wat is leuk, wat moet er anders?"></textarea><div class="f"><button type="button" class="bw" id="b-${id}" disabled>Bewaar feedback</button></div></details><span class="st" id="s-${id}" role="status"></span>`;
+const rad=(id,l,groot)=>l.map(([v,h,t])=>`<label class="kz"><input type="radio" name="r-${id}" value="${v}" disabled><span>${groot?`<h4>${h}</h4>${t}`:h}</span></label>`).join('');
+const maak=(k,nieuw)=>{const id=k.id||sl(k.n);items[id]={n:k.n};return `<article id="${id}" data-s="${k.s}"><div class="kaart"><div class="kop"><h3>${k.nr?k.nr+". ":""}${k.n}</h3><b title="Kost ${k.k} mana">${k.k}</b></div><span class="srt">${k.s}${k.x?`, ${k.x} keer in je deck`:""}${k.oud&&!k.n.endsWith(k.oud)?`, was ${k.oud}`:""}</span><svg viewBox="0 0 100 100" aria-hidden="true">${k.i}</svg><p>${k.t}</p>${k.u?`<p class="up"><b>Upgrade</b>${k.u}</p>`:""}</div>${k.w?`<p class="w">${k.w}</p>`:''}${nieuw?`<fieldset><legend>In het deck?</legend>${rad(id,[['ja','Ja'],['misschien','Misschien'],['nee','Nee']])}</fieldset>`:''}${fb(id,k.n)}</article>`};
+$('g1').innerHTML=DECK.map(k=>maak(k)).join('');$('g2').innerHTML=NIEUW.map(k=>maak(k,1)).join('');
+$('vr').innerHTML=VRAGEN.map(v=>{items[v.id]={n:v.h};return `<div class="vr" id="${v.id}"><div><h4>${v.h}</h4>${v.t}</div><div><fieldset class="groot" aria-label="${v.h}">${rad(v.id,v.o,1)}</fieldset>${fb(v.id,v.h)}</div></div>`}).join('');
+// Filter
+let nu='Alles';const flt=()=>{for(const b of $('flt').children)b.setAttribute('aria-pressed',b.textContent===nu);for(const a of document.querySelectorAll('article'))a.hidden=nu!=='Alles'&&a.dataset.s!==nu;$('deck').hidden=!$('g1').querySelector('article:not([hidden])');$('nieuw').hidden=!$('g2').querySelector('article:not([hidden])');$('stand').hidden=false};
+for(const s of ['Alles',...SOORT]){const b=document.createElement('button');b.type='button';b.textContent=s;b.addEventListener('click',()=>{nu=s;flt();$(($('deck').hidden?'nieuw':'deck')).scrollIntoView()});$('flt').append(b)}flt();
+// Kaartnamen aanwijsbaar
+{const re=new RegExp('('+ALLE.map(k=>k.n).sort((a,b)=>b.length-a.length).join('|')+')(?![a-z])'),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),l=[],tip=$('tip');
+while(w.nextNode()){const e=w.currentNode.parentElement;if(re.test(w.currentNode.data)&&!e.closest('script,summary,label h4,.kop,#tip,.vr>div>h4,h1'))l.push(w.currentNode)}
+for(const n of l)n.replaceWith(...n.data.split(re).map((t,i)=>{if(!(i%2))return t;const b=document.createElement('button');b.type='button';b.className='kn';b.textContent=t;return b}));
+let t=0;const dicht=()=>{tip.hidden=true},straks=()=>{clearTimeout(t);t=setTimeout(dicht,200)},toon=b=>{clearTimeout(t);const k=ALLE.find(k=>k.n===b.textContent);tip.innerHTML=`<h4>${k.nr?k.nr+". ":""}${k.n}<span>${k.k?`kost ${k.k} mana`:'gratis'}</span></h4><p>${k.t}</p>${k.u?`<p><b>Upgrade</b>${k.u}</p>`:""}`;tip.hidden=false;const r=b.getBoundingClientRect(),h=tip.offsetHeight;tip.style.left=Math.max(12,Math.min(r.left,document.documentElement.clientWidth-tip.offsetWidth-12))+'px';tip.style.top=(r.bottom+8+h<innerHeight?r.bottom+8:Math.max(8,r.top-h-8))+'px'};
+for(const b of document.querySelectorAll('.kn')){b.addEventListener('pointerenter',()=>toon(b));b.addEventListener('pointerleave',straks);b.addEventListener('focus',()=>toon(b));b.addEventListener('blur',straks);b.addEventListener('click',e=>{e.preventDefault();toon(b)})}
+addEventListener('scroll',dicht,{passive:true});addEventListener('keydown',e=>{if(e.key==='Escape')dicht()})}
+// Bewaren: bibliotheek/<id> = {keuze, text, kaart, at}
+const klad={get:i=>{try{return localStorage.getItem('bieb-'+i)}catch{return null}},set:(i,v)=>{try{v===null?localStorage.removeItem('bieb-'+i):localStorage.setItem('bieb-'+i,v)}catch{}}};
+let col=null,klaar=false;const L=Object.entries(items);
+for(const [id,o] of L)Object.assign(o,{d:null,rij:Promise.resolve(),open:0,vuil:klad.get(id)!==null});
+const teken=id=>{const o=items[id],d=o.d||{};for(const r of document.getElementsByName('r-'+id)){r.disabled=!klaar;r.checked=r.value===d.keuze}if(!o.vuil){$('t-'+id).value=d.text||'';if(d.text)$('d-'+id).open=true}$('b-'+id).disabled=!klaar||!o.vuil};
+const tel=()=>{if(klaar)$('stand').textContent=`${VRAGEN.filter(v=>items[v.id].d?.keuze).length} van de ${VRAGEN.length} keuzes gemaakt, ${NIEUW.filter(k=>items[sl(k.n)].d?.keuze).length} van de ${NIEUW.length} nieuwe kaarten beoordeeld`};
+const zeg=(id,t,e)=>{$('s-'+id).textContent=t;$('s-'+id).className='st'+(e?' err':'')};
+const bewaar=(id,deel)=>{const o=items[id],oud=o.d,d=o.d={keuze:'',text:'',...o.d,...deel,kaart:o.n,at:new Date().toISOString()};o.open++;zeg(id,'Bewaren…');tel();
+ o.rij=o.rij.then(()=>col.doc(id).set(d)).then(()=>{if(o.d===d)zeg(id,'Bewaard');if('text' in deel&&$('t-'+id).value===deel.text){o.vuil=false;klad.set(id,null)}},()=>{if(o.d===d)o.d=oud;zeg(id,'Niet bewaard. Probeer het nog eens.',1)}).then(()=>{o.open--;teken(id);tel()})};
+for(const [id,o] of L){if(o.vuil){$('t-'+id).value=klad.get(id);$('d-'+id).open=true}
+ for(const r of document.getElementsByName('r-'+id))r.addEventListener('change',()=>bewaar(id,{keuze:r.value}));
+ $('t-'+id).addEventListener('input',e=>{o.vuil=true;klad.set(id,e.target.value);$('b-'+id).disabled=!klaar;zeg(id,'Nog niet bewaard')});$('b-'+id).addEventListener('click',()=>bewaar(id,{text:$('t-'+id).value}))}
+if(location.hash)$(location.hash.slice(1))?.scrollIntoView();
+(async()=>{let db=null;try{db=await window.claude?.use('db')}catch{}
+ if(!db){$('stand').textContent='Bewaren werkt hier niet. Open de pagina in Claude terwijl je bent ingelogd.';return}
+ col=db.collection('bibliotheek');const t=setTimeout(()=>{$('stand').textContent='Je keuzes zijn nog niet bereikbaar. Ik blijf proberen.'},10000);
+ col.onSnapshot(s=>{if(s.metadata.fromCache&&!klaar)return;clearTimeout(t);klaar=true;const m={};s.docs.forEach(d=>m[d.id]=d.data());for(const [id,o] of L){if(!o.open)o.d=m[id]||null;teken(id)}tel()},()=>{clearTimeout(t);klaar=false;for(const [id] of L)teken(id);$('stand').textContent='De verbinding is weg. Open de pagina opnieuw om verder te gaan.'})})();
+}</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memento mori, Risk 3</title>
+<style>
+@font-face{font-family:"Fell";src:url(font/im-fell-english-latin-400-normal.woff2)}
+@font-face{font-family:"Fell";font-style:italic;src:url(font/im-fell-english-latin-400-italic.woff2)}
+@font-face{font-family:"Fell SC";src:url(font/im-fell-english-sc-latin-400-normal.woff2)}
+@font-face{font-family:"Fell";src:url(font/cijfers-dun.woff2);unicode-range:U+30-39;size-adjust:88%}
+@font-face{font-family:"Fell SC";src:url(font/cijfers-dun.woff2);unicode-range:U+30-39;size-adjust:84%}
+@font-face{font-family:"Cijfer";src:url(font/cijfers.woff2);size-adjust:88%}
+*{box-sizing:border-box}
+html{background:#2a1a16}
+body{margin:0;color:#2e211b;font-family:Fell,Georgia,serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden;min-height:100vh;padding-bottom:96px;background:radial-gradient(120% 90% at 50% 35%,#5b342a,#2a1a16 75%)}
+.rol{width:min(100%,calc((100vh - 76px)*1400/900),1900px);margin:0 auto;position:relative}
+.bord{position:relative;width:100%;aspect-ratio:1400/900;background:url(img/bord.webp) 0 0/100% 100%;box-shadow:0 3px 0 #8d734a,0 5px 0 #6d5636,0 14px 30px #0009}
+.bord>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.veld{fill:#fff;fill-opacity:0;cursor:pointer;outline:none}
+.glans{fill:#fff8dc;fill-opacity:.26;stroke:#fff6d2;stroke-width:5;stroke-linejoin:round;pointer-events:none;opacity:0;transition:opacity .15s}
+.glansl{fill:none;stroke:#2e211b;stroke-width:1.5;stroke-linejoin:round;pointer-events:none;opacity:0}
+.aan{opacity:1}
+.stuk{pointer-events:none}
+.plek{cursor:pointer;outline:none}.plek ellipse{fill:#fff3c4;fill-opacity:0;stroke:#a4473f;stroke-opacity:0;stroke-width:3;transition:.15s}
+.plek:hover ellipse,.plek:focus-visible ellipse{fill-opacity:.75;stroke-opacity:1}
+.nieuw{animation:val .45s cubic-bezier(.3,0,.6,1)}
+@keyframes val{0%{transform:translateY(-70px);opacity:0}70%{transform:none;opacity:1}85%{transform:translateY(-5px)}100%{transform:none}}
+.lint{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .15s;text-align:center;line-height:1.15;padding:9px 30px 13px;white-space:nowrap;z-index:3;filter:drop-shadow(1px 2px 0 rgba(46,33,27,.45))}
+.lint.aan{opacity:1}
+.lint svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.lint b{display:block;font:400 19px "Fell SC",Fell,serif}.lint span{font-size:16px}
+.hand{position:fixed;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:12px;margin:0;padding:0;list-style:none;z-index:5;height:80px;pointer-events:none}
+.kaart{pointer-events:auto;width:194px;display:block;font:inherit;color:inherit;text-align:center;cursor:pointer;padding:7px;position:relative;
+ background:#efe0b8;border:1px solid #2e211b;box-shadow:inset 0 0 0 3px #efe0b8,inset 0 0 0 4px #2e211b,inset 0 0 26px rgba(140,92,40,.38),0 -4px 16px #0007;transition:transform .28s cubic-bezier(.2,.8,.3,1),background .2s}
+.kaart h2{font:400 23px/1 "Fell SC",Fell,serif;margin:6px 34px 8px 8px;text-align:left}
+.kaart .kost{position:absolute;right:9px;top:8px;width:31px;height:31px;z-index:2}
+.kaart .pr{position:relative;display:block;border:1px solid #2e211b;outline:1px solid #2e211b;outline-offset:2px;margin:0 4px;aspect-ratio:640/800;background-size:cover;background-position:50% 100%}
+.kaart p{margin:9px 5px 5px;font-size:16.5px;line-height:1.16;min-height:58px;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.kaart:hover,.kaart:focus-visible,.kaart[aria-pressed=true]{transform:translateY(calc(-100% + 80px));outline:none;background:#fbf0cd}
+.kaart[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fbf0cd,inset 0 0 0 4px #2e211b,0 0 0 3px #d9ab4a,0 0 0 4px #2e211b,0 -4px 20px #000a}
+.balk{display:none}
+@media (max-width:900px){
+ .rol{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.bord{width:1060px}
+ .balk{display:flex;justify-content:space-around;padding:9px 8px 8px;font:400 17px "Fell SC",Fell,serif;background:#e9d9ad;border-bottom:3px double #2e211b}
+ .lint{position:fixed;left:50%!important;top:auto!important;bottom:92px;transform:translateX(-50%)!important}
+ .hand{left:0;right:0;transform:none;gap:0;justify-content:center;padding:0 6px}.hand li{flex:1 1 0;min-width:0}
+ .hand li:nth-child(n+4) .kaart{margin-left:calc(100% - 194px)}.hand li:nth-child(3) .kaart{margin-left:calc(50% - 97px)}
+ .kaart{height:auto}.kaart h2{font-size:15px;margin:24px 0 8px;text-align:center;white-space:nowrap}
+ .kaart:not(:focus-visible):not([aria-pressed=true]){width:100%;margin-left:0!important;padding:5px;overflow:hidden;height:80px}
+ .kaart:not([aria-pressed=true]):not(:focus-visible){transform:none}.kaart .kost{left:50%;right:auto;margin-left:-13px;top:4px;width:26px;height:26px}
+ .kaart[aria-pressed=true],.kaart:focus-visible{z-index:6}
+ .kaart[aria-pressed=true] h2{font-size:24px;margin-top:34px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="balk"><span>Ronde 5 van 8</span><span>Mana 5</span><span>Zegels 2 van 3</span></div>
+<main class="rol" id="rol"><div class="bord" id="bord"><svg id="s" viewBox="0 0 1400 900" role="group" aria-label="Speelbord"></svg>
+<div class="lint" id="lint" aria-live="polite"><svg viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0,12H22V56H0L9,34ZM200,12H178V56H200L191,34Z" fill="#cdb27c" stroke="#2e211b" vector-effect="non-scaling-stroke"/><path d="M12,3Q100,-1 188,3V50Q100,54 12,50Z" fill="#f4e7c2" stroke="#2e211b" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg><b></b><span></span></div>
+</div></main>
+<ul class="hand" id="hand" aria-label="Jouw kaarten"></ul>
+<script src="velden.js"></script><script src="spel.js"></script>
+</body></html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Zes richtingen voor zegels</title>
+<meta name="claude:search" content="Zes verschillende winsystemen met zegels voor Risk 3, een fantasy-bordspel voor 4 spelers, zonder voordeel voor wie als laatste speelt. Verdien en houd, Opladen, Geheime belofte, Blind bod, Eigen opdracht en Zegeljacht, met twaalf zegels in vier speelstijlen, extra systemen zoals manapot en kroning, en testresultaten. Tik aan wat je wilt. Ook: win conditions, seals, turn order advantage.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#10282c,#e9f3f0);--soft:light-dark(#4a6165,#a5bdbd);--line:light-dark(#cddad8,#2b474b);--field:light-dark(#dff3ee,#12323a);--deep:#0f3f47;--mana:light-dark(#087f78,#45d6c4);--sun:#f4bd3a;--red:light-dark(#b8321f,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,7vw,64px)}h2{font-size:clamp(34px,5vw,48px)}h3{font-size:19px;line-height:1.2;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+.band{padding:clamp(30px,5vw,60px) max(16px,calc((100vw - 1180px)/2),4vw)}.tint{background:var(--field)}
+header{background:var(--deep);color:#f2fbf8;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;overflow:hidden}
+header div{padding:clamp(28px,5vw,60px) 24px clamp(28px,5vw,60px) max(16px,calc((100vw - 1180px)/2),4vw)}header p{font-size:19px;margin:14px 0 0}header svg{width:100%;height:100%;min-height:280px;max-height:460px;display:block}
+nav{display:flex;gap:20px;overflow-x:auto;padding:0 max(16px,4vw);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:14px 0}
+button{font:700 16px "Alegreya Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--mana);border-color:var(--mana);color:var(--bg)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ol.s{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}ol.s li{background:var(--deep);color:#f2fbf8;padding:16px}ol.s b{display:block;font-size:20px;line-height:1.2;color:var(--sun);margin-bottom:4px}ol.s svg{width:92px;display:block;margin-bottom:10px}
+.lead{font-size:20px;margin:8px 0 20px}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.board{background:var(--deep);color:#f2fbf8;border-radius:16px;overflow:hidden}.board>svg{display:block;width:100%}
+.board .c{padding:4px 18px 18px}.cap{min-height:104px;margin:8px 0 12px;font-size:18px;line-height:1.4}
+.go{background:var(--sun);border-color:var(--sun);color:#10282c}.board .f span{margin-left:auto;color:#bfe0da}
+.mt{display:grid;grid-template-columns:112px minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:15px;line-height:1.25;padding:3px 0}.mt i{display:block;height:12px;border-radius:6px;background:#1d5660;overflow:hidden}.mt u{display:block;height:100%}.mt b{text-align:right;font-variant-numeric:tabular-nums}
+.seals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;line-height:1.2}.seals svg{width:100%;max-width:58px;display:block;margin:0 auto 4px}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px}ol.s li{margin:0}
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:460px;margin:8px 0 6px}.bars div{text-align:center;font-size:14px;line-height:1.3}.bars i{display:flex;height:76px;align-items:flex-end}.bars u{display:block;width:100%;background:var(--mana);border-radius:4px 4px 0 0}.bars .o u{background:var(--soft)}
+.small{font-size:15px;color:var(--soft)}
+.vote{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.vote textarea{width:100%;min-height:80px;margin-top:10px;font:16px/1.45 "Alegreya Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.vote p{margin:6px 0 0;font-size:15px}
+.oaths{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:22px 0 0}.oaths div{background:var(--deep);color:#f2fbf8;border-radius:10px;padding:14px}.oaths b{display:block;color:var(--sun);font-size:18px}
+.pact{margin-top:24px;background:var(--deep);color:#f2fbf8;border-radius:16px;padding:18px}.pact h3{margin-top:0}.pact .f{margin-bottom:10px}.pact .f b{width:62px}#pr{font-size:19px;margin:12px 0 0;min-height:56px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 12px 11px 0;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;color:var(--soft)}
+@media(min-width:901px){nav{position:sticky;top:0}}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}ol.s{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){header{grid-template-columns:minmax(0,1fr)}header div{padding-bottom:8px}header svg{min-height:0;height:250px}thead{display:none}tr{display:grid;border-top:1px solid var(--line);padding:10px 0}td,tbody th{border:0;padding:2px 0}td::before{content:attr(data-l);display:inline-block;width:92px;color:var(--soft)}}
+@media(max-width:420px){ol.s{grid-template-columns:minmax(0,1fr)}}
+
+header .hs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:24px max(16px,4vw) 24px 16px;align-self:stretch;align-items:center;background:#17545d}
+header .hs svg{min-height:0;height:auto;max-height:none}header .hs div{padding:0;text-align:center;font-weight:700;font-size:16px;line-height:1.2;grid-column:span 2}
+.zg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 32px;margin-top:24px}@media(min-width:761px){.zg>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:center}}.zg h3{font-size:26px;margin:14px 0 4px;display:flex;align-items:center;gap:10px}.zg h3 svg{width:46px;flex:none}.zg p{margin-bottom:8px}.cap{min-height:78px}
+.ms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px;margin-top:22px}.ms>div{display:flex;flex-direction:column}.ms .im{background:var(--deep);border-radius:12px;display:block;width:100%}.ms h3{margin:10px 0 2px;font-size:21px}.ms p{margin-bottom:8px}.ms .f{margin-top:auto}
+.top{display:inline-block;background:var(--sun);color:#10282c;font-weight:700;font-size:14px;border-radius:11px;padding:1px 10px;margin-left:6px;vertical-align:2px}
+.id{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}.id>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line);align-content:start;align-items:start}.id b{font-size:19px}.id p{margin:0}.id .why{color:var(--soft);font-size:16px}
+.wr{display:grid;grid-template-columns:130px minmax(0,1fr) 46px;gap:10px;align-items:center;max-width:620px;padding:3px 0}.wr i{height:16px;background:var(--mana);border-radius:3px}
+.lg{max-width:820px}.said{min-height:1.5em;margin:8px 0 0;font-size:15px}
+@media(max-width:900px){.ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.zg,.id{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){header .hs{padding:16px}header .hs div{font-size:14px;padding:0}header .hs svg{height:auto}}
+@media(max-width:380px){.ms{grid-template-columns:minmax(0,1fr)}}
+
+header .hs{grid-template-columns:repeat(4,minmax(0,1fr))}header .hs div{grid-column:auto}
+.r{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start;padding:34px 0;border-top:1px solid var(--line)}.r:first-of-type{border:0}
+.r h3{font-size:30px;line-height:1.1;margin:0 0 10px}.r .rule{font-size:19px}.r ul{margin-bottom:16px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:4px 0 6px}.tri h4{margin:0 0 4px;font-size:15px;line-height:1.2;min-height:36px}.tri .bars{gap:3px;margin:0}.tri .bars div{font-size:13px}.tri .bars i{height:58px}
+.bars .hot u{background:var(--red)}
+.pn{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;min-height:62px;font-size:15px;line-height:1.25}.pn>div{display:flex;align-items:center;gap:8px}.pn svg{width:50px;flex:none}.pn b{display:block}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:14px;line-height:1.25;width:100%}.four>div{border-radius:9px;padding:8px 4px;color:#10282c;font-weight:700}.four svg{width:44px;display:block;margin:0 auto 4px}.four span{display:block;font-weight:500}
+.st{display:flex;gap:5px;margin:3px 0}.st i{width:20px;height:20px;border-radius:50%;border:2px solid #9cc4c0}
+.old{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:20px 0 8px}.old h3{margin:0 0 4px}.old .bars{margin:0}
+.fix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:18px 0 0}.fix div{background:var(--deep);color:#f2fbf8;padding:16px}.fix b{display:block;color:var(--sun);font-size:20px;line-height:1.2;margin-bottom:4px}
+.sy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}.sy>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 16px;padding:20px 0;border-top:1px solid var(--line);align-content:start}.sy svg{width:64px}.sy h3{margin:0 0 4px;font-size:22px}.sy p{margin-bottom:8px}.sy .small{color:var(--soft)}
+.stijl{margin:30px 0 0;font-size:24px}
+.ms{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pk{background:var(--deep);color:#f2fbf8;border-radius:16px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.pk h3{margin:0 0 8px;color:var(--sun);font-size:24px}.pk ol{padding-left:22px;margin:0}.pk .bars u{background:#45d6c4}.pk .bars .o u{background:#8fb0b0}
+article .cap{min-height:104px}td .top{margin-left:0}
+@media(max-width:900px){.old{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.r,.pk{grid-template-columns:minmax(0,1fr)}.fix{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.sy{grid-template-columns:minmax(0,1fr)}.ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#zg .ms{grid-template-columns:minmax(0,1fr);gap:22px}#zg .ms>div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:0 14px;align-content:start}#zg .im{grid-row:1/4}#zg .ms h3{margin-top:0}}
+@media(max-width:640px){header .hs svg{max-width:64px;margin:0 auto}}
+</style></head><body>
+<header><div><h1>Zes richtingen voor zegels</h1><p>In geen van deze zes loont het nog zo om als laatste te spelen. Ze werken alle zes echt anders.</p><p>De zegels zelf belonen vier speelstijlen: veroveren, bouwen, land bezitten, en mana en wegen.</p></div><div class="hs" id="hs"></div></header>
+<nav aria-label="Onderdelen"><a href="#probleem">Het probleem</a><a href="#richtingen">Zes richtingen</a><a href="#zegels">Twaalf zegels</a><a href="#systemen">Wat je erbij kunt doen</a><a href="#keuze">Wat ik zou kiezen</a></nav>
+<section class="band" id="probleem"><h2>Je had gelijk over de laatste beurt</h2><p class="lead">Ik heb het nageteld bij de vorige vijf zegels. Dit is wie een zegel aan het eind van de ronde heeft, als het die ronde van eigenaar wisselde. Eerlijk zou steeds 25% zijn.</p><div class="old" id="old"></div><p class="small">1 is de speler die de ronde begint, 4 is de speler die als laatste aan de beurt komt.</p>
+<h3>Drie dingen lossen dat op</h3><div class="fix"><div><b>Andere zegels</b>Niet “wie deed het als laatste”, maar “wie bezit de meeste bergen”. Dat draai je niet met één kaart om.</div><div><b>Een rondje volhouden</b>Pakken is niet genoeg. Iedereen krijgt eerst een beurt om er iets aan te doen.</div><div><b>Of tegelijk kiezen</b>Als iedereen tegelijk kiest of biedt, bestaat er geen laatste.</div></div></section>
+<section class="band tint" id="richtingen"><h2>Zes richtingen</h2><p class="lead">Tik op Volgende om een speelmoment na te spelen. In alle zes win je met 3 zegels.</p><div id="ri"></div>
+<h3>En alleen laten rouleren?</h3><p>Dat was jouw idee: elke ronde één zegel erbij, en ze blijven wisselen van eigenaar. Met de nieuwe zegels is dat al veel eerlijker: de laatste speler pakt dan 29% in plaats van 44%. Maar een zegel kan nog steeds op het laatste moment omslaan. Daarom zit het rouleren wel in richting 1, 2 en 4, met een slot erop.</p></section>
+<section class="band" id="zegels"><h2>Twaalf zegels, vier speelstijlen</h2><p class="lead">In de eerste vier ronden komt er van elke stijl één zegel op tafel. Daarna nog een keer. Zo heeft elke stijl even vaak een kans.</p><p>Op de kaart hieronder is geel waar het zegel om draait, en blauw wat genoeg is om het te pakken. Bij gelijk krijgt niemand het, of het blijft bij wie het al had. Met “mijnen” heb ik de manaplekken bedoeld.</p><div id="zg"></div></section>
+<section class="band tint" id="systemen"><h2>Wat je erbij kunt doen</h2><p class="lead">Deze losse systemen klik je op een richting vast. Eén of twee is genoeg.</p><div class="sy" id="sy"></div></section>
+<section class="band" id="keuze"><h2 style="margin-bottom:20px">Wat ik zou kiezen</h2><div class="pk"><div><h3>Verdien en houd, met Manapot en Kroning</h3><ol><li>Elke ronde komt er één zegel bij. Het volgende zegel ligt al open.</li><li>Ben je de beste, dan leg je je steen erop. Klopt het na een rondje nog, dan is het zegel voor altijd van jou.</li><li>Op elk zegel dat blijft liggen komt elke ronde 1 mana. Wie het verdient, krijgt die mana.</li><li>Heb je 3 zegels, dan moet je nog één rondje de hoofdstad houden om te winnen.</li></ol></div><div><h3>Zo liep dat in de test</h3><div class="tri" id="pkb"></div><p style="margin:10px 0 0;font-size:15px">240 potjes met precies deze regels.</p></div></div>
+<h3>Alles naast elkaar</h3><table><thead><tr><th>Richting</th><th>Voelt als</th><th>Beste punt</th><th>Zwakke punt</th></tr></thead><tbody id="tb"></tbody></table>
+<h3>Hoe hard is deze test?</h3><p class="lg">Vier computerspelers speelden 140 tot 240 potjes per richting. Elke speler had een eigen lievelingsstijl. Ze denken één zet vooruit en sluiten geen deals. Verschillen tot ongeveer 8 procentpunt kunnen toeval zijn. Of het leuk is, merk je pas aan tafel.</p>
+<div class="vote"><h3 style="margin-top:0">Wat vind je ervan?</h3><textarea id="t-alles" aria-label="Feedback op de richtingen" placeholder="Welke richting spreekt je aan? Wat moet anders?"></textarea><div class="f"><button id="w-alles" type="button" disabled>Bewaar feedback</button></div><p id="said" class="said" role="status">Keuzes laden…</p></div></section>
+
+<script>{
+const T=__TILES__,$=i=>document.getElementById(i);
+const PC=['#3f8fe0','#e0609f','#43a868','#ee8233'],PN=['Blauw','Roze','Groen','Oranje'];
+const vlag=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="2" cy="2" rx="13" ry="4" fill="#10282c" opacity=".35"/><path d="M-2.500 2V-62h5V2z" fill="#fff" stroke="#10282c" stroke-width="2"/><path d="M2.500-60C16-68 26-52 44-60L38-44L44-28C26-20 16-36 2.500-28Z" fill="${c}" stroke="#10282c" stroke-width="2.500" stroke-linejoin="round"/></g>`;
+const kroon=(x,y,s,c='#fff')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-16 9L-18-8L-8 0L0-13L8 0L18-8L16 9ZM-16 12h32v5h-32Z" fill="${c}" stroke="#10282c" stroke-width="1.500"/>`;
+const ruit=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-14L10-2L0 14L-10-2Z" fill="#8ffbe6" stroke="#10282c" stroke-width="2.500" stroke-linejoin="round"/>`;
+const spi=(()=>{let d='';for(let i=0;i<=46;i++){const a=i*.36,r=.9+i*.27;d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}return d})();
+const poort=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="16" fill="#2a2470"/><path d="${spi}" fill="none" stroke="#7ff0ff" stroke-width="2.500" stroke-linecap="round"/></g>`;
+const huis=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-12 11V-3L0-14L12-3V11Z" fill="#fff" stroke="#10282c" stroke-width="2.500" stroke-linejoin="round"/>`;
+const hart=(x,y,c,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 19C-26 2-22-18-9-18C-3-18 0-13 0-10C0-13 3-18 9-18C22-18 26 2 0 19Z" fill="${c}" stroke="#10282c" stroke-width="3.500" stroke-linejoin="round"/><path d="M-11-10q-5 5 0 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>`;
+const mix=(c,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+255*k).toString(16).padStart(2,'0')).join('');
+const hex=(own,d)=>T.map((t,i)=>`<path d="${t.d}" fill="${own[i]>=0?mix(PC[own[i]],d?0:.42):t.t==='C'?'#f4bd3a':'#dfe8e4'}" stroke="#0f3f47" stroke-width="${d||4}" stroke-linejoin="round"/>`).join('');
+
+const S='stroke="#10282c" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"';
+const IC={kroon:kroon(0,0,.95),ring:`<circle r="17" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="9 4.350"/>${kroon(0,0,.5)}`,
+reis:`<path d="M-9-19H9V-2L19 8V17H-9Z" fill="#fff" ${S}/><path d="M-9 9H19" ${S}/>`,
+bouw:huis(-8,3,.9)+huis(9,6,.75),toren:`<path d="M-10 18V-10H-14V-19H-7V-15H-3V-19H3V-15H7V-19H14V-10H10V18Z" fill="#fff" ${S}/><path d="M-3 18V8a3 3 0 0 1 6 0V18" fill="#10282c"/>`,
+dorp:huis(-11,-5,.6)+huis(11,-5,.6)+huis(0,11,.6),
+graan:`<path d="M0 19V-4M0-20q7 7 0 15q-7-8 0-15M-2 4q-11 0-12-11q11 0 12 11M2 4q11 0 12-11q-11 0-12 11" fill="#f4bd3a" ${S}/>`,
+berg:`<path d="M-21 14L-6-15L3 1L9-7L21 14Z" fill="#fff" ${S}/><path d="M-11-5l4 4 5-3" fill="none" ${S}/>`,
+zand:`<circle cx="9" cy="-9" r="6" fill="#fff" ${S}/><path d="M-21 14Q-9-8 1 6Q9-7 21 14Z" fill="#f4bd3a" ${S}/>`,
+mana:ruit(0,0,1.25),poort:poort(0,0,1.1),
+keten:`<g fill="none" stroke="#10282c" stroke-width="9"><rect x="-20" y="-7" width="20" height="14" rx="7"/><rect x="0" y="-7" width="20" height="14" rx="7"/></g><g fill="none" stroke="#fff" stroke-width="4.500"><rect x="-20" y="-7" width="20" height="14" rx="7"/><rect x="0" y="-7" width="20" height="14" rx="7"/></g><path d="M-6 0H6" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/>`,
+vraag:'<text y="12" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" font-family="Alegreya Sans,sans-serif">?</text>'};
+const sealg=(i,p)=>`<path d="${Array.from({length:24},(_,j)=>{const a=j/24*6.283,r=j%2?31:27;return(j?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${p<0?'#48686d':PC[p]}" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/>${IC[i]}`;
+const seal=(i,p=-1)=>`<svg viewBox="-34 -34 68 68" aria-hidden="true">${sealg(i,p)}</svg>`;
+const state=(s,k)=>{const o={...s.base};for(let i=0;i<=k;i++)Object.assign(o,s.st[i].o||{});return o};
+function map(s,k){const o=state(s,k),e=s.st[k];
+ let g=hex(o);const P=i=>T[i],busy=new Set([...(e.fl?[e.fl[0]]:[]),...Object.keys(e.a||{}).map(Number)]);
+ (e.h||[]).forEach(i=>g+=`<path d="${P(i).d}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>`);
+ T.forEach((t,i)=>{if(t.t==='C')g+=kroon(t.x-(e.a?.[0]?28:0),t.y+(e.fl?.[0]===0?34:0),1.7);const L=[];if(t.t==='W')L.push([poort,1.4]);if((e.m||s.mana||[]).includes(i))L.push([ruit,1.4]);if(e.dw===i)L.push([licht,1.8]);
+  if(i)L.forEach(([f,q],j)=>g+=f(t.x+(j-(L.length-1)/2)*46,t.y+(busy.has(i)?26:0),q))});
+ (e.ar||[]).forEach(([a,b,ok])=>{const A=P(a),B=P(b),dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy),u=dx/l,v=dy/l,x=B.x-u*24,y=B.y-v*24,w=T[a].t==='W'&&T[b].t==='W',c=ok?'#10282c':'#c2281a';
+  const ln=(c,q)=>`<path d="M${A.x+u*20} ${A.y+v*20}L${x-u*12} ${y-v*12}" stroke="${c}" stroke-width="${q}" fill="none" stroke-linecap="round"${w?' stroke-dasharray="16 16"':''}/>`,hd=(c,q)=>`<path d="M${x} ${y}L${x-u*26-v*15} ${y-v*26+u*15}L${x-u*26+v*15} ${y-v*26-u*15}Z" fill="${c}" stroke="#fff" stroke-width="${q}" stroke-linejoin="round" paint-order="stroke"/>`;
+  g+=ln('#fff',17)+hd(c,9)+ln(c,9);if(!ok){const X=(A.x+B.x)/2,Y=(A.y+B.y)/2;g+=`<circle cx="${X}" cy="${Y}" r="17" fill="#c2281a" stroke="#fff" stroke-width="4"/><path d="M${X-7} ${Y-7}l14 14m0-14l-14 14" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}});
+ for(const [f,n] of Object.entries(e.a||{})){const t=P(f),y=t.y-(e.fl?.[0]===+f?-22:14),r=n>6?31:22;g+=`<circle cx="${t.x}" cy="${y}" r="${r}" fill="#fff" stroke="#10282c" stroke-width="4"/><text x="${t.x}" y="${y+r*.42}" text-anchor="middle" font-size="${r*1.3}" font-weight="800" fill="#10282c">${n}</text>`}
+ (e.bomb||[]).forEach(i=>{const t=P(i);g+=`<circle cx="${t.x+44}" cy="${t.y-34}" r="24" fill="#10282c" stroke="#fff" stroke-width="4"/><path d="M${t.x+59} ${t.y-53}q8-14 20-8" stroke="#f4bd3a" stroke-width="6" fill="none"/>`});
+ if(s.ic)s.ic[1].forEach(i=>{if(e.fl?.[0]!==i)g+=`<g transform="translate(${T[i].x} ${T[i].y}) scale(1.6)">${IC[s.ic[0]]}</g>`});
+ if(e.zt){const t=P(e.zt[0]);g+=`<circle cx="${t.x}" cy="${t.y}" r="50" fill="#fff" opacity=".55"/><g transform="translate(${t.x} ${t.y}) scale(1.35)">${sealg(e.zt[1],-1)}</g>`}
+ if(e.fl){const t=P(e.fl[0]);g+=vlag(t.x-4,t.y+12,e.win!==undefined?2.3:1.9,PC[e.fl[1]])}
+ return g}
+const B0={9:0,13:0,17:0,1:0,3:0,29:0,23:0,27:0,10:1,14:1,18:1,2:1,4:1,24:1,28:1,30:1,11:2,15:2,19:2,31:2,21:2,25:2,8:2,12:3,16:3,20:3,32:3,22:3,26:3,7:3,0:3};
+
+const board=s=>`<div class="board"><svg id="m-${s.id}" viewBox="-546 -402 1092 804" role="img" aria-label="Speelmoment"></svg><div class="c"><div id="u-${s.id}"></div><p class="cap" id="c-${s.id}" aria-live="polite"></p><div class="f"><button id="b-${s.id}" type="button">Terug</button><button id="n-${s.id}" type="button" class="go">Volgende</button><span id="k-${s.id}"></span></div></div></div>`;
+const keuze=(id,a)=>`<div class="f">${a.map(([v,t])=>`<button type="button" id="v-${id}-${v}" data-s="${id}" data-v="${v}" aria-pressed="false" disabled>${t}</button>`).join('')}</div>`;
+const bars=(v,l,mx,hot=-1,o=-1)=>`<div class="bars" style="grid-template-columns:repeat(${v.length},minmax(0,1fr))">${v.map((x,i)=>`<div class="${i===hot?'hot':i===o?'o':''}"><b>${x}%</b><i><u style="height:${x/mx*100}%"></u></i>${l[i]}</div>`).join('')}</div>`;
+const tri=(p,s,d)=>`<div><h4>Zegels per plek in de ronde</h4>${bars(p,[1,2,3,4],45)}</div><div><h4>Welke stijl wint?</h4>${bars(s,['Ver','Bou','Lnd','Man'],45)}</div><div><h4>Klaar in ronde</h4>${bars(d,['3-5','6-8','Telling'],70,-1,2)}</div>`;
+const pn=(...l)=>`<div class="pn">${l.map(([i,p,a,b])=>`<div>${seal(i,p)}<span><b>${a}</b>${b}</span></div>`).join('')}</div>`;
+const four=l=>`<div class="four">${l.map((x,p)=>`<div style="background:${mix(PC[p],.3)}">${x[0]?seal(x[0]):''}${PN[p]}<span>${x[1]}</span></div>`).join('')}</div>`;
+const load=(a,own)=>`<div class="pn"><div>${seal('poort',own)}</div><div style="display:grid;gap:2px">${a.map(([p,n])=>`<div class="st" style="align-items:center"><b style="width:56px">${PN[p]}</b>${[0,1,2,3,4].map(i=>`<i style="${i<n?`background:${PC[p]};border-color:#fff`:''}"></i>`).join('')}</div>`).join('')}</div></div>`;
+const RI=[
+{id:'verdien',n:'Verdien en houd',top:1,r:'Pak een zegel, houd het één rondje vast, en het is voor altijd van jou.',l:['Elke ronde komt er één zegel bij. Het zegel van volgende ronde ligt al open.','Ben je aan het eind van je beurt de beste, dan leg je je steen erop.','Iedereen krijgt één beurt om je in te halen. Lukt dat niet, dan is het zegel van jou.'],
+ goed:'Spelers hebben ongeveer evenveel kans, welke stijl ze ook kiezen. En je bouwt echt iets op.',let:'Kan te snel klaar zijn. Daarom zou ik Kroning erbij doen, zie onderaan.',v:'Stap voor stap verzamelen',g:'Eerlijkst over plek en stijl samen',z:'Soms al klaar in ronde 4 of 5',
+ p:[22,26,26,26],s:[26,25,24,26],d:[41,52,8],ic:['berg',[3,4,7,8]],base:{...B0,6:2,0:-1},mana:[],st:[
+ {t:'Een nieuw zegel: het Bergzegel, voor de meeste bergen. Je hebt er minstens 2 nodig. Iedereen heeft er nu 1.',h:[3,4,7,8],pn:pn(['berg',-1,'Bergzegel','nog van niemand'],['graan',-1,'Graanzegel','komt volgende ronde'])},
+ {t:'Blauw verovert een tweede berg en legt een steen op het zegel. De vlag laat zien waar iedereen nu op let.',ar:[[27,8,1]],o:{8:0},h:[3],fl:[8,0],pn:pn(['berg',0,'Bergzegel','steen van Blauw'],['graan',-1,'Graanzegel','komt volgende ronde'])},
+ {t:'De andere drie krijgen allemaal een beurt. Roze valt de berg aan en verliest.',ar:[[28,8,0]],h:[3],fl:[8,0],pn:pn(['berg',0,'Bergzegel','steen van Blauw'],['graan',-1,'Graanzegel','komt volgende ronde'])},
+ {t:'Blauw is weer aan de beurt en heeft nog steeds de meeste bergen. Het zegel is verdiend, ook als Blauw later alle bergen verliest.',h:[3,8],pn:pn(['berg',0,'Bergzegel','voor altijd van Blauw'],['graan',-1,'Graanzegel','komt volgende ronde'])}]},
+{id:'laden',n:'Opladen',r:'Een zegel laad je op met tijd. Wie het 5 beurten had, krijgt het.',l:['Begin je je beurt als de beste, dan leg je een steen op dat zegel.','Je stenen blijven liggen, ook als een ander het overneemt.','Met 5 stenen is het zegel voor altijd van jou.'],
+ goed:'Je hoeft niets in één keer goed te timen. Het duurt meestal mooi 6 tot 8 rondes.',let:'Er liggen veel stenen op tafel, en je moet elke beurt even kijken wie de beste is.',v:'Touwtrekken om de tijd',g:'Duurt het vaakst precies 6 tot 8 rondes',z:'Veel stenen bijhouden',
+ p:[22,26,28,23],s:[23,26,28,22],d:[11,67,21],base:{...B0,32:1,0:-1},mana:[],st:[
+ {t:'Het Poortzegel is voor de meeste wormgaten. Roze heeft er 2 en al 4 stenen. Blauw had ze eerder en heeft er 1.',h:[30,32],pn:load([[0,1],[1,4]],-1)},
+ {t:'Blauw verovert een wormgat. Nu heeft Blauw de meeste, maar de stenen van Roze blijven gewoon liggen.',ar:[[29,32,1]],o:{32:0},h:[29,32],pn:load([[0,1],[1,4]],-1)},
+ {t:'Een rondje later begint Blauw de beurt nog steeds als beste. Dat is de tweede steen.',h:[29,32],pn:load([[0,2],[1,4]],-1)},
+ {t:'Roze verovert het wormgat terug.',ar:[[30,32,1]],o:{32:1},h:[30,32],pn:load([[0,2],[1,4]],-1)},
+ {t:'Niemand houdt Roze een rondje lang tegen. Roze legt de vijfde steen, en het zegel is verdiend.',h:[30,32],pn:load([[0,2],[1,5]],1)}]},
+{id:'belofte',n:'Geheime belofte',r:'Iedereen kiest elke ronde in het geheim welk zegel hij gaat halen.',l:['Leg aan het begin van de ronde een kaart dicht neer met het zegel dat jij gaat halen.','Elk zegel heeft een vast doel, bijvoorbeeld 4 gebieden rond de hoofdstad.','Aan het eind draait iedereen om. Klopt jouw belofte, dan krijg je het zegel. Meerdere spelers kunnen dus scoren.'],
+ goed:'Bluffen en raden. Niemand weet wat hij moet tegenhouden, dus de laatste speler ook niet.',let:'Bouwen won te vaak en land te weinig. De vaste doelen moeten nog bijgesteld worden. Wie laat in de ronde speelt, heeft hier nog een klein voordeel.',v:'Bluffen en raden',g:'Meerdere spelers scoren tegelijk',z:'Bouwen is nu te sterk, land te zwak',
+ p:[19,24,28,29],s:[20,36,14,30],d:[14,65,20],base:{...B0,6:0,5:3,0:2},mana:[],st:[
+ {t:'Begin van de ronde. Alle vier leggen ze hun geheime belofte dicht neer.',pn:four([['vraag','?'],['vraag','?'],['vraag','?'],['vraag','?']])},
+ {t:'Blauw verovert een woestijn naast de hoofdstad. Wil Blauw de hoofdstad pakken? De meeste woestijnen? Niemand weet het.',ar:[[9,5,1]],o:{5:0},h:[5],pn:four([['vraag','?'],['vraag','?'],['vraag','?'],['vraag','?']])},
+ {t:'Iedereen draait om. Blauw koos het Ringzegel en heeft 4 gebieden rond de hoofdstad. Groen koos de Kroon en heeft die ook. Allebei een zegel.',h:[1,5,6,9,0],pn:four([['ring','gehaald'],['graan','mislukt'],['kroon','gehaald'],['poort','mislukt']])}]},
+{id:'bod',n:'Blind bod',r:'Elke ronde wordt er één zegel verkocht. Je biedt met land én mana.',l:['Aan het eind van de ronde stopt iedereen tegelijk mana in zijn vuist.','Je kracht is 2 keer wat je op de kaart hebt, plus de mana in je vuist.','De hoogste krijgt het zegel en betaalt alles. De rest betaalt de helft. Heb je niets op de kaart, dan mag je niet meedoen.'],
+ goed:'Spannend moment aan het eind van elke ronde, en mana sparen wordt belangrijk.',let:'Wie na ronde 5 voor stond, won in 68% van de potjes. Terugkomen is hier dus lastig.',v:'Een veiling met je vuisten dicht',g:'Eén spannend moment per ronde',z:'De koploper is moeilijk in te halen',
+ p:[22,22,25,31],s:[24,21,32,24],d:[40,53,6],ic:['zand',[1,2,5,6]],base:{...B0,5:0,6:2,0:-1},mana:[],st:[
+ {t:'Dit is de ronde van het Zandzegel. Elke woestijn telt voor 2. Blauw heeft er 2 en staat dus op 4.',h:[1,2,5,6],pn:four([['','kracht 4'],['','kracht 2'],['','kracht 2'],['','doet niet mee']])},
+ {t:'Iedereen met een woestijn doet geheim mana in zijn vuist.',h:[1,2,5,6],pn:four([['','4 + ?'],['','2 + ?'],['','2 + ?'],['','doet niet mee']])},
+ {t:'Vuisten open. Groen deed er 5 mana in en komt op 7. Blauw dacht dat 2 genoeg was. Groen krijgt het zegel.',h:[6],pn:four([['','4 + 2 = 6'],['','2 + 0 = 2'],['','2 + 5 = 7'],['','doet niet mee']])},
+ {t:'Groen betaalt alle 5 mana. Blauw verloor en betaalt de helft: 1 mana.',h:[6],pn:pn(['zand',2,'Zandzegel','voor altijd van Groen'])}]},
+{id:'draft',n:'Eigen opdracht',r:'Iedereen kiest zijn eigen zegel om achteraan te gaan. Niemand anders kan het krijgen.',l:['Elke ronde kiest iedereen één zegel uit de open rij. Je hebt er hooguit 2 tegelijk.','Wie de minste zegels heeft, kiest als eerste.','Haal het vaste doel en houd het één rondje vast. Dan is het zegel van jou.'],
+ goed:'Je kiest zelf een zegel dat bij jouw stijl past. En achterliggen helpt je bij het kiezen.',let:'Je kunt een ander wel tegenhouden, maar zijn zegel niet afpakken. Dat is wat minder gemeen.',v:'Je eigen weg kiezen',g:'Je speelt altijd je eigen stijl',z:'Minder strijd om hetzelfde',
+ p:[21,26,27,26],s:[18,28,29,26],d:[41,44,14],base:{...B0,21:0,0:-1},mana:[],st:[
+ {t:'Blauw heeft de minste zegels en kiest als eerste: de Keten, 8 gebieden aan elkaar. Daarna kiezen de anderen.',h:[9,13,17,1,3,29,21],pn:four([['keten','7 van 8'],['toren','1 van 2'],['ring','1 van 4'],['berg','1 van 3']])},
+ {t:'Blauw verovert de boerderij van Groen. Dat zijn 8 gebieden aan elkaar.',ar:[[21,25,1]],o:{25:0},fl:[25,0],h:[9,13,17,1,3,29,21],pn:four([['keten','8 van 8'],['toren','1 van 2'],['ring','1 van 4'],['berg','1 van 3']])},
+ {t:'Oranje wil de keten breken, maar verliest het gevecht.',ar:[[7,25,0]],fl:[25,0],h:[9,13,17,1,3,29,21],pn:four([['keten','8 van 8'],['toren','1 van 2'],['ring','1 van 4'],['berg','1 van 3']])},
+ {t:'Een rondje later klopt het nog. Blauw heeft de Keten verdiend en kiest volgende ronde een nieuwe opdracht.',h:[9,13,17,1,3,29,21,25],pn:pn(['keten',0,'Ketenzegel','voor altijd van Blauw'])}]},
+{id:'jacht',n:'Zegeljacht',r:'De zegels liggen echt op de kaart. Verover ze en draag ze naar huis.',l:['Elke ronde verschijnt er een zegel op een berg, woestijn, wormgat of de hoofdstad.','Verover het gebied en je legers dragen het zegel. Met een kaart lopen ze 2 gebieden.','Ligt het één rondje op je eigen startboerderij, dan is het van jou. Onderweg kan iedereen het afpakken.'],
+ goed:'Veel actie en overvallen, en je ziet het verhaal op de kaart gebeuren.',let:'Hier draait het vooral om bewegen en vechten. Bouwen helpt alleen indirect. En 39% van de potjes was na ronde 8 nog niet klaar.',v:'Schatten jagen en overvallen',g:'Alles gebeurt zichtbaar op de kaart',z:'Beloont vooral bewegen, duurt vaak lang',
+ p:[24,29,23,24],s:[21,26,26,28],d:[21,41,39],base:{...B0,6:-1,0:-1},mana:[],st:[
+ {t:'Er verschijnt een zegel in een lege woestijn. Blauw, Groen, Oranje en Roze kunnen er allemaal bij.',zt:[6,'vraag'],pn:pn(['vraag',-1,'Zegel','ligt in de woestijn'])},
+ {t:'Groen verovert de woestijn en heeft het zegel nu bij zich.',ar:[[11,6,1]],o:{6:2},zt:[6,'vraag'],pn:pn(['vraag',2,'Zegel','gedragen door Groen'])},
+ {t:'Blauw probeert het te stelen, maar verliest.',ar:[[23,6,0]],zt:[6,'vraag'],pn:pn(['vraag',2,'Zegel','gedragen door Groen'])},
+ {t:'Groen speelt een kaart en loopt 2 gebieden, naar de eigen startboerderij.',ar:[[6,11,1],[11,19,1]],zt:[19,'vraag'],pn:pn(['vraag',2,'Zegel','ligt bij Groen thuis'])},
+ {t:'Niemand haalt het binnen een rondje weg. Het zegel is van Groen.',h:[19],zt:[19,'vraag'],pn:pn(['vraag',2,'Zegel','voor altijd van Groen'])}]}];
+const SG=[['Veroveren',[['kroon','Kroonzegel','Bezit de hoofdstad.',[0],[0]],['ring','Ringzegel','De meeste gebieden rond de hoofdstad, minstens 3.',[1,2,5,6,9,10,11,12],[9,1,5]],['reis','Reiszegel','Vaste startvelden bij de meeste spelers, minstens 3 spelers. Die van jezelf telt mee.',[9,10,11,12,13,14,15,16,17,18,19,20],[9,14,19]]]],
+['Bouwen',[['bouw','Bouwzegel','De meeste steden, minstens 3.',[],[9,13],[[9,2],[13,1]]],['toren','Torenzegel','De meeste steden in één gebied, minstens 2.',[],[9],[[9,2]]],['dorp','Dorpszegel','Steden in de meeste gebieden, minstens 2.',[],[13,21],[[13,1],[21,1]]]]],
+['Land bezitten',[['graan','Graanzegel','De meeste boerderijen, minstens 3.',[17,18,19,20,25,26,27,28],[17,25,27]],['berg','Bergzegel','De meeste bergen, minstens 2.',[3,4,7,8],[3,7]],['zand','Zandzegel','De meeste woestijnen, minstens 2.',[1,2,5,6],[1,5]]]],
+['Mana en wegen',[['mana','Manazegel','De meeste manaplekken, minstens 2.',[3,8,10,29],[3,29]],['poort','Poortzegel','De meeste wormgaten, minstens 2.',[29,30,31,32],[29,31]],['keten','Ketenzegel','De langste rij gebieden aan elkaar, minstens 6.',[],[9,13,17,1,3,29]]]]];
+const HP={9:[[242,84],[146,84]]};
+const mini=m=>{let g=T.map((t,i)=>`<path d="${t.d}" fill="${m[4].includes(i)?mix(PC[0],.1):m[3].includes(i)?'#f4bd3a':'#dfe8e4'}" stroke="#0f3f47" stroke-width="4" stroke-linejoin="round"/>`).join('');g+=kroon(T[0].x,T[0].y,2);
+ if(['graan','berg','zand','poort'].includes(m[0]))m[3].forEach(i=>g+=`<g transform="translate(${T[i].x} ${T[i].y}) scale(1.700)">${IC[m[0]]}</g>`);
+ if(m[0]==='mana')m[3].forEach(i=>g+=ruit(T[i].x,T[i].y,2.2));
+ (m[5]||[]).forEach(([f,n])=>{for(let j=0;j<n;j++)g+=huis(T[f].x+(j-(n-1)/2)*62,T[f].y,2.1)});return g};
+const SY=[['pot','Manapot','mana','Op elk zegel dat nog van niemand is, komt elke ronde 1 mana. Wie het verdient, krijgt die mana.','Getest bij Verdien en houd. Werkt goed: ook een zegel dat niemand wilde, wordt vanzelf interessant. Je krijgt de mana één keer, dus de koploper groeit niet steeds harder.','Past bij 1, 2, 4 en 6'],
+['kroning','Kroning','kroon','Met 3 zegels heb je nog niet gewonnen. Je moet daarna één rondje de hoofdstad houden.','Getest bij Verdien en houd. Potjes die al in ronde 3 tot 5 klaar waren, gingen van 41% naar 20%. Het geeft ook een echte finale.','Past bij 1, 4 en 5, want die zijn soms snel klaar'],
+['loon','Mana per zegel','mana','Elk zegel geeft jou elke ronde 1 mana. Dit was jouw idee.','Getest bij Verdien en houd. Het kan, maar wie voor stond won iets vaker: 47% in plaats van 40%. Dat verschil is klein en kan ook toeval zijn.','Past het best bij alleen laten rouleren'],
+['kracht','Zegelkracht','toren','Elk zegel geeft een kleine kracht die bij de stijl past. Veroveren: 3 beweging extra per ronde. Bouwen: 2 legers bij elke nieuwe stad. Land: 1 leger extra per ronde. Mana: je mag de volgende plekkaart ruilen.','Nog niet getest. Maakt spelers echt verschillend, maar helpt de koploper ook.','Past bij 1, 2 en 5'],
+['stijl','Allrounder of specialist','ring','Je wint met 3 zegels van dezelfde stijl, of met 3 zegels van verschillende stijlen. Twee plus één is niet genoeg.','Getest bij Verdien en houd. De stijlen bleven gelijk, maar 31% van de potjes was na ronde 8 nog niet klaar. Doe dit niet samen met Kroning, dan wordt dat 53%.','Past bij 1, 2 en 5'],
+['kies','De laatste kiest','reis','Elke ronde liggen er 2 nieuwe zegels. Wie de minste zegels heeft, kiest welke erbij komt.','Nog niet getest. Helpt wie achterligt, zonder dat iemand gratis iets krijgt.','Past bij 1, 2 en 4'],
+['kijk','Vooruitkijken','vraag','Je ziet niet één, maar de volgende twee zegels al liggen.','Nog niet getest. Meer plannen en minder verrassing. Goed voor bouwers, want die hebben tijd nodig.','Past bij 1, 2, 4 en 5'],
+['roof','Barbarenbuit','berg','Een zegel dat na 3 ronden nog van niemand is, gaat naar de barbaren. Zij zetten 6 legers op een leeg veld, en wie ze verslaat krijgt het.','Nog niet getest. Houdt de rij kort en geeft veroveraars een tweede kans.','Past bij 1 en 2']];
+$('hs').innerHTML=SG.flatMap(([k,l],c)=>l.map(x=>`<div>${seal(x[0],c)}</div>`)).join('');
+$('old').innerHTML=[['Bloed',[15,19,22,44]],['Offer',[14,13,34,39]],['Kroon',[19,20,23,38]],['Titaan',[20,25,23,31]]].map(([n,v])=>`<div><h3>${n}</h3>${bars(v,[1,2,3,4],45,3)}</div>`).join('');
+$('ri').innerHTML=RI.map((s,i)=>`<article class="r" id="r-${s.id}"><div>${board(s)}</div><div><h3>${i+1}. ${s.n}${s.top?' <span class="top">mijn keuze</span>':''}</h3><p class="rule"><b>${s.r}</b></p><ul>${s.l.map(x=>`<li>${x}</li>`).join('')}</ul><p><b>Leuk:</b> ${s.goed}</p><p><b>Let op:</b> ${s.let}</p><div class="tri">${tri(s.p,s.s,s.d)}</div><p class="small">Ver = veroveren, Bou = bouwen, Lnd = land, Man = mana en wegen. Bij de eerste twee is 25% eerlijk.</p>${keuze('r-'+s.id,[['ja','Deze wil ik'],['mis','Misschien'],['nee','Nee']])}</div></article>`).join('');
+$('zg').innerHTML=SG.map(([k,l])=>`<h3 class="stijl">${k}</h3><div class="ms" style="margin-top:10px">${l.map(m=>`<div><svg class="im" viewBox="-552 -410 1104 820" role="img" aria-label="Voorbeeld van het ${m[1]}">${mini(m)}</svg><h3>${m[1]}</h3><p>${m[2]}</p>${keuze('z-'+m[0],[['ja','Houden'],['nee','Liever niet']])}</div>`).join('')}</div>`).join('');
+$('sy').innerHTML=SY.map(x=>`<div>${seal(x[2])}<div><h3>${x[1]}${['pot','kroning'].includes(x[0])?' <span class="top">mijn keuze</span>':''}</h3><p>${x[3]}</p><p class="small">${x[4]}</p><p><b>${x[5]}</b></p>${keuze('s-'+x[0],[['ja','Wil ik erbij'],['nee','Nee']])}</div></div>`).join('');
+$('pkb').innerHTML=tri([23,25,26,25],[23,25,25,28],[22,48,29]);
+$('tb').innerHTML=RI.map((s,i)=>`<tr><th>${i+1}. ${s.n}</th><td data-l="Voelt als">${s.v}</td><td data-l="Beste punt">${s.g}</td><td data-l="Zwakke punt">${s.z}</td></tr>`).join('');
+RI.forEach(s=>{let k=0;const show=()=>{const e=s.st[k];$('m-'+s.id).innerHTML=map(s,k);$('u-'+s.id).innerHTML=e.pn;$('c-'+s.id).textContent=e.t;$('k-'+s.id).textContent=`${k+1} van ${s.st.length}`;$('b-'+s.id).disabled=!k;$('n-'+s.id).textContent=k===s.st.length-1?'Opnieuw':'Volgende'};
+ $('n-'+s.id).addEventListener('click',()=>{k=(k+1)%s.st.length;show()});$('b-'+s.id).addEventListener('click',()=>{if(k)k--;show()});show()});
+// Keuzes: keuzes/<id> = {vote,text,naam,at}; id begint met r- (richting), z- (zegel), s- (systeem) of is 'alles' (feedback)
+const D={};let col=null;const say=x=>$('said').textContent=x,LS={g:()=>{try{return localStorage.getItem('zr')}catch{return null}},s:v=>{try{v===null?localStorage.removeItem('zr'):localStorage.setItem('zr',v)}catch{}}},ta=$('t-alles');
+const btn=[...document.querySelectorAll('[data-s]')];
+const paint=()=>{btn.forEach(b=>{b.disabled=!col;b.setAttribute('aria-pressed',D[b.dataset.s]?.vote===b.dataset.v)});$('w-alles').disabled=!col;if(document.activeElement!==ta&&LS.g()===null)ta.value=D.alles?.text||''};
+const save=async(id,c)=>{const old=D[id],d={vote:'',text:'',...(old||{}),...c,at:new Date().toISOString()};D[id]=d;paint();try{await col.doc(id).set(d);if(id==='alles'){if(ta.value.trim()===c.text)LS.s(null);say('Bewaard.')}else say('Je keuzes zijn bewaard.')}catch{D[id]=old;say('Niet bewaard. Probeer het nog eens.');const b=btn.find(b=>b.dataset.s===id);if(b){b.textContent='Niet bewaard, tik opnieuw'}}paint()};
+ta.value=LS.g()||'';ta.addEventListener('input',()=>LS.s(ta.value));$('w-alles').addEventListener('click',()=>save('alles',{text:ta.value.trim()}));
+btn.forEach(b=>b.addEventListener('click',()=>save(b.dataset.s,{vote:D[b.dataset.s]?.vote===b.dataset.v?'':b.dataset.v})));
+(async()=>{let db=null;try{db=await window.claude?.use('db')}catch{}
+ if(!db){say('Bewaren werkt hier niet. Open de pagina in Claude terwijl je bent ingelogd.');return}
+ const c=db.collection('keuzes'),slow=setTimeout(()=>say('Je keuzes zijn nog niet bereikbaar.'),10000);
+ c.onSnapshot(q=>{if(q.metadata.fromCache&&!col)return;clearTimeout(slow);if(!col)say('Alles wat je aantikt wordt meteen bewaard.');col=c;for(const k in D)delete D[k];q.docs.forEach(d=>D[d.id]=d.data());paint()},()=>{clearTimeout(slow);col=null;say('De verbinding is weg. Open de pagina opnieuw.');paint()})})();
+}</script></body></html>

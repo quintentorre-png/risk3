@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const U='file:///home/claude/proef-reus/uit/index.html';
+let c=await b.newContext({viewport:{width:1280,height:900},deviceScaleFactor:2}),p=await c.newPage();const er=[];p.on('console',m=>m.type()=='error'&&er.push(m.text()));p.on('pageerror',e=>er.push(''+e));p.on('requestfailed',r=>er.push(r.url()));
+await p.goto(U);await p.waitForTimeout(700);await p.screenshot({path:'/tmp/a.png'});
+console.log(await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight,document.querySelectorAll('.vak').length,document.querySelectorAll('.plek').length,document.querySelectorAll('.stuk').length]));
+const n0=await p.locator('.s').count();await p.mouse.click(969,506);await p.waitForTimeout(500);await p.mouse.click(1020,500);await p.waitForTimeout(500);console.log('steden',n0,await p.locator('.s').count(),await p.locator('#info').innerText());
+await p.mouse.move(430,860);await p.waitForTimeout(400);await p.screenshot({path:'/tmp/a2.png'});
+c=await b.newContext({viewport:{width:390,height:800},deviceScaleFactor:2,isMobile:true,hasTouch:true});p=await c.newPage();await p.goto(U);await p.waitForTimeout(600);console.log(await p.evaluate(()=>document.documentElement.scrollWidth));await p.screenshot({path:'/tmp/m.png'});await p.screenshot({path:'/tmp/mf.png',fullPage:true});await p.touchscreen.tap(200,430);await p.waitForTimeout(200);await p.screenshot({path:'/tmp/m3.png'});await p.touchscreen.tap(195,770);await p.waitForTimeout(400);await p.screenshot({path:'/tmp/m2.png'});
+p=await b.newPage({viewport:{width:1920,height:1080}});await p.goto(U);await p.waitForTimeout(500);await p.screenshot({path:'/tmp/w.png'});console.log(er);await b.close()})()

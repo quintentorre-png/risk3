@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang=nl><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Twee kaarten zonder pixels</title>
+<meta name="claude:search" content="Twee gladde full-art ontwerpen voor de speelkaart De Opmars van het bordspel Risk 3. Tik op een kaart om hem om te draaien naar de geüpgradede kant.">
+<style>
+@font-face{font-family:Goudy;src:url(font/goudy.woff2)}@font-face{font-family:Goudy;src:local('Liberation Serif'),local('Georgia');unicode-range:U+30-39}
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1f3f61;color:#f4ead0;font:17px/1.5 Goudy,Georgia,serif}
+header,section{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}header>*,section>*{max-width:1100px;margin-inline:auto}
+h1{font:400 clamp(32px,5vw,46px)/1.05 Goudy,Georgia,serif;margin-block:0 8px}h2{font:400 clamp(27px,3.4vw,36px)/1.1 Goudy,Georgia,serif;margin:0 0 10px}
+p{margin:0 0 12px;max-width:62ch}
+.rij{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,40px);max-width:760px;margin-top:22px}
+.kaart{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;perspective:1400px;aspect-ratio:70/120;color:inherit;font:inherit}
+.kaart span{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.1,.2,1)}
+.kaart[aria-pressed=true] span{transform:rotateY(180deg)}
+img{display:block;width:100%;height:auto;aspect-ratio:70/120;border-radius:4.4%/2.6%;box-shadow:0 8px 22px #0a162699}
+.kaart img{position:absolute;inset:0;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}.kaart img+img{transform:rotateY(180deg)}
+.kaart:focus-visible,#alles:focus-visible{outline:3px solid #ffdf85;outline-offset:5px;border-radius:8px}
+#alles{display:block;margin:24px auto 0;min-height:48px;padding:0 26px;font:inherit;font-size:18px;border:0;border-radius:8px;background:#f0c552;color:#1c141e;cursor:pointer}
+section:nth-of-type(odd){background:#162e4a}
+.twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,3vw,32px);max-width:980px}
+figure{margin:0}figcaption{padding-top:8px;text-align:center;font-size:16px}
+.blok{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.blok{grid-template-columns:minmax(0,1fr)}}@media(prefers-reduced-motion:reduce){.kaart span{transition:none}}
+</style></head><body>
+<header><h1>Twee kaarten zonder pixels</h1><p>Tik op een kaart om hem te upgraden: hij draait om in zijn hoes.</p>
+<div class=rij id=rij></div><button id=alles type=button>Draai allebei om</button></header>
+<main id=main></main>
+<script>{
+const K=[['opm','De stoet','Dezelfde prent, nu met inktlijnen getekend. De strook met cijfers is weg: de regels staan in het donkere gras waar het leger doorheen loopt.','Upgrade: het is nacht, de stad is binnen en het leger is een spookleger te paard.'],
+['str','Het zonnevenster','Dezelfde ridder en dezelfde zon, nu als glad glas in lood met gegraveerd harnas. De indeling is gelijk gebleven.','Upgrade: de zon wordt een zwarte eclips en de ridder breekt met vleugels door het glas.']];
+const A={v:'gewone kant',a:'geüpgraded'},im=(s,o)=>`<img src="img/${s}-${o}.webp" width=840 height=1440 alt="De Opmars, ${A[o]}">`;
+rij.innerHTML=K.map(k=>`<div><button type=button class=kaart id=kaart-${k[0]} aria-pressed=false aria-label="Draai ${k[1]} om"><span>${im(k[0],'v')}${im(k[0],'a')}</span></button><figcaption>${k[1]}</figcaption></div>`).join('');
+main.innerHTML=K.map(k=>`<section><div class=blok><div><h2>${k[1]}</h2><p>${k[2]}</p><p>${k[3]}</p></div><div class=twee>${['v','a'].map(o=>`<figure>${im(k[0],o)}<figcaption>${o=='v'?'Gewone kant':'Geüpgraded'}</figcaption></figure>`).join('')}</div></div></section>`).join('');
+const B=[...document.querySelectorAll('.kaart')],zet=(b,v)=>b.setAttribute('aria-pressed',v),tekst=()=>alles.textContent=B.every(b=>b.getAttribute('aria-pressed')=='true')?'Draai allebei terug':'Draai allebei om';
+B.forEach(b=>b.onclick=()=>{zet(b,b.getAttribute('aria-pressed')!='true');tekst()});
+alles.onclick=()=>{const v=!B.every(b=>b.getAttribute('aria-pressed')=='true');B.forEach(b=>zet(b,v));tekst()};
+}</script></body></html>

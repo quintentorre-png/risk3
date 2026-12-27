@@ -1,0 +1,14 @@
+/* Laadt het spel in vaste volgorde. Er is geen bouwstap: elk bestand is een gewoon script en ze delen hun namen.
+   Volgorde: de kaart, de regels, de computerspelers, de animaties, het scherm. */
+(() => {
+  const basis = document.currentScript.src.replace(/laad\.js.*$/, ''), v = '?v=1';
+  const lijst = [
+    '../lib/gsap/gsap.min.js', '../lib/gsap/MotionPathPlugin.min.js', '../lib/gsap/DrawSVGPlugin.min.js', '../lib/gsap/CustomEase.min.js',
+    'regels/kaart.js', 'regels/engine.js',
+    'bots/brein.js', 'bots/ai.js', 'bots/politiek.js',
+    'ani/kern.js', 'ani/bord.js', 'ani/scenes/hulp.js', 'ani/regie.js',
+    'ani/scenes/gevecht.js', 'ani/scenes/legers.js', 'ani/scenes/bouw.js', 'ani/scenes/oordeel.js', 'ani/scenes/beurt.js',
+    'scherm/praat.js', 'scherm/scherm.js', 'ani/lab.js',
+  ];
+  for (const f of lijst) document.write(`<script src="${basis}${f}${v}"><\/script>`);
+})();

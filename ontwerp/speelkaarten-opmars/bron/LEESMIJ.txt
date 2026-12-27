@@ -1,0 +1,1 @@
+Volgorde: beeld.py, beeld2.py (maken k/img uit opmars/rit/weg/door.png), shot.cjs (k/kaart.html -> png met 3 mm snijrand), uit.py <map> (webp + A4-proefdruk). ink.py en neg.py waren proeven.

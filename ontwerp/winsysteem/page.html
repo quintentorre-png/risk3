@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Winnen in Risk 3</title>
+<meta name="claude:search" content="Zes voorstellen voor het winsysteem van Risk 3, een fantasy-bordspel over gebieden veroveren voor 4 spelers. Bij elk voorstel speel je op de kaart Kruisvuur stap voor stap een spelmoment na, met regels, sterke en zwakke punten en testresultaten. Kies per voorstel favoriet, misschien of nee en typ feedback. Ook: win conditions, victory systems, area control.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#10282c,#e9f3f0);--soft:light-dark(#4a6165,#a5bdbd);--line:light-dark(#cddad8,#2b474b);--field:light-dark(#dff3ee,#12323a);--deep:#0f3f47;--mana:light-dark(#087f78,#45d6c4);--sun:#f4bd3a;--red:light-dark(#b8321f,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,7vw,64px)}h2{font-size:clamp(34px,5vw,48px)}h3{font-size:19px;line-height:1.2;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+.band{padding:clamp(30px,5vw,60px) max(16px,calc((100vw - 1180px)/2),4vw)}.tint{background:var(--field)}
+header{background:var(--deep);color:#f2fbf8;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;overflow:hidden}
+header div{padding:clamp(28px,5vw,60px) 24px clamp(28px,5vw,60px) max(16px,calc((100vw - 1180px)/2),4vw)}header p{font-size:19px;margin:14px 0 0}header svg{width:100%;height:100%;min-height:280px;max-height:460px;display:block}
+nav{display:flex;gap:20px;overflow-x:auto;padding:0 max(16px,4vw);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:14px 0}
+button{font:700 16px "Alegreya Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--mana);border-color:var(--mana);color:var(--bg)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ol.s{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}ol.s li{background:var(--deep);color:#f2fbf8;padding:16px}ol.s b{display:block;font-size:20px;line-height:1.2;color:var(--sun);margin-bottom:4px}ol.s svg{width:92px;display:block;margin-bottom:10px}
+.lead{font-size:20px;margin:8px 0 20px}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.board{background:var(--deep);color:#f2fbf8;border-radius:16px;overflow:hidden}.board>svg{display:block;width:100%}
+.board .c{padding:4px 18px 18px}.cap{min-height:104px;margin:8px 0 12px;font-size:18px;line-height:1.4}
+.go{background:var(--sun);border-color:var(--sun);color:#10282c}.board .f span{margin-left:auto;color:#bfe0da}
+.mt{display:grid;grid-template-columns:112px minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:15px;line-height:1.25;padding:3px 0}.mt i{display:block;height:12px;border-radius:6px;background:#1d5660;overflow:hidden}.mt u{display:block;height:100%}.mt b{text-align:right;font-variant-numeric:tabular-nums}
+.seals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;line-height:1.2}.seals svg{width:100%;max-width:58px;display:block;margin:0 auto 4px}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px}ol.s li{margin:0}
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:460px;margin:8px 0 6px}.bars div{text-align:center;font-size:14px;line-height:1.3}.bars i{display:flex;height:76px;align-items:flex-end}.bars u{display:block;width:100%;background:var(--mana);border-radius:4px 4px 0 0}.bars .o u{background:var(--soft)}
+.small{font-size:15px;color:var(--soft)}
+.vote{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.vote textarea{width:100%;min-height:80px;margin-top:10px;font:16px/1.45 "Alegreya Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.vote p{margin:6px 0 0;font-size:15px}
+.oaths{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:22px 0 0}.oaths div{background:var(--deep);color:#f2fbf8;border-radius:10px;padding:14px}.oaths b{display:block;color:var(--sun);font-size:18px}
+.pact{margin-top:24px;background:var(--deep);color:#f2fbf8;border-radius:16px;padding:18px}.pact h3{margin-top:0}.pact .f{margin-bottom:10px}.pact .f b{width:62px}#pr{font-size:19px;margin:12px 0 0;min-height:56px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 12px 11px 0;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;color:var(--soft)}
+@media(min-width:901px){nav{position:sticky;top:0}}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}ol.s{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){header{grid-template-columns:minmax(0,1fr)}header div{padding-bottom:8px}header svg{min-height:0;height:250px}thead{display:none}tr{display:grid;border-top:1px solid var(--line);padding:10px 0}td,tbody th{border:0;padding:2px 0}td::before{content:attr(data-l);display:inline-block;width:92px;color:var(--soft)}}
+@media(max-width:420px){ol.s{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div><h1>Zes manieren om Risk 3 te winnen</h1><p>Geen van deze systemen is een race naar 10 punten. Je wint door iets te pakken en het vast te houden terwijl iedereen je probeert te stoppen.</p><p>Mijn keuze: <b>Vijf zegels</b>. Elke speler ziet dan altijd wie er bijna wint, en elke kaart kan dat nog omgooien.</p></div><svg id="hero" viewBox="-330 -300 660 470" preserveAspectRatio="xMidYMid slice" role="img" aria-label="De kaart Kruisvuur met een grote overwinningsvlag op de hoofdstad"></svg></header>
+<nav id="nav" aria-label="Voorstellen"></nav>
+<section class="band"><h2>De vlag: houd het één rondje vol</h2><p class="lead">Vijf zegels, Drie tronen en De geheime eed werken precies zo. Harten stelen en Het pact gebruiken een variant. Je wint nooit uit het niets, want iedereen krijgt nog een kans.</p>
+<ol class="s" id="flag"></ol>
+<ul><li><b>Heeft iemand al gepast?</b> Dan krijgt die speler zijn kans in de volgende ronde. Je vlag blijft zo lang staan. Een vlag als allerlaatste kaart van de ronde is dus geen gratis winst.</li>
+<li><b>Een bom op je gebied</b> gaat pas af na jouw beurt. Leggen ze hem tijdens het rondje, dan is het te laat. Ligt hij er al, dan ontploft hij vlak voor je de vlag zet. Bommen zijn dus om iemand vooraf te verzwakken, aanvallen om een vlag te breken.</li>
+<li><b>Op de kaartjes hieronder</b> is een kleur een speler, een ruit een manaplek, een spiraal een wormgat en een rood kruis een mislukte aanval. Een getal in een rondje is het aantal legers.</li>
+<li><b>De kaart De Heer</b> valt twee keer aan en is de beste vlaggenbreker. Bewaar hem.</li></ul></section>
+<main id="main"></main>
+<section class="band" id="kiezen"><h2>Naast elkaar</h2><p class="lead">Ik zou Vijf zegels als eerste op tafel leggen.</p>
+<table><thead><tr><th>Systeem</th><th>Winnen</th><th>Aan tafel</th><th>Extra materiaal</th></tr></thead><tbody id="cmp"></tbody></table>
+<h3>Wil je combineren?</h3><p>Zegels en Geheime eed passen goed samen: ieder krijgt één geheime eed, en wie hem waarmaakt heeft een zesde, eigen zegel. Je ziet dan bijna alles aankomen, maar nooit helemaal. Deze combinatie heb ik nog niet getest.</p>
+<h3>Zo is er getest</h3><p>Vier computerspelers speelden 400 potjes per systeem op Kruisvuur, met jouw 11 kaarten in vereenvoudigde vorm. Bij Harten stelen waren het er 300. De kaart Doorschuiven telde alleen als 2 legers, en bommen waren versimpeld. De computerspelers denken één zet vooruit, sluiten geen deals en bluffen niet. Gebruik de cijfers dus om te zien of een drempel ongeveer klopt. Of het leuk is, merk je pas aan tafel.</p>
+<p>Als manaplek konden de velden met 3 slots, de bergen, de wormgaten en de hoofdstad gekozen worden. De woestijnen niet.</p></section>
+<script>{
+const T=__TILES__,$=i=>document.getElementById(i);
+const PC=['#3f8fe0','#e0609f','#43a868','#ee8233'],PN=['Blauw','Roze','Groen','Oranje'];
+// o eigenaar per veld, mk tekens, a legers, ar pijlen [van,naar,gelukt], mt balken, z zegels, fl vlag [veld,speler], h ring
+const S=[
+{id:'zegels',n:'Vijf zegels',k:'Vijf zegels liggen naast het bord. Heb je er 3 en houd je die één rondje vast, dan win je.',
+base:{0:9,13:0,17:0,9:0,1:0,3:0,29:0,23:0,27:0,10:1,14:1,18:1,2:1,4:1,24:1,28:1,0:1,11:2,15:2,19:2,31:2,32:2,21:2,25:2,12:3,16:3,20:3,22:3,26:3,30:3,8:3},mana:[3,9,8,12,29,10,32],
+st:[{t:'Ronde 5. De zegels zijn verdeeld: Roze heeft de hoofdstad, Blauw de meeste manaplekken, Groen de meeste wormgaten en Oranje de meeste steden.',z:[1,0,2,3,-1],h:[0]},
+{t:'Blauw verovert de hoofdstad. Dat levert het Kroonzegel op, en ook het Bloedzegel voor de laatste verovering. Dat zijn er 3, dus de vlag gaat staan.',ar:[[9,0,1]],o:{0:0},a:{0:6},z:[0,0,2,3,0],fl:[0,0]},
+{t:'Roze komt niet langs de 6 legers in de hoofdstad. Dus pakt Roze een zwak gebied van Oranje. Het Bloedzegel verhuist, Blauw heeft er nog 2 en de vlag valt.',ar:[[10,22,1]],o:{22:1},z:[0,0,2,3,1],h:[22]},
+{t:'Een ronde later springt Blauw door het wormgat en pakt dat van Groen af. Blauw heeft nu de meeste wormgaten én het Bloedzegel. Dat zijn er 4: een nieuwe vlag, met één zegel reserve.',ar:[[29,32,1]],o:{32:0},z:[0,0,0,3,0],fl:[0,0]},
+{t:'Roze pakt het Bloedzegel weer af. Groen en Oranje vallen de hoofdstad en het wormgat aan, maar verliezen. Blauw houdt er 3.',ar:[[10,30,1],[11,0,0],[20,32,0]],o:{30:1},z:[0,0,0,3,1],fl:[0,0]},
+{t:'Blauw is weer aan de beurt, heeft nog steeds 3 zegels en wint.',z:[0,0,0,3,1],fl:[0,0],win:0}],
+r:['<b>Kroonzegel:</b> je bezit de hoofdstad.','<b>Manazegel:</b> je hebt de meeste manaplekken, minstens 2.','<b>Poortzegel:</b> je hebt de meeste wormgaten, minstens 2.','<b>Bouwzegel:</b> je hebt de meeste zelfgebouwde steden, minstens 2. Veroverde steden tellen mee.','<b>Bloedzegel:</b> jij veroverde als laatste een gebied van een andere speler.','Bij gelijkspel houdt de huidige eigenaar het zegel. Je moet er dus echt overheen.','Een vlag zetten kan vanaf ronde 5. Heeft na ronde 8 niemand gewonnen, dan winnen de meeste zegels. Bij gelijk telt het Kroonzegel.'],
+g:'Er zijn tien combinaties van 3 zegels, dus iedereen zoekt een eigen route. Zelfs wie ver achterligt kan de leider stoppen, omdat het Bloedzegel overal op de kaart te pakken is.',
+m:'Veel vlaggen vallen weer om: in de test ruim 8 van de 10. En in bijna de helft van de potjes was het in ronde 5 al klaar. Duurt je spel te kort, laat vlaggen dan pas vanaf ronde 6 toe.',
+b:[0,181,99,52,40,28],w:'3 van 5 zegels, één rondje',tf:'Iedereen let op de leider',x:'5 zegels, 4 vlaggen'},
+{id:'tronen',n:'Drie tronen',k:'Er zijn drie totaal verschillende overwinningen: veroveren, bouwen of toveren. Haal er één en houd die één rondje vol.',
+base:{9:0,13:0,17:0,1:0,3:0,29:0,25:0,21:0,5:0,7:0,23:0,27:0,8:0,10:1,14:1,18:1,2:1,4:1,24:1,28:1,30:1,11:2,15:2,19:2,31:2,12:3,16:3,20:3,32:3,0:3,22:3,26:3},mana:[3,4,7,12,10,31,8,30],city:[10,14,18,4,24],
+st:[{t:'Ronde 6. Blauw verovert, Roze bouwt steden en Oranje spaart mana in de hoofdstad. Ze zijn alle drie dichtbij, elk op een eigen manier.',mt:[['Gebieden',0,13,14],['Steden',1,5,7],['Mana',3,29,35]]},
+{t:'Blauw loopt een lege woestijn in. Dat is gebied 14, dus de vlag van de Veroveraar gaat staan.',ar:[[8,6,1]],o:{6:0},mt:[['Gebieden',0,14,14],['Steden',1,5,7],['Mana',3,29,35]],fl:[6,0]},
+{t:'Roze valt de berg van Blauw aan. De berg geeft Blauw een extra dobbelsteen en Roze verliest.',ar:[[24,8,0]],mt:[['Gebieden',0,14,14],['Steden',1,5,7],['Mana',3,29,35]],fl:[6,0],h:[8]},
+{t:'Groen valt een slecht verdedigde boerderij aan en wint. Blauw zakt naar 13 gebieden en de vlag valt.',ar:[[31,27,1]],o:{27:2},mt:[['Gebieden',0,13,14],['Steden',1,5,7],['Mana',3,29,35]],h:[27]},
+{t:'Terwijl iedereen naar Blauw keek, haalt Oranje 35 mana. Oranje bezit de hoofdstad en legt alle mana erin: de Grote Spreuk begint.',mt:[['Gebieden',0,13,14],['Steden',1,5,7],['Mana',3,35,35]],fl:[0,3],h:[0]},
+{t:'Blauw verovert de hoofdstad, net op tijd. De spreuk mislukt en Oranje is alle 35 mana kwijt.',ar:[[9,0,1]],o:{0:0},mt:[['Gebieden',0,14,14],['Steden',1,5,7],['Mana',3,0,35]],fl:[0,0]}],
+r:['<b>Veroveraar:</b> bezit 14 van de 33 gebieden.','<b>Bouwmeester:</b> bezit 7 zelfgebouwde steden. Veroverde steden tellen mee.','<b>Aartsmagiër:</b> bezit de hoofdstad en leg er 35 mana in. Verlies je de hoofdstad tijdens het rondje, dan is de mana weg.','Je hoeft niets te kiezen en mag op elk moment van troon wisselen.','Een vlag zetten kan vanaf ronde 4. Na ronde 8 wint wie de hoofdstad bezit. Is die van niemand, dan tellen de meeste gebieden.'],
+g:'Elke kaart in je deck krijgt een duidelijke richting. Bommen breken de Bouwmeester, de hoofdstad breekt de Aartsmagiër en een losse aanval breekt de Veroveraar.',
+m:'Mana sparen is een rustige strategie en betekent minder versterkte kaarten. In de test ging 25% van de overwinningen naar gebieden, 39% naar steden en 37% naar mana. Redelijk verdeeld, maar mensen kunnen een zwakke plek vinden die de computer mist.',
+b:[23,57,102,137,63,18],w:'1 van 3 doelen, één rondje',tf:'Ieder een eigen plan',x:'4 vlaggen'},
+{id:'ritueel',n:'Het ritueel',k:'Begin een ritueel op een manaplek. Elke beurt dat je die plek nog hebt, groeit het. Bij 20 stenen win je.',
+base:{9:0,13:0,17:0,1:0,3:0,29:0,23:0,27:0,10:1,14:1,18:1,2:1,4:1,24:1,28:1,11:2,15:2,19:2,31:2,21:2,25:2,8:2,12:3,16:3,20:3,32:3,22:3,26:3,7:3},mana:[3,7,10,29],
+st:[{t:'Ronde 2. Blauw speelt een kaart om op een bergplek een ritueel te beginnen. Iedereen ziet waar het ligt.',rit:{3:[0,0]},h:[3],mt:[['Blauw',0,0,20]]},
+{t:'Aan het begin van elke eigen beurt komt er een steen bij. Een hele ronde spelen is dus 5 stenen. Wie vroeg past, mist stenen.',rit:{3:[0,8]},mt:[['Blauw',0,8,20]]},
+{t:'Ronde 4. Blauw heeft 14 stenen en legerde bijna alles op de berg. Roze begint ondertussen stil een eigen ritueel.',rit:{3:[0,14],10:[1,2]},a:{3:9},mt:[['Blauw',0,14,20],['Roze',1,2,20]]},
+{t:'Oranje legt een bom op het ritueel. Na de beurt van Blauw is er nog 1 leger over.',rit:{3:[0,14],10:[1,2]},a:{3:1},bomb:[3],mt:[['Blauw',0,14,20],['Roze',1,2,20]]},
+{t:'Oranje valt aan en verovert de plek. De helft van de stenen blijft liggen, dus Oranje gaat verder met 7.',ar:[[16,3,1]],o:{3:3},rit:{3:[3,7],10:[1,3]},mt:[['Oranje',3,7,20],['Roze',1,3,20]]},
+{t:'Blauw en Oranje blijven vechten om de berg. Roze werd vergeten, haalt in ronde 8 de twintigste steen en wint.',rit:{3:[0,4],10:[1,20]},o:{3:0},mt:[['Roze',1,20,20],['Blauw',0,4,20]],win:1,h:[10]}],
+r:['Leg een kaart af als beurt: begin een ritueel op een manaplek van jou.','Je hebt hoogstens één ritueel tegelijk. Je mag stoppen en ergens anders opnieuw beginnen.','Begin van je beurt, en is de plek nog van jou? Leg er 1 steen op. Heb je gepast, dan krijg je deze ronde niets meer.','Wordt de plek veroverd, dan neemt de nieuwe eigenaar de helft van de stenen over, naar beneden afgerond.','Bij 20 stenen win je meteen. Er is geen extra rondje, want iedereen kon het vier rondes zien aankomen.','Na ronde 8 winnen de meeste stenen.'],
+g:'Dit is het meest letterlijke “vasthouden in je beurt”. Eén plek wordt een belegering en de bom krijgt een hoofdrol. Je rekent samen hardop af: “nog drie beurten, wie doet er iets?”',
+m:'Het spel kan te veel om één plek draaien. In de test was bijna een derde na ronde 8 nog niet klaar en moesten de stenen worden geteld. Duurt het te lang, ga dan naar 18 stenen.',
+b:[0,86,98,58,35,123],w:'20 stenen op een manaplek',tf:'Aftellen en belegeren',x:'Ongeveer 40 steentjes'},
+{id:'harten',n:'Harten stelen',k:'Elke natie heeft een kristallen hart. Verover het, draag het over de kaart naar je eigen altaar en verzegel het.',
+base:{9:0,13:0,17:0,1:0,3:0,29:0,30:0,23:0,27:0,10:1,14:1,18:1,2:1,4:1,24:1,28:1,11:2,15:2,19:2,31:2,21:2,25:2,12:3,16:3,20:3,32:3,22:3,26:3},mana:[],
+st:[{t:'Elk hart begint op het altaar: de vaste boerderij achter in je eigen land. Blauw bezit al twee wormgaten.',hr:[17,18,19,20]},
+{t:'Blauw valt vanuit het verre wormgat het altaar van Roze aan en wint. Het hart is gepakt, maar nog niet thuis.',ar:[[30,18,1]],o:{18:0},a:{18:4},hr:[17,18,19,20],h:[18]},
+{t:'De volgende beurt gebruikt Blauw een kaart als beweging. Een hart reist hoogstens 2 gebieden per kaart, en via het wormgat is dat genoeg voor een halve wereldreis.',ar:[[18,30,1],[30,29,1]],hr:[17,29,19,20],a:{29:3},h:[29]},
+{t:'Oranje probeert het hart te onderscheppen, want wie het gebied verovert, krijgt het hart. De aanval mislukt.',ar:[[32,29,0]],hr:[17,29,19,20],a:{29:2},h:[29]},
+{t:'Blauw brengt het hart naar het eigen altaar. Nu moet het daar één rondje blijven liggen.',ar:[[29,17,1]],hr:[17,17,19,20],a:{17:5},fl:[17,0]},
+{t:'Het rondje is voorbij en het hart is verzegeld. Niemand kan het meer afpakken. Nog één hart en Blauw wint.',hr:[17,17,19,20],h:[17],mt:[['Blauw',0,1,2]]}],
+r:['Je hart staat op je altaar: de boerderij in je vaste startgebied.','Verover je het gebied waar een hart ligt, dan heb jij dat hart.','Een kaart als beweging draagt het hart hoogstens 2 gebieden. Er moet minstens 1 leger mee.','Ligt een gestolen hart één rondje op jouw altaar, en is dat altaar nog van jou, dan is het verzegeld.','Twee verzegelde harten: je wint meteen.','Anders stopt het spel na ronde 7. De meeste verzegelde harten winnen, bij gelijk de meeste gebieden.','Ben je je hart kwijt, dan krijg je uit wraak 2 extra legers per ronde.'],
+g:'Dit voelt het minst als gewoon Risk. Je krijgt overvallen, achtervolgingen en ontsnappingen door wormgaten. Je beweging doet er ineens echt toe.',
+m:'Dit is het grootste experiment. Twee harten vóór het einde van ronde 7 lukte de computerspelers bijna nooit, dus vaak beslist het tellen. In een aparte test van 100 potjes had wel in 81% iemand na ronde 7 minstens één hart verzegeld. De wraaklegers zijn niet getest.',
+b:null,w:'2 harten, of de meeste na ronde 7',tf:'Overvallen en ontsnappen',x:'4 harten'},
+{id:'eed',n:'De geheime eed',k:'Iedereen heeft een ander, geheim doel. Je ziet elkaar bewegen en moet raden waar het om gaat.',
+base:{9:0,13:0,17:0,1:0,3:0,29:0,25:0,21:0,5:0,7:0,10:1,14:1,18:1,2:1,4:1,24:1,28:1,11:2,15:2,19:2,31:2,30:2,12:3,16:3,20:3,32:3,22:3,26:3,27:0,23:0},mana:[3,7,10,31],
+st:[{t:'Iedereen kreeg 3 eden en hield er 1. Groen bezit twee wormgaten en kijkt naar het derde. Toeval?',ed:['?','?','?','?'],h:[31,30]},
+{t:'Roze gebruikt een beurt om te ontmaskeren: “Groen, jij bent de Poortwachter.” Het klopt. De eed gaat open op tafel en Roze krijgt 3 mana.',ed:['?','?','Poortwachter','?'],h:[31,30]},
+{t:'Groen gaat toch door, verovert het derde wormgat en zet de vlag. Iedereen weet nu precies wat er kapot moet.',ar:[[31,32,1]],o:{32:2},ed:['?','?','Poortwachter','?'],fl:[32,2]},
+{t:'Oranje verovert het wormgat terug. De vlag valt.',ar:[[20,32,1]],o:{32:3},ed:['?','?','Poortwachter','?'],h:[32]},
+{t:'Blauw loopt een buurgebied in en draait dan een kaart om: Kettingsmid. Er liggen 11 gebieden van Blauw aan elkaar. Daar had niemand op gelet.',ar:[[7,22,1]],o:{22:0},ed:['Kettingsmid','?','Poortwachter','?'],fl:[22,0]},
+{t:'Blauw houdt de ketting één rondje heel en wint.',ed:['Kettingsmid','?','Poortwachter','?'],fl:[22,0],win:0}],
+r:['Trek 3 eedkaarten, houd er 1 en leg de andere blind weg.','Voldoe je aan je eed, laat hem dan zien en zet je vlag. Dat kan vanaf ronde 5.','<b>Ontmaskeren:</b> gebruik je beurt, leg een kaart af en noem de eed van één speler. Klopt het, dan gaat die open en krijg jij 3 mana. Klopt het niet, dan krijgt die speler 3 mana.','Een open eed kan nog steeds winnen, maar iedereen weet wat je zoekt.','Na ronde 8 legt iedereen zijn eed open. Wie er het dichtst bij is, wint. Bij gelijk tellen de meeste manaplekken.'],
+g:'Bluffen wordt een echte strategie. Je kunt doen alsof je wormgaten verzamelt terwijl je eigenlijk bouwt. Jouw deck van 11 kaarten blijft gelijk, maar elk potje speelt iedereen iets anders.',
+m:'De eden zijn nog niet even sterk. In de test won Bloedwraak 42% van de keren dat iemand die had, Manaheer maar 12%. Dit systeem heeft daarom de meeste speeltests nodig. De computer speelde zonder ontmaskeren, en in ongeveer de helft van de potjes was het in ronde 5 al klaar.',
+b:[0,193,67,45,36,59],w:'Je eigen geheime doel, één rondje',tf:'Bluffen en raden',x:'8 eedkaarten, 4 vlaggen'},
+{id:'pact',n:'Het pact',k:'Je kunt alleen winnen, of samen met één ander. Maar op het laatste moment kiezen jullie allebei in het geheim: trouw of verraad.',
+base:{9:0,13:0,17:0,1:0,3:0,29:0,23:0,27:0,10:1,14:1,18:1,2:1,24:1,28:1,22:1,11:2,15:2,19:2,31:2,21:2,25:2,4:2,12:3,16:3,20:3,32:3,26:3,30:3,7:3,8:3,0:3},mana:[3,4,7,8,9,10,11,12,31],
+st:[{t:'Ronde 7. De hoofdstad en elke manaplek zijn 1 machtspunt. Alleen win je met 5, samen met 7. Oranje heeft er al 4.',mt:[['Oranje',3,4,5],['Blauw',0,2,5],['Groen',2,3,5]]},
+{t:'Blauw en Groen sluiten een pact en ruilen een ring. Vanaf nu tellen ze samen, en mogen ze elkaar niet aanvallen.',ring:[9,11],mt:[['Oranje',3,4,5],['Blauw en Groen',0,5,7]]},
+{t:'Blauw verovert een berg van Oranje. Samen hebben ze nu 6 punten.',ar:[[27,8,1]],o:{8:0},ring:[9,11],mt:[['Oranje',3,3,5],['Blauw en Groen',0,6,7]]},
+{t:'De volgende beurt valt ook de hoofdstad. Dat is 7, dus het pact zet zijn vlag.',ar:[[9,0,1]],o:{0:0},ring:[9,11],mt:[['Oranje',3,2,5],['Blauw en Groen',0,7,7]],fl:[0,0]},
+{t:'Roze en Oranje krijgen nog allebei een kans, maar breken de vlag niet.',ar:[[10,0,0],[12,0,0]],ring:[9,11],mt:[['Oranje',3,2,5],['Blauw en Groen',0,7,7]],fl:[0,0]},
+{t:'Het rondje is voorbij. Blauw heeft 4 punten en Groen 3. Allebei leggen ze een kaart blind neer: trouw of verraad. Hieronder kun je alle uitkomsten proberen.',ring:[9,11],mt:[['Blauw',0,4,7],['Groen',2,3,7]],fl:[0,0],h:[9,11]}],
+r:['Elke manaplek en de hoofdstad zijn 1 machtspunt. Ligt er een manaplek op de hoofdstad, dan telt die dubbel.','Alleen winnen: 5 punten, één rondje vasthouden.','Vanaf ronde 4 mag je als beurt een pact voorstellen. Zegt de ander ja, dan ruilen jullie een ring. Je hebt hoogstens één pact tegelijk.','Een pact wint met 7 punten samen. De twee andere spelers krijgen eerst elk nog een beurt.','Daarna kiest elk pactlid blind trouw of verraad.','Een pact opzeggen mag, maar alleen aan het begin van een ronde.','Na ronde 8 wint wie alleen de meeste punten heeft.'],
+g:'Praten wordt net zo belangrijk als vechten. Omdat verraad alleen loont als je méér hebt dan je partner, houden bondgenoten elkaar voortdurend in de gaten.',
+m:'Twee spelers kunnen samen winnen en dat moet je groep leuk vinden. Een te vroeg pact kan de andere twee kansloos maken, daarom pas vanaf ronde 4. In de test sloten de twee zwakste spelers altijd een pact. Alleen winnen gebeurde toen in 63% van de potjes, samen in 37%. Verraad is niet getest.',
+b:[28,80,94,100,65,33],w:'Alleen 5 punten, samen 7',tf:'Onderhandelen en verraden',x:'8 ringen, 8 keuzekaarten, 4 vlaggen'}];
+const vlag=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="2" cy="2" rx="13" ry="4" fill="#10282c" opacity=".35"/><path d="M-2.500 2V-62h5V2z" fill="#fff" stroke="#10282c" stroke-width="2"/><path d="M2.500-60C16-68 26-52 44-60L38-44L44-28C26-20 16-36 2.500-28Z" fill="${c}" stroke="#10282c" stroke-width="2.500" stroke-linejoin="round"/></g>`;
+const kroon=(x,y,s,c='#fff')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-16 9L-18-8L-8 0L0-13L8 0L18-8L16 9ZM-16 12h32v5h-32Z" fill="${c}" stroke="#10282c" stroke-width="1.500"/>`;
+const ruit=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-14L10-2L0 14L-10-2Z" fill="#8ffbe6" stroke="#10282c" stroke-width="2.500" stroke-linejoin="round"/>`;
+const spi=(()=>{let d='';for(let i=0;i<=46;i++){const a=i*.36,r=.9+i*.27;d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}return d})();
+const poort=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="16" fill="#2a2470"/><path d="${spi}" fill="none" stroke="#7ff0ff" stroke-width="2.500" stroke-linecap="round"/></g>`;
+const huis=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-12 11V-3L0-14L12-3V11Z" fill="#fff" stroke="#10282c" stroke-width="2.500" stroke-linejoin="round"/>`;
+const hart=(x,y,c,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 19C-26 2-22-18-9-18C-3-18 0-13 0-10C0-13 3-18 9-18C22-18 26 2 0 19Z" fill="${c}" stroke="#10282c" stroke-width="3.500" stroke-linejoin="round"/><path d="M-11-10q-5 5 0 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>`;
+const mix=(c,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+255*k).toString(16).padStart(2,'0')).join('');
+const hex=(own,d)=>T.map((t,i)=>`<path d="${t.d}" fill="${own[i]>=0?mix(PC[own[i]],d?0:.42):t.t==='C'?'#f4bd3a':'#dfe8e4'}" stroke="#0f3f47" stroke-width="${d||4}" stroke-linejoin="round"/>`).join('');
+const state=(s,k)=>{const o={...s.base};for(let i=0;i<=k;i++)Object.assign(o,s.st[i].o||{});return o};
+function map(s,k){const o=state(s,k),e=s.st[k];let g=hex(o);
+ const P=i=>T[i],has=new Set([...(e.fl?[e.fl[0]]:[]),...Object.keys(e.rit||{}).map(Number),...(e.hr||[])]);
+ T.forEach((t,i)=>{if(t.t==='C')g+=kroon(t.x-(e.a?.[0]?28:0),t.y+(e.fl?.[0]===0?34:0),1.7);
+  let L=[];if(t.t==='W')L.push(poort);if(s.mana.includes(i)&&!e.rit?.[i])L.push(ruit);if(s.city?.includes(i))L.push(huis);
+  if(i&&!(e.hr||[]).includes(i))L.forEach((f,j)=>g+=f(t.x+(j-(L.length-1)/2)*42,t.y+(has.has(i)||e.a?.[i]?20:0),1.4));});
+ (e.h||[]).forEach(i=>g+=`<path d="${P(i).d}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>`);
+ for(const [f,[p,n]] of Object.entries(e.rit||{})){const t=P(f);for(let i=0;i<20;i++){const a=i/20*6.283-1.571;g+=`<circle cx="${t.x+48*Math.cos(a)}" cy="${t.y+48*Math.sin(a)}" r="6.500" fill="${i<n?'#8ffbe6':'#0f3f47'}" stroke="#10282c" stroke-width="1"/>`}g+=`<text x="${t.x}" y="${t.y+14}" text-anchor="middle" font-size="42" font-weight="800" fill="#fff" stroke="#10282c" stroke-width="7" paint-order="stroke">${n}</text>`}
+ (e.ar||[]).forEach(([a,b,ok])=>{const A=P(a),B=P(b),dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy),u=dx/l,v=dy/l,x=B.x-u*24,y=B.y-v*24,w=T[a].t==='W'&&T[b].t==='W';
+  const ln=(c,q)=>`<path d="M${A.x+u*20} ${A.y+v*20}L${x-u*12} ${y-v*12}" stroke="${c}" stroke-width="${q}" fill="none" stroke-linecap="round"${w?' stroke-dasharray="16 16"':''}/>`,hd=(c,q)=>`<path d="M${x} ${y}L${x-u*26-v*15} ${y-v*26+u*15}L${x-u*26+v*15} ${y-v*26-u*15}Z" fill="${c}" stroke="#fff" stroke-width="${q}" stroke-linejoin="round" paint-order="stroke"/>`;
+  const c=ok?'#10282c':'#c2281a';g+=ln('#fff',17)+hd(c,9)+ln(c,9);
+  if(!ok){const X=(A.x+B.x)/2,Y=(A.y+B.y)/2;g+=`<circle cx="${X}" cy="${Y}" r="17" fill="#c2281a" stroke="#fff" stroke-width="4"/><path d="M${X-7} ${Y-7}l14 14m0-14l-14 14" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}});
+ if(e.hr){const c={};e.hr.forEach((f,p)=>{const n=e.hr.filter(z=>z===f).length,j=c[f]=(c[f]??-1)+1,t=P(f);g+=hart(t.x+(j-(n-1)/2)*42-(e.a?.[f]&&n<2?20:0),t.y-(n>1?12:0),PC[p],n>1?1.1:1.6)})}
+ (e.ring||[]).forEach(i=>{const t=P(i);g+=`<circle cx="${t.x}" cy="${t.y-26}" r="17" fill="none" stroke="#10282c" stroke-width="13"/><circle cx="${t.x}" cy="${t.y-26}" r="17" fill="none" stroke="#f4bd3a" stroke-width="8"/>`});
+ (e.bomb||[]).forEach(i=>{const t=P(i);g+=`<circle cx="${t.x+10}" cy="${t.y-78}" r="24" fill="#10282c" stroke="#fff" stroke-width="3"/><path d="M${t.x+25} ${t.y-97}q8-14 20-8" stroke="#f4bd3a" stroke-width="5" fill="none"/>`});
+ for(const [f,n] of Object.entries(e.a||{})){const t=P(f),X=t.x+(e.rit?-62:e.hr?34:26),Y=t.y+(e.rit?-44:e.hr?14:-4);g+=`<circle cx="${X}" cy="${Y}" r="21" fill="#fff" stroke="#10282c" stroke-width="3"/><text x="${X}" y="${Y+10}" text-anchor="middle" font-size="29" font-weight="800" fill="#10282c">${n}</text>`}
+ if(e.fl){const t=P(e.fl[0]),W=e.win!==undefined;g+=vlag(t.x-(s.id==='harten'?0:4),t.y+(s.id==='harten'?-4:12),W?2.3:1.9,PC[e.fl[1]])}
+ return g}
+const seal=(i,p)=>`<svg viewBox="-34 -34 68 68" aria-hidden="true"><path d="${Array.from({length:24},(_,j)=>{const a=j/24*6.283,r=j%2?31:27;return(j?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${p<0?'#48686d':PC[p]}" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/>${[kroon(0,0,.95),ruit(0,0,1.1),poort(0,0,1),huis(0,0,1.1),'<path d="M0-17C10-3 13 2 13 7A13 12 0 0 1-13 7C-13 2-10-3 0-17Z" fill="#c2281a" stroke="#fff" stroke-width="2.500"/>'][i]}</svg>`;
+const under=e=>(e.z?`<div class="seals">${e.z.map((p,i)=>`<div>${seal(i,p)}${['Kroon','Mana','Poort','Bouw','Bloed'][i]}<br>${p<0?'vrij':PN[p]}</div>`).join('')}</div>`:'')
+ +(e.ed?`<div class="seals" style="grid-template-columns:repeat(4,minmax(0,1fr))">${e.ed.map((x,p)=>`<div><div style="background:${x==='?'?PC[p]:'#fff'};color:#10282c;border:3px solid ${PC[p]};border-radius:8px;height:66px;display:grid;place-items:center;font-weight:800;font-size:${x==='?'?30:13}px;overflow-wrap:normal">${x==='Poortwachter'?'Poort-<br>wachter':x==='Kettingsmid'?'Ketting-<br>smid':x}</div>${PN[p]}</div>`).join('')}</div>`:'')
+ +(e.mt||[]).map(([l,p,v,m])=>`<div class="mt"><span>${l}</span><i><u style="width:${v/m*100}%;background:${PC[p]}"></u></i><b>${v} / ${m}</b></div>`).join('');
+const bars=b=>{const n=400,mx=Math.max(...b);return`<div class="bars">${b.map((v,i)=>`<div${i===5?' class="o"':''}><b>${Math.round(v/n*100)}%</b><i><u style="height:${v/mx*100}%"></u></i>${['t/m 4','5','6','7','8','later'][i]}</div>`).join('')}</div><p class="small">In welke ronde het klaar was. “Later” betekent dat na ronde 8 de telling beslist.</p>`};
+$('nav').innerHTML=S.map(s=>`<a href="#${s.id}">${s.n}</a>`).join('')+'<a href="#kiezen">Naast elkaar</a>';
+$('main').innerHTML=S.map((s,i)=>`<section class="band${i%2?'':' tint'}" id="${s.id}"><h2>${s.n}</h2><p class="lead">${s.k}</p><div class="duo"><div><div class="board"><svg id="m-${s.id}" viewBox="-546 -402 1092 804" role="img" aria-label="Spelmoment op de kaart"></svg><div class="c"><div id="u-${s.id}"></div><p class="cap" id="c-${s.id}" aria-live="polite"></p><div class="f"><button id="b-${s.id}" type="button">Terug</button><button id="n-${s.id}" type="button" class="go">Volgende</button><span id="k-${s.id}"></span></div></div></div>
+${s.id==='pact'?`<div class="pact"><h3>Trouw of verraad?</h3>${[0,2].map(p=>`<div class="f"><b>${PN[p]}</b><button id="p${p}t" type="button" data-p="${p}" data-v="0">Trouw</button><button id="p${p}v" type="button" data-p="${p}" data-v="1">Verraad</button></div>`).join('')}<div class="f"><b>Punten</b><button id="q0" type="button" data-q="0">4 om 3</button><button id="q1" type="button" data-q="1">4 om 4</button></div><p id="pr" aria-live="polite"></p></div>`:''}</div>
+<div><h3 style="margin-top:0">De regels</h3><ul>${s.r.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Waarom dit leuk is</h3><p>${s.g}</p><h3>Wat er mis kan gaan</h3><p>${s.m}</p>${s.b?`<h3>Hoe lang duurt het?</h3>${bars(s.b)}`:''}</div></div>
+${s.id==='eed'?`<div class="oaths">${[['Kroondrager','De hoofdstad en 2 gebieden ernaast'],['Poortwachter','3 van de 4 wormgaten'],['Woestijnvorst','3 van de 4 woestijnen'],['Graanheer','5 van de 8 boerderijen'],['Stadsbouwer','7 zelfgebouwde steden'],['Manaheer','5 manaplekken'],['Kettingsmid','11 gebieden die aan elkaar vastzitten'],['Bloedwraak','Alle 3 vaste startgebieden van één speler']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>`:''}
+<div class="vote"><div class="f">${[['ja','Favoriet'],['mis','Misschien'],['nee','Nee']].map(v=>`<button id="v-${s.id}-${v[0]}" type="button" data-s="${s.id}" data-v="${v[0]}" aria-pressed="false" disabled>${v[1]}</button>`).join('')}</div><textarea id="t-${s.id}" aria-label="Feedback op ${s.n}" placeholder="Wat vind je hiervan? Wat moet anders?"></textarea><div class="f"><button id="w-${s.id}" type="button" disabled>Bewaar feedback</button></div><p id="e-${s.id}" role="status">Keuzes laden…</p></div></section>`).join('');
+S.forEach(s=>{let k=0;const show=()=>{const e=s.st[k];$('m-'+s.id).innerHTML=map(s,k);$('u-'+s.id).innerHTML=under(e);$('c-'+s.id).textContent=e.t;$('k-'+s.id).textContent=`${k+1} van ${s.st.length}`;$('b-'+s.id).disabled=!k;$('n-'+s.id).textContent=k===s.st.length-1?'Opnieuw':'Volgende'};
+ $('n-'+s.id).addEventListener('click',()=>{k=(k+1)%s.st.length;show()});$('b-'+s.id).addEventListener('click',()=>{if(k)k--;show()});show()});
+const pt={0:0,2:0,q:0};const pr=()=>{for(const p of[0,2])['t','v'].forEach((c,i)=>$('p'+p+c).setAttribute('aria-pressed',pt[p]===i));[0,1].forEach(i=>$('q'+i).setAttribute('aria-pressed',pt.q===i));
+ const b=pt[0],g=pt[2];$('pr').textContent=!b&&!g?'Ze winnen samen.':b&&g?'Niemand wint. Het pact is voorbij en het spel gaat door.':pt.q?`${b?'Blauw':'Groen'} pleegt verraad, maar heeft niet meer punten. ${b?'Groen':'Blauw'} wint alleen.`:b?'Blauw heeft meer punten, dus het verraad lukt. Blauw wint alleen.':'Groen heeft minder punten, dus het verraad mislukt. Blauw wint alleen.'};
+document.querySelectorAll('[data-p]').forEach(x=>x.addEventListener('click',()=>{pt[x.dataset.p]=+x.dataset.v;pr()}));document.querySelectorAll('[data-q]').forEach(x=>x.addEventListener('click',()=>{pt.q=+x.dataset.q;pr()}));pr();
+$('hero').innerHTML=hex(S[0].base,3)+T.map((t,i)=>t.t==='W'?poort(t.x,t.y,1.2):S[0].mana.includes(i)?ruit(t.x,t.y,1.3):'').join('')+kroon(0,58,2.6)+vlag(-8,30,4.1,PC[0]);
+const seat=(d,f)=>`<svg viewBox="-46 -46 92 92" aria-hidden="true"><circle r="20" fill="#2d8a86"/>${[[0,34],[-34,0],[0,-34],[34,0]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="10" fill="${PC[i]}" opacity="${d.includes(i)?1:.35}" stroke="#fff" stroke-width="${d.includes(i)?2.5:0}"/>`).join('')}${f?vlag(-6,14,.45,PC[0]):''}</svg>`;
+$('flag').innerHTML=[[[0],1,'Haal het doel','Voldoe je aan het einde van je beurt aan het doel? Zet je vlag. Dat is gratis.'],[[1,2,3],1,'Iedereen één kans','Alle drie je tegenstanders krijgen minstens één beurt om je te stoppen.'],[[0],1,'Nog steeds waar?','Klopt het nog aan het begin van je volgende beurt, dan win je het spel.'],[[2],0,'Gebroken','Zodra het niet meer klopt, haal je de vlag weg. Je mag het later opnieuw proberen.']].map(x=>`<li>${seat(x[0],x[1])}<b>${x[2]}</b>${x[3]}</li>`).join('');
+$('cmp').innerHTML=S.map(s=>`<tr><th>${s.n}</th><td data-l="Winnen">${s.w}</td><td data-l="Aan tafel">${s.tf}</td><td data-l="Extra">${s.x}</td></tr>`).join('');
+// Keuzes: votes/<id> = {vote,text,at}
+const D={};let col=null;const E=(id,x)=>{$('e-'+id).textContent=x},LS={g:i=>{try{return localStorage.getItem('w-'+i)}catch{return null}},s:(i,v)=>{try{v===null?localStorage.removeItem('w-'+i):localStorage.setItem('w-'+i,v)}catch{}}};
+const paint=id=>{const d=D[id]||{};for(const v of['ja','mis','nee']){const b=$(`v-${id}-${v}`);b.disabled=!col;b.setAttribute('aria-pressed',d.vote===v)}$('w-'+id).disabled=!col;const t=$('t-'+id);if(document.activeElement!==t&&LS.g(id)===null)t.value=d.text||''};
+const save=async(id,c)=>{const d={vote:'',text:'',...(D[id]||{}),...c,at:new Date().toISOString()};E(id,'Bewaren…');try{await col.doc(id).set(d);D[id]=d;if('text'in c&&$('t-'+id).value.trim()===c.text)LS.s(id,null);E(id,'Bewaard.')}catch{E(id,'Niet bewaard. Probeer het nog eens.')}paint(id)};
+S.forEach(({id})=>{const t=$('t-'+id);t.value=LS.g(id)||'';t.addEventListener('input',()=>LS.s(id,t.value));$('w-'+id).addEventListener('click',()=>save(id,{text:t.value.trim()}))});
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>save(b.dataset.s,{vote:D[b.dataset.s]?.vote===b.dataset.v?'':b.dataset.v})));
+(async()=>{let db=null;try{db=await window.claude?.use('db')}catch{}
+ if(!db){S.forEach(s=>E(s.id,'Bewaren werkt hier niet. Open de pagina in Claude terwijl je bent ingelogd.'));return}
+ const c=db.collection('votes'),slow=setTimeout(()=>S.forEach(s=>E(s.id,'Je keuzes zijn nog niet bereikbaar.')),10000);
+ c.onSnapshot(q=>{if(q.metadata.fromCache&&!col)return;clearTimeout(slow);const first=!col;col=c;const m={};q.docs.forEach(d=>m[d.id]=d.data());S.forEach(s=>{D[s.id]=m[s.id];if(first)E(s.id,'');paint(s.id)})},()=>{clearTimeout(slow);col=null;S.forEach(s=>{E(s.id,'De verbinding is weg. Open de pagina opnieuw.');paint(s.id)})})})();
+}</script></body></html>

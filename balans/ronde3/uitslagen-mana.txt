@@ -1,0 +1,19 @@
+20:const SLOTS={C:2,D:0,M:1,F:1,2:2,3:3,W:0},soort=t=>T.flatMap((x,i)=>x.t===t?[i]:[]);
+40:const manaPlus=(S,p)=>REGELS.basisMana+tel(S,p,VEILIG)*REGELS.bronMana;
+92: const k=sys+[a,v,ba,bv];if(memo[k])return memo[k];const [x,y]=GEVECHT[sys].verdeling(a,v,ba,bv);let p=0,r=0;const nul=1-x[0]*y[0];
+93: x.forEach((q,i)=>y.forEach((w,j)=>{if(!i&&!j||!q||!w)return;const [e,o]=kans(sys,a-j,v-i,ba,bv),z=q*w/nul;p+=z*e;r+=z*e*o}));return memo[k]=[p,p?r/p:0]};
+0
+1
+ca27665243f73be722bb022e5781e1a3 156.1 ms/potje
+ca27665243f73be722bb022e5781e1a3 442.8 ms/potje
+dobbel nu                      24.3 ±1.6 mana 4.9 zak r2/4/6 2.6/3.4/4.8 kop 37.9 beurten 85.8 neg 34.6 bom 5.7
+dobbel neg2                    24.6 ±1.6 mana 2.3 zak r2/4/6 2.4/3/3.3 kop 35.2 beurten 96 neg 25.3 bom 6.4/30.
+dobbel nieuw+1                 23.6 ±1.6 mana 3.4 zak r2/4/6 2.4/2.9/3.9 kop 37.2 beurten 90.2 neg 31 bom 6.1/2
+dobbel nieuw+2                 27.3 ±1.7 mana 2 zak r2/4/6 2.5/2.6/3 kop 37.9 beurten 101.2 neg 21.1 bom 6.8/31
+klap   nu                      26.6 ±1.7 mana 5.9 zak r2/4/6 3.1/4.2/5.7 kop 38.8 beurten 88.8 neg 32.9 bom 6.9
+klap   neg2                    26.4 ±1.7 mana 2.8 zak r2/4/6 2.8/3.5/3.8 kop 35.7 beurten 97 neg 24.7 bom 7.2/3
+klap   nieuw+1                 24.6 ±1.6 mana 4.1 zak r2/4/6 2.8/3.3/4.4 kop 40.9 beurten 93.5 neg 29.2 bom 7/3
+klap   nieuw+2                   25 ±1.6 mana 2.4 zak r2/4/6 2.8/3/3.3 kop 38.4 beurten 102.9 neg 20.9 bom 7.7/
+215.907 s
+
+[exited with code 0]

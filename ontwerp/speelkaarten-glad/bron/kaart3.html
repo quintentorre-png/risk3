@@ -1,0 +1,64 @@
+<!DOCTYPE html><meta charset=utf-8><style>
+@font-face{font-family:Goudy;src:url(font/goudy-bookletter-1911-latin-400-normal.woff2)}
+@font-face{font-family:Goudy;src:local('Liberation Serif');unicode-range:U+30-39}
+@font-face{font-family:Macondo;src:url(font/macondo-latin-400-normal.woff2)}
+@font-face{font-family:Gotisch;src:url(font/grenze-gotisch-latin-700-normal.woff2)}
+@font-face{font-family:Almendra;src:url(font/almendra-latin-400-normal.woff2)}
+@font-face{font-family:Almendra;font-weight:700;src:url(font/almendra-latin-700-normal.woff2)}
+@font-face{font-family:Almendra;src:local('Liberation Serif');unicode-range:U+30-39}
+@font-face{font-family:Almendra;font-weight:700;src:local('Liberation Serif Bold');unicode-range:U+30-39}
+@font-face{font-family:Federo;src:url(font/federo-latin-400-normal.woff2)}
+@font-face{font-family:Josefin;src:url(font/josefin-sans-latin-400-normal.woff2)}
+@font-face{font-family:Josefin;font-weight:700;src:url(font/josefin-sans-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{background:#888}
+.k{position:relative;width:76mm;height:126mm;overflow:hidden}
+.k>*{position:absolute}.k>img,.k>svg{left:0;top:0;width:76mm;height:126mm}
+h1,.t,.nr{text-align:center;left:0;right:0}
+/* landkaart */
+.krt{font-family:Goudy;color:#241a1c}
+.krt h1{top:91.4mm;font:400 7.8mm/1 Macondo}
+.krt .t{top:100.2mm;left:10mm;right:10mm;font-size:3.12mm;line-height:1.16}.krt b{font-weight:400;color:#a3182a}
+.krt .nr{left:7.2mm;top:7.2mm;width:9mm;font:400 5mm/9mm Macondo;color:#f3e6c4}
+/* goudblad */
+.gld{font-family:Almendra;color:#2a1216}
+.gld>img{height:122mm}.gld h1{top:97.6mm;font:700 7.2mm/1 Gotisch;color:#6e1020}
+.gld .t{top:105.4mm;left:7.5mm;right:7.5mm;font-size:3.1mm;line-height:1.13}.gld b{color:#8c1426}
+.gld .nr{top:6.4mm;left:7mm;width:8mm;font:700 5mm/8mm Gotisch;color:#6e1020}
+.gld.om{color:#f0dfb0}.gld.om h1,.gld.om b,.gld.om .nr{color:#f3c75a}
+/* stralen */
+.str{font-family:Josefin;color:#f4ead4}
+.str h1{top:102.4mm;font:400 6.4mm/1 Federo;color:#fff3d8;letter-spacing:.5mm}
+.str .t{top:109.6mm;left:8mm;right:8mm;font-size:2.85mm;line-height:1.16}.str b{font-weight:700;color:#7ff0ec}
+.str .g{top:91.4mm;width:24mm;text-align:center;font:400 8.6mm/1 Federo;color:#f7a765}.str.om .g{color:#7ff0ec}
+.str .g small{display:block;font:400 2.9mm/1 Josefin;color:#f4ead4}
+.str .nr{top:7.6mm;font:400 4.8mm/1 Federo;color:#fff3d8}
+
+/* opmars, volledige prent */
+.opm{font-family:Goudy;color:#f8edd2;background:#10111f}
+.opm>img{height:135.2mm!important;top:-1.5mm!important;max-width:none}.opm.om>img{height:128mm!important;top:-3mm!important}
+.opm h1{top:6mm;font:400 9.4mm/1.1 Macondo;color:#220d16}.opm.om h1{top:19.6mm;color:#e2fbf9}
+.opm .nr{left:7.4mm;right:auto;top:6.6mm;font:400 5.4mm/1 Macondo;color:#fff3d8;-webkit-text-stroke:.7mm #3a0f18;paint-order:stroke fill}.opm.om .nr{-webkit-text-stroke:0;color:#8feef0}
+.opm .t{bottom:7.4mm;left:9mm;right:9mm;font-size:3.75mm;line-height:1.2}.opm b{font-weight:400;color:#ffd65c}.opm.om b{color:#8feef0}
+.opm.om .t{font-size:3.35mm;line-height:1.16;bottom:6.4mm}
+p{text-wrap:balance}.om p{text-wrap:pretty}.krt:not(.om) .t{font-size:3.4mm;line-height:1.2}.gld:not(.om) .t{font-size:3.3mm;line-height:1.18}.str:not(.om) .t{font-size:3.1mm}
+</style><body><script>
+const V=['Plaats 3 legers en verplaats met 10&nbsp;beweging.','In een gevecht afgelegd: 10&nbsp;beweging in plaats van&nbsp;6.'];
+const A=['Plaats 3 legers en verplaats met <b>15&nbsp;beweging</b>.','Je mag <b>door gebieden van anderen</b> heen, maar er niet stoppen.','In een gevecht afgelegd: ook zo, met <b>15</b>.'];
+const t=x=>`<div class=t>${x.map(p=>`<p>${p}</p>`).join('')}</div>`,im=(s,o)=>`<img src=img/${s}-${o?'a':'v'}.webp>`,N='<h1>De Opmars</h1>';
+// perkamenten lint met gerafelde rand
+const perk=o=>{let r=7;const w=()=>{r=(r*16807)%2147483647;return r/2147483647-.5};let p=[];for(let x=7;x<=69;x+=2)p.push([x,89.8+w()*.7]);for(let y=92;y<=119;y+=2.4)p.push([69.3+w()*.8,y]);for(let x=69;x>=7;x-=2)p.push([x,119.6+w()*.7]);for(let y=118;y>=91;y-=2.4)p.push([6.7+w()*.8,y]);
+ const d='M'+p.map(q=>q.map(v=>v.toFixed(2)).join(' ')).join('L')+'Z';return `<svg viewBox="0 0 76 126"><path d="${d}" transform="translate(.9 1.1)" fill="#0b0a14" opacity=.55 /><path d="${d}" fill="${o?'#f0d9b0':'#f3e6c4'}" stroke="#1b141e" stroke-width=.55 stroke-linejoin=round /><path d="${d}" transform="translate(38 104.7) scale(.955 .925) translate(-38 -104.7)" fill=none stroke="#1b141e" stroke-width=.18 /></svg>`};
+const roos=`<svg viewBox="0 0 76 126"><g transform="translate(11.7 11.7)" stroke="#1b141e" stroke-width=.35><circle r=4.5 fill="#1b2944"/>${[0,90,180,270].map(a=>`<path transform="rotate(${a})" d="M0 -6.4L1.2 -4.4H-1.2Z" fill="#f3e6c4"/>`).join('')}</g></svg>`;
+const krt=o=>`<div class="k krt ${o?'om':''}">${im('krt',o)}${perk(o)}${roos.replace('#1b2944',o?'#5a0d1c':'#1b2944')}<div class=nr>V</div>${N}${t(o?A:V)}</div>`;
+const gv=o=>`<svg viewBox="0 0 76 126"><defs><linearGradient id=g x2=1 y2=1><stop stop-color="#ffe9a0"/><stop offset=.35 stop-color="#c98d28"/><stop offset=.6 stop-color="#ffe08a"/><stop offset=1 stop-color="#a86c1a"/></linearGradient><linearGradient id=h x2=1 y2=.6><stop stop-color="#e9b84c"/><stop offset=.45 stop-color="#fbdc83"/><stop offset=1 stop-color="#d99f35"/></linearGradient></defs><rect y=96.4 width=76 height=30 fill="${o?'#0f1640':'url(#h)'}"/><path d="M0 96.4H76" stroke="${o?'url(#g)':'#7a3d12'}" stroke-width=.5 /><g fill="${o?'#d9a63c':'#8a4c18'}">${Array.from({length:38},(_,i)=>`<circle cx=${1+i*2} cy=97.5 r=.28 />`).join('')}</g></svg>`;
+const gld=o=>`<div class="k gld ${o?'om':''}">${im('gld',o)}${gv(o)}<div class=nr>V</div>${N}${t(o?A:V)}</div>`;
+const sv=o=>{const c=o?['#2c0513','#4a0a20','#7d1230']:['#071f26','#0d323b','#1d5660'];return `<svg viewBox="0 0 76 126"><path d="M0 86L24 90L30 101.6H46L52 90L76 86V126H0Z" fill="${c[1]}"/><path d="M0 86L24 90L14 107L0 99Z" fill="${c[2]}" opacity=.55 /><path d="M76 86L52 90L62 107L76 99Z" fill="${c[2]}" opacity=.55 /><path d="M0 126V108L30 101.6H46L76 108V126Z" fill="${c[0]}" opacity=.75 /><path d="M0 86L24 90L30 101.6H46L52 90L76 86" fill=none stroke="#fff3d8" stroke-width=.45 /><circle cx=38 cy=10 r=4.4 fill="${c[0]}" stroke="#fff3d8" stroke-width=.45 /></svg>`};
+const RA=['<b>Door gebieden van anderen</b> mag, maar je mag er niet stoppen.','In een gevecht afgelegd: ook zo, met <b>15</b>.'],RV=[V[1]];
+const str=o=>`<div class="k str ${o?'om':''}">${im('str',o)}${sv(o)}<div class=g style="left:3.4mm">3<small>legers</small></div><div class=g style="right:3.4mm">${o?15:10}<small>beweging</small></div><div class=nr>V</div>${N}${t(o?RA:RV)}</div>`;
+
+const gras=()=>{let r=11;const w=()=>{r=(r*16807)%2147483647;return r/2147483647};let q='';for(const [y,h,c,n] of [[107,11,'#1a2036',70],[109.5,10,'#141829',80],[112,9,'#0f1120',90]]){let d='';for(let i=0;i<n;i++){const x=i*80/n-2+w()*1.4,H=h*(.45+.55*w()),b=(w()-.35)*5,W=.5+w()*.5;d+=`M${(x-W).toFixed(2)} ${y+3}Q${(x-W*.4+b*.2).toFixed(2)} ${(y-H*.5).toFixed(2)} ${(x+b).toFixed(2)} ${(y-H).toFixed(2)}Q${(x+W*.6+b*.35).toFixed(2)} ${(y-H*.45).toFixed(2)} ${(x+W).toFixed(2)} ${y+3}Z`}q+=`<path d="${d}" fill="${c}"/><rect y=${y} width=76 height=30 fill="${c}"/>`}return `<svg viewBox="0 0 76 126"><defs><linearGradient id=n x2=0 y2=1><stop stop-color="#0f1120" stop-opacity=0 /><stop offset=1 stop-color="#0f1120"/></linearGradient></defs>${q}<rect y=100 width=76 height=12.1 fill="url(#n)"/></svg>`};
+const nacht='<svg viewBox="0 0 76 126"><defs><linearGradient id=n x2=0 y2=1><stop stop-color="#070b1d" stop-opacity=0 /><stop offset=.42 stop-color="#070b1d" stop-opacity=.9 /><stop offset=1 stop-color="#070b1d"/></linearGradient></defs><rect y=93 width=76 height=33 fill="url(#n)"/></svg>';
+const OV=['Plaats <b>3 legers</b> en verplaats met <b>10&nbsp;beweging</b>.','In een gevecht afgelegd: 10&nbsp;beweging in plaats van&nbsp;6.'];
+const opm=o=>`<div class="k opm ${o?'om':''}">${im('opm',o)}${o?nacht:gras()}<div class=nr>V</div>${N}${t(o?A:OV)}</div>`;
+const [s,o]=location.hash.slice(1).split('-');document.body.innerHTML={krt,gld,str,opm}[s](o=='a');
+</script>

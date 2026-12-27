@@ -1,0 +1,5 @@
+const fs=require('fs');for(const s of ['dobbel','klap','samen']){const A=(s==='samen'?['dobbel','klap']:[s]).flatMap(x=>JSON.parse(fs.readFileSync('basis-'+x+'.json')));
+const q=(l,f)=>[0,1,2,3].map(i=>(100*l.filter(r=>f(r)===i).length/l.length).toFixed(1)).join('/')+' n'+l.length,pl=r=>r.orde.indexOf(r.eind.p);
+const e={};A.forEach(r=>{const k=r.eind.hoe+r.rd;e[k]=(e[k]||0)+100/A.length});
+console.log(s,'plek',q(A,pl),'| r6',q(A.filter(r=>r.rd===6),pl),'| r7',q(A.filter(r=>r.rd===7),pl),'| r8 zegels',q(A.filter(r=>r.rd===8&&r.eind.hoe==='zegels'),pl),'| telling',q(A.filter(r=>r.eind.hoe==='telling'),pl),'| kleur',q(A,r=>r.eind.p),'| start',q(A,r=>(r.eind.p-r.start+4)%4),Object.entries(e).map(([a,b])=>a+' '+b.toFixed(0)).join(' '));
+if(s==='samen'){let a=0,n=0;for(const r of A){const z=[0,1,2,3].map(p=>r.mr[6].zeg.filter(x=>x===p).length),m=Math.max(...z);if(z.filter(x=>x===m).length>1)continue;n++;a+=z.indexOf(m)===r.eind.p}console.log('koploper r6',(100*a/n).toFixed(1),'mana',(A.reduce((a,r)=>a+r.mana.reduce((x,y)=>x+y)/4,0)/A.length).toFixed(1),'negeer',(A.reduce((a,r)=>a+(r.neg||0),0)/A.length).toFixed(0))}}

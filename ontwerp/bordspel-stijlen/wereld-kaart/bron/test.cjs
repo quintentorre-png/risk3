@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),f=[];
+for(const [w,h] of [[1280,800],[390,800]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>f.push(''+e));p.on('requestfailed',r=>f.push(r.url()));await p.goto('file://'+__dirname+'/uit/index.html');await p.waitForTimeout(500);
+await p.click('#met');console.log(w,await p.isVisible('#k-met'),await p.isVisible('#k-zonder'),await p.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,document.getElementById('k-met').naturalWidth]));
+await p.click('#vol');await p.waitForTimeout(300);console.log('vol',await p.evaluate(()=>!!document.fullscreenElement),await p.textContent('#vol'));await p.waitForTimeout(3100);console.log('balk',await p.evaluate(()=>getComputedStyle(document.querySelector('nav')).opacity));
+await p.screenshot({path:'src/p'+w+'.png'});await p.mouse.move(99,99);await p.waitForTimeout(400);await p.click('#vol');await p.waitForTimeout(200);console.log('uit',await p.evaluate(()=>!document.fullscreenElement))}console.log(f);await b.close()})()

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Animaties voor Risk 3</title>
+<meta name="claude:search" content="Een lijst met voorstellen voor alle animaties in de online versie van het bordspel Risk 3: gevecht, kaarten, beurten, tegenstanders, deals, zegels, bord en menu. Bij de meeste speelt een bewegend voorbeeld op de getekende kaart, en per voorstel kun je ja, anders of nee kiezen en iets opschrijven.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+@font-face{font-family:Goudy;src:url(font/goudy.woff2);font-display:swap}
+:root{color-scheme:dark;--zee:#14314f;--diep:#0d2138;--ink:#18121e;--bot:#f6ecd2;--dof:#b9c6d2;--goud:#ffd23f}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}html{height:100%}
+body{margin:0;background:var(--zee);color:var(--bot);font:17px/1.45 "Alegreya Sans",Candara,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Goudy,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--goud);outline-offset:2px}
+#kant{background:var(--diep)}
+#podium{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--ink);width:100%;margin:0 auto}
+#beeld,#wereld,#wereld>*,#hl,#donker{position:absolute;inset:0;width:100%;height:100%}
+#wereld{transform-origin:0 0}#hl,#wl,.leven{overflow:hidden}#wl{overflow:visible}
+#donker{background:radial-gradient(#100b1a88,#100b1aee);opacity:0;pointer-events:none}
+#wl text,#hl text{font-family:Goudy,Georgia,serif}
+#balk{display:flex;gap:8px;align-items:center;padding:10px 16px}
+#balk button,.chips button,.oor button{min-height:44px;border:2px solid #45607c;border-radius:10px;background:transparent;padding:0 13px;white-space:nowrap}
+#balk #nog{background:var(--goud);border-color:var(--goud);color:var(--ink);font-weight:700}
+#nu{flex:1;font-family:Goudy,Georgia,serif;font-size:21px;line-height:1.1}
+#rechts{padding:22px max(16px,2.4vw) 60px}
+h1{font-size:clamp(32px,4vw,46px)}
+#rechts>p{max-width:62ch;margin:10px 0 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 3px 12px;position:sticky;background:var(--zee);z-index:2;top:0}
+.chips button{flex:none}.chips [aria-pressed=true]{background:var(--bot);border-color:var(--bot);color:var(--ink);font-weight:700}
+h2{font-size:31px;padding:26px 0 6px}
+article{display:grid;grid-template-columns:56px 1fr;gap:4px 14px;padding:16px 0;border-top:1px solid #31506e}
+article.nu{background:#1d4166;margin-inline:-12px;padding-inline:12px;border-radius:12px;border-color:transparent}
+h3{font-size:23px;padding-top:3px}
+article p{margin:5px 0 0;max-width:62ch}
+.feit{color:var(--dof);font-size:15px}
+.feit b{color:var(--goud);font-weight:700}
+.speel{width:52px;height:52px;border-radius:50%;border:0;background:var(--goud);display:grid;place-items:center;padding:0;box-shadow:0 5px 0 #a87f14;transition:transform .1s,box-shadow .1s}
+.speel:active{transform:translateY(5px);box-shadow:none}.speel svg{width:22px;margin-left:4px}
+.leeg{width:52px;height:52px;border-radius:50%;border:2px dashed #45607c}
+.oor{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.oor [data-o=ja][aria-pressed=true]{background:#57b56c;border-color:#57b56c;color:var(--ink);font-weight:700}
+.oor [data-o=anders][aria-pressed=true]{background:var(--goud);border-color:var(--goud);color:var(--ink);font-weight:700}
+.oor [data-o=nee][aria-pressed=true]{background:#e8455f;border-color:#e8455f;color:var(--ink);font-weight:700}
+textarea{display:block;width:100%;margin-top:10px;min-height:64px;background:var(--diep);border:2px solid #45607c;border-radius:10px;padding:9px 11px;resize:vertical}
+#stand{color:var(--dof)}
+#vol{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 15px 0 11px;border:2px solid var(--ink);border-radius:10px;background:var(--goud);color:var(--ink);font-weight:700}
+#vol svg{width:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#kant.vol{position:fixed!important;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:center;width:100%;height:100dvh;background:var(--diep)}
+#kant.vol #podium{width:min(100vw,calc((100dvh - 66px)*1.5));max-height:none;flex:none}#kant.vol #uitleg{display:none}body.vast{overflow:hidden}
+@media(max-width:520px){#vol{padding:0 11px}#volt{display:none}}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr)}#kant{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;justify-content:center}#uitleg{padding:4px 16px 0;margin:0;max-width:62ch}}
+@media(max-width:899px){#kant{position:sticky;top:0;z-index:3}#kant:not(.vol) #podium{max-height:46dvh;width:min(100%,69dvh)}#uitleg{display:none}.chips{position:static}#balk{padding:7px 12px}#nu{font-size:18px}#balk button{padding:0 10px}article{scroll-margin-top:60dvh}}
+@media(max-width:520px){#terug{display:none}}
+.kop .bl,.kop .brr,.kop .kaak,.kop .oog,.kop .hf,.kop .gloor,.kop .kijk{transition:transform .22s cubic-bezier(.3,1.6,.6,1),opacity .25s}
+.kop .kijk{transform:translate(var(--kx,0),var(--ky,0))}.gloor{opacity:0}.oog,.pup{transform-box:fill-box;transform-origin:center}
+[data-s=boos] .bl{transform:translateY(5px) rotate(28deg)}[data-s=boos] .brr{transform:translateY(5px) rotate(-28deg)}[data-s=boos] .kaak{transform:translateY(4px)}[data-s=boos] .gloor{opacity:.55}[data-s=boos] .pup{fill:#ff5a3a}
+[data-s=blij] .bl{transform:translateY(-5px) rotate(-12deg)}[data-s=blij] .brr{transform:translateY(-5px) rotate(12deg)}[data-s=blij] .kaak{transform:translateY(8px)}[data-s=blij] .hf{transform:rotate(-7deg)}[data-s=blij] .oog{transform:scaleY(.8)}
+[data-s=bang] .bl{transform:translateY(-6px) rotate(-26deg)}[data-s=bang] .brr{transform:translateY(-6px) rotate(26deg)}[data-s=bang] .oog{transform:scale(1.25)}[data-s=bang] .kaak{animation:klapper .14s linear infinite alternate}@keyframes klapper{to{transform:translateY(5px)}}[data-s=bang] .hf{transform:translateY(5px)}
+[data-s=sluw] .bl{transform:translateY(5px) rotate(14deg)}[data-s=sluw] .brr{transform:translateY(-6px) rotate(-10deg)}[data-s=sluw] .oog{transform:scaleY(.65)}[data-s=sluw] .hf{transform:rotate(7deg)}
+[data-s=verrast] .bl,[data-s=verrast] .brr{transform:translateY(-9px)}[data-s=verrast] .oog{transform:scale(1.3)}[data-s=verrast] .kaak{transform:translateY(11px)}
+[data-s=denk] .bl{transform:translateY(-6px)}[data-s=denk] .brr{transform:translateY(4px) rotate(-8deg)}[data-s=denk] .hf{transform:rotate(-9deg)}
+[data-s=dicht] .oog{transform:scaleY(.14)}[data-s=dicht] .pup{opacity:0}[data-s=dicht] .hf{transform:translateY(5px) rotate(5deg)}
+.traag{animation:wiek 24s linear infinite}
+.vuur{animation:vuur .36s ease-in-out infinite alternate}@keyframes vuur{from{transform:scale(.86,1.12) skewX(5deg)}to{transform:scale(1.08,.88) skewX(-6deg)}}
+.wap{animation:wap .7s ease-in-out infinite alternate}@keyframes wap{from{transform:skewY(5deg)}to{transform:skewY(-6deg) scaleX(.92)}}
+.koord{animation:koord 1.4s linear infinite}@keyframes koord{to{stroke-dashoffset:-23}}
+.adem{animation:adem 1s ease-in-out infinite alternate}@keyframes adem{from{transform:scale(.7)}to{transform:scale(1.15)}}
+.leven *{pointer-events:none}
+.golf{animation:golf 9s ease-in-out infinite;opacity:0}@keyframes golf{0%,100%{transform:translateX(-7px);opacity:0}50%{transform:translateX(7px);opacity:.85}}
+.pluim{animation:pluim 7s linear infinite;opacity:0}@keyframes pluim{0%{transform:scale(.3);opacity:0}15%{opacity:.95}65%{opacity:.6}100%{transform:translate(9px,-27px) scale(1.5);opacity:0}}
+.gloed{animation:gloed 5s ease-in-out infinite}@keyframes gloed{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.glans{animation:glans 5s ease-in-out infinite}@keyframes glans{0%,100%{opacity:0;transform:scale(.7)}50%{opacity:.85;transform:scale(1.04)}}
+.drup{animation:drup 3.2s ease-in infinite}@keyframes drup{0%{transform:none;opacity:0}15%{opacity:1}75%{transform:translateY(27px);opacity:1}85%,100%{transform:translateY(29px);opacity:0}}
+.vonk{animation:vonk 4.2s ease-out infinite;opacity:0}@keyframes vonk{0%{opacity:0}20%{opacity:1}100%{transform:translateY(-36px);opacity:0}}
+.lamp{animation:lamp 3.7s ease-in-out infinite}@keyframes lamp{0%,100%{opacity:.45}30%{opacity:.85}45%{opacity:.55}70%{opacity:1}}
+.wolk{animation:wolk 95s linear infinite}.wolk.later{animation-duration:120s;animation-delay:-70s}@keyframes wolk{from{transform:translateX(-300px)}to{transform:translateX(1720px)}}
+.wolk{animation-delay:-30s}
+.zwerm{animation:zwerm 48s linear infinite -14s}@keyframes zwerm{0%{transform:translate(-80px,640px)}60%,100%{transform:translate(1500px,130px)}}
+.slag{animation:slag .8s ease-in-out infinite alternate}@keyframes slag{from{transform:scaleY(1)}to{transform:scaleY(.25)}}
+.val{animation:val 1.3s linear infinite}@keyframes val{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+.wiek{animation:wiek 26s linear infinite;transform-origin:0 0}@keyframes wiek{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.leven{display:none}.wiek{animation:none}}
+
+</style></head><body>
+<main>
+<section id="kant" aria-label="Voorbeeld">
+<div id="podium"><div id="beeld"><div id="wereld"><svg viewBox="0 0 1635 1090" aria-hidden="true"><image href="img/kaart.webp" width="1635" height="1090"/><g id="molens"></g></svg><svg class="leven" id="leven" viewBox="0 0 1635 1090" aria-hidden="true"></svg><svg id="wl" viewBox="0 0 1635 1090" aria-hidden="true"></svg></div><div id="donker"></div><svg id="hl" viewBox="0 0 900 600" aria-hidden="true"></svg></div><button id="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="volp" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg><span id="volt">Volledig scherm</span></button></div>
+<div id="balk"><span id="nu" aria-live="polite">Kies een voorbeeld</span><button id="terug">Vorige</button><button id="nog">Nog eens</button><button id="verder">Volgende</button></div>
+<p id="uitleg"></p>
+</section>
+<section id="rechts">
+<h1>Animaties voor Risk 3</h1>
+<p id="intro"></p>
+<p id="stand" role="status"></p>
+<div class="chips" id="chips" role="group" aria-label="Kies wat je ziet"></div>
+<div id="lijst"></div>
+<h2>Hoe het tempo blijft kloppen</h2>
+<p>Alles wat jij zelf doet reageert meteen, binnen een halve tel. Wat een tegenstander doet duurt hooguit twee tellen, want je moet het kunnen volgen. Alleen Het Oordeel, een nieuw zegel, een nieuwe ronde en winnen mogen groot en lang zijn. Je kunt altijd doorspelen terwijl er nog iets uitwerkt.</p>
+</section>
+</main>
+<script src="bord.js"></script><script src="leven.js"></script><script src="podium.js"></script><script src="scenes.js"></script><script src="lijst.js"></script><script src="pagina.js"></script>
+</body></html>

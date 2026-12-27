@@ -11,7 +11,7 @@ const TV = (() => {
   const bord = () => { const k = document.getElementById('kaart'); if (!k.querySelector('#w-dyn') || k.querySelector('#w-tvzee')) return; const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'w-tvzee'; g.innerHTML = OBEELD.BORD0; const oudBeeld = k.querySelector('image'); oudBeeld.before(g); };
   const rol = x => `<div class="tv-perk" style="left:${x}px;width:${KZ}px"></div>`;
   const naamMaat = t => Math.min(37, Math.floor(300 / Math.max(6, t.length + 1)));
-  const speler = (p, nu) => { const [x, y] = PLEK[p], z = S.zs.slice(0, S.open).filter(k => S.h[k] === p), past = S.rd && S.pas[p], d = z.length > 3 ? Math.floor(170 / z.length) : 50, plekken = Math.max(3, z.length);
+  const speler = (p, nu) => { const [x, y] = PLEK[p], z = S.zs.slice(0, S.open).filter(k => S.h[k] === p), past = S.rd && S.pas[p] && !S.einde, d = z.length > 3 ? Math.floor(170 / z.length) : 50, plekken = Math.max(3, z.length);
     return `<div class="tv-speler ${nu ? 'nu' : ''} ${past ? 'past' : ''}" style="left:${x - KZ / 2}px;top:${y}px;width:${KZ}px;${OBEELD.vak(p)}">${OBEELD.kelk(S.mana[p], 162)}<div class="tv-naam" style="font-size:${naamMaat(PN[p])}px"><span>${PN[p]}</span><b>${S.hand[p].length}</b><img src="assets/tel/rug.webp" alt=""></div><div class="tv-zegels" style="--d:${d}px">${Array.from({ length: plekken }, (_, i) => z[i] ? OBEELD.zegel(z[i]) : '<i></i>').join('')}</div></div>`; };
   /* een pijl langs de rand van wie speelt naar wie daarna komt; wie gepast heeft wordt overgeslagen */
   const beurtpijl = p => { const q = OBEELD.daarna(p); if (q < 0 || q === p) return ''; const m = 30, h = [[m, H - m], [m, m], [B - m, m], [B - m, H - m]], n = (q - p + 4) % 4;

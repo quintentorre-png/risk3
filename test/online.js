@@ -22,13 +22,13 @@ const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date
   let T = await cT.maak(`${url}#tv=${code}`), B = await cB.maak(`${url}#kamer=${code}`);
   await B.fill('#o-naam', 'Bram<b>'); await B.click('[data-doe=naam]');
   await tot(async () => (await staat(B)).plek === 1, 'Bram zit op de tweede plek');
-  await tot(() => T.evaluate(() => document.querySelectorAll('.oplek')[1]?.textContent.includes('Bramb')), 'de tv ziet Bram, zonder opmaak in de naam');
+  await tot(() => T.evaluate(() => document.querySelectorAll('.tv-stoelen span')[1]?.textContent.includes('Bramb')), 'de tv ziet Bram, zonder opmaak in de naam');
   await foto(A, '2-kamer'); await foto(B, '2-telefoon'); await foto(T, '2-tv');
   await A.click('[data-doe=start]'); await tot(async () => !(await staat(B)).lobby && !(await staat(T)).lobby, 'het potje begint overal');
 
   /* eerst een stukje met animaties en echte klikken */
   await tot(async () => (await staat(A)).zet === 0, 'Anna is aan zet'); await A.click('[id^=k-t]'); await tot(async () => (await staat(T)).n >= 2, 'de tv krijgt de eerste zet');
-  await tot(async () => (await staat(B)).zet === 1 && await B.locator('[id^=k-t]').count() > 0, 'Bram mag trekken'); await B.locator('[id^=k-t]').first().click();
+  await tot(async () => (await staat(B)).zet === 1 && await B.locator('#tel .t-dicht button').count() > 0, 'Bram mag trekken op zijn telefoon'); await B.locator('#tel .t-dicht button').first().click();
   eis(await A.evaluate(() => PN.slice(0, 2).join()) === 'Anna,Bramb', 'de namen staan in het spel');
   for (const p of [A, B, T]) await speel(p);
   await tot(async () => (await staat(T)).rd >= 1, 'ronde 1', 60000);

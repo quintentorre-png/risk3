@@ -15,7 +15,7 @@ const OSCHERM = (() => {
     if (ONLINE.tv) TV.teken(); else if (tel) TELEFOON.teken();
     WIJS.zend(tel ? TELEFOON.wijst() : null); WIJS.teken(); knop.hidden = !(speelt() && !tel && (klein() || keuze === 'bord'));
   };
-  const knop = document.createElement('button'); knop.type = 'button'; knop.id = 'naarkaarten'; knop.textContent = 'Alleen mijn kaarten'; knop.hidden = true; document.body.appendChild(knop);
+  const knop = document.createElement('button'); knop.type = 'button'; knop.id = 'naarkaarten'; knop.textContent = 'Alleen mijn kaarten'; knop.hidden = true; document.getElementById('kop').appendChild(knop);
   const kies = k => { keuze = k; teken(); }; knop.addEventListener('click', () => kies('kaarten'));
   ONLINE.bij(na); addEventListener('resize', na); document.addEventListener('fullscreenchange', na);
   return { na, teken, kies, klein, get telefoon() { return isTel(); } };

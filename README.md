@@ -6,6 +6,15 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 
 - `?lab` of `#lab` achter de link opent het **animatielab**: elke animatie los, op het echte bord, met een tempo-schuif.
 
+### Tv en telefoon
+
+- `oscherm.js` kiest het beeld: gewoon spel, tv (`body.tv`) of telefoon als controller (`body.telefoon`). Een telefoon wordt vanzelf controller zodra er een tv in de kamer is; in het menu kun je wisselen.
+- `scherm.js` roept aan het eind van `teken()` `OSCHERM.na()` aan. Laat die regel staan: daar tekenen de tv en de telefoon mee.
+- `tv.js`: papieren zijkanten, beurtpijl en het meedoescherm met QR-code, op een tafel van 1600 bij 900. Het bord eronder is het echte `#kaart`, met alle animaties. Er staat nooit een handkaart op.
+- `telefoon-vraag.js` vertaalt `S.vraag` naar een scherm met grote knoppen. Een vraag die daar niet in staat, toont het gewone paneel. Op de telefoon staan de animaties stil (`ANI.zetStil`), die speelt de tv.
+- `wijs.js`: wat iemand kiest licht meteen op bij de anderen. Een vluchtig berichtje naast de stand, zonder de handkaart.
+- Test: `node test/telefoon.js 1` (met animaties) en `node test/telefoon.js 7 --vlug`.
+
 ## Waar staat wat
 
 | Map | Wat |

@@ -21,6 +21,7 @@ const TELEFOON = (() => {
     knoppen = new Map(); const erbij = l => (l || []).forEach(k => k && knoppen.set(k.id, k)), back = mijn && !(S.pol && S.pol.wacht) ? TVRAAG.terugStap(v) : null; if (back) knoppen.set('terug', { doe: back });
     let h = '', terugB = back ? B('terug', 'Terug', 't-klein') : '';
     if (!nu) { const l = S.hand[scherm]; i0 = Math.max(0, Math.min(i0, l.length - 1)); h = kop(S.rd && S.pas[scherm] ? 'Je hebt gepast' : wacht(), S.rd && S.pas[scherm] ? wacht() : '') + (l.length ? TKAART.waaier(l, i0, handHoog(50)) + TKAART.stippen(l, i0) : '<div class="t-midden"><p class="t-zin">Kijk naar de tv.</p></div>'); }
+    else if (nu.kan && !nu.kan.length) { erbij(nu.extra); h = kop(nu.kop, nu.sub) + '<div class="t-midden"><p class="t-zin">Er is nu geen gebied waar dat kan.</p></div>' + `<div class="t-extra">${terugB}<span></span>${(nu.extra || []).map(x => B(x.id, x.t, 't-klein')).join('')}</div>`; }
     else if (nu.kan) {
       const k = [...nu.kan]; if (!k.includes(veld)) veld = k.includes(ui.laatst) ? ui.laatst : ui.van !== undefined && k.length ? dichtst(k, ui.van) : k.includes(0) && k.length > 1 ? k.find(f => f) : k[0]; st.veld = veld;
       const ex = nu.extra || []; erbij(ex); knoppen.set('vast', { doe: () => { ui.laatst = veld; const f = veld; nu.ok(f); } }); const hoog = H - 104 - 100 - (terugB || ex.length ? 58 : 0);
@@ -39,7 +40,7 @@ const TELEFOON = (() => {
   const stap = d => { const l = [...nu.kan].sort((a, b) => T[a].c[0][0] - T[b].c[0][0]); veld = l[(l.indexOf(veld) + d + l.length) % l.length]; hertek(); };
   const hertek = () => { teken(); WIJS.zend(wijst()); };
   /* dit licht op de tv op terwijl je kiest; een deal die je nog aan het bedenken bent blijft van jou */
-  const wijst = () => !nu || nu.einde || ui.praat ? {} : nu.kan ? { van: ui.van, f: veld, kan: nu.kan.length > 30 ? undefined : [...nu.kan] } : ui.naar !== undefined ? { van: ui.van, naar: ui.naar, n: ui.n } : ui.f !== undefined ? { f: ui.f } : {};
+  const wijst = () => !nu || nu.einde || ui.praat ? {} : nu.kan && nu.kan.length ? { van: ui.van, f: veld, kan: nu.kan.length > 30 ? undefined : [...nu.kan] } : ui.naar !== undefined ? { van: ui.van, naar: ui.naar, n: ui.n } : ui.f !== undefined ? { f: ui.f } : {};
 
   /* ---------- aanraken: vegen = een andere kaart, omlaag slepen naar een raam = gebruiken ---------- */
   const raamBij = e => [...vel.querySelectorAll('.t-raam:not(:disabled)')].find(b => { const r = b.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 40 * SC1; });
@@ -49,7 +50,7 @@ const TELEFOON = (() => {
   const los = e => { if (!sleep || e.pointerId !== sleep.id) return; const s = sleep, l = nu && nu.hand || S.hand[scherm]; sleep = null; const dx = (e.clientX - s.x) / SC1, dy = (e.clientY - s.y) / SC1, r = e.type === 'pointerup' && nu && nu.beurt && dy > 60 && s.k.classList.contains('mid') && raamBij(e); oud = '';
     if (r && TVRAAG.gebruik(r.dataset.raam, l[i0])) return; const i = +s.k.dataset.tk; if (e.type === 'pointerup') i0 = Math.max(0, Math.min(l.length - 1, Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) ? i0 - Math.sign(dx) : Math.hypot(dx, dy) < 10 ? i : i0)); teken(); };
   vel.addEventListener('pointerup', los); vel.addEventListener('pointercancel', los);
-  vel.addEventListener('click', e => { const land = e.target.closest('#landje'); if (land && nu && nu.kan) { veld = TKAART.raak(nu.kan, e); hertek(); return; }
+  vel.addEventListener('click', e => { const land = e.target.closest('#landje'); if (land && nu && nu.kan && nu.kan.length) { veld = TKAART.raak(nu.kan, e); hertek(); return; }
     const k = e.target.closest('.t-kaart'); if (k && e.detail === 0) { i0 = +k.dataset.tk; teken(); return; }   // met het toetsenbord
     const b = e.target.closest('button[data-t],button[data-raam]'); if (!b || b.disabled || houder.contains(b)) return; if (b.dataset.raam) { TVRAAG.gebruik(b.dataset.raam, nu.hand[i0]); return; } const t = b.dataset.t;
     if (t === 'menu') document.getElementById('menu').click(); else if (t === 'vorig') stap(-1); else if (t === 'volgend') stap(1);

@@ -3,14 +3,14 @@ const REGELS={rondes:7,vanafRonde:6,winZegels:3,zegelMana:1,negeerMana:2,basisMa
  loop:10,loopUpgrade:15,leegPerLoop:1,gevechtLoop:6,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
-["De Herinnering",2,null,"Pak 1 kaart uit je aflegstapel.","Je mag die kaart meteen spelen."],
+["De Herinnering",2,null,"Pak 1 kaart uit je aflegstapel.","Pak 1 kaart uit je aflegstapel of uit je deck. Dit kost je geen mana meer."],
 ["De Magiër",0,3,"Plaats 2 legers in een van je gebieden. Upgrade daarna 1 kaart uit je hand, voor de rest van het spel.",null,"Upgrade nog een kaart uit je hand."],
 ["De Volle Kelk",0,null,"Krijg 4 mana.","Krijg 7 mana."],
 ["Het Oordeel",0,null,"Leg een oordeel in een gebied. Na de beurt van de eigenaar gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond, en gaat alleen 1 vesting kapot. De vesting van de hoofdstad gaat nooit kapot.","Je krijgt 1 mana voor elk leger dat sterft, behalve voor je eigen legers."],
 ["De Wending",0,null,"Plaats 2 legers in een gebied naar keuze en leg daar een pijl naar een buurgebied. De pijl blijft de hele ronde liggen en elk oordeel schuift die kant op. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers en leg 2 pijlen, waarvan 1 in een ander gebied."],
 ["Kolonisten",0,2,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
 ["Het Beloofde Land",0,null,"Bouw een stad en verplaats daarna met 10 beweging. Leg je hem af in een gevecht, dan krijg je ook 10 beweging.","Je krijgt 15 beweging in plaats van 10, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
-["De Geliefden",0,2,"Kies een andere speler. Die trekt 1 kaart. Je mag er een belofte voor vragen, maar geen mana.","Zelf een kaart trekken is gratis.","Trek zelf ook 1 kaart."],
+["De Geliefden",0,3,"Kies een andere speler. Die trekt 1 kaart. Je mag er een belofte voor vragen, maar geen mana.","Zelf een kaart trekken is gratis.","Trek zelf ook 1 kaart."],
 ["De Opmars",0,null,"Plaats 3 legers en verplaats met 10 beweging. Leg je hem af in een gevecht, dan krijg je ook 10 beweging.","Je krijgt 15 beweging in plaats van 10, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
 ["De Heer",0,null,"Kies: val 1 keer aan met een bonus in elke worp, of val 2 keer aan zonder bonus. Met de bonus vecht je tot de dood: je mag niet zomaar stoppen, alleen terugtrekken door een kaart af te leggen. Word je aangevallen, dan mag je hem voor de eerste worp ook spelen om te verdedigen. Dan heb jij de bonus, het hele gevecht, en is het ook tot de dood.","Val 2 keer aan, allebei met de bonus."],
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij die je hebt.","Plaats eerst 3 legers op één van je boerderijen, en daarna 1 leger op elke boerderij die je hebt."]];
@@ -60,7 +60,7 @@ const hertel=S=>{for(const k of openZ(S)){const w=houder(S,k);if(w!==S.h[k]){if(
 const meld=(S,p,t)=>{S.log.push([S.rd,p,t]);if(S.log.length>2000)S.log.shift()};
 const doe=(S,...l)=>S.todo.push(...l.reverse());
 const plus=(S,p,c)=>S.up[p].includes(c);
-const kost=(S,p,c,dubbel)=>KAART[c][1]+(dubbel?KAART[c][2]||0:0); // een upgrade maakt geen kaart goedkoper (Q, 27-12)
+const kost=(S,p,c,dubbel)=>c===1&&plus(S,p,c)?0:KAART[c][1]+(dubbel?KAART[c][2]||0:0); // alleen De Herinnering wordt gratis met de upgrade (Q, 27-12)
 const leg=(S,p,c)=>{S.hand[p].splice(S.hand[p].indexOf(c),1);S.af[p].push(c)};
 const trek=(S,p,n)=>{let k=0;while(n-->0){if(!S.stapel[p].length){if(!S.af[p].length)break;S.stapel[p]=schud(S,S.af[p]);S.af[p]=[]}S.hand[p].push(S.stapel[p].pop());k++}S.toeval=(S.toeval||0)+1;return k};
 const neem=(S,p,f,n)=>{S.o[f]=p;S.a[f]=n;for(const b of S.bom)if(b.f===f)b.t=S.beurt};
@@ -147,7 +147,7 @@ const STAP={
   if(!S.pas[p]&&!S.hand[p].length){S.pas[p]=true;meld(S,p,'heeft geen kaarten meer')}
   if(S.pas[p])return;
   S.beurt++;doe(S,{d:'beurt',p},{d:'naBeurt',p})},
- beurt(S,{p,nu}){vraag(S,nu?{t:'beurt',p,nu}:{t:'beurt',p})},
+ beurt(S,{p}){vraag(S,{t:'beurt',p})},
  naBeurt(S,{p}){for(const b of S.bom.filter(b=>S.o[b.f]===p&&b.t<S.beurt))doe(S,{d:'knal',b})},
  knal(S,{b}){const i=S.bom.findIndex(x=>x.id===b.id);if(i<0)return;b=S.bom.splice(i,1)[0];const f=S.knal=b.f,a=S.a[f],c=S.c[f].length,w=S.c[f].indexOf('vest'),loon=n=>{if(b.zwaar&&n&&S.o[f]!==b.p){S.mana[b.p]+=n;meld(S,b.p,`krijgt ${n} mana voor de gevallen legers`)}};
   if(heeft(S,f,'vest')){const n=Math.floor(a/2);S.a[f]-=n;if(w>=0)S.c[f].splice(w,1);meld(S,-1,`Het oordeel valt in ${naam(f)}: ${f?'een vesting vangt hem op en gaat kapot':'de muren vangen hem op'}, ${n} ${n===1?'leger':'legers'} dood`);loon(n);return}
@@ -191,7 +191,7 @@ const kanHalen=(S,w,c)=>{const g=S.g,p=w?g.v:g.p;return p>=0&&g.worp>0&&kanLoop(
 const weerKaart=(S,p)=>[10,12].filter(c=>S.hand[p].includes(c)&&S.mana[p]>=kost(S,p,c,false)).sort((a,b)=>kost(S,p,a,false)-kost(S,p,b,false))[0];
 // Eenvoudige keuze, alleen nog voor metingen met de oude computerspelers (balans/bottraining): alleen als het de kans echt verandert
 const weerKeuze=S=>{const g=S.g,p=g.v,b=bonusV(S,g.naar),k=x=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),x)[0];return k(b)-k(b+1)>=(S.pas[p]?.04:g.naar===0||S.c[g.naar].length>1?.08:.12)?{c:weerKaart(S,p)}:{}};
-const magKaart=(S,p,c)=>S.hand[p].includes(c)&&!(S.vraag&&S.vraag.t==='beurt'&&S.vraag.nu&&S.vraag.nu!==c); // na De Herinnering met upgrade: alleen de kaart die je net pakte
+const magKaart=(S,p,c)=>S.hand[p].includes(c);
 const eis=(x,t)=>{if(!x)throw Error('Mag niet: '+t)};
 const zetPijl=(S,f,n)=>{S.pijl[f]=n;for(const b of S.bom)if(b.f===f)glij(S,b)};
 const glij=(S,b)=>{let n=0;while(S.pijl[b.f]!==undefined&&n++<33){b.f=S.pijl[b.f];b.t=S.beurt}if(n)meld(S,-1,`Het oordeel schuift door naar ${naam(b.f)}`)};
@@ -200,8 +200,8 @@ const ANTW={
  plaats(S,v,a){if(a.klaar){eis(!v.over,'nog legers over');return}eis(S.o[a.f]===v.p,'plaatsen');const n=Math.min(a.n||1,v.over);S.a[a.f]+=n;v.over-=n;v.gezet[a.f]=(v.gezet[a.f]||0)+n;S.vraag=v},
  terug(S,v,a){const l=terugPlek(S);eis(l.includes(a.f),'terugkomen');neem(S,v.p,a.f,REGELS.terugLegers);meld(S,v.p,`komt terug in ${naam(a.f)}`)},
  beurt(S,v,a){const p=v.p;
-  if(a.k==='pas'){if(v.nu)return;S.pas[p]=true;meld(S,p,'past');return} // de teruggehaalde kaart laten liggen is geen passen
-  const c=a.c;eis(magKaart(S,p,c)&&(!v.nu||c===v.nu),'kaart');
+  if(a.k==='pas'){S.pas[p]=true;meld(S,p,'past');return}
+  const c=a.c;eis(magKaart(S,p,c),'kaart');
   if(a.k==='aanval'){leg(S,p,c);doe(S,{d:'aanval',p});return}
   if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
   const st=!!a.sterk;eis(kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);
@@ -210,7 +210,7 @@ const ANTW={
    7:()=>doe(S,{d:'bouw',p},{d:'loop',p,...loopMet(S,p,c)}),
    8:()=>doe(S,{d:'bond',p,sterk:twee}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,...loopMet(S,p,c)}),
    10:()=>s?doe(S,{d:'aanval',p,heer:1,nr:1},{d:'aanval',p,heer:1,nr:2}):doe(S,{d:'heer',p}),11:()=>{if(s)doe(S,{d:'oogst',p});for(const f of van(S,p))S.a[f]+=(T[f].t==='F')+heeft(S,f,'boer')}})[soortKaart(c)]()},
- kiesKaart(S,v,a){const p=v.p,c=a.c;if(v.wat==='terug'){eis(S.af[p].includes(c)&&c!==1,'terughalen');S.af[p].splice(S.af[p].indexOf(c),1);S.hand[p].push(c);meld(S,p,`haalt ${KAART[c][0]} terug`);if(plus(S,p,1))doe(S,{d:'beurt',p,nu:c})}
+ kiesKaart(S,v,a){const p=v.p,c=a.c;if(v.wat==='terug'){eis(kaartKeus(S,v).includes(c),'terughalen');const uit=S.af[p].includes(c)?S.af[p]:S.stapel[p];uit.splice(uit.indexOf(c),1);S.hand[p].push(c);if(uit===S.stapel[p])S.stapel[p]=schud(S,S.stapel[p]);meld(S,p,uit===S.af[p]?`haalt ${KAART[c][0]} terug`:`pakt ${KAART[c][0]} uit het deck`)}
   else{eis(S.hand[p].includes(c)&&c!==2&&!plus(S,p,c),'sterker maken');S.up[p].push(c);meld(S,p,`upgradet ${KAART[c][0]} voor de rest van het spel`)}
   if(v.n>1&&kaartKeus(S,{...v,n:1}).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:v.n-1})},
  bom(S,v,a){eis(a.f>=0&&a.f<33,'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:v.zwaar,t:S.beurt};S.bom.push(b);meld(S,v.p,`legt een oordeel in ${naam(a.f)}`);glij(S,b)},
@@ -244,6 +244,6 @@ Object.assign(STAP,{
  haal(S,{p,f,w,weg,c}){const v={t:'loop',p,...gevechtLoop(S,p,c),[weg?'uit':'naar']:f,strijd:1,w,basis:S.a[f],gedaan:0};if(Object.keys(lopers(S,p,v)).length){vraag(S,v);doe(S,{d:'naHaal',f,w,basis:S.a[f]})}},
  naHaal(S,{f,w,basis}){const n=S.a[f]-basis;if(w===0){S.a[f]=basis;S.g.n+=n}if(n<0)meld(S,S.g.v,`trekt ${-n} ${n===-1?'leger':'legers'} terug uit ${naam(f)}`);if(n>0)meld(S,w?S.g.v:S.g.p,`haalt ${n} ${n===1?'leger':'legers'} versterking`);if(w===0)vraag(S,{t:'vecht',p:S.g.p})}});
 const terugPlek=S=>{const l=S.o.flatMap((q,i)=>i&&q<0&&!S.a[i]?[i]:[]);if(l.length)return l;const m=Math.min(...S.a.slice(1));return S.a.flatMap((n,i)=>i&&n===m?[i]:[])};
-const kaartKeus=(S,v)=>v.wat==='terug'?[...new Set(S.af[v.p])].filter(c=>c!==1):[...new Set(S.hand[v.p])].filter(c=>c!==2&&!plus(S,v.p,c)).sort((a,b)=>a-b);
+const kaartKeus=(S,v)=>v.wat==='terug'?[...new Set([...S.af[v.p],...(plus(S,v.p,1)?S.stapel[v.p]:[])])].filter(c=>c!==1):[...new Set(S.hand[v.p])].filter(c=>c!==2&&!plus(S,v.p,c)).sort((a,b)=>a-b);
 function loop(S){let n=0;while(!S.vraag&&S.todo.length&&!S.einde){if(n++>5000)throw Error('lus');const x=S.todo.pop();STAP[x.d](S,x);hertel(S)}}
 const antwoord=(S,a)=>{const v=S.vraag;if(!v)throw Error('geen vraag');const t0=JSON.stringify(S);S.vraag=null;S.knal=null;try{ANTW[v.t](S,v,a);hertel(S);loop(S)}catch(e){const o=JSON.parse(t0);for(const k in S)delete S[k];Object.assign(S,o);throw e}return S};

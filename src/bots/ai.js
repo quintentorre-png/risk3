@@ -119,6 +119,5 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'verdeel':{const g=S.g,s=g.st[v.w],h=s[0]>=s[1]?0:1,ik=v.w?S.a[g.naar]:g.n,ander=v.w?g.n:S.a[g.naar];return {i:Math.random()<(ik>=ander?.72:.5)?h:1-h}}
  case 'negeer':{const g=S.g,r=g.raak[1-v.w],V=S.a[g.naar],mij=g.raak[v.w],n0=v.w?g.n-mij:g.n-r,v0=v.w?V-r:V-mij,n1=v.w?n0:g.n,v1=v.w?V:v0;const L=licht(S),nee=gevechtW(L,p,n0,v0);const c=laagste(S,p),M=zonder(licht(S),p,c);M.mana[p]-=REGELS.negeerMana;return gevechtW(M,p,n1,v1)>nee+.004?{c}:{}}
  case 'zien':return {}}};
-// na De Herinnering met upgrade mag alleen de teruggehaalde kaart: de bot kijkt dan naar een hand met alleen die kaart
-const bedenk=S=>S.vraag&&S.vraag.t==='beurt'&&S.vraag.nu?antwoordNu({...S,hand:S.hand.map((h,q)=>q===S.vraag.p?[S.vraag.nu]:h)}):antwoordNu(S);
+const bedenk=antwoordNu;
 const NET=maakNet(NETWERK);

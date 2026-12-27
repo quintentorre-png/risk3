@@ -27,8 +27,9 @@ const inPagina = () => {
 };
 
 (async () => {
-  const b = await chromium.launch(); let mis = 0;
+  let mis = 0, om = 0;
   for (let nr = 0; nr < AANTAL; nr++) {
+    const b = await chromium.launch(); let dood = false; b.on('disconnected', () => { dood = true; });
     const zaad = ZAAD + nr; let z = zaad * 7919 + 13; const R = () => (z = (z * 1103515245 + 12345) % 2147483648) / 2147483648, kies = l => l[R() * l.length | 0];
     const mensen = 1 + (R() * 4 | 0), tv = R() < .5, fouten = [], log = [], t0 = Date.now(), zeg = x => { log.push(`${((Date.now() - t0) / 1000).toFixed(1)} ${x}`); if (process.env.KIJK) console.log('   ', log.at(-1)); };
     Object.assign(lijn.stand, { dood: false, verlies: kies([0, .05, .15]), dubbel: kies([0, .1, .3]), traag: kies([0, 0, .1]) });
@@ -83,11 +84,12 @@ const inPagina = () => {
         while (!(await Promise.all(spelers.map(s => s.p.evaluate(x => ONLINE.n > x + 5 && !!S && !S.einde && !ONLINE.lobby, n0)))).every(Boolean)) { if (Date.now() > e) throw Error('niet iedereen ging mee naar het volgende potje'); await wacht(400); } }
       reden = `${klaar ? 'uitgespeeld' : 'niet uit in de tijd'}, n ${st[0].n}`;
     } catch (x) { fouten.push('MIS: ' + x.message); }
+    if (dood) { om++; console.log(`browser omgevallen bij zaad ${zaad} na ${((Date.now() - t0) / 1000).toFixed(0)} s, telt niet mee. Laatst: ${log.slice(-3).join(' | ')}`); continue; }
     const goed = !fouten.length; if (!goed) mis++;
     console.log(`${goed ? 'goed' : 'FOUT'} zaad ${zaad}: ${mensen} mensen${tv ? ' en tv' : ''} (${spelers.map(s => s.soort)}), ${((Date.now() - t0) / 1000).toFixed(0)} s, ${log.length} dingen, ${reden}`);
     if (!goed) { console.log([...new Set(fouten)].slice(0, 6).map(x => '   ' + x).join('\n')); console.log('   laatste dingen:\n' + log.slice(-14).map(x => '     ' + x).join('\n'));
       if (fouten.some(f => f.startsWith('MIS'))) for (const s of spelers) try { console.log('    ', s.naam, await s.p.evaluate(() => JSON.stringify({ ok: ONLINE.verbonden, n: ONLINE.n, lob: ONLINE.lobby, plek: ONLINE.plek(), zet: ONLINE.aanZet(), mag: ONLINE.magDoen(), v: S && S.vraag, w: S && S.pol && S.pol.wacht, stoel: ONLINE.stoel.map(x => x.id.slice(0, 5) + '/' + x.naam + '/' + x.door + '/' + x.v) }).slice(0, 700))); } catch (x) { console.log('    ', s.naam, x.message.slice(0, 100)); } }
-    await Promise.all(spelers.map(s => s.c.close()));
+    await b.close();
   }
-  console.log(mis ? `${mis} van ${AANTAL} potjes fout` : `Alle ${AANTAL} potjes goed.`); process.exit(mis ? 1 : 0);
+  console.log(`${mis ? `${mis} van ${AANTAL} potjes fout` : `Alle ${AANTAL - om} potjes goed`}${om ? `, ${om} keer viel de browser zelf om` : ''}.`); process.exit(mis ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

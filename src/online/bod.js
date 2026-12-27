@@ -2,21 +2,25 @@
    Een voorstel staat naast de stand, niet erin. Alleen het scherm dat aan zet is verandert de stand: dat voert een deal uit
    zodra de ander ja zegt. Zo schrijven er nooit twee schermen tegelijk en lopen de standen niet uit elkaar.
    Elk scherm kent alle voorstellen. Ze gaan meteen rond en nog eens mee met elke hartslag, dus een verloren berichtje geeft niet.
-   Een voorstel: {id, van, naar, geef, vraag, tot, rd, beurt, t, st, na}. st = open, ja, nee, weg (ingetrokken) of tegen (er kwam een tegenvoorstel).
+   Een voorstel: {id, van, naar, geef, vraag, straf, tot, rd, beurt, t, st, na}. st = open, ja, nee, weg (ingetrokken) of tegen (er kwam een tegenvoorstel).
    Klaar is een voorstel als zijn id in S.pol.bod staat; dat hoort bij de stand, dus niemand voert het nog een keer uit. */
 const BOD = (() => {
-  const RANG = { open: 0, ja: 1, nee: 2, tegen: 3, weg: 4 }, SOORT = ['kaart', 'later', 'legers', 'vrede', 'aanval'];
+  const RANG = { open: 0, ja: 1, nee: 2, tegen: 3, weg: 4 };
   let alle = new Map(), klok = null, teller = 0; const luister = [];
   const klaar = id => !!(S && S.pol && S.pol.bod && S.pol.bod.includes(id));
   const lijst = () => [...alle.values()];
 
   /* ---------- wat van een ander komt eerst nakijken ---------- */
   const heel = (x, tot) => Number.isInteger(x) && x >= 0 && x < tot;
-  const teken1 = t => t && SOORT.includes(t.k) && (t.f === undefined || heel(t.f, T.length)) && (t.q === undefined || heel(t.q, 4)) && (t.k !== 'legers' || t.f !== undefined) && (t.k !== 'aanval' || t.q !== undefined)
-    ? { k: t.k, ...(t.f === undefined ? {} : { f: t.f }), ...(t.q === undefined ? {} : { q: t.q }) } : null;
+  /* welke tekens er zijn staat bij de regels (DEALTEKENS in politiek.js): f = een gebied, q = een speler, 1 = moet erbij, 0 = mag erbij */
+  const TEKENS = () => typeof DEALTEKENS !== 'undefined' ? DEALTEKENS : { kaart: {}, later: {}, legers: { f: 1 }, vrede: { f: 0 }, aanval: { q: 1 } };
+  const teken1 = t => { const w = t && typeof t.k === 'string' && Object.hasOwn(TEKENS(), t.k) && TEKENS()[t.k]; if (!w) return null; const uit = { k: t.k };
+    for (const [x, tot] of [['f', T.length], ['q', 4]]) { if (t[x] === undefined) { if (w[x]) return null; } else if (w[x] === undefined || !heel(t[x], tot)) return null; else uit[x] = t[x]; } return uit; };
+  /* een dreigement: het gebied dat je anders aanvalt, of een teken */
+  const straf1 = s => s === undefined ? undefined : heel(s, T.length) ? s : teken1(s);
   const kant = l => Array.isArray(l) && l.length <= 8 && l.every(teken1) ? l.map(teken1) : null;
   const net = b => { if (!b || !/^[\w-]{3,60}$/.test(b.id) || !heel(b.van, 4) || !heel(b.naar, 4) || b.van === b.naar || !(b.st in RANG) || !heel(b.rd, 99) || !heel(b.beurt, 1e6) || !heel(b.tot, 99) || !heel(b.t, 1e14)) return null;
-    const geef = kant(b.geef), vraag = kant(b.vraag); return geef && vraag && geef.length + vraag.length ? { id: b.id, van: b.van, naar: b.naar, geef, vraag, tot: b.tot, rd: b.rd, beurt: b.beurt, t: b.t, st: b.st, ...(typeof b.na === 'string' ? { na: b.na.slice(0, 60) } : {}) } : null; };
+    const geef = kant(b.geef), vraag = kant(b.vraag), straf = straf1(b.straf); return geef && vraag && straf !== null && geef.length + vraag.length ? { id: b.id, van: b.van, naar: b.naar, geef, vraag, tot: b.tot, rd: b.rd, beurt: b.beurt, t: b.t, st: b.st, ...(straf === undefined ? {} : { straf }), ...(typeof b.na === 'string' ? { na: b.na.slice(0, 60) } : {}) } : null; };
 
   /* ---------- rondsturen en ontvangen ---------- */
   const pak = () => lijst().slice(-24);
@@ -31,7 +35,7 @@ const BOD = (() => {
   const ruim = () => { const l = lijst(); for (const b of l) if (klaar(b.id) || oud(b) || b.st !== 'ja' && l.some(x => x.van === b.van && x.naar === b.naar && x.t > b.t)) alle.delete(b.id); };
 
   /* ---------- wat een speler kan doen ---------- */
-  const nieuw = v => ({ id: `${Date.now().toString(36)}-${++teller}-${Math.random().toString(36).slice(2, 8)}`, van: v.van, naar: v.naar, geef: v.geef || [], vraag: v.vraag || [], tot: v.tot === undefined ? S.rd : v.tot, rd: S.rd, beurt: S.beurt, t: Date.now(), st: 'open', ...(v.na ? { na: v.na } : {}) });
+  const nieuw = v => ({ id: `${Date.now().toString(36)}-${++teller}-${Math.random().toString(36).slice(2, 8)}`, van: v.van, naar: v.naar, geef: v.geef || [], vraag: v.vraag || [], tot: v.tot === undefined ? S.rd : v.tot, rd: S.rd, beurt: S.beurt, t: Date.now(), st: 'open', ...(v.straf === undefined ? {} : { straf: v.straf }), ...(v.na ? { na: v.na } : {}) });
   /* een voorstel doen. Je vorige voorstel aan diezelfde speler vervalt, zodat er nooit twee tegelijk liggen */
   const doe = v => { const b = net(nieuw(v)); if (!b) return null; const l = lijst().filter(x => x.van === b.van && x.naar === b.naar); if (l.length) b.t = Math.max(b.t, ...l.map(x => x.t + 1)); alle.set(b.id, b); ruim(); zend(); roep(); return b.id; };
   /* antwoorden: 'ja', 'nee' of 'weg' (je eigen voorstel intrekken) */
@@ -50,7 +54,7 @@ const BOD = (() => {
     if (!S || !S.pol) { alle.clear(); return; }
     ruim(); if (!rustig()) { if (alle.size) klok = setTimeout(() => { klok = null; werk(); }, 400); return; } let anders = false;
     for (const b of lijst()) {
-      let ja = b.st === 'ja', o = null; const v = { van: b.van, naar: b.naar, geef: b.geef, vraag: b.vraag, tot: b.tot };
+      let ja = b.st === 'ja', o = null; const v = { van: b.van, naar: b.naar, geef: b.geef, vraag: b.vraag, tot: b.tot, ...(b.straf === undefined ? {} : { straf: b.straf }) };
       if (b.st === 'open') { if (isMens(b.naar)) continue; if (!kan(b)) continue; o = oordeel(S, v); ja = o.ja;
         if (!ja && o.tegen) { alle.set(b.id, { ...b, st: 'tegen' }); const t = nieuw({ van: b.naar, naar: b.van, geef: o.tegen.vraag, vraag: o.tegen.geef, tot: b.tot, na: b.id }); alle.set(t.id, t); } }
       if (ja && !kan(b)) continue;                                   // nog even bewaren: het kan pas in een andere beurt

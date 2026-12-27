@@ -22,7 +22,7 @@ const OBEELD = (() => {
     if (w.van !== undefined) q += omtrek(w.van, p < 0 ? '#fff' : kleur(p), 11);
     if (doel !== undefined && doel !== w.van) q += `<path d="${T[doel].d}" fill="#ffe08a" fill-opacity=".3"/>` + omtrek(doel, '#ffd23f', 13); else if (doel !== undefined) q += omtrek(doel, '#ffd23f', 13);
     if (w.van !== undefined && doel !== undefined && doel !== w.van) { q += pijl(w.van, doel, p);
-      if (w.n) { const a = PL[w.van].leg, b = PL[doel].leg; q += `<g transform="translate(${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2})"><circle r="27" fill="${INKT}" stroke="#ffd23f" stroke-width="4"/><text class="w-n" y="12" font-size="34" fill="#fff" text-anchor="middle">${w.n}</text></g>`; } }
+      if (w.n) { const a = PL[w.van].leg, b = PL[doel].leg; q += `<g transform="translate(${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2})"><circle r="27" fill="${INKT}" stroke="#ffd23f" stroke-width="4"/>${WERELD.getal(w.n, 34)}</g>`; } }
     return q;
   };
   /* alles wat op het bord staat, voor de kleine kaart op de telefoon */

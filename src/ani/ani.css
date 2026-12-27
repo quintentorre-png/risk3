@@ -21,7 +21,13 @@
 #lab .rij button{min-height:38px;padding:4px 12px}#lab label{display:flex;gap:8px;align-items:center}
 
 /* de kaart uit de animatielijst, als tekening */
-.ani-kaart2{width:190px;line-height:0}.ani-k{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 26px #000a)}
+.ani-kaart2{width:190px;line-height:0}
+/* een gespeelde kaart: groot genoeg om te lezen, met eronder wie wat doet. Het dek vangt de klik waarmee je hem wegdoet */
+.ani-speelt{width:clamp(190px,33vh,360px)}body.half .ani-speelt{width:min(62vw,33vh)}
+.ani-speelt-bij{position:fixed;display:grid;justify-items:center;gap:6px;font:700 24px/1.15 "Grenze Gotisch",serif;text-align:center;width:max-content;max-width:92vw}
+.ani-speelt-bij b{background:var(--k);color:var(--t);border:2.5px solid #18121e;border-radius:8px;box-shadow:0 0 0 1.5px #efe3c4,0 4px 0 #18121eaa;padding:4px 14px 6px}
+.ani-speelt-bij small{font:700 17px/1.2 "Alegreya Sans",sans-serif;color:#fff;background:#18121ecc;border-radius:8px;padding:4px 12px}.ani-speelt-bij small:empty{display:none}
+#ani-dek{position:fixed;inset:0;pointer-events:auto;cursor:pointer}.ani-k{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 26px #000a)}
 
 /* iemand heeft drie zegels: rode rand om het hele beeld, klopt als een hart */
 .ani-bijna b{display:inline-block;padding:.05em .4em .15em;border:3px solid;border-radius:.3em;text-shadow:none}

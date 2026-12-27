@@ -5,26 +5,35 @@
 
   /* kaart: komt uit de hoek van de speler, staat even groot midden op het bord en duikt erin */
   ANI.scene('kaart', { titel: 'Een kaart spelen', code: 'k-spelen', versies: {
+    /* Twee keer zo langzaam als eerst, en groter (Q, 27-12 20:33). Bij `tl.houd` wacht de regie tot je de kaart van een ander wegklikt. */
     A(e) {
-      const tl = gsap.timeline(), van = SC.middenVan(SC.fiche(e.p)), m = SC.middenVan(BORD.kaart());
-      const onder = e.hoe === 'aanval' ? 'afgelegd voor een aanval' : e.hoe === 'loop' ? 'afgelegd om te bewegen' : (e.sterk ? 'met extra mana' : '');
-      const eigen = typeof mens === 'function' && mens(e.p), voor = SC.kaartSvg(e.c, { onder });
-      const d = SC.el(eigen ? voor : SC.kaartSvg(e.c, { rug: true }), 'ani-kaart2');
-      const duik = e.hoe === 'effect' ? { scale: .1, opacity: 0, rotation: 8, duration: .2, ease: 'power2.in' } : { y: m.y + 90, opacity: 0, rotation: 10, duration: .2, ease: 'power2.in' };
-      px(d, { x: van.x, y: van.y, scale: .25, opacity: 0, rotation: -14 });
+      const tl = gsap.timeline(), van = SC.middenVan(SC.fiche(e.p)), half = document.body.classList.contains('half');
+      const m = half ? { x: innerWidth / 2, y: innerHeight * .4 } : SC.middenVan(BORD.kaart());
+      const eigen = typeof mens === 'function' && mens(e.p), voor = SC.kaartSvg(e.c, { goud: typeof S !== 'undefined' && S && plus(S, e.p, e.c) });
+      const doet = e.hoe === 'aanval' ? `legt een kaart af om aan te vallen` : e.hoe === 'loop' ? `legt een kaart af om te bewegen` : `speelt ${KAART[e.c][0]}${e.sterk ? ' met extra mana' : ''}`;
+      const d = SC.el(eigen ? voor : SC.kaartSvg(e.c, { rug: true }), 'ani-kaart2 ani-speelt');
+      const bij = SC.el('<b></b><small></small>', 'ani-speelt-bij'); bij.firstChild.textContent = `${PN[e.p]} ${doet}`; bij.style.setProperty('--k', PC[e.p]); bij.style.setProperty('--t', PT[e.p]);
+      gsap.set(bij, { left: m.x, top: m.y + d.offsetHeight / 2 + 6, xPercent: -50, opacity: 0, y: 12 });
+      const duik = e.hoe === 'effect' ? { scale: .1, opacity: 0, rotation: 8, duration: .4, ease: 'power2.in' } : { y: m.y + 90, opacity: 0, rotation: 10, duration: .4, ease: 'power2.in' };
+      const weg = () => { d.remove(); bij.remove(); };
+      px(d, { x: van.x, y: van.y, scale: .16, opacity: 0, rotation: -14 });
       if (eigen) { /* je eigen kaart: net wat sneller (Q) */
-        tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .28, ease: 'back.out(1.5)' })
+        tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .56, ease: 'back.out(1.5)' })
           .call(() => ANI.burst(m.x, m.y, 12, [PC[e.p], '#fff'], 5, { soort: 'gloed', s: 7, life: .5 }))
-          .to(d, { scale: 1.05, duration: .22, ease: 'sine.inOut' }).to(d, duik).call(() => d.remove());
-      } else { /* een tegenstander (k-tegen): met de rug naar je toe, draait midden op het bord om; sneller en met een klap (Q) */
-        tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .3, ease: 'power3.out' })
-          .to(d, { scaleX: 0, y: m.y - 14, duration: .1, ease: 'power2.in' }, '+=.12')
+          .to(d, { scale: 1.05, duration: .44, ease: 'sine.inOut' });
+      } else { /* een tegenstander (k-tegen): met de rug naar je toe, draait midden op het bord om, met een klap (Q) */
+        tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .6, ease: 'power3.out' })
+          .to(d, { scaleX: 0, y: m.y - 14, duration: .2, ease: 'power2.in' }, '+=.24')
           .call(() => { d.innerHTML = voor; })
-          .to(d, { scaleX: 1.22, scaleY: 1.22, y: m.y, duration: .1, ease: 'power2.out' })
+          .to(d, { scaleX: 1.12, scaleY: 1.12, y: m.y, duration: .2, ease: 'power2.out' })
           .call(() => { ANI.burst(m.x, m.y, 18, [PC[e.p], '#fff', '#ffd84a'], 7, { soort: 'gloed', s: 8, life: .55 }); ANI.schud(BORD.kaart(), 4, 180); ANI.flits(.18, PC[e.p]); })
-          .to(d, { scaleX: 1, scaleY: 1, duration: .16, ease: 'back.out(3)' })
-          .to(d, { scale: 1.03, duration: .5, ease: 'sine.inOut' }).to(d, duik).call(() => d.remove());
+          .to(d, { scaleX: 1, scaleY: 1, duration: .32, ease: 'back.out(3)' })
+          .to(bij, { opacity: 1, y: 0, duration: .3 }, '<')
+          .to(d, { scale: 1.03, duration: 1, ease: 'sine.inOut' });
+        tl.houd = tl.duration(); tl.hint = bij.lastChild;
       }
+      tl.to(bij, { opacity: 0, duration: .2 }).to(d, duik, '<').call(weg);
+      tl.ruim = weg;
       return tl;
     } } });
 

@@ -22,6 +22,9 @@ const DEALS = (() => {
   const bus = {
     tel, schaal: () => tel() ? sc : TAFEL.schaal() || 1, mijnBeurt,
     licht() {}, lichtUit() {}, wijs() {}, kelken() {}, raak: () => undefined,
+    /* gaat het voorstel van een ander over een gebied, dan staat eronder een stukje bord met dat gebied licht en zijn naam erbij */
+    waar(D) { const l = [...new Set([...D.mij, ...D.hem].map(t => t.f).concat(D.straf).filter(f => f !== undefined))]; if (!l.length || D.fase !== 'maak') return ''; const w = tel() ? 356 : 560, h = tel() ? 190 : 230;
+      return `<div class="dealwaar">${WT.kaart('dealwaar', WT.passend(l, w, h, 760), l).replace('<svg', `<svg style="width:${w}px;height:${h}px"`)}<p>${l.map(naam).join(' en ')}</p></div>`; },
     /* mag dit voorstel nu weg? Geeft de reden waarom niet, in gewone woorden */
     magSturen(v, D) {
       if (D.van === undefined) {

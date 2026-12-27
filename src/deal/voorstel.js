@@ -59,7 +59,7 @@ const WV = (() => {
   const teken = () => {
     if (!wortel) return; wortel.className = `deal v${nr} ${open ? 'open' : ''} ${kies && !kies.pop && !kies.spelers ? 'kiest' : ''} ${kies && (kies.pop || kies.spelers) ? 'heeftpop' : ''} f-${D.fase} ${D.van !== undefined ? 'kreeg' : ''} ${sleep && sleep.land ? 'sleept-land' : ''}`;
     if (!open) { wortel.innerHTML = ''; bus.lichtUit(); return; }
-    const inh = D.fase === 'sein' ? sein() + `<div class="acties">${knop('seinuit', 'Terug')}</div>` : [een, drie, bord][nr - 1]() + `<div class="onderkant">${D.van !== undefined && !D.anders ? '' : la() + uitleg()}${voet()}</div>`;
+    const inh = D.fase === 'sein' ? sein() + `<div class="acties">${knop('seinuit', 'Terug')}</div>` : [een, drie, bord][nr - 1]() + `<div class="onderkant">${D.van !== undefined && !D.anders ? (bus.waar ? bus.waar(D) : '') : la() + uitleg()}${voet()}</div>`;
     wortel.innerHTML = `<div class="donker" data-doe="dicht"></div><div class="inhoud">${inh}</div>${kiezer()}`;
     WT.zwaai(wortel, id => { const q = id[0] === 's' || id[0] === 'm' ? +id[1] : met(); return q === undefined ? 0 : WR.hoek(mening(q)); });
     wortel.querySelectorAll('.nieuw').forEach(e => gsap.from(e, { y: -46, scale: 1.25, duration: .34, ease: 'bounce.out', clearProps: 'transform' })); D.laatste = undefined;

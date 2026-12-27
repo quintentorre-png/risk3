@@ -24,6 +24,10 @@ const WERELD = (() => {
   /* ---------- stukken ---------- */
   /* een leger: één poppetje per leger, en elke vier poppetjes worden samen één paard (Q, 27-12).
      De paarden staan achteraan, de losse poppetjes vooraan; het schildje geeft het precieze aantal. */
+  /* een getal precies in het midden van een rondje. De letter zet cijfers niet midden op hun plek (een 1 heeft rechts veel lucht),
+     dus reken met de inkt: LV en RV zijn de lucht links en rechts van elk cijfer 0 tot 9, in duizendsten van de lettergrootte */
+  const LV = [31, 0, 31, 16, 16, 16, 16, 0, 31, 16], RV = [33, 85, 17, 23, 26, 22, 17, 24, 33, 16];
+  const getal = (n, g) => { const t = String(n), dx = (RV[t.at(-1)] - LV[t[0]]) / 2000 * g; return `<text class="w-n" x="${dx.toFixed(2)}" y="${(.3 * g).toFixed(2)}" font-size="${g}" fill="#fff" text-anchor="middle">${t}</text>`; };
   const leger = (n, p, klein) => {
     const k = p < 0 ? 'b' : p;
     if (klein) return `<image href="assets/stuk/leger${k}.webp" x="-19" y="-44" width="38" height="52"/>`;
@@ -44,7 +48,7 @@ const WERELD = (() => {
     });
     /* de stukken staan in een eigen groep (w-stukken): animaties bewegen die, nooit de buitenste groep, want daar staat de plek op het bord in.
        Zo kan een leger niet meer van zijn plek raken en blijft het schildje met het getal stil en leesbaar. */
-    return `<g class="w-stukken">${uit}</g><g class="w-schild" transform="translate(${(Math.min(breed, 62) + 4).toFixed(1)} 2)"><circle r="14" fill="#18121e" stroke="${p < 0 ? '#b9b3bf' : KLEUR[p]}" stroke-width="3"/><text class="w-n" x="${n === 1 ? 1.1 : 0}" y="${n > 9 ? 5.3 : 6.2}" font-size="${n > 9 ? 18 : 21}" fill="#fff">${n}</text></g>`;
+    return `<g class="w-stukken">${uit}</g><g class="w-schild" transform="translate(${(Math.min(breed, 62) + 4).toFixed(1)} 2)"><circle r="14" fill="#18121e" stroke="${p < 0 ? '#b9b3bf' : KLEUR[p]}" stroke-width="3"/>${getal(n, n > 9 ? 18 : 21)}</g>`;
   };
   const stad = soort => `<image href="assets/stad/${STAD[soort] || 'vesting'}.webp" x="-44" y="-108" width="88" height="121.6"/>`;
   const zon = `<circle r="22" fill="#18121e" stroke="#ecc43e" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M0-26L4-38L-4-38Z" fill="#ecc43e"/>`).join('')}<circle cx="-7" cy="-4" r="3" fill="#ecc43e"/><circle cx="7" cy="-4" r="3" fill="#ecc43e"/><path d="M-8 9Q0 3 8 9" stroke="#ecc43e" stroke-width="2.5" fill="none"/>`;
@@ -131,5 +135,5 @@ const WERELD = (() => {
     new MutationObserver(zet).observe(b, { childList: true }); zet();
   });
 
-  return { aan: true, kelkvorm: KELKVORM, isWeg, plekken, teken, leger, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
+  return { getal, aan: true, kelkvorm: KELKVORM, isWeg, plekken, teken, leger, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
 })();

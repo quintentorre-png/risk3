@@ -29,7 +29,7 @@ const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date
   await B.evaluate(() => { const f = document.querySelector('#deal .kan[data-f]'); if (f) f.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); await wacht(150); await past(B, 'twee symbolen'); await foto(B, 'klaar');
   const n0 = await A.evaluate(() => ONLINE.n); await tik('#deal [data-doe=stuur0]'); await tot(() => B.evaluate(() => !DEALS.open() && BOD.van(1).length === 1), 'het voorstel is weg');
   await tot(() => A.evaluate(() => !document.getElementById('dealbrieven').hidden), 'Anna krijgt een brief'); await foto(A, 'brief');
-  await A.click('#dealbrieven button', { force: true }); await past(A, 'het voorstel van Bram'); await foto(A, 'gelezen');
+  await A.click('#dealbrieven button', { force: true }); await past(A, 'het voorstel van Bram'); eis(await A.evaluate(() => !!document.querySelector('#deal .dealwaar .kan')), 'je ziet om welk gebied het gaat'); await foto(A, 'gelezen');
   await A.click('#deal [data-doe=anders]'); await A.click('#deal [data-la=later]'); await A.click('#deal .schaal[data-kant=mij]'); await foto(A, 'tegen'); await A.click('#deal [data-doe=stuur1]');
   await tot(() => B.evaluate(() => !document.getElementById('dealbrieven').hidden), 'Bram krijgt het tegenvoorstel'); await foto(B, 'brief'); await B.tap('#dealbrieven button', { force: true }); await past(B, 'het tegenvoorstel'); await foto(B, 'tegenvoorstel');
   eis(await B.evaluate(() => WV.D.mij.map(t => t.k).join() + '/' + WV.D.hem.map(t => t.k).join()) === 'later/vrede,later', 'met op elke schaal wat Anna erop legde');

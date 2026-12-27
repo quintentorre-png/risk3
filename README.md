@@ -15,11 +15,8 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 - `telefoon-deal.js`: een deal sluiten op de telefoon. Leest de tekens uit het gewone dealpaneel (`#paneel .tk`, knoppen `k-…`) en drukt die in, dus een nieuw teken in `praat.js` staat hier vanzelf ook.
 - `bod.js` (`BOD`): voorstellen voor een deal, ook als een ander aan de beurt is. `BOD.doe({van, naar, geef, vraag})`, `BOD.zeg(id, 'ja' | 'nee' | 'weg')`, `BOD.tegen(id, {geef, vraag})`, `BOD.voor(p)`, `BOD.van(p)`, en `BOD.bij(f)` om te horen dat er iets veranderde. Een voorstel staat naast de stand; alleen het scherm dat aan zet is voert het uit. Een venster verandert dus nooit zelf de stand.
 - `wijs.js`: wat iemand kiest licht meteen op bij de anderen. Een vluchtig berichtje naast de stand, zonder de handkaart.
-<<<<<<< HEAD
 - Na werk aan `src/online/`: `node test/storm.js 3`. Dat speelt hele potjes waarbij de lijn wegvalt, mensen verversen, telefoons op slot gaan en berichtjes dubbel, laat of niet aankomen. Een fout geeft een zaad waarmee je hetzelfde potje weer start. `node test/bod.js` test de voorstellen.
-=======
 - Alleen spelen op een telefoon: `src/online/alleen.js` zet het bord en de telefoonkaarten samen op één scherm (`body.half`).
->>>>>>> origin/main
 - Test: `node test/telefoon.js 1` (met animaties) en `node test/telefoon.js 7 --vlug`.
 
 ## Waar staat wat

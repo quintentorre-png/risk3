@@ -1,9 +1,9 @@
 // node test.js [potjes] [dobbel|klap] [zaad]: speelt hele potjes met vier computerspelers en controleert de stand na elke stap
 const fs=require('fs'),d=__dirname+'/';
 const N=+process.argv[2]||40,soort=process.argv[3]||'dobbel';
-new Function('N','systeem','process',['regels/kaart.js','regels/engine.js','bots/brein.js','bots/ai.js','bots/politiek.js'].map(f=>fs.readFileSync(d+'../src/'+f,'utf8')).join('\n')+`
+new Function('N','systeem','process',['regels/kaart.js','regels/engine.js','bots/brein.js','bots/ai.js','bots/politiek.js','bots/vooruit.js'].map(f=>fs.readFileSync(d+'../src/'+f,'utf8')).join('\n')+`
 const cnt={},plek=[0,0,0,0],kl=[0,0,0,0],zg={},ks={},gb={};let t0=Date.now(),max=0,st=0,laat=0,leger=[],uit=0,bw={},gz={},gelijk=0,rest=0,tp=[0,0,0,0],leid=0,leidn=0,oud=0;
-for(let i=0;i<N;i++){let S=nieuwePol(nieuwSpel({mens:[],soort:systeem,zaad:i*7919+(+process.argv[4]||13)})),n=0,vr=0;
+for(let i=0;i<N;i++){let S=nieuwePol(nieuwSpel({mens:[],soort:systeem,zaad:i*7919+(+process.argv[4]||13),sterkte:+process.argv[5]||1})),n=0,vr=0;
  while(!S.einde){const v=S.vraag;if(v.t==='beurt'&&S.fase==='ronde'&&S.pol.klaar!==S.beurt){const w=politiek(S,v.p)[1];if(w){const o=oordeel(S,w),x=!o.ja&&o.tegen&&eigen(S,o.tegen)>.002?o.tegen:w,ja=o.ja||x!==w;const n=(x.straf===undefined?'deal':'dreig')+(ja?' ja':' nee');ks[n]=(ks[n]||0)+1;verwerk(S,x,ja,o);continue}}const t=Date.now(),a=bedenk(S);max=Math.max(max,Date.now()-t);if(v.t==='beurt'){const k=a.k==='effect'?KAART[a.c][0]+(a.sterk?'+':''):a.k;ks[k]=(ks[k]||0)+1}
   if(v.t==='weer')ks[a.c?'Heer verdedigt':'Heer bewaard']=(ks[a.c?'Heer verdedigt':'Heer bewaard']||0)+1;if(v.t==='zien')gb[S.g.worp]=(gb[S.g.worp]||0)+1;
   const vrij=S.o.filter(x=>x<0).length,lus=v.t==='loop'?(v.nieuw||0):0;zet2(S,a);n++;if(v.t==='loop'){const w=vrij-S.o.filter(x=>x<0).length;if(!a.klaar&&w+lus>1)throw Error('twee lege gebieden in één beweging')}if(n>6000)throw Error('te lang '+i);if(n%300===0)S=JSON.parse(JSON.stringify(S));

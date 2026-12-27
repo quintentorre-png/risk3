@@ -1,8 +1,8 @@
 // Computerspelers. kansOpWinst(S,p) schat met een getraind netwerkje hoe vaak speler p dit potje wint; elke keuze is de zet met de hoogste schatting.
 // Een bot kijkt nooit naar de kaarten van een ander, alleen naar hoeveel het er zijn.
-const licht=S=>({...S,o:S.o.slice(),a:S.a.slice(),c:S.c.slice(),mana:S.mana.slice(),hand:S.hand.slice(),pas:S.pas.slice(),up:S.up.slice(),bom:S.bom.slice()});
+const licht=S=>({...S,o:S.o.slice(),a:S.a.slice(),c:S.c.slice(),mana:S.mana.slice(),hand:S.hand.slice(),pas:S.pas.slice(),up:S.up.slice(),bom:S.bom.slice(),na:1});
 const bouwIn=(L,a)=>{if(!a.klaar)L.c[a.f]=[...L.c[a.f].filter((_,i)=>i!==a.weg),a.s]},zonder=(L,p,c)=>{const h=L.hand[p].slice();h.splice(h.indexOf(c),1);L.hand[p]=h;return L};
-const PER=18,AANTAL=3+4*PER+24,X=new Float64Array(AANTAL),BUUR=T.map(t=>t.n),ISD=T.map(t=>+(t.t==='D')),ISM=T.map((t,i)=>+(t.t==='M')+(i===0)),ISF=T.map(t=>+(t.t==='F'));
+const PER=20,AANTAL=3+4*PER+24,X=new Float64Array(AANTAL),BUUR=T.map(t=>t.n),ISD=T.map(t=>+(t.t==='D')),ISM=T.map((t,i)=>+(t.t==='M')+(i===0)),ISF=T.map(t=>+(t.t==='F'));
 // kans dat a aanvallers van v verdedigers winnen, uit een tabel
 const TAB={};const kansP=(tab,sys,a,v,ba,bv)=>{if(a>24)a=24;if(v>24)v=24;if(ba>7)ba=7;if(bv>7)bv=7;const i=((a*25+v)*8+ba)*8+bv;let k=tab[i];if(k<0)k=tab[i]=kans(sys,a,v,BONA[ba],BONV[bv])[0];return k};
 // code voor die tabel: het aantal schutterstorens (een woestijn telt als één) of vestingen (een berg en de hoofdstad tellen als één). BONA en BONV maken er de bonus van bonusA en bonusV van
@@ -30,15 +30,15 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
    for(let q=0;q<4;q++){if(q===o||q===h)continue;const b=BEST[f*4+q];if(b<=0)continue;let r=twee;const nu=N_[q]+w;if(nu<mi)continue;let ok=true;for(let s=0;s<4;s++)if(s!==q&&N_[s]-(s===o?w:0)>=nu){ok=false;break}if(ok&&b>KZ[q])KZ[q]=b}}
   for(let q=0;q<4;q++){const P=PQ[q];if(q===h){P[0]+=1/3;P[6]+=gev/3;P[7]+=Math.min(3,top-twee)/6}else{const y=N_[q]/Math.max(mi,top);P[8]+=y*y/3;P[9]+=KZ[q]/3}KZ[q]=0}
  }
- const orde=S.orde.length?S.orde:S.ord0;let mz=0,mn=0,w=-1;for(let q=0;q<4;q++){const z=PQ[q][0];if(z>mz+.01){mz=z;mn=1;w=q}else if(z>mz-.01)mn++}if(mn!==1)w=O[0]>=0?O[0]:-1;
- for(let q=0;q<4;q++){const P=PQ[q],h=S.hand[q].length;P[10]=Math.min(S.mana[q]+LOON[q],16)/8;P[11]=S.pas[q]?0:h/5;P[12]=S.pas[q]||!h?1:0;P[13]=orde.indexOf(q)/3;P[14]=S.up[q].length/3;P[15]=q===w?1:0}
+ const orde=S.orde.length?S.orde:S.ord0,z0=S.fase!=='ronde'||!S.vraag?0:orde.indexOf(S.na||S.vraag.t!=='beurt'?VOLGT(S,orde):S.vraag.p);let mz=0,mn=0,w=-1;for(let q=0;q<4;q++){const z=PQ[q][0];if(z>mz+.01){mz=z;mn=1;w=q}else if(z>mz-.01)mn++}if(mn!==1)w=O[0]>=0?O[0]:-1;
+ for(let q=0;q<4;q++){const P=PQ[q],h=S.hand[q].length;P[10]=Math.min(S.mana[q]+LOON[q],16)/8;P[11]=S.pas[q]?0:h/5;P[12]=S.pas[q]||!h?1:0;P[13]=orde.indexOf(q)/3;P[14]=S.up[q].length/3;P[15]=q===w?1:0;P[18]=S.pas[q]||!h?1:STAND(orde,q,z0)/3;P[19]=q===w&&(mz>.99&&S.rd>=REGELS.vanafRonde||S.rd>=REGELS.rondes)?1:0}
  x.fill(0);x[0]=S.rd/7;x[1]=S.rd>=REGELS.rondes?1:0;x[2]=S.rd===REGELS.rondes-1?1:0;
- // drie zegels winnen na elke ronde. Het net leerde dat alleen voor ronde 6, dus dan rekent het alsof het ronde 6 is (tot het opnieuw geleerd is)
- if(mz>.99&&S.rd>=REGELS.vanafRonde&&S.rd<REGELS.rondes-1){x[0]=(REGELS.rondes-1)/7;x[2]=1}
  VOLG.length=0;for(let q=0;q<4;q++)if(q!==p)VOLG.push(q);VOLG.sort((a,b)=>PQ[b][0]*3+PQ[b][1]*.3+PQ[b][15]-PQ[a][0]*3-PQ[a][1]*.3-PQ[a][15]);
  x.set(PQ[p],3);for(let i=0;i<3;i++)x.set(PQ[VOLG[i]],3+PER*(i+1));
  const B=3+4*PER-1,H=S.hand[p];for(let i=0;i<H.length;i++)if(H[i]<13)x[B+H[i]]=1;const U=S.up[p];for(let i=0;i<U.length;i++)x[B+12+U[i]]=1;
  return x};
+// wie is er na de speler die nu bezig is, en hoeveel beurten duurt het tot q weer mag?
+const VOLGT=(S,orde)=>{const i=orde.indexOf(S.g?S.g.p:S.vraag.p);for(let k=1;k<5;k++){const q=orde[(i+k)%4];if(!S.pas[q]&&S.hand[q].length)return q}return orde[i]},STAND=(orde,q,z)=>(orde.indexOf(q)-z+4)%4;
 const LOON=[0,0,0,0],NUL=[0],LOS=T.map((_,i)=>[i]),KZ=[0,0,0,0],VOLG=[];
 // netwerk: twee verborgen lagen met ReLU, uitkomst is een kans
 const maakNet=j=>({w1:Float64Array.from(j.w1),b1:Float64Array.from(j.b1),w2:Float64Array.from(j.w2),b2:Float64Array.from(j.b2),w3:Float64Array.from(j.w3),b3:j.b3});
@@ -78,11 +78,12 @@ const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde
   if(c===6){const z=besteBouw(L,p,s?4:2);if(z){let x=z.x;if(!z.a.klaar)L.a[z.a.f]+=s?4:2;bouwIn(L,z.a);if(st){const y=besteBouw(L,p);if(y)x=y.x}kan(x,a,{bouw:z.a})}}
   if(c===7){const z=besteBouw(L,p);if(z){bouwIn(L,z.a);const [l,y]=looplan(L,p,loopMet(S,p,c));kan(y,a,{bouw:z.a,loop:l})}}
   if(c===5){const e=S.bom.find(b=>S.o[b.f]===p);if(e){const l=pijlen(S,e.f,s?2:1).filter(n=>S.o[n]!==p);let y=null;for(const n of l.length?l:[]){const Q=licht(L);Q.a[e.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===e.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y)kan(y.x,a,{zet1:e.f,pijl:y.n})}else if(van(S,p).length){const z=besteVeld(L,p,s?4:2);if(z)kan(z.x,a,{zet1:z.f})}}
+  if(c===5&&S.pol)for(const t of beloften(S,p))if(t.k==='wending'&&S.o[t.f]===t.aan&&S.bom.some(b=>b.f===t.f)){const l=pijlen(S,t.f,s?2:1).filter(n=>S.o[n]!==p&&S.o[n]!==t.aan);let y=null;for(const n of l){const Q=licht(L);Q.a[t.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===t.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y)kan(y.x+woord(S,p),a,{zet1:t.f,pijl:y.n})}
   if(c===11){const l=van(L,p).filter(f=>T[f].t==='F'||L.c[f].includes('boer'));if(s){const z=besteVeld(L,p,3,l);if(z)L.a[z.f]+=3}for(const f of l)L.a[f]+=(T[f].t==='F')+heeft(L,f,'boer');kan(waarde(L,p),a)}
   if(c===3){L.mana[p]+=s?7:4;kan(waarde(L,p),a)}
   if(c===4){const z=besteBom(L,p,s);if(z)kan(z.x,a,{bom:{f:z.f}})}
   if(c===2){const z=besteVeld(L,p,2);L.a[z.f]+=2;let n=st?2:1,x=z.x;const P=[];while(n--){let y=null;for(const d of kaartKeus(L,{p,wat:'sterk'})){const u=L.up[p];L.up[p]=[...u,d];const v=waarde(L,p);L.up[p]=u;if(!y||v>y.x)y={x:v,d}}if(!y)break;x=y.x;P.push(y.d);L.up[p]=[...L.up[p],y.d]}kan(x,a,{kies:P,zet1:z.f})}
-  if(c===1){let y=null;for(const d of new Set(S.af[p]))if(d!==1){const h=L.hand[p];L.hand[p]=[...h,d];const x=waarde(L,p);L.hand[p]=h;if(!y||x>y.x)y={x,d}}if(y)kan(y.x,a,{kies:[y.d]})}
+  if(c===1){let y=null;for(const d of new Set([...S.af[p],...(s?S.stapel[p]:[])]))if(d!==1){const h=L.hand[p];L.hand[p]=[...h,d];const x=waarde(L,p);L.hand[p]=h;if(!y||x>y.x)y={x,d}}if(y)kan(y.x,a,{kies:[y.d]})}
   if(c===8){let y=null;if(st||s)L.hand[p]=[...L.hand[p],besteTrek(S,p)];for(let q=0;q<4;q++)if(q!==p){const h=L.hand[q];L.hand[q]=[...h,13];const x=waarde(L,p);L.hand[q]=h;if(!y||x>y.x)y={x,q}}kan(y.x,a,{bond:y.q})}}
  return b};
 // een gemiddelde kaart om op te rekenen: de middelste uit wat er nog in de stapel kan zitten
@@ -111,7 +112,7 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'oogst':return {f:besteVeld(S,p,v.n,v.vrij).f};
  case 'opzet':return v.groepen.length?{f:besteVeld(S,p,v.groepen[0],v.vrij).f}:{klaar:1};
  case 'plaats1':{const f=uit('zet1');return {f:f!==undefined&&(v.eigen?S.o[f]===p:S.o[f]>=0)?f:besteVeld(S,p,v.n).f}}
- case 'pijl':{const n=uit('pijl');let b=null;for(const f of v.uit){if(S.o[f]!==p||S.pijl[f]!==undefined)continue;const bm=S.bom.some(b=>b.f===f),l=pijlen(S,f,v.ver);if(bm&&n!==undefined&&l.includes(n))return {f,naar:n};
+ case 'pijl':{const n=uit('pijl');let b=null;for(const f of v.uit){if(S.pijl[f]!==undefined||S.o[f]!==p&&!S.bom.some(b=>b.f===f))continue;const bm=S.bom.some(b=>b.f===f),l=pijlen(S,f,v.ver);if(bm&&n!==undefined&&l.includes(n))return {f,naar:n};
    for(const m of l){if(S.o[m]===p||S.o[m]<0)continue;let x;if(bm){const L=licht(S);L.bom=L.bom.map(b=>b.f===f?{...b,f:m}:b);x=10+waarde(L,p)}else x=.02*S.a[f]+.001*S.a[m];if(!b||x>b.x)b={x,f,naar:m}}}return b?{f:b.f,naar:b.naar}:{}}
  case 'bom':return uit('bom')||{f:besteBom(S,p,v.zwaar)?.f??HS.find(f=>S.o[f]!==p)};
  case 'kiesKaart':{const l=kaartKeus(S,v),k=P.kies;while(k&&k.length){const c=k.shift();if(l.includes(c))return {c}}let b=null;for(const c of l){const L=licht(S);if(v.wat==='terug')L.hand[p]=[...L.hand[p],c];else L.up[p]=[...L.up[p],c];const x=waarde(L,p);if(!b||x>b.x)b={x,c}}return {c:b.c}}
@@ -119,6 +120,8 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
   // een beloofde kaart: wie zijn woord houdt geeft hem aan wie hem te goed heeft, een onbetrouwbaar karakter alleen als hij zelf niets beters weet
   if(bel.length&&(q===undefined||q===p||bel.includes(q)||kar(S,p).trouw>=1))return {q:bel.includes(q)?q:bel[0]};return {q:q!==undefined&&q!==p?q:[0,1,2,3].filter(q=>q!==p).sort((a,b)=>aantalZegels(S,a)-aantalZegels(S,b))[0]}}
  case 'vecht':{const g=S.g,V=S.a[g.naar],L=licht(S);let door=gevechtW(L,p,g.n,V)+(S.pol&&g.v>=0?polZet(S,p,g.naar)*kansNu(S,g)[0]:0),k=kansNu(S,g)[0];let hulp=null;if(!g.kaart[0]&&k<.8&&g.tel[0]<2&&kanHalen(S,0)){hulp=besteHulp(S,p,g.van,0)}
+  // De Heer midden in het gevecht: vanaf nu raken op 4, 5 en 6
+  if(!(g.heer&1)&&k<.9){const c=S.hand[p].find(c=>soortKaart(c)===10&&magKaart(S,p,c));if(c){const M=zonder(licht(S),p,c);M.mana[p]-=kost(S,p,c,false);M.g={...g,heer:g.heer|1};if(gevechtW(M,p,g.n,V)>Math.max(door,g.worp?(L.a[g.van]+=g.n,waarde(L,p)+0*(L.a[g.van]-=g.n)):0)+.004)return {k:'heer',c}}}
   if(g.worp){L.a[g.van]+=g.n;let c=null;const stop=waarde(L,p);if(stop>=door&&(!hulp||stop>=hulp.x)&&(!c||gevechtLoop(S,p,c).over>=g.n))return c?{k:'weg',c}:{k:'stop'}}return hulp&&hulp.x>door+.004?{k:'versterk',c:hulp.c}:{k:'gooi'}}
  case 'weer':{const g=S.g,c=weerKaart(S,p);if(!c)return {};const nu=gevechtW(licht(S),p,g.n,S.a[g.naar]),L=zonder(licht(S),p,c);L.mana[p]-=kost(S,p,c,false);L.g={...g,heer:g.heer|2};return gevechtW(L,p,g.n,S.a[g.naar])>nu?{c}:{}}
  case 'steun':{const g=S.g,k=kansNu(S,g)[0];if(k<.12)return {};const nu=gevechtW(licht(S),p,g.n,S.a[g.naar]);let b={x:nu+.004,a:{}};if(kanHalen(S,1)&&k<.98){const h=besteHulp(S,p,g.naar,1);if(h&&h.x>b.x)b={x:h.x,a:{c:h.c}}}
@@ -126,5 +129,5 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'verdeel':{const g=S.g,s=g.st[v.w],h=s[0]>=s[1]?0:1,ik=v.w?S.a[g.naar]:g.n,ander=v.w?g.n:S.a[g.naar];return {i:Math.random()<(ik>=ander?.72:.5)?h:1-h}}
  case 'negeer':{const g=S.g,r=g.raak[1-v.w],V=S.a[g.naar],mij=g.raak[v.w],n0=v.w?g.n-mij:g.n-r,v0=v.w?V-r:V-mij,n1=v.w?n0:g.n,v1=v.w?V:v0;const L=licht(S),nee=gevechtW(L,p,n0,v0);const c=laagste(S,p),M=zonder(licht(S),p,c);M.mana[p]-=REGELS.negeerMana;return gevechtW(M,p,n1,v1)>nee+.004?{c}:{}}
  case 'zien':return {}}};
-const bedenk=antwoordNu;
+const bedenk=S=>S.sterkte===2&&S.vraag.t==='beurt'&&S.fase==='ronde'&&typeof denkVooruit==='function'?denkVooruit(S):antwoordNu(S);
 const NET=maakNet(NETWERK);

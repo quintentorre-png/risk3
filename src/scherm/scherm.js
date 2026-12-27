@@ -192,8 +192,8 @@ for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventLi
 /* dezelfde knop staat ook in het menu (Q 27-12 19:28 UTC) */
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#k-volm')){$('dlg').close();volKnop()}});
 
-let keuze={mens:[0],soort:'dobbel',sterkte:1};
-const STERK=[[0,'Rustig','Maakt vaak foutjes. Goed om te leren.'],[1,'Sterk','Speelt om te winnen, en sluit deals als dat helpt.']];
+let keuze={mens:[0],soort:'dobbel',sterkte:2};
+const STERK=[[0,'Rustig','Maakt vaak foutjes. Goed om te leren.'],[1,'Gewoon','Speelt om te winnen, en sluit deals als dat helpt.'],[2,'Sterk','Denkt een ronde vooruit voordat hij kiest.']];
 const naarBegin=()=>{if(ONLINE.aan){ONLINE.naarLobby();return}clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}try{localStorage.removeItem('risk3-potje')}catch{}S=null;$('spel').hidden=true;$('begin').hidden=false;toonBegin();scrollTo(0,0)};
 /* eigen naam bij het starten (Q 27-12 19:19 UTC): hooguit 10 tekens, alleen voor mensen. Online regelt de kamer de namen. */
 const KLEURNAAM=[...PN],nette=n=>String(n||'').replace(/[^\p{L}\p{N} .-]/gu,'').trim().slice(0,10);

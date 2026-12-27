@@ -1,0 +1,1 @@
+const G=require('./spel.js');const a=G.laad('m5.json'),b=G.laad('n5.json','basis.js','basispol.js');let n=0,m=0;G.speel({zaad:5,stoelen:[0,1,2,3].map(()=>({net:'m5.json'})),op:S=>{for(let p=0;p<4;p++){m=Math.max(m,Math.abs(a.waarde(S,p)-b.waarde(S,p)));n++}}});console.log(n,'grootste verschil',m)

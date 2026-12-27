@@ -1,0 +1,1 @@
+const G=require('./spel.js');let bad=0,n=0;const {CAT}=G;G.speel({zaad:5,stoelen:[0,1,2,3].map(()=>({net:'d0.json'})),op:S=>{for(const k of G.openZ(S)){n++;if(G.houder(S,k)!==G.houderOud(S,k))bad++}}});console.log('houder',n,'fout',bad)

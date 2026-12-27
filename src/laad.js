@@ -6,7 +6,7 @@
     '../lib/gsap/gsap.min.js', '../lib/gsap/MotionPathPlugin.min.js', '../lib/gsap/DrawSVGPlugin.min.js', '../lib/gsap/CustomEase.min.js',
     'regels/kaart.js', 'regels/engine.js',
     'scherm/wereld-data.js', 'scherm/wereld-kelk.js', 'scherm/bezit.js', 'scherm/wereld-leven.js', 'scherm/wereld.js',
-    'bots/brein.js', 'bots/ai.js', 'bots/politiek.js',
+    'bots/brein.js', 'bots/ai.js', 'bots/politiek.js', 'bots/vooruit.js',
     'ani/kern.js', 'ani/bord.js', 'ani/scenes/hulp.js', 'ani/geluid.js', 'ani/regie.js', 'ani/scenes/deals.js',
     'ani/scenes/gevecht.js', 'ani/scenes/legers.js', 'ani/scenes/bouw.js', 'ani/scenes/oordeel.js', 'ani/scenes/beurt.js', 'ani/schets.js', 'ani/schetslaag.js', 'ani/volgorde.js', 'ani/scenes/ronde2.js', 'ani/scenes/ronde2b.js', 'ani/scenes/ronde3.js', 'ani/manapot.js',
     'online/instelling.js', 'online/lijn.js', 'online/kamer.js', 'online/beeld.js', 'online/wijs.js', 'online/bod.js',

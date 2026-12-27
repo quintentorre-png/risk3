@@ -1,0 +1,4 @@
+// node meet.js '<A json>' '<B json>' aabb N start : A en B zijn stoelen, wisselt van plek
+const G=require('./spel.js');
+exports.doe=t=>{const w={a:0,b:0,ms:0,k:0,zegels:0};const M={a:t.A,b:t.B};for(let i=0;i<t.n;i++){const r=(t.van+i)%4,b=[0,1,2,3].map(p=>t.bots[(p+r)%4]);const t0=Date.now();const S=G.speel({zaad:t.van+i,stoelen:b.map(k=>({...M[k]}))});w[b[S.einde.p]]++;w.ms+=Date.now()-t0}return w};
+if(require.main===module){const [,,A,B,bots,N,start=8e6]=process.argv,T=[],per=5;for(let i=0;i<N/per;i++)T.push({A:JSON.parse(A),B:JSON.parse(B),bots,van:+start+i*per,n:per});require('./pool.js')(__filename,T).then(r=>{const w={};for(const x of r)for(const k in x)w[k]=(w[k]||0)+x[k];const n=[...bots].filter(c=>c==='a').length,q=w.a/N;console.log(A,'|',B,bots,`A wint ${(100*q/n).toFixed(1)}% per bot ±${(196*Math.sqrt(q*(1-q)/N)/n).toFixed(1)}`,(w.ms/N).toFixed(0),'ms/potje')})}

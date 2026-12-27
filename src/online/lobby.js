@@ -8,7 +8,7 @@
   const link = tv => `${basis()}${/lijn=/.test(location.search) ? location.search : ''}#${tv ? 'tv' : 'kamer'}=${ONLINE.code}`;
   const K = (doe, t, k = '', x = '', dis = false) => `<button type="button" data-doe="${doe}" data-x="${x}" class="${k}" ${dis ? 'disabled' : ''}>${t}</button>`;
   const spk = (p, t) => `<b class="onaam" style="${OBEELD.vak(p)}">${t}</b>`;
-  let kies = false, sterkte = 1, fout = '', vorig = '', gekopieerd = '';
+  let kies = false, sterkte = 2, fout = '', vorig = '', gekopieerd = '';
 
   /* ---------- schermen ---------- */
   const qr = t => { try { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }); } catch { return ''; } };

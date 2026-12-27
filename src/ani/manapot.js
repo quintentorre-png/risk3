@@ -15,19 +15,46 @@ const MANAPOT = (() => {
     });
   };
   const kleed = S => {
-    /* op het speelscherm heeft elke speler zijn eigen kelk op het papier; dan ligt er geen pot op het bord */
+    /* op het speelscherm staat de mana van elke speler in zijn strookje; dan ligt er geen pot op het bord */
+    if (S && S.mana && !(typeof REGIE !== 'undefined' && REGIE.bezig)) for (let p = 0; p < 4; p++) zetVakje(p, S.mana[p]);
     if (!S || !S.mana || !ANI.aan() || document.body.classList.contains('tafel')) { pot.n = null; if (laag) { ANI.weg(laag); laag = null; } return; }
     if (!laag) laag = ANI.laag(teken);
     if (vast && performance.now() < vast) return;
     pot.n = pot.peil = S.mana[ik()];
   };
+  /* op het speelscherm: het getal in het strookje van speler p, los van de stand (tijdens een scène) */
+  const vakje = p => document.querySelector(`.z-speler[data-p="${p}"] :is(.z-mana, .z-kelk)`);
+  const zetVakje = (p, n) => { const k = vakje(p), b = k && k.querySelector('b'); if (b) b.textContent = Math.round(n); };
   /* voor een scène begint staat de pot nog op het oude getal */
-  const houd = (p, n) => { if (p !== ik()) return; pot.n = pot.peil = n; vast = performance.now() + 9000; };
+  const houd = (p, n) => { zetVakje(p, n); if (p !== ik() || document.body.classList.contains('tafel')) return; pot.n = pot.peil = n; vast = performance.now() + 9000; };
   const los = () => { vast = 0; };
+
+  /* het strookje in de hoek van een speler (naar schets maH): inkomen vliegt er in druppels in vanaf de manavelden, en wat je uitgeeft vliegt eruit */
+  const inHoek = (e, k) => {
+    const tl = gsap.timeline(), n = Math.min(6, Math.abs(e.d)), eind = e.ctx.N.mana[e.p], begin = eind - e.d;
+    const m = SC.middenVan(k), mond = SC.naarBord(m.x, m.y), mid = SC.naarBord(innerWidth / 2, innerHeight / 2), buiten = [mond.x + (mid.x - mond.x) * .33, mond.y + (mid.y - mond.y) * .33];
+    const bron = (e.bron || []).map(f => BORD.plek(f)), lijst = []; let l = null;
+    const uit = () => { if (l) { ANI.weg(l); l = null; } };
+    tl.call(() => { l = ANI.laag(() => SCHETSLAAG.opBord(() => { for (const d of lijst) if (d.a > 0) h.mDrup(d.x, d.y, d.s, d.a); })); });
+    for (let i = 0; i < n; i++) {
+      const d = { x: 0, y: 0, s: 1.25, a: 0, u: 0 }, t0 = i * .13, stand = begin + e.d * (i + 1) / n; lijst.push(d);
+      if (e.d > 0) {
+        const b = bron.length ? bron[i % bron.length] : [buiten[0] + (i - (n - 1) / 2) * 30, buiten[1]], hoog = bron.length ? 110 : 0;
+        tl.to(d, { u: 1, duration: .6, ease: 'power1.in', onUpdate() { d.x = b[0] + (mond.x - b[0]) * d.u; d.y = b[1] + (mond.y - b[1]) * d.u - Math.sin(d.u * Math.PI) * hoog; d.a = Math.min(1, d.u * 7); } }, t0)
+          .call(() => { d.a = 0; zetVakje(e.p, stand); }, null, t0 + .6)
+          .fromTo(k, { scale: 1.25 }, { scale: 1, duration: .16, ease: 'power2.out', clearProps: 'scale' }, t0 + .6);
+      } else
+        tl.call(() => zetVakje(e.p, stand), null, t0 + .2)
+          .to(d, { u: 1, duration: .6, ease: 'power1.out', onUpdate() { d.x = mond.x + (buiten[0] - mond.x) * d.u; d.y = mond.y + (buiten[1] - mond.y) * d.u - Math.sin(d.u * Math.PI) * 50; d.a = d.u >= 1 ? 0 : 1 - d.u ** 4; } }, t0 + .2);
+    }
+    tl.call(uit); tl.eventCallback('onInterrupt', uit);
+    return tl;
+  };
 
   ANI.scene('mana', { titel: 'Mana in de pot of eruit', versies: {
     A(e) {
-      const tl = gsap.timeline();
+      const tl = gsap.timeline(), hoek = vakje(e.p);
+      if (hoek && e.ctx && hoek.offsetWidth) return inHoek(e, hoek);
       if (e.p !== ik() || pot.n == null) {
         const f = SC.fiche(e.p); if (!f) return tl;
         if (e.d < 0) tl.fromTo(f, { filter: 'brightness(.6)' }, { filter: 'brightness(1)', duration: .4, clearProps: 'filter' });

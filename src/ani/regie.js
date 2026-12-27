@@ -29,7 +29,7 @@ const REGIE = (() => {
     /* gevecht */
     const og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
     if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van] }); klaar.add(ng.van); }
-    /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): de speren sluiten de twee gebieden af */
+    /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): boven zijn leger wordt ook de vier een rake steen */
     if (ng && ng.heer && (!zelfde || (og.heer || 0) !== ng.heer)) zeg('heer', { p: (ng.heer & ~(zelfde ? og.heer || 0 : 0)) & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
     if (ng && ng.st && !(zelfde && og.st)) {
       const bonus = [[], []];
@@ -144,7 +144,7 @@ const REGIE = (() => {
     if (n > 0) gsap.fromTo(d.g, { scale: 1.3, filter: kleur ? 'brightness(1.9)' : 'brightness(1)' }, { scale: 1, filter: 'brightness(1)', duration: .3, ease: 'back.out(3)', transformOrigin: '50% 100%', overwrite: 'auto' });
   };
   const tmps = [];
-  const ruimDekjes = () => { for (const f in dekjes) { dekjes[f].g && dekjes[f].g.remove(); delete dekjes[f]; } tmps.splice(0).forEach(e => e && e.remove && e.remove()); if (typeof WERELD !== 'undefined') WERELD.toonAlles(); };
+  const ruimDekjes = () => { for (const f in dekjes) { dekjes[f].g && dekjes[f].g.remove(); delete dekjes[f]; } tmps.splice(0).forEach(e => e && e.remove && e.remove()); if (typeof WERELD !== 'undefined') WERELD.toonAlles(); polTerug(); };
 
   /* ---------- blijvend: het aanvalsleger en de stenen, afgeleid uit de stand ---------- */
   const strijd = { g: null, sleutel: '', stenen: null, worp: '' };
@@ -190,12 +190,15 @@ const REGIE = (() => {
     if (pol.g) { gsap.killTweensOf(pol.g.querySelectorAll('.zw')); pol.g.remove(); } pol.g = null; pol.sl = sl;
     if (!vrede.length && !dreig.length) return;
     const L = BORD.laag(); if (!L) return;
-    pol.g = BORD.maak(vrede.map(f => { const p = BORD.plek(f); return `<path d="${BORD.vorm(f)}" fill="none" stroke="#18121e" stroke-width="11" stroke-linejoin="round" opacity=".7"/><path d="${BORD.vorm(f)}" fill="none" stroke="#3fbf6a" stroke-width="6" stroke-linejoin="round" stroke-dasharray="16 10"/><path transform="translate(${p[0] - 40} ${p[1] - 30})" d="M0-15Q10-11 14-12Q15 6 0 15Q-15 6-14-12Q-10-11 0-15Z" fill="#3fbf6a" stroke="#18121e" stroke-width="3" stroke-linejoin="round"/>`; }).join('')
-      + dreig.map(d => { const p = BORD.plek(d.f); return `<g transform="translate(${p[0] + 30} ${p[1] - 62})"><g class="zw">${zwaardHtml(d.p)}</g></g>`; }).join(''));
+    pol.g = BORD.maak(vrede.map(f => { const p = BORD.plek(f); return `<g data-pol="deal${f}"><path d="${BORD.vorm(f)}" fill="none" stroke="#18121e" stroke-width="11" stroke-linejoin="round" opacity=".7"/><path d="${BORD.vorm(f)}" fill="none" stroke="#3fbf6a" stroke-width="6" stroke-linejoin="round" stroke-dasharray="16 10"/><path transform="translate(${p[0] - 40} ${p[1] - 30})" d="M0-15Q10-11 14-12Q15 6 0 15Q-15 6-14-12Q-10-11 0-15Z" fill="#3fbf6a" stroke="#18121e" stroke-width="3" stroke-linejoin="round"/></g>`; }).join('')
+      + dreig.map(d => { const p = BORD.plek(d.f); return `<g data-pol="dreig${d.f}" transform="translate(${p[0] + 30} ${p[1] - 62})"><g class="zw">${zwaardHtml(d.p)}</g></g>`; }).join(''));
     if (!pol.g) return;
     pol.g.setAttribute('pointer-events', 'none'); L.insertBefore(pol.g, L.firstChild);
     if (!ANI.RM) pol.g.querySelectorAll('.zw').forEach(z => gsap.fromTo(z, { rotation: -7, svgOrigin: '0 -300' }, { rotation: 7, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
   };
+  /* zolang de scène van een deal of dreigement speelt, ligt het koord of zwaard er zelf nog niet */
+  const polWeg = (t, f) => { const x = pol.g && pol.g.querySelector(`[data-pol="${t}${f}"]`); if (x) x.setAttribute('visibility', 'hidden'); };
+  const polTerug = () => { if (pol.g) pol.g.querySelectorAll('[visibility]').forEach(x => x.removeAttribute('visibility')); };
   const sync = S => {
     if (typeof TERUGBLIK !== 'undefined' && S) TERUGBLIK.noteer(S);
     if (typeof SCHETSLAAG !== 'undefined' && S) SCHETSLAAG.kleedZegels(S);
@@ -248,6 +251,7 @@ const REGIE = (() => {
       if (e.t === 'mana' && typeof MANAPOT !== 'undefined') MANAPOT.houd(e.p, N.mana[e.p] - e.d);
       if (e.t === 'ronde' && e.i >= 0) WERELD.verberg('zegel', e.i, true);
       if (e.t === 'zegel' && e.naar >= 0) WERELD.verberg('zstuk', e.i, true);
+      if ((e.t === 'deal' || e.t === 'dreig') && e.f != null) polWeg(e.t, e.f);
       if (e.t === 'bouw') WERELD.verberg('stad', e.f + '-' + e.plek, true);
       if (e.t === 'terug' && e.n0 != null) dek(e.van, e.n0, O, N);
     }

@@ -1,6 +1,6 @@
 /* De telefoon als controller. Alles staat op een vel van 390 breed dat in zijn geheel meeschaalt (telefoon.js). */
 body.telefoon{overflow:hidden;overscroll-behavior:none;background:#0d1a2a}body.telefoon #spel,body.telefoon #begin{display:none!important}
-#tel{position:fixed;z-index:15;transform-origin:0 0;overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#f4ead0;background:#17324d url(../../assets/bord/zee.webp) 12% 12%/1900px;font:700 18px/1.25 "Alegreya Sans",sans-serif}
+#tel{position:fixed;z-index:15;transform-origin:0 0;overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#f4ead0;background:#17324d url(../../assets/bord/zee.webp) 0 0/1900px;font:700 18px/1.25 "Alegreya Sans",sans-serif}
 #tel::before{content:"";position:absolute;inset:0;background:#0d1a2a99;box-shadow:inset 0 0 0 6px var(--c),inset 0 0 30px 3px var(--c);pointer-events:none}#tel>*{position:relative}
 #tel button{touch-action:none;margin:0}
 .t-kop{height:104px;flex:none;display:flex;align-items:center;gap:8px;padding:10px 16px 0 8px}.t-kop>div:nth-child(2){flex:1;line-height:1.05}.t-kop strong{display:block;font-family:"Grenze Gotisch",serif;line-height:1.02;color:#fff}.t-kop small{font-size:18px}.mag .t-kop strong{color:#ffd23f}

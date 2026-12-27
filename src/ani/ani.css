@@ -24,6 +24,7 @@
 .ani-kaart2{width:190px;line-height:0}.ani-k{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 26px #000a)}
 
 /* iemand heeft drie zegels: rode rand om het hele beeld, klopt als een hart */
+.ani-bijna b{display:inline-block;padding:.05em .4em .15em;border:3px solid;border-radius:.3em;text-shadow:none}
 .ani-bijna{--k:.35;position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:9vh;font:700 34px/1 "Grenze Gotisch",serif;color:#fff;text-shadow:0 2px 0 #18121e,0 0 18px #000;box-shadow:inset 0 0 calc(60px + 90px*var(--k)) calc(10px + 30px*var(--k)) rgba(214,30,40,calc(.35 + .5*var(--k)));pointer-events:none}
 
 /* je hand als echte kaarten (src/ani/hand.js) */

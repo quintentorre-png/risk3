@@ -22,11 +22,17 @@
 
   /* winnen (schets wiA, de kroning): de zegels van de winnaar smelten samen boven de hoofdstad, de kroon valt, overal gaan vlaggen omhoog.
      Wie verliest ziet hetzelfde: de animatie van de winnaar (Q). */
+  /* waar zegel i ligt, in bordmaten: op het speelscherm op het perkament, anders op zijn cirkel op het bord */
+  const zegelPlaats = i => {
+    const oud = WERELD_LEVEN.zeg[Math.min(i, WERELD_LEVEN.zeg.length - 1)], q = typeof TAFEL !== 'undefined' && TAFEL.naast() && TAFEL.zegelPlek(i);
+    if (!q) return oud; const m = SC.naarBord(q.x, q.y); return [m.x, m.y];
+  };
   ANI.scene('einde', { titel: 'Iemand wint', code: 'z-winst', lang: true, versies: {
     A(e) {
-      const N = e.ctx && e.ctx.N, z = N && N.h ? openZ(N).filter(k => N.h[k] === e.p).map(SCHETSLAAG.zegelSleutel) : [];
-      const wz = [0, 1, 2].map(i => z.length ? z[i % z.length] : ['hoofdstad', 'holy', 'boer'][i]);
-      return SCHETSLAAG.speel('wiA', 10.5, { p: e.p, zet: { wz } });
+      /* precies de zegels die de winnaar heeft, elk vanaf zijn eigen plek; op ronde 7 kunnen dat er ook minder dan drie zijn */
+      const N = e.ctx && e.ctx.N, z = N && N.h ? openZ(N).filter(k => N.h[k] === e.p) : [];
+      const wz = z.length ? z.map(SCHETSLAAG.zegelSleutel) : N && N.h ? [] : ['hoofdstad', 'holy', 'boer'];
+      return SCHETSLAAG.speel('wiA', 10.5, { p: e.p, zet: { wz, wp: z.length ? z.map(k => zegelPlaats(N.zs.indexOf(k))) : null } });
     } } });
 
   /* een nieuw zegel (zegels B): het zegel draait groot om boven het bord, de gebieden waar het om gaat komen omhoog,
@@ -51,7 +57,7 @@
   ANI.scene('zegel-open', { titel: 'Een nieuw zegel gaat open', code: 'z-open', lang: true, versies: {
     A(e) {
       const tl = gsap.timeline(), N = e.ctx && e.ctx.N, b = zegelKnop(e.k), z = N ? zegel(N, e.k) : [e.k, '', 0, null, []];
-      const naam = z[0].replace(/:.*$/, ''), plek = WERELD_LEVEN.zeg[Math.min(e.i, WERELD_LEVEN.zeg.length - 1)];
+      const naam = z[0].replace(/:.*$/, ''), plek = zegelPlaats(e.i);
       tl.add(SCHETSLAAG.speel(zegelOpen(SCHETSLAAG.zegelSleutel(e.k), z[4] || [], naam, plek), 4.6), 0);
       /* het zegel in de strook draait mee om als het op het bord geland is */
       if (b) { const m = SC.middenVan(b); tl.fromTo(b, { rotationY: 90, scale: 1.4 }, { rotationY: 0, scale: 1, duration: .5, ease: 'back.out(2)', clearProps: 'all' }, 2.2).call(() => ANI.burst(m.x, m.y, 14, ANI.KL.goud, 4, { soort: 'gloed', s: 5, life: .6 }), null, 2.35); }

@@ -19,7 +19,7 @@ const inPagina = () => {
   window.WebSocket = class extends Echt { constructor(u) { super(LIJNSTAAT === 'dicht' ? 'ws://127.0.0.1:1/' : u); alle.push(this); } send(x) { if (LIJNSTAAT === 'goed') super.send(x); } set onmessage(f) { super.onmessage = f && (e => { if (LIJNSTAAT === 'goed') f(e); }); } get onmessage() { return super.onmessage; } };
   window.zetLijn = s => { LIJNSTAAT = s; if (s === 'dicht') for (const w of alle) try { w.close(); } catch {} };
   addEventListener('load', () => { tempo = 25; if (window.ANI) ANI.inst.aan = false; try { ANI.inst.aan = Math.random() < .15; } catch {} window.TEL = { zet: 0, bod: 0, ja: 0, terug: 0 };
-    setInterval(() => { if (typeof S === 'undefined' || !S || S.einde || !ONLINE.aan || ONLINE.lobby || ONLINE.tv || window.STIL) return; const w = S.pol && S.pol.wacht, ik = ONLINE.plek(); if (ik < 0) return;
+    setInterval(() => { if (typeof S === 'undefined' || !S || S.einde || !ONLINE.aan || ONLINE.lobby || ONLINE.tv || window.STIL) return; const over = Math.random() < .03 && document.querySelector('[data-doe=comp]'); if (over) { over.click(); return; } const w = S.pol && S.pol.wacht, ik = ONLINE.plek(); if (ik < 0) return;
       if (w) { if (w.nu && w.nu.geef && w.fase === 0 && ONLINE.mens(w.nu.naar)) document.getElementById(Math.random() < .5 ? 'k-ja' : 'k-nee')?.click(); return; }
       if (S.fase === 'ronde' && Math.random() < .03) { const naar = [0, 1, 2, 3].filter(q => q !== ik)[Math.random() * 3 | 0], o = [{ k: 'vrede' }, { k: 'later' }]; BOD.doe({ van: ik, naar, geef: [o[Math.random() * 2 | 0]], vraag: [o[Math.random() * 2 | 0]] }); TEL.bod++; }
       for (const b of BOD.voor(ik)) if (Math.random() < .1) { BOD.zeg(b.id, Math.random() < .6 ? 'ja' : 'nee'); TEL.ja++; }
@@ -49,11 +49,12 @@ const inPagina = () => {
       const plekVan = {}; let onrust = true, laatsteN = -1, sinds = Date.now();
       const doeIets = async () => {
         const s = kies(spelers); if (s.bezig) return; s.bezig = true; const duur = kies([1500, 5000, 9000, 16000]);
-        try { const wat = kies(['ververs', 'ververs', 'dicht', 'stil', 'slot', 'sluit', 'allen', 'tab', 'comp', 'snel', 'iedereen']);
+        try { const wat = kies(['ververs', 'ververs', 'dicht', 'stil', 'slot', 'sluit', 'allen', 'tab', 'comp', 'snel', 'iedereen', 'lang']);
           if (wat === 'ververs') { zeg(`${s.naam} ververst`); await s.p.reload(); }
           else if (wat === 'dicht' || wat === 'stil') { zeg(`${s.naam}: lijn ${wat}, ${duur}`); await s.p.evaluate(x => zetLijn(x), wat); await wacht(duur); await s.p.evaluate(() => zetLijn('goed')); }
           else if (wat === 'slot') { zeg(`${s.naam}: scherm op slot, ${duur}`); const cdp = await s.c.newCDPSession(s.p); await cdp.send('Page.setWebLifecycleState', { state: 'frozen' }); await wacht(duur); await cdp.send('Page.setWebLifecycleState', { state: 'active' }); await cdp.detach(); await s.p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); }
           else if (wat === 'sluit') { zeg(`${s.naam} sluit de pagina, ${duur}`); s.dood = true; await s.p.close(); await wacht(duur); await s.open(s.link); }
+          else if (wat === 'lang') { if (spelers.length < 2 || spelers.some(x => x.dood)) return; zeg(`${s.naam} is 35 seconden weg; de anderen mogen de computer laten spelen`); s.dood = true; await s.p.close(); await wacht(35000); await s.open(s.link); }
           else if (wat === 'allen') { const d = Math.min(duur, 9000); zeg(`de lijn valt bij iedereen weg, ${d}`); lijn.stand.dood = true; lijn.verbreek(); await wacht(d); lijn.stand.dood = false; }
           else if (wat === 'tab') { if (s.soort === 'tv') return; zeg(`${s.naam} opent een tweede tabblad, ${duur}`); const q = await s.c.newPage(); await q.goto(s.link); await wacht(duur); await q.close(); }
           else if (wat === 'comp') { zeg(`${s.naam}: probeert of de computer een ander mag overnemen`); await s.p.evaluate(() => { const k = document.querySelector('[data-doe=comp]'); if (k) k.click(); }); }
@@ -72,11 +73,14 @@ const inPagina = () => {
         if (klaar) break; if (Date.now() > tot0) { onrust = false; zeg('tijd om'); break; }
       }
       function storm2() { zeg('het loopt weer'); (async () => { while (onrust) { await wacht((700 + R() * 3500) * rustig); if (onrust) doeIets(); } })(); }
-      onrust = false; e = Date.now() + 25000; while (spelers.some(s => s.bezig)) { if (Date.now() > e) throw Error('een storing bleef hangen'); await wacht(200); }
+      onrust = false; e = Date.now() + 45000; while (spelers.some(s => s.bezig)) { if (Date.now() > e) throw Error('een storing bleef hangen'); await wacht(200); }
       Object.assign(lijn.stand, { verlies: 0, dubbel: 0, traag: 0 }); if (!klaar) for (const s of spelers) await s.p.evaluate(() => { window.STIL = 1; });
       /* alles is weer heel: nu moet iedereen hetzelfde krijgen */
       e = Date.now() + 30000; let st; while (true) { st = await Promise.all(spelers.map(s => s.p.evaluate(() => ({ s: JSON.stringify(S), n: ONLINE.n, plek: ONLINE.plek(), lob: ONLINE.lobby, ok: ONLINE.verbonden, st: JSON.stringify(ONLINE.stoel) })))); if (new Set(st.map(x => x.s)).size === 1 && new Set(st.map(x => x.st)).size === 1) break; if (Date.now() > e) throw Error('de standen verschillen: ' + JSON.stringify(st.map(x => [x.n, x.plek, x.lob, x.ok, x.st.length]))); await wacht(500); }
       const pl = st.filter((x, i) => spelers[i].soort !== 'tv').map(x => x.plek); if (pl.includes(-1) || new Set(pl).size !== pl.length) throw Error('iemand is zijn plek kwijt: ' + pl + ' ' + st[0].st);
+      /* na afloop nog een potje in dezelfde kamer: iedereen moet meegaan */
+      if (klaar) { const n0 = st[0].n, m = spelers.find(s => s.soort !== 'tv'); await m.p.evaluate(() => { document.getElementById('k-nieuw')?.click(); }); await wacht(1200); await m.p.evaluate(() => { document.querySelector('[data-doe=start]')?.click(); }); e = Date.now() + 30000;
+        while (!(await Promise.all(spelers.map(s => s.p.evaluate(x => ONLINE.n > x + 5 && !!S && !S.einde && !ONLINE.lobby, n0)))).every(Boolean)) { if (Date.now() > e) throw Error('niet iedereen ging mee naar het volgende potje'); await wacht(400); } }
       reden = `${klaar ? 'uitgespeeld' : 'niet uit in de tijd'}, n ${st[0].n}`;
     } catch (x) { fouten.push('MIS: ' + x.message); }
     const goed = !fouten.length; if (!goed) mis++;

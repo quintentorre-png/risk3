@@ -42,14 +42,13 @@
   ANI.scene('dreig', { titel: 'Dreigen', code: 'd-dreig', versies: {
     A(e) {
       const tl = gsap.timeline(); if (e.f == null) return tl;
-      const p = BORD.plek(e.f), g = BORD.maak(REGIE.zwaardHtml(e.van), p[0], p[1] - 56); if (!g) return tl;
+      const q = BORD.plek(e.f), p = [q[0] + 30, q[1] - 6], g = BORD.maak(REGIE.zwaardHtml(e.van), p[0], p[1] - 56) /* waar REGIE hem daarna laat hangen */; if (!g) return tl;
       e.ctx.tmp(g);
       const r = SC.rand(e.f, BORD.kleur(e.van), 12);
       tl.fromTo(g, { y: p[1] - 330, opacity: 0 }, { y: p[1] - 56, opacity: 1, duration: .45, ease: 'bounce.out' })
         .fromTo(g, { rotation: -9, transformOrigin: '50% 0%' }, { rotation: 9, duration: .3, yoyo: true, repeat: 2, ease: 'sine.inOut' });
       if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .12, yoyo: true, repeat: 3, onComplete: () => SC.wegMet(r) }, .3);
-      tl.to(g, { opacity: 0, duration: .15, onComplete: () => g.remove() });
-      return tl;
+      return tl; /* REGIE ruimt dit zwaard op en hangt op dezelfde plek het blijvende neer */
     } } });
 
   /* verraad (d-verraad): het koord knapt en alles schudt. Er blijft geen gebroken schakel liggen (Q). */

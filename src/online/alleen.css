@@ -1,6 +1,6 @@
 /* Alleen spelen op een telefoon: het bord en de kaarten samen op één scherm (alleen.js). */
 body.half{background:#123a63}
-body.telefoon.half #spel:not([hidden]){display:block!important;position:fixed;inset:0;margin:0;padding:0;max-width:none;overflow:hidden;background:#123a63}
+body.telefoon.half #spel:not([hidden]){display:block!important;position:fixed;inset:0;margin:0;padding:0;max-width:none;overflow:hidden;background:#0d1a2a99 url(../../assets/bord/zee.webp) 0 0/1900px;background-color:#17324d;background-blend-mode:multiply}
 body.half #kop,body.half #wie,body.half #zegels,body.half #zij,body.half #tafel{display:none!important}
 body.half #bord{position:absolute;margin:0;padding:0;max-width:none;display:block;overflow:hidden}
 body.half #kaart{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:none}

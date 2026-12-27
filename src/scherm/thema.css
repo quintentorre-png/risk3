@@ -37,3 +37,7 @@ dialog{background:var(--perk);color:var(--inkt);border:3px solid var(--inkt);bor
 #logknop{display:block;margin:10px 0}
 @media(min-width:1180px) and (min-height:540px){#spel{grid-template-areas:"kop kop zij" "kaart kaart zij" "wie wie zij"}}
 dialog h3{color:#7a4a00!important}
+/* leesbaar op perkament: de link in het menu en de kleine letters op de knoppen van het beginscherm */
+dialog a{color:#7a3f00}.op button small{color:#5a4a30}
+/* begin op een telefoon die op zijn kant ligt: kleine kaarten, zodat de startknop bijna meteen in beeld is */
+@media(max-height:500px){#b-wie.als-kaarten button{max-width:72px}}

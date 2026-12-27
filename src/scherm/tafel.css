@@ -76,3 +76,8 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 .wie[style*="--c:#1d1822"],.kracht>div[style*="--c:#1d1822"],.st4 button[style*="--c:#1d1822"],button.spk[style*="--c:#1d1822"]{color:#f7f3ea;box-shadow:0 0 0 2px #efe6d0 inset}
 .wie[style*="--c:#f7f3ea"],.kracht>div[style*="--c:#f7f3ea"],.st4 button[style*="--c:#f7f3ea"],button.spk[style*="--c:#f7f3ea"]{box-shadow:0 0 0 2px #18121e inset}
 #log b[style*="--c:#f7f3ea"],#paneel b[style*="--c:#f7f3ea"],dialog b[style*="--c:#f7f3ea"]{color:#6d655a}
+/* het dealvenster: alle tegels en de knop Stuur moeten zonder schuiven passen */
+#tafel #paneel:has(.tegels){max-height:740px;top:440px}
+#tafel #paneel .tegels{grid-template-columns:repeat(4,1fr);gap:5px}
+#tafel #paneel .tk{min-height:54px;padding:3px 1px;gap:0;line-height:1.05}#tafel #paneel .tk .ic{width:26px;height:26px}#tafel #paneel .tk small{font-size:12px}#tafel #paneel .tk i{top:4px;right:8px}
+#tafel #paneel:has(.tegels) h3{font-size:21px}#tafel #paneel:has(.tegels) h4{margin:0 0 -5px}#tafel #paneel:has(.tegels) .zin{margin:2px 0}

@@ -1,5 +1,5 @@
 /* TV · het bord voor iedereen, van niemands kant. Hier valt niets te bedienen en er staat nooit een handkaart op.
-   In elke hoek de kelk van een speler, rechts het perkament met de ronde en de zegels: precies ZIJ, net als op het gewone scherm.
+   In elke hoek een speler, rechts het perkament met de ronde en de zegels: precies ZIJ, net als op het gewone scherm.
    Wat er in een gevecht of een deal gebeurt staat groot op het perkament. Alles is getekend op een tafel van 1600 bij 900 die in zijn geheel mee schaalt; het echte bord (#kaart) ligt eronder, met al zijn animaties. */
 const TV = (() => {
   const B = 1600, H = 900, M = ZIJ.maten(B), BS = M.s, RX = M.r + M.k / 2;

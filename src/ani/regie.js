@@ -32,10 +32,8 @@ const REGIE = (() => {
       const bonus = [[], []];
       if (T[ng.van].t === 'D') bonus[0].push({ f: ng.van, wat: 'woestijn' });
       if (heeft(N, ng.van, 'toren')) bonus[0].push({ f: ng.van, wat: 'schutterstoren' });
-      if (ng.heer & 1) bonus[0].push({ f: ng.van, wat: 'De Heer' });
       if (T[ng.naar].t === 'M') bonus[1].push({ f: ng.naar, wat: 'berg' });
       if (heeft(N, ng.naar, 'vest') || ng.naar === 0) bonus[1].push({ f: ng.naar, wat: 'vesting' });
-      if (ng.heer & 2) bonus[1].push({ f: ng.naar, wat: 'De Heer' });
       zeg('worp', { g: JSON.parse(JSON.stringify(ng)), soort: N.gevechtsoort, bonus, nA: zelfde ? og.n : ng.n, nV: O.a[ng.naar] });
     }
     if (zelfde && !(v.t === 'vecht' && (a.k === 'weg' || a.k === 'stop'))) {
@@ -161,7 +159,7 @@ const REGIE = (() => {
     [0, 1].forEach(w => {
       const l = g.st[w], kl = BORD.kleur(w ? g.v : g.p), m = Math.min(1, 5 / Math.max(5, l.length)), stap = 39 * m;
       l.forEach((d, i) => {
-        const raak = soort === 'klap' ? !!(g.raak && g.keus && g.keus[w] === i) : d >= REGELS.raak, uit = !!(g.genegeerd && g.genegeerd[w]);
+        const raak = soort === 'klap' ? !!(g.raak && g.keus && g.keus[w] === i) : d >= REGELS.raak - (g.heer & (w ? 2 : 1) ? 1 : 0), uit = !!(g.genegeerd && g.genegeerd[w]);
         const s = document.createElementNS('http://www.w3.org/2000/svg', 'g'); s.innerHTML = steenHtml(soort === 'klap' && !g.raak ? '?' : d, kl, raak && !uit, uit);
         groep.appendChild(s); gsap.set(s, { x: (i - (l.length - 1) / 2) * stap, y: w ? 22 : -22, scale: m, transformOrigin: '50% 50%' });
         lijst.push({ el: s, w, raak: raak && !uit, d });

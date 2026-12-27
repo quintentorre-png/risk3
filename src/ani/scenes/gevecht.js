@@ -152,7 +152,7 @@
       const g = BORD.maak(`<g transform="scale(.42)">${SC.kaartSvg(e.c).replace('<svg class="ani-k"', '<svg x="-78" y="-130" width="156" height="262"')}</g>`, plek[0], plek[1]); if (!g) return tl;
       e.ctx.tmp(g);
       tl.fromTo(g, { y: plek[1] + 90, opacity: 0, rotation: -18, transformOrigin: '50% 50%' }, { y: plek[1], opacity: 1, rotation: 0, duration: .22, ease: 'back.out(2)' });
-      const raak = st ? st.lijst.filter(s => s.w !== e.w && s.d >= REGELS.raak) : [];
+      const raak = st ? st.lijst.filter(s => s.w !== e.w && (s.raak || s.d >= REGELS.raak)) : [];
       raak.forEach((s, i) => {
         tl.to(s.el, { x: plek[0] - st.o.stenen[0], y: plek[1] - st.o.stenen[1], rotation: 200, scale: .7, duration: .2, ease: 'power2.in' }, .25 + i * .12)
           .call(() => { gsap.set(s.el, { opacity: 0 }); SC.klap(plek, '#fff', 30); ANI.schud(BORD.kaart(), 3, 160); gsap.fromTo(g, { scale: 1.12 }, { scale: 1, duration: .15 }); }, null, .45 + i * .12);

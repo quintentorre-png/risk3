@@ -61,8 +61,8 @@ const aanvalplan=(S,p,extra=0,min=.12,tweede=0,lijst=null)=>{let b=null;const L=
  return b};
 const besteVeld=(S,p,n,l=van(S,p))=>{const L=licht(S);let b=null;for(const f of l){L.a[f]+=n;const x=waarde(L,p);L.a[f]-=n;if(!b||x>b.x)b={x,f}}return b};
 const besteBouw=(S,p,legers=0)=>{const L=licht(S);let b=null;for(const f of bouwbaar(S,p)){const c=L.c[f],v=vol(S,f),W=v?[...new Set(c)].map(s=>c.indexOf(s)):[-1];L.a[f]+=legers;for(const weg of W)for(const s of ['boer','toren','vest']){if(v&&c[weg]===s&&!legers)continue;const d=c.filter((_,i)=>i!==weg);d.push(s);L.c[f]=d;const x=waarde(L,p);if(!b||x>b.x)b={x,a:v?{f,s,weg}:{f,s}}}L.c[f]=c;L.a[f]-=legers}if(b&&!vrijePlek(S,p)&&!legers){const x=waarde(S,p);if(x>=b.x)b={x,a:{klaar:1}}}return b};
-const eindBom=(S,f)=>{let g=f,n=0;while(S.pijl[g]!==undefined&&!VEILIG.includes(S.pijl[g])&&n++<33)g=S.pijl[g];return g};
-const besteBom=(S,p,zwaar)=>{let b=null;const L=licht(S),bom=S.bom;for(let f=0;f<33;f++){if(VEILIG.includes(f))continue;const g=eindBom(S,f);if(S.o[g]===p||S.o[g]<0&&!(zwaar&&S.a[g])||bom.some(y=>y.f===g))continue;L.bom=[...bom,{f:g,p,zwaar,t:S.beurt}];const x=waarde(L,p)+(S.pol?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
+const eindBom=(S,f)=>{let g=f,n=0;while(S.pijl[g]!==undefined&&n++<33)g=S.pijl[g];return g};
+const besteBom=(S,p,zwaar)=>{let b=null;const L=licht(S),bom=S.bom;for(let f=0;f<33;f++){const g=eindBom(S,f);if(S.o[g]===p||S.o[g]<0&&!(zwaar&&S.a[g])||bom.some(y=>y.f===g))continue;L.bom=[...bom,{f:g,p,zwaar,t:S.beurt}];const x=waarde(L,p)+(S.pol?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
 const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde(M,p),a:{k:'pas'}};if(alle)alle.push(b);
  const kan=(x,a,plan)=>{const r={x,a,plan};if(alle)alle.push(r);if(x>b.x)b=r};
  const laag=laagste(S,p),Z=zonder(licht(S),p,laag),H=[...new Set(S.hand[p])];

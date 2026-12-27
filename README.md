@@ -4,7 +4,7 @@ Een fantasy-bordspel over gebieden, mana en zegels, voor 4 spelers op de kaart K
 
 Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:8000. Er is geen bouwstap.
 
-- `?lab` achter de link opent het **animatielab**: elke animatie los, op het echte bord, met een tempo-schuif.
+- `?lab` of `#lab` achter de link opent het **animatielab**: elke animatie los, op het echte bord, met een tempo-schuif.
 
 ## Waar staat wat
 

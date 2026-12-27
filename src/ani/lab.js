@@ -1,9 +1,15 @@
 /* LAB · alle animaties los bekijken, op het echte bord
-   Open het spel met ?lab achter de link. Je krijgt een potje dat al een paar rondes loopt en een lijst
+   Open het spel met ?lab of #lab achter de link. Je krijgt een potje dat al een paar rondes loopt en een lijst
    met alle scènes. Elke scène heeft een afspeelknop en, als er meer versies zijn, een keuze. De keuze
    blijft in deze browser bewaard; "Kopieer keuzes" geeft ze als tekst om door te geven. */
 const LAB = (() => {
-  if (!/[?&]lab\b/.test(location.search)) return null;
+  /* #lab werkt ook waar een vraagteken in de link niet doorkomt */
+  addEventListener('hashchange', () => { if (location.hash === '#lab' || document.getElementById('lab')) location.reload(); });
+  if (!/[?&]lab\b/.test(location.search) && location.hash !== '#lab') {
+    /* geen lab: alleen een knop in de kop om erheen te gaan */
+    addEventListener('load', () => { const k = document.getElementById('kop'); if (!k) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Animatielab'; b.addEventListener('click', () => { location.hash = '#lab'; }); k.appendChild(b); });
+    return null;
+  }
   /* een stand midden in een potje: vier computerspelers spelen tot ronde 3 */
   const maakStand = () => { const N = nieuwePol(nieuwSpel({ mens: [0], zaad: 4242 })); N.mens = []; let n = 0; while (!N.einde && !(N.rd >= 3 && N.vraag && N.vraag.t === 'beurt' && N.vraag.p === 0) && n++ < 4000) zet2(N, bedenk(N)); N.mens = [0]; return N; };
   const kopie = x => JSON.parse(JSON.stringify(x));
@@ -47,12 +53,13 @@ const LAB = (() => {
     return REGIE.speel(O, N, v, a).then(() => new Promise(k => setTimeout(k, 900))).then(() => { S = kopie(basis); teken(); });
   };
   const start = () => {
-    basis = maakStand(); S = kopie(basis); scherm = 0; teken();
+    clearTimeout(klok); basis = maakStand(); S = kopie(basis); scherm = 0; teken();
     const d = document.createElement('aside'); d.id = 'lab';
     const rij = s => { const v = Object.keys(s.versies); return `<div class="sc"><b>${s.titel || s.naam}</b><code>${s.naam}${s.code ? ' · lijst: ' + s.code : ''}</code><div class="rij">${v.map(k => `<button type="button" data-s="${s.naam}" data-v="${k}" aria-pressed="${ANI.versieVan(s.naam) === k}">▶ ${v.length > 1 ? k : 'Speel'}</button>`).join('')}</div></div>`; };
     const teken2 = () => {
       d.innerHTML = `<h2>Animatielab</h2><p>Elke animatie los, op het echte bord. Heeft een scène meer versies, dan is de laatst gespeelde jouw keuze.</p>
 <label>Tempo <input type="range" id="lab-tempo" min=".25" max="2" step=".05" value="${ANI.inst.tempo}"> <b>${ANI.inst.tempo}×</b></label>
+<div class="rij"><button type="button" id="lab-terug">Terug naar het spel</button></div>
 <div class="rij"><button type="button" id="lab-alles">▶ Alles achter elkaar</button><button type="button" id="lab-kopie">Kopieer keuzes</button></div>
 ${Object.values(ANI.scenes).map(rij).join('')}`;
     };
@@ -60,6 +67,7 @@ ${Object.values(ANI.scenes).map(rij).join('')}`;
     d.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.s) { ANI.kiesVersie(b.dataset.s, b.dataset.v); const y = d.scrollTop; teken2(); d.scrollTop = y; speel(b.dataset.s); }
+      if (b.id === 'lab-terug') { location.hash = ''; return; }
       if (b.id === 'lab-alles') for (const n of Object.keys(ANI.scenes)) await speel(n);
       if (b.id === 'lab-kopie') { const t = JSON.stringify(Object.fromEntries(Object.keys(ANI.scenes).map(n => [n, ANI.versieVan(n)]))); try { await navigator.clipboard.writeText(t); b.textContent = 'Gekopieerd'; } catch { prompt('Kopieer dit:', t); } }
     });

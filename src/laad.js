@@ -1,7 +1,7 @@
 /* Laadt het spel in vaste volgorde. Er is geen bouwstap: elk bestand is een gewoon script en ze delen hun namen.
    Volgorde: de kaart, de regels, de computerspelers, de animaties, het scherm. */
 (() => {
-  const basis = document.currentScript.src.replace(/laad\.js.*$/, ''), v = '?v=1';
+  const basis = document.currentScript.src.replace(/laad\.js.*$/, ''), v = '';
   const lijst = [
     '../lib/gsap/gsap.min.js', '../lib/gsap/MotionPathPlugin.min.js', '../lib/gsap/DrawSVGPlugin.min.js', '../lib/gsap/CustomEase.min.js',
     'regels/kaart.js', 'regels/engine.js',

@@ -61,6 +61,7 @@ const SCHETSLAAG = (() => {
     const sl = kaart + (goud ? 'g' : ''); if (KD[sl]) return KD[sl];
     const d = KD[sl] = document.createElement('canvas'); d.width = 420; d.height = 720;
     const x = d.getContext('2d'), k = 420 / 144; let plaat = null;
+    if (SC.HEEL) { x.fillStyle = '#efe3c4'; x.fillRect(0, 0, 420, 720); const i = new Image(); i.onload = () => x.drawImage(i, 0, 0, 420, 720); i.src = SC.heelPad(kaart, goud); return d; }
     /* de tekst zetten we er zelf op: in een los beeld doet het lettertype van het spel niet mee */
     const verf = () => {
       x.globalCompositeOperation = 'source-over'; x.fillStyle = '#efe3c4'; x.fillRect(0, 0, 420, 720);

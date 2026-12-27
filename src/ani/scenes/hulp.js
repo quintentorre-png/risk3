@@ -111,9 +111,14 @@ const SC = (() => {
   /* de plaatjes staan los in assets/kaart/: een nieuw plaatje is alleen het bestand vervangen */
   const PLAAT = { 'De Geliefden': 'geliefden', 'De Wending': 'wending', 'Kolonisten': 'kolonisten', 'Het Beloofde Land': 'land', 'De Opmars': 'opmars', 'De Oogst': 'oogst', 'De Heer': 'heer', 'Het Oordeel': 'bom', 'De Volle Kelk': 'kelk', 'De Magiër': 'magier', 'De Herinnering': 'herinnering' };
   const romeins = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || String(n);
+  /* HEEL: de kaarten zijn hele beelden uit assets/kaart/heel/ (nummer-0 gewoon, nummer-1 de upgradekant; De Magiër heeft er geen).
+     Voorlopig tot Q ze goedkeurt: nieuwe versie = de bestanden vervangen; HEEL op false geeft de oude getekende kaart terug. */
+  const HEEL = true, heelPad = (c, up) => `assets/kaart/heel/${NR[c]}-${up && NR[c] !== 10 ? 1 : 0}.webp`;
   const kaartSvg = (c, o = {}) => {
     const kop = `<svg class="ani-k" viewBox="-78 -130 156 262" xmlns="http://www.w3.org/2000/svg"><rect x="-72" y="-121" width="144" height="246" rx="9" fill="${INK}" opacity=".55"/>`;
     if (o.rug) return kop + `<rect x="-72" y="-124" width="144" height="247" rx="9" fill="#16243f" ${LN} stroke-width="3"/><rect x="-64" y="-116" width="128" height="231" rx="5" fill="none" stroke="#e2b33c" stroke-width="2"/><image href="assets/zegel/achter.webp" x="-56" y="-56" width="112" height="112"/></svg>`;
+    if (HEEL) { const up = (o.goud || o.onder === 'upgrade') && NR[c] !== 10;
+      return kop + `<image href="${heelPad(c, up)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none" style="clip-path:inset(0 round 9px)"/><rect x="-72" y="-124" width="144" height="247" rx="9" fill="none" ${LN} stroke-width="3"/></svg>`; }
     const naam = KAART[c][0], pl = PLAAT[naam], nr = romeins(NR[c]);
     const beeld = pl ? `<image href="assets/kaart/${pl}.webp" x="-63" y="-115" width="126" height="166" preserveAspectRatio="xMidYMid slice"/>`
       : `<rect x="-63" y="-115" width="126" height="166" fill="#2a2338"/><text y="-12" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="64" fill="#e2b33c">${nr}</text>`;
@@ -123,5 +128,5 @@ const SC = (() => {
       + `<text y="${o.onder ? 114 : 107}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-size="16" fill="${INK}">${nr}</text></svg>`;
   };
 
-  return { INK, LN, ster, klap, wolkjes, vlag, pijl, val, kaartSvg, NS, sch, sc, sprong, schot, inslag, zweef, rand, vlak, wegMet, el, middenVan, fiche, letters, domLaag };
+  return { INK, LN, ster, klap, wolkjes, vlag, pijl, val, kaartSvg, HEEL, heelPad, NS, sch, sc, sprong, schot, inslag, zweef, rand, vlak, wegMet, el, middenVan, fiche, letters, domLaag };
 })();

@@ -2,7 +2,8 @@
    Af en toe verschuift er één leger, kijkt er één om of steigert een ruiter. Nooit allemaal
    tegelijk, zodat het bord rustig blijft. Het is alleen beweging: de stand verandert niet. */
 const RUST = (() => {
-  const leger = f => document.getElementById('w-leger-' + f);
+  /* alleen de stukken bewegen. De plek op het bord staat op de groep eromheen: haal je daar de transform weg, dan springt het leger naar de hoek van het bord */
+  const leger = f => document.querySelector(`#w-leger-${f} .w-stukken`);
   const beurt = () => {
     gsap.delayedCall(5 + Math.random() * 5, beurt);
     if (!ANI.aan() || ANI.RM || (typeof REGIE !== 'undefined' && REGIE.bezig) || typeof S === 'undefined' || !S || S.g) return;

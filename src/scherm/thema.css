@@ -10,8 +10,8 @@ button.go{background:var(--sun);border-color:var(--inkt);color:var(--inkt)}
 #kop button{background:#2e2540;color:var(--ink);border-color:#0c0912;box-shadow:0 2px 0 #0c0912}
 #kop button:not(:disabled):hover{background:#3b3052}
 /* het paneel met de vraag: een vel perkament */
-#paneel,#info,#let,#deals:not([hidden]){background:var(--perk);color:var(--inkt);border:3px solid var(--inkt);border-radius:10px;box-shadow:0 5px 0 #0c0912,inset 0 0 0 2px #f8f0d8,inset 0 0 26px #c9ae7a66;--ink:#18121e;--soft:#5a4a30;--vak:#e2d2a6;--vak2:#e2d2a6;--line:#18121e;--red:#a3172a;--mana:#17635c}
-#paneel h3,#info h3{font-family:"Grenze Gotisch",serif;font-size:26px;line-height:1.05}
+#paneel,#let,#deals:not([hidden]){background:var(--perk);color:var(--inkt);border:3px solid var(--inkt);border-radius:10px;box-shadow:0 5px 0 #0c0912,inset 0 0 0 2px #f8f0d8,inset 0 0 26px #c9ae7a66;--ink:#18121e;--soft:#5a4a30;--vak:#e2d2a6;--vak2:#e2d2a6;--line:#18121e;--red:#a3172a;--mana:#17635c}
+#paneel h3{font-family:"Grenze Gotisch",serif;font-size:26px;line-height:1.05}
 #paneel h2{text-shadow:0 2px 0 var(--inkt)}
 #paneel .kaart{background:#fbf4dc;color:var(--inkt);border:2px solid var(--inkt)}
 #paneel .klein,#paneel p[style*="--soft"]{color:#5a4a30!important}

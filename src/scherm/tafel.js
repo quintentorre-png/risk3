@@ -15,7 +15,7 @@ const TAFEL = (() => {
     if (laag) return;
     laag = maak('div', 'tafel', $$('spel'));
     kelken = maak('div', 'z-kelken', laag); perk = maak('div', 'z-perkament', laag);
-    const bericht = maak('div', 't-bericht', laag); bericht.append($$('let'), $$('info'));
+    const bericht = maak('div', 't-bericht', laag); bericht.append($$('let'));
     knoppen = maak('div', 't-knoppen', laag);
     dealknop = maak('button', 't-deals', knoppen); dealknop.type = 'button'; dealknop.textContent = 'Afspraken'; dealknop.hidden = true;
     dealknop.addEventListener('click', () => dialoog(`<h2>Afspraken</h2>${$$('deals').innerHTML}<div class="rij" style="margin-top:14px">${B_('dicht', 'Sluit', 'go')}</div>`));

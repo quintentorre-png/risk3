@@ -71,15 +71,6 @@ const verder=()=>{clearTimeout(klok);if(typeof DEALS!=='undefined'&&DEALS.houdt(
    if(!veel()||['zien'].includes(v.t))scherm=veel()?scherm:v.p;vlug=false}}
  teken()};
 
-const veldInfo=f=>{const t=T[f],o=S.o[f],s=[];s.push(o>=0?`${PN[o]}, ${leg1(S.a[f])}`:S.a[f]?`${S.a[f]} barbaren`:'Leeg, je kunt zo binnenlopen');
- if(t.t==='D')s.push(STAD.toren[1]);if(t.t==='M')s.push('+1 steen bij verdedigen, en een aanvaller raakt 1 hoger');if(isBoer(S,f))s.push('+1 leger per ronde');if(t.t==='W')s.push('grenst aan de andere 3 wormgaten');
- if(hoofd(S,f))s.push('+1 mana per ronde','uit zichzelf een vesting');if(DRIE.includes(f))s.push('manabron: +1 mana per ronde');const v=plekken(S,f)-S.c[f].length;if(S.c[f].length)s.push(Object.keys(STAD).filter(c=>S.c[f].includes(c)).map(c=>{const n=S.c[f].filter(x=>x===c).length;return `${n>1?n+' keer ':''}${STAD[c][0].toLowerCase()} (${STAD[c][1]})`}).join(', '));if(v)s.push(`nog ${v} ${v>1?'plekken':'plek'} voor een stad`);S.z.hs.forEach((x,i)=>x===f&&s.push(i?'derde hoofdstad':'tweede hoofdstad'));if(f)s.push('provincie '+CN[COF[f]]);
- const b=S.bom.find(b=>b.f===f);if(b)s.push('oordeel: na '+(o>=0&&!S.pas[o]?`de volgende beurt van ${PN[o]}`:'deze ronde')+(heeft(S,f,'vest')?` sterft hier de helft van de legers${hoofd(S,f)?'':' en gaat 1 vesting kapot'}`:' gaat hier alles kapot')+(b.zwaar&&o!==b.p?`, en ${PN[b.p]} krijgt 1 mana per dood leger`:''));if(S.pijl[f]!==undefined)s.push('pijl naar '+naam(S.pijl[f])+' tot het eind van de ronde');
- const n=naam(f);return `<b>${n[0].toUpperCase()+n.slice(1)}</b>${s.join('. ')}.`};
-const spelerInfo=p=>`<b>${PN[p]}</b>${S.pas[p]&&S.rd?'Heeft gepast. ':''}${aantalZegels(S,p)} ${aantalZegels(S,p)===1?'zegel':'zegels'}, ${van(S,p).length} gebieden, ${van(S,p).reduce((n,f)=>n+S.a[f],0)} legers. ${S.rd?'Volgende ronde':'Vanaf ronde 2'}: +${manaPlus(S,p)} mana en +${legerPlus(S,p)} legers. ${S.up[p].length?'Upgrades: '+S.up[p].map(c=>KAART[c][0]).join(', ')+'.':''}`;
-const zegelInfo=k=>{if(k.startsWith('dicht'))return `<b>Dicht zegel</b>Dit gaat open aan het begin van ronde ${k.slice(5)}.`;const i=zegel(S,k),n=[0,1,2,3].map(i[3]);
- return `<b>${i[0]}: ${S.h[k]<0?'van niemand':'van '+PN[S.h[k]]}</b>${i[1]} Stand: ${n.map((x,p)=>`${PN[p]} ${x}`).join(', ')}.`};
-
 const tekenKaart=()=>{if(WERELD.aan)return WERELD.teken();const op=new Set(opties()),v=S.vraag,g=S.g,bezig=op.size>0,z=null;let q='';
  const kies1=[ui.van,ui.naar,ui.f].filter(x=>x!==undefined);
  q+=T.map((t,i)=>{const o=S.o[i],basis=o>=0?PC[o]:t.t==='C'?'#f4d98c':'#d3dedb',dim=bezig&&!op.has(i)&&!kies1.includes(i)||z&&!z.includes(i)&&!bezig&&z.length;return `<g data-i="${i}" ${op.has(i)?`class="kan" tabindex="0" role="button" aria-label="${naam(i)}"`:''}><path d="${t.d}" fill="${dim?mix(basis,.42,20):basis}" stroke="#0b2d34" stroke-width="6" stroke-linejoin="round"/><path d="${t.l}" stroke="#0b2d34" stroke-width="2" opacity=".3" fill="none"/></g>`}).join('');

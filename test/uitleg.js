@@ -13,8 +13,8 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
     await p.evaluate(() => { ANI.inst.aan = false; for (let z = 1, klaar = false; !klaar; z++) { S = nieuwePol(nieuwSpel({ mens: [], soort: 'dobbel', sterkte: 1, zaad: z })); let n = 0; while (!S.einde && n++ < 5000 && !(klaar = S.rd === 3 && S.vraag.t === 'beurt' && S.vraag.p === 0)) zet2(S, bedenk(S)); } S.mens = [0]; scherm = 0; leeg(); verder(); });
     await wacht(500); return p;
   };
-  const info = p => p.evaluate(() => { const i = document.getElementById('info'), r = i.getBoundingClientRect(); return i.hidden || !r.width ? '' : i.textContent; }), donker = p => p.evaluate(() => !!document.getElementById('w-uitleg'));
-  const heet = async (p, f) => (await info(p)).toLowerCase().startsWith((await p.evaluate(f => naam(f), f)).toLowerCase());
+  const info = p => p.evaluate(() => { const i = document.getElementById('info'), r = i.getBoundingClientRect(); return i.hidden || !r.width ? '' : i.textContent; }), donker = p => p.evaluate(() => !!document.querySelector('#w-uitleg g[opacity]'));
+  const heet = async (p, f) => (await info(p)).trim().toLowerCase().startsWith((await p.evaluate(f => naam(f), f)).toLowerCase());
   const veld = (p, f) => p.evaluate(f => { const q = WERELD_VELD[f].c, m = document.getElementById('kaart').getScreenCTM(), d = new DOMPoint(q[0], q[1]).matrixTransform(m); return [d.x, d.y]; }, f), zeg = (p, i) => p.evaluate(i => { const r = document.getElementById('w-zegel-' + i).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, i);
   const foto = async (p, n) => { if (beeld) await p.screenshot({ path: `${beeld}/${n}.jpg`, type: 'jpeg', quality: 85 }); };
 

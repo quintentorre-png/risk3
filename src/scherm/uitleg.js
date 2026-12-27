@@ -6,7 +6,7 @@
    Dit is los van de stand en van ui: er verandert nooit iets aan het spel. */
 const UITLEG = (() => {
   const $$ = i => document.getElementById(i), RUST = 350, VLOT = 90, TIKTIJD = 8000;
-  let nu = null, straks = null, wacht = 0, klok = 0, mijd = '', slik = 0, net = 0, gelicht = '';
+  let nu = null, straks = null, wacht = 0, klok = 0, mijd = '', slik = 0, net = 0, gelicht = '', inhoud = '';
   const sleutel = d => d ? d.soort + d.wat : '';
   const bij = (e, waar) => !!(e.target && e.target.closest && e.target.closest(waar));
   const speelt = () => typeof S !== 'undefined' && S && !S.einde;
@@ -16,35 +16,37 @@ const UITLEG = (() => {
     if (z) { const i = +z.dataset.i; return { soort: 'zegel', wat: i < S.open ? S.zs[i] : 'dicht' + i }; }
     return n ? { soort: 'speler', wat: +n.dataset.p } : f ? { soort: 'veld', wat: +f.dataset.i } : null;
   };
-  const tekst = d => d.soort === 'veld' ? veldInfo(d.wat) : d.soort === 'speler' ? spelerInfo(d.wat) + (document.body.classList.contains('half') && !$$('deals').hidden ? $$('deals').innerHTML : '') : zegelInfo(d.wat);
-
-  /* bij een zegel wordt alles donker, behalve de gebieden waar het om gaat */
+  /* bij een zegel wordt alles donker, behalve de gebieden waar het om gaat. Een los gebied krijgt alleen een witte rand */
   const licht = () => {
-    const k = $$('kaart'), z = nu && nu.soort === 'zegel' && openZ(S).includes(nu.wat) ? zegel(S, nu.wat)[4] : null, s = z ? nu.wat + z.join() : '';
+    const k = $$('kaart'), z = nu && nu.soort === 'zegel' && openZ(S).includes(nu.wat) ? zegel(S, nu.wat)[4] : null, los = nu && nu.soort === 'veld' ? nu.wat : -1, s = z ? nu.wat + z.join() : los >= 0 ? 'veld' + los : '';
     let g = $$('w-uitleg');
     if (s === gelicht && (g || !s)) return;
     gelicht = s; if (g) g.remove();
-    if (!z || !WERELD.kelkvorm) return;
-    const f = z.length ? z : T.map((_, i) => i), maat = 'x="-900" y="-400" width="3435" height="1890"', vlak = kl => `<rect ${maat} fill="${kl}"/>`, kelk = kl => `<path d="${WERELD.kelkvorm}" fill="${kl}"/>`;
+    if (!s || !WERELD.kelkvorm) return;
+    const f = los >= 0 ? [los] : z.length ? z : T.map((_, i) => i), maat = 'x="-900" y="-400" width="3435" height="1890"', vlak = kl => `<rect ${maat} fill="${kl}"/>`, kelk = kl => `<path d="${WERELD.kelkvorm}" fill="${kl}"/>`;
     const lijn = (kl, w) => f.map(i => `<path d="${WERELD_VELD[i].lijn || T[i].d}" stroke="${kl}" stroke-width="${w}"/>`).join('');
     g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'w-uitleg'; g.setAttribute('pointer-events', 'none');
     g.innerHTML = `<mask id="w-gat" maskUnits="userSpaceOnUse" ${maat}>${vlak('#fff')}${f.map(i => `<path d="${T[i].d}" fill="#000"/>`).join('')}${kelk(f.includes(0) ? '#000' : '#fff')}</mask>`
-      + `<mask id="w-geenkelk" maskUnits="userSpaceOnUse" ${maat}>${vlak('#fff')}${kelk('#000')}</mask><g opacity=".6" mask="url(#w-gat)">${vlak('#0a0c1c')}</g>`
-      + (z.length ? `<g mask="url(#w-geenkelk)" fill="none" stroke-linejoin="round">${lijn('#18121e', 13)}${lijn('#ffd23f', 7)}</g>` : '');
+      + `<mask id="w-geenkelk" maskUnits="userSpaceOnUse" ${maat}>${vlak('#fff')}${kelk('#000')}</mask>`
+      + (z ? `<g opacity=".6" mask="url(#w-gat)">${vlak('#0a0c1c')}</g>` : '')
+      + (los >= 0 || z.length ? `<g mask="url(#w-geenkelk)" fill="none" stroke-linejoin="round">${lijn('#18121e', 13)}${lijn(z ? '#ffd23f' : '#fff', 7)}</g>` : '');
     k.appendChild(g);
   };
   const teken = () => {
     const i = $$('info'); if (!i) return;
     if (nu && !speelt()) nu = null;
-    /* alleen spelen op een telefoon heeft geen tafel: daar ligt de uitleg over de kaarten, zodat het bord vrij blijft */
-    const thuis = document.body.classList.contains('half') ? document.body : $$('t-bericht');
-    if (thuis && i.parentNode !== thuis) thuis.append(i);
+    /* boven alles, los van de laag van de tafel: die bestaat niet als je alleen op een telefoon speelt */
+    if (i.parentNode !== document.body) document.body.append(i);
     i.hidden = !nu; i.classList.toggle('vast', !!(nu && nu.vast));
-    i.innerHTML = nu ? `<div>${tekst(nu)}</div>` + (nu.vast ? '<button type="button" class="go" id="u-terug">Terug naar het spel</button>' : '') : '';
+    const h = nu ? UITLEGKAART.html(nu) + (nu.vast ? '<button type="button" class="go" id="u-terug">Terug naar het spel</button>' : '') : '';
+    if (h !== inhoud) { inhoud = h; i.innerHTML = h; }
+    if (nu) UITLEGKAART.leg(i, nu);
     licht();
   };
+  /* het kaartje valt naast het gebied, zo kort dat je er nooit op wacht */
+  const val = () => { const k = $$('info').firstElementChild; if (k && ANI.aan()) gsap.from(k, { y: -14, rotation: -2, opacity: 0, duration: .16, ease: 'power2.out', clearProps: 'all' }); };
   const stop = () => { clearTimeout(wacht); clearTimeout(klok); straks = null; };
-  const toon = (d, vast) => { stop(); nu = { ...d, vast: !!vast }; mijd = ''; teken(); };
+  const toon = (d, vast) => { stop(); nu = { ...d, vast: !!vast }; mijd = ''; teken(); val(); };
   const weg = () => { stop(); if (!nu) return; mijd = sleutel(nu); net = performance.now(); nu = null; teken(); };
 
   /* een klik of tik: een zegel of speler blijft staan, een gebied niet */
@@ -81,5 +83,6 @@ const UITLEG = (() => {
   addEventListener('keydown', e => { if (e.key === 'Escape' && nu) { weg(); e.preventDefault(); } });
   /* in volledig scherm houdt de browser Esc voor zichzelf */
   for (const s of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(s, weg);
+  addEventListener('resize', () => { if (nu) UITLEGKAART.leg($$('info'), nu); });
   return { teken, tik, weg, nu: () => nu };
 })();

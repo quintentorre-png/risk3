@@ -14,7 +14,7 @@ const ALLEEN = (() => {
     if (h >= w) { const b = Math.round(Math.min(w * .775, h * .37)); return { bord: { x: 0, y: 0, w, h: b }, strook: { x: 0, y: b, w }, vak: { x: 0, y: b + STROOK, w, h: h - b - STROOK } }; }
     const v = Math.round(Math.min(w * .42, Math.max(250, h * .65))); return { bord: { x: 0, y: 0, w: w - v, h: h - STROOK }, strook: { x: 0, y: h - STROOK, w: w - v }, vak: { x: w - v, y: 0, w: v, h } };
   };
-  const speler = p => { const n = ZIJ.nu(S), k = S.hand[p].length; return `<button type="button" class="z-speler h-speler h${p}${n === p ? ' nu' : ''}${S.pas[p] ? ' past' : ''}" data-p="${p}" style="--k:${PC[p]};--t:${PT[p]};--r:${PR[p]}" aria-label="${PN[p]}, ${S.mana[p]} mana, ${k} kaarten"><span class="z-kelk"><img src="assets/mana/druppel.webp" alt="">${S.mana[p]}<i></i>${k}</span></button>`; };
+  const speler = p => { const n = ZIJ.nu(S), k = S.hand[p].length; return `<button type="button" class="z-speler h-speler h${p}${n === p ? ' nu' : ''}${S.pas[p] ? ' past' : ''}" data-p="${p}" style="--k:${PC[p]};--t:${PT[p]};--r:${PR[p]}" aria-label="${PN[p]}, ${S.mana[p]} mana, ${k} kaarten"><span class="z-kelk"><img src="assets/mana/druppel.webp" alt=""><b>${S.mana[p]}</b><i></i>${k}</span></button>`; };
   const zegelRij = (z, i) => { const open = i < (S.open || 0), e = open && !WERELD.isWeg('zstuk', i) ? S.h[z] : -1;
     return `<span class="z-rij"><button type="button" class="z-zegel" id="w-zegel-${i}" data-i="${i}" aria-label="Zegel"${WERELD.isWeg('zegel', i) ? ' style="visibility:hidden"' : ''}><img src="${open ? SCHETSLAAG.zegelUrl(z) : 'assets/zegel/achter.webp'}" alt=""></button><i class="z-eig" data-i="${i}" style="${e >= 0 ? `background:${PC[e]};border-color:${PR[e]}` : ''}"></i></span>`; };
   const teken = () => {

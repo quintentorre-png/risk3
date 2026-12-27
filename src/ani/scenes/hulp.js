@@ -64,7 +64,8 @@ const SC = (() => {
   const el = (html, klas) => { const d = document.createElement('div'); d.className = klas || ''; d.innerHTML = html; domLaag().appendChild(d); return d; };
   /* het midden van een schermdeel, of van het bord als het er niet is */
   const middenVan = q => { const e = typeof q === 'string' ? document.querySelector(q) : q, r = (e && e.getBoundingClientRect().width ? e : BORD.kaart()).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
-  const fiche = p => document.querySelector(`.z-speler[data-p="${p}"] .z-kelk`) || document.querySelector(`#wie [data-p="${p}"]`);
+  /* de mana van een speler: in zijn strookje in de hoek, of op een telefoon in zijn vakje */
+  const fiche = p => document.querySelector(`.z-speler[data-p="${p}"] :is(.z-mana, .z-kelk)`) || document.querySelector(`#wie [data-p="${p}"]`);
   /* van een punt op het scherm naar bordmaten: voor schetsen die naast het bord iets moeten raken (een kelk, een zegel) */
   const naarBord = (x, y) => new DOMPoint(x, y).matrixTransform(BORD.kaart().getScreenCTM().inverse());
   const letters = t => [...t].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');

@@ -29,6 +29,7 @@ const TAFEL = (() => {
       else if (n) {
         /* in je eigen beurt begin je een deal door op de naam van een ander te tikken (Q, 18:07 UTC: het moet vanzelf duidelijk zijn) */
         const q = +n.dataset.p;
+        if (typeof DEALS !== 'undefined' && q !== scherm && DEALS.begin()) return;
         if (kanDeal() && q !== scherm) { leeg(); ui.praat = { soort: 'deal', geef: [], vraag: [], naar: q }; teken(); return; }
         const k = $$('wie').querySelector(`[data-p="${q}"]`); if (k) k.click();
       }
@@ -39,7 +40,7 @@ const TAFEL = (() => {
     addEventListener('pointermove', beweeg, { passive: true }); addEventListener('pointerup', laat); addEventListener('pointercancel', laat);
   };
   /* mag je nu een deal voorstellen of dreigen? Dat is zo als het scherm de knop daarvoor laat zien */
-  const kanDeal = () => !!$$('k-praat') && !ui.praat;
+  const kanDeal = () => typeof DEALS !== 'undefined' && DEALS.kan() ? !DEALS.open() : !!$$('k-praat') && !ui.praat;
   const B_ = (id, t, k) => `<button type="button" id="k-${id}" class="${k}">${t}</button>`;
 
   /* de tafel is 900 hoog en zo breed als het venster toelaat; het bord krijgt het venster dat daarbij hoort */

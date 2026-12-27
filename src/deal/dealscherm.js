@@ -1,0 +1,53 @@
+/* DEALS · hangt het dealscherm met de drie weegschalen (regel.js, teken.js, voorstel.js) aan het echte spel.
+   Q (27-12 18:31 en 19:01 UTC): het scherm erachter wordt donker, je sleept symbolen op een weegschaal, de ander mag aannemen,
+   negeren of een tegenvoorstel doen, en het kan ook tijdens de beurt van een ander.
+   Het dealscherm zelf verandert de stand niet. Dat gebeurt hier, met verwerk() uit politiek.js, en alleen als magDeal() het toelaat.
+   Zolang het scherm open is staat het spel stil (verder() wacht); bij sluiten loopt het door.
+   Geldt alleen op het speelscherm (TAFEL). De telefoon heeft zijn eigen dealvenster in src/online/. */
+const DEALS = (() => {
+  let el = null, binnen = null, bondBeurt = -1;
+  const kan = () => typeof TAFEL !== 'undefined' && TAFEL.actief() && typeof WV !== 'undefined' && typeof POL !== 'undefined' && POL
+    && typeof S !== 'undefined' && !!S && !!S.pol && !S.einde && S.fase === 'ronde' && mens(scherm);
+  const open = () => typeof WV !== 'undefined' && WV.open;
+  const mijnBeurt = () => !!S.vraag && S.vraag.p === scherm && S.vraag.t === 'beurt' && !S.g && !S.pol.wacht;
+  const vast = () => { stapelTerug = []; bewaar(); };
+  const kaal = m => { const { t, ja, ...v } = m; return v; };
+  /* het voorstel van een ander dat openligt krijgt zijn antwoord */
+  const los = (v, ja) => { if (!binnen) return; binnen = null; S.pol.wacht = null; verwerk(S, v, ja, null); vast(); };
+
+  const bus = {
+    tel: () => false, schaal: () => TAFEL.schaal() || 1, mijnBeurt,
+    licht() {}, lichtUit() {}, wijs() {}, kelken() {}, raak: () => undefined,
+    /* mag dit voorstel nu weg? Geeft de reden waarom niet, in gewone woorden */
+    magSturen(v, D) {
+      if (D.van === undefined) {
+        if (mens(v.naar) && !(ONLINE.aan && ONLINE.echt(v.naar))) return `Spreek dit aan tafel af met ${PN[v.naar]}.`;
+        if (ONLINE.aan && !(S.vraag && S.vraag.p === scherm)) return 'Online kan dit nu alleen in je eigen beurt.';
+      }
+      if (!magDeal(S, v)) return 'Dit kan nu niet.';
+      if (D.van === undefined) { const g = S.pol.gevraagd, n = g && g.b === S.beurt && g.p === scherm ? g.n : 0; if (n >= 3) return 'Je hebt nu al 3 keer iets gevraagd.'; S.pol.gevraagd = { b: S.beurt, n: n + 1, p: scherm }; }
+    },
+    /* een echte speler op een ander scherm: het voorstel gaat mee met de stand en hij antwoordt daar */
+    stuurEcht(v) { if (!(ONLINE.aan && ONLINE.echt(v.naar))) return false; S.pol.wacht = { rij: [], nu: { t: v.straf === undefined ? 'deal' : 'dreig', ...v }, fase: 0 }; vast(); WV.sluit(); return true; },
+    /* de computerspeler heeft geantwoord */
+    uitslag(v, o, D) {
+      if (D.van !== undefined) { if (o.ja) { los(v, true); teken(); } return; }
+      if (o.ja) verwerk(S, v, true, o); else if (!o.tegen) verwerk(S, v, false, o);
+      vast(); teken();
+    },
+    neem(a, D) { if (a === 'tegenja') { if (D.uit && D.uit.tegen) { verwerk(S, D.uit.tegen, true, D.uit); vast(); } } else if (binnen) los(kaal(binnen), true); teken(); },
+    negeer() { if (binnen) los(kaal(binnen), false); },
+    sein(t, q) { const al = alarm(S).find(a => a.q !== scherm); if (!al) return; const z = { p: scherm, rd: S.rd, over: al.q, t, naar: q, waar: true }; S.pol.sein.push(z); zegPol(S, { ...z, van: scherm }); vast(); },
+    dicht() { if (binnen) los(kaal(binnen), false); teken(); verder(); }
+  };
+  const hang = () => { if (el) return; el = document.createElement('div'); el.id = 'deal'; document.getElementById('tafel').append(el); WV.nr = 2; WV.hang(el, bus); el.addEventListener('click', e => { e.stopPropagation(); WV.klik(e); }); /* stop: de lobby luistert op het hele document naar dezelfde data-doe */ };
+  /* begin(d): open het dealscherm. d = waar het mee begint (leeg = zelf iets maken). Geeft false als het hier niet kan. */
+  const begin = d => { if (!kan() || open()) return false; hang(); WR.zetIk(scherm); clearTimeout(klok); WV.begin(d || {}); return true; };
+  /* De Geliefden is gespeeld: de kaart ligt al op de schaal van de ander. Eén keer per beurt vanzelf; daarna kiest de speler in het gewone venster. */
+  const bond = () => { if (!kan() || open() || bondBeurt === S.beurt) return false; bondBeurt = S.beurt; if (!begin({ bond: 1 })) return false; WR.leg(WV.D, 'kaart', 'hem'); WV.teken(); return true; };
+  /* een computerspeler doet de speler aan dit scherm een voorstel of dreigt */
+  const aanbod = () => { if (!kan() || open()) return; const w = S.pol.wacht, m = w && w.nu; if (!m || !m.geef || w.fase !== 0 || m.naar !== scherm || binnen === m) return;
+    const tok = (l, n) => l.map((t, i) => ({ ...t, nr: n + i }));
+    if (begin({ van: m.van, mij: tok(m.geef, 900), hem: tok(m.vraag, 950), straf: m.straf, met: m.met, lang: m.tot > S.rd })) binnen = m; };
+  return { kan, open, begin, bond, aanbod };
+})();

@@ -65,8 +65,8 @@ const WR = (() => {
   /* wat vindt q ervan? d = hoe ver over de streep, st = zijn gezicht */
   const oog = {}; const K = q => oog[q] || (oog[q] = kijk(S, q)), schoon = () => { for (const q in oog) delete oog[q]; };
   const mening = (D, q) => {
-    if (D.van === undefined && typeof mens === 'function' && mens(q)) return { st: !D.mij.length && !D.hem.length && D.straf === undefined ? 'leeg' : past(D, q) ? 'vraag' : 'past', d: 0 };
-    if (D.van !== undefined) { if (!D.anders) return { st: 'wacht', d: 0 }; const e = antwoordVan(D, D.van); return { st: e.ja ? 'ja' : e.d > -.006 ? 'twijfel' : 'nee', d: e.d }; }
+    if (D.van === undefined && typeof mens === 'function' && (mens(q) || ONLINE.aan && ONLINE.echt(q))) return { st: !D.mij.length && !D.hem.length && D.straf === undefined ? 'leeg' : past(D, q) ? 'vraag' : 'past', d: 0 };
+    if (D.van !== undefined) { if (!D.anders || typeof ONLINE !== 'undefined' && ONLINE.aan && ONLINE.echt(q)) return { st: 'wacht', d: 0 }; const e = antwoordVan(D, D.van); return { st: e.ja ? 'ja' : e.d > -.006 ? 'twijfel' : 'nee', d: e.d }; }
     if (!D.mij.length && !D.hem.length && D.straf === undefined) return { st: 'leeg', d: 0 };
     if (!past(D, q)) return { st: 'past', d: 0 };
     if (D.straf !== undefined && !D.mij.length) return { st: 'vraag', d: .004 };

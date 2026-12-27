@@ -16,7 +16,7 @@ const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date
   await A.click('[data-doe=start]'); for (const p of [B, T]) await tot(() => p.evaluate(() => !ONLINE.lobby && !!S), 'het potje begint');
   /* gewoon spelen, en tussendoor voorstellen: nooit alleen in de eigen beurt */
   const speel = p => p.evaluate(() => { ANI.inst.aan = false; tempo = 25; window.TEL = { doe: 0, buiten: 0, ja: 0, nee: 0, tegen: 0, weg: 0 };
-    setInterval(() => { if (!S || S.einde || ONLINE.lobby) return; const w = S.pol.wacht; if (w) { if (w.nu && w.nu.geef && w.fase === 0 && ONLINE.mens(w.nu.naar)) document.getElementById('k-nee')?.click(); return; } if (S.vraag && ONLINE.mens(S.vraag.p)) zeg(bedenk(S)); }, 60);
+    setInterval(() => { if (!S || S.einde || ONLINE.lobby) return; const w = S.pol.wacht; if (w) { if (w.nu && w.nu.geef && w.fase === 0 && ONLINE.mens(w.nu.naar)) (document.getElementById('k-nee') || document.querySelector('#deal [data-doe=negeer],#deal [data-doe=klaar],#deal .kn[data-doe=dicht]'))?.click(); return; } if (S.vraag && ONLINE.mens(S.vraag.p)) zeg(bedenk(S)); }, 60);
     const ik = ONLINE.plek(); if (ik >= 0) setInterval(() => { if (!S || S.einde || ONLINE.lobby || S.fase !== 'ronde') return; const r = Math.random();
       for (const x of BOD.voor(ik)) { if (r < .5) { BOD.zeg(x.id, 'ja'); TEL.ja++; } else if (r < .7) { BOD.zeg(x.id, 'nee'); TEL.nee++; } else if (r < .85) { BOD.tegen(x.id, { geef: [{ k: 'later' }], vraag: x.geef }); TEL.tegen++; } }
       if (r < .1) for (const x of BOD.van(ik)) { BOD.zeg(x.id, 'weg'); TEL.weg++; }

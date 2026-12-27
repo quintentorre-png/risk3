@@ -14,13 +14,16 @@ const TELEFOON = (() => {
   const handHoog = extra => Math.min(470, H - 118 - extra);
   const wacht = () => { const w = S.pol && S.pol.wacht && S.pol.wacht.nu, p = w && w.geef && w.fase === 0 ? w.naar : OBEELD.beurtVan(); return !S.vraag || p < 0 ? 'Even wachten' : p === scherm ? (S.vraag.p === scherm ? 'Even wachten' : `Wacht op ${PN[S.vraag.p]}`) : w && w.geef ? `${PN[p]} denkt na` : `${PN[p]} is aan de beurt`; };
 
+  /* ook als een ander speelt kun je een deal voorstellen */
+  const dealBalk = () => { if (!ONLINE.aan || typeof DEALS === 'undefined' || !DEALS.kan()) return ''; knoppen.set('praat', { doe: TVRAAG.praat }); return `<div class="t-extra"><span></span>${B('praat', ic('vriend') + 'Deal', 't-klein t-dealknop go')}<span></span></div>`; };
+
   const teken = () => {
     if (sleep || vel.hidden) return; maat(); nu = TVRAAG.nu(); const v = S.vraag, sl = v ? [S.beurt, v.t, v.p, v.over, ui.van, ui.naar, ui.f, !!ui.praat].join() : '';
     if (sl !== sleutel) { if (!v || v.t !== sleutel.split(',')[1]) TVRAAG.schoon(); sleutel = sl; nu = TVRAAG.nu(); }
     const mijn = !!nu && !nu.einde; if (mijn && !wasMijn && navigator.vibrate) try { navigator.vibrate([60, 60, 60]); } catch {} wasMijn = mijn;
     knoppen = new Map(); const erbij = l => (l || []).forEach(k => k && knoppen.set(k.id, k)), back = mijn && !(S.pol && S.pol.wacht) ? TVRAAG.terugStap(v) : null; if (back) knoppen.set('terug', { doe: back });
     let h = '', terugB = back ? B('terug', 'Terug', 't-klein') : '';
-    if (!nu) { const l = S.hand[scherm]; i0 = Math.max(0, Math.min(i0, l.length - 1)); h = kop(S.rd && S.pas[scherm] ? 'Je hebt gepast' : wacht(), S.rd && S.pas[scherm] ? wacht() : '') + (l.length ? TKAART.waaier(l, i0, handHoog(ONLINE.aan ? 50 : 130)) + TKAART.stippen(l, i0) : '<div class="t-midden"><p class="t-zin">Kijk naar ' + (ONLINE.aan ? 'de tv' : 'het bord') + '.</p></div>') + ALLEEN.vlug(knoppen); }
+    if (!nu) { const l = S.hand[scherm]; i0 = Math.max(0, Math.min(i0, l.length - 1)); h = kop(S.rd && S.pas[scherm] ? 'Je hebt gepast' : wacht(), S.rd && S.pas[scherm] ? wacht() : '') + (l.length ? TKAART.waaier(l, i0, handHoog(ONLINE.aan ? 110 : 130)) + TKAART.stippen(l, i0) : '<div class="t-midden"><p class="t-zin">Kijk naar ' + (ONLINE.aan ? 'de tv' : 'het bord') + '.</p></div>') + dealBalk() + ALLEEN.vlug(knoppen); }
     else if (nu.kan && !nu.kan.length) { erbij(nu.extra); h = kop(nu.kop, nu.sub) + '<div class="t-midden"><p class="t-zin">Er is nu geen gebied waar dat kan.</p></div>' + `<div class="t-extra">${terugB}<span></span>${(nu.extra || []).map(x => B(x.id, x.t, 't-klein')).join('')}</div>`; }
     else if (nu.kan) {
       const k = [...nu.kan]; if (!k.includes(veld)) veld = k.includes(ui.laatst) ? ui.laatst : ui.van !== undefined && k.length ? dichtst(k, ui.van) : k.includes(0) && k.length > 1 ? k.find(f => f) : k[0]; st.veld = veld;

@@ -8,6 +8,7 @@ const OSCHERM = (() => {
   const isTel = () => speelt() && (keuze ? keuze === 'kaarten' : klein() && tvGezien) || ALLEEN.mag();
   let beurt = null; const na = () => { clearTimeout(beurt); beurt = setTimeout(teken, 0); };   // even wachten: dan weten we of er een animatie begint
   const teken = () => {
+    if (typeof DEALS !== 'undefined') DEALS.na();
     BOD.na();   // ligt er een voorstel klaar en ben ik aan zet, dan voert dit scherm het uit
     if (ONLINE.aan && ONLINE.tvs > 0) tvGezien = true;
     const tel = isTel(), was = document.body.classList.contains('telefoon');

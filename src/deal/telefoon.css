@@ -1,0 +1,101 @@
+/* DE WEEGSCHAAL OP EEN TELEFOON · de maten uit het ontwerp voor 390 breed (/mnt/project-files/dealen/w/weeg.css, het stuk 'telefoon').
+   .dealtel is de laag die dealscherm.js over de telefoon legt; hij schaalt in zijn geheel mee, dus er schuift niets. */
+#dealtel{position:fixed;left:0;top:0;transform-origin:0 0;z-index:95;pointer-events:none}#dealtel>#deal.open{pointer-events:auto}
+/* zwart tot de rand, ook als het toestel breder is dan de tekening */
+#dealtel #deal .donker{inset:-400px;background:#07050bee}
+.dealtel #deal .land-pop{scale:.95}
+/* .op is ook een klasse van het beginscherm; hier is het een symbool dat al ligt of nu niet mag */
+#deal .stuk.op{display:grid;justify-items:center;grid-template-columns:none;flex-wrap:nowrap}
+/* de brief met zegellak: iemand doet je een voorstel. Een tik opent hem */
+#dealbrieven{position:fixed;left:max(14px,env(safe-area-inset-left));top:50%;translate:0 -50%;z-index:88;display:grid;gap:14px}#dealbrieven[hidden]{display:none}
+#dealbrieven button{position:relative;width:96px;height:96px;padding:0;border:0;background:none;box-shadow:none;min-height:0;animation:brfb 1s ease-in-out infinite alternate}#dealbrieven img{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 5px #0009)}
+#dealbrieven button::before{content:"";position:absolute;inset:18px;border-radius:50%;background:#efe3c4}#dealbrieven b{position:absolute;inset:0;display:grid;place-items:center;font:700 21px/1 "Grenze Gotisch",serif;color:#18121e}
+body.telefoon #dealbrieven{top:112px;translate:none;left:8px;grid-auto-flow:column}body.telefoon #dealbrieven button{width:78px;height:78px}body.telefoon #dealbrieven b{font-size:17px}body.telefoon #dealbrieven button::before{inset:14px}
+@keyframes brfb{to{transform:translateY(-7px) rotate(5deg)}}@media(prefers-reduced-motion:reduce){#dealbrieven button{animation:none}}
+.dealtel #deal .wie{top:8px;gap:3px}
+.dealtel #deal .chip{width:88px}
+.dealtel #deal .chip .kop,.dealtel #deal .vlag{width:52px;height:52px}
+.dealtel #deal .vlag .pic{width:34px;height:34px}
+.dealtel #deal .chip b{font-size:17px;padding:1px 8px 2px;border-width:2px;margin-top:-6px}
+.dealtel #deal .chip.aan{scale:1.05}
+.dealtel #deal .midden{display:block;top:92px;height:330px}
+.dealtel #deal .midden .weeg{position:absolute;left:50%;translate:-50% 0;top:84px}
+.dealtel #deal .zij{position:absolute;top:0;width:180px;font-size:21px;grid-auto-flow:column;align-items:center;justify-content:start;gap:7px}
+.dealtel #deal .zij.mij{left:10px}
+.dealtel #deal .zij.hem{right:10px;justify-content:end}
+.dealtel #deal .zij.hem .kop{order:3}
+.dealtel #deal .zij .kop{width:60px;height:60px;font-size:34px}
+.dealtel #deal .mond{position:absolute;right:62px;top:-13px;font-size:17px;padding:1px 9px 3px;margin:0;z-index:3;border-width:2px}
+.dealtel #deal .mond::after{display:none}
+.dealtel #deal .zij.hem:has(.mond:not(.weg)) b{padding-top:20px}
+.dealtel #deal .stempel{width:130px;height:130px;margin:-65px;top:210px}
+.dealtel #deal .stempel::before{inset:24px}
+.dealtel #deal .stempel b{font-size:66px}
+.dealtel #deal .onderkant{bottom:10px;gap:5px}
+.dealtel #deal .la{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 4px;padding:8px 6px 6px;width:374px;border-radius:14px}
+.dealtel #deal .stuk{min-width:0;gap:1px}
+.dealtel #deal .stuk small{font-size:14px}
+.dealtel #deal .uitleg{font-size:15px;min-height:38px;padding:0 12px}
+.dealtel #deal .acties{gap:6px;min-height:48px;max-width:380px}
+.dealtel #deal .kn{font-size:17px;padding:8px 13px 9px}
+.dealtel #deal .duur button{padding:8px 8px;font-size:14px}
+.dealtel #deal .zegt{font-size:23px}
+.dealtel #deal .acties span{font-size:15px;flex-basis:100%;text-align:center;order:-1}
+.dealtel #deal.f-nee .zegt,.dealtel #deal.f-tegen .zegt{flex-basis:100%;text-align:center;order:-2}
+.dealtel #deal .inhoud h2{font-size:27px;top:16px}
+.dealtel #deal.kreeg .midden{top:74px}
+.dealtel #deal h3{font-size:22px}
+.dealtel #deal .klein3{position:absolute;left:0;right:0;top:8px;display:flex;justify-content:center;gap:5px}
+#deal .mini{position:relative;width:122px;height:104px;border:3px solid #4a3d5c;border-radius:12px;background:#1b1526;overflow:hidden}
+#deal .mini.aan{border-color:var(--k);box-shadow:0 0 0 2px #ffd23f}
+#deal .mini .kop{position:absolute;left:2px;top:0;width:46px;height:46px}
+#deal .mini .weeg{position:absolute!important;left:12px;top:24px;transform-origin:0 0}
+#deal .mini em{position:absolute;right:6px;top:4px;font-size:18px}
+.dealtel #deal .drie{top:120px;gap:0}
+.dealtel #deal .unit{width:374px}
+.dealtel #deal .uk{display:none}
+.dealtel #deal .unit .kn{position:static}
+.dealtel #deal.v2 .onder{margin:2px 0 6px}
+.dealtel #deal .onder small{font-size:16px}
+.dealtel #deal.v2 .losse{bottom:14px;right:8px}
+.dealtel #deal.v2 .losse .chip{width:60px}
+.dealtel #deal.v2 .losse .vlag{width:40px;height:40px}
+.dealtel #deal.v2 .losse .pic{width:26px;height:26px}
+.dealtel #deal.v2 .losse b{font-size:14px}
+.dealtel #deal .pop.spelers{width:350px;padding:16px 10px}
+.dealtel #deal .pop.spelers>div{gap:8px}
+.dealtel #deal .kbalk{font-size:19px;gap:8px}
+.dealtel #deal .kbalk .km{width:40px;height:40px;flex:none}
+.dealtel #deal .kbalk.los{width:374px;white-space:normal;bottom:12px}
+.dealtel #deal .kbalk .kn{white-space:nowrap}
+.dealtel #deal .seinen{top:110px;gap:16px}
+.dealtel #deal .wint .kop{width:120px}
+.dealtel #deal .wint b{font-size:28px}
+.dealtel #deal .vlaggen{flex-wrap:wrap;justify-content:center;gap:16px;width:350px}
+.dealtel #deal .vl{width:150px;height:140px}
+.dealtel #deal .vl .pic{width:74px;height:74px}
+#deal .vlag:disabled{cursor:default}
+#deal .stuk.sein{border-left:2px solid #c9ae7a;padding-left:14px}
+#deal .la .vlag{border-width:3px}
+#deal .la .vlag .pic{width:62%;height:62%}
+#deal .la .vlag:not(:disabled):hover{transform:translateY(-4px)}
+.dealtel #deal .stuk.sein{border:0;padding:0}
+#deal.f-sein .seinen{top:110px}
+.dealtel #deal.f-sein .seinen{top:60px}
+.dealtel #deal .zij b{white-space:nowrap}
+.dealtel #deal .zij:has(.leeg) b{font-size:19px}
+#deal .mu>img{filter:none}
+#deal .mu .plek{position:absolute;right:-14%;top:-14%;width:52%;height:52%;border-radius:50%;overflow:hidden;border:2.5px solid #18121e;box-shadow:0 0 0 1.5px #efe3c4;background:#efe3c4}
+#deal .mu .plek.wie{display:grid;place-items:center}
+#deal .mu.dr{filter:drop-shadow(0 0 1.5px #ff7a4d) drop-shadow(0 0 1.5px #ff7a4d) drop-shadow(0 4px 3px #0009)}
+#deal .la .mu.dr{filter:drop-shadow(0 4px 3px #0006)}
+#deal .streep{align-self:stretch;width:3px;background:#18121e;margin:0 6px;position:relative;font-style:normal;border-radius:2px}
+#deal .streep b{position:absolute;left:14px;top:-29px;background:#a3172a;color:#fff;border:3px solid #18121e;border-radius:8px;padding:1px 12px 3px;font:700 20px/1 "Grenze Gotisch",serif}
+#deal .stuk.op .mu{filter:grayscale(1) opacity(.4)}
+#deal .stuk small{font-weight:800}
+.dealtel #deal .streep{display:none}
+.dealtel #deal .stuk.dreig small{color:#a3172a}
+#deal .vlag{background:none;border:0;border-radius:0}
+#deal .vlag img{width:100%;height:100%}
+.dealtel #deal .la{grid-template-columns:repeat(5,1fr);padding:8px 3px 6px}
+.dealtel #deal .stuk small{font-size:13px;letter-spacing:-.02em;white-space:nowrap}

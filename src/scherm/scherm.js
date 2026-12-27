@@ -65,7 +65,7 @@ const zeg=a=>{const v=S.vraag,mensen=mens(v.p),oud=vlug||typeof REGIE==='undefin
 let aniNr=0,aniMs=0;const naAni=(O,v,a)=>{if(!O){verder();return}clearTimeout(klok);teken();const n=++aniNr;REGIE.speel(O,S,v,a,{snel:900/tempo*(mens(v.p)?1:1.3)*(v.t==='opzet'||v.t==='kaartje'?1.8:1)}).then(ms=>{if(n!==aniNr||!S)return;aniMs=ms||0;try{verder()}finally{aniMs=0}})};
 const terug=()=>{const x=stapelTerug.pop();if(!x)return;aniNr++;if(typeof REGIE!=='undefined')REGIE.stop();S=JSON.parse(x.s);leeg();bewaar();verder()};
 const kanTerug=()=>stapelTerug.length>0&&stapelTerug.at(-1).tv===S.toeval;
-const verder=()=>{clearTimeout(klok);if(typeof DEALS!=='undefined'&&DEALS.open())return;if(ONLINE.aan&&!ONLINE.door())return;const v=S.vraag;if(POL&&S.pol.wacht&&!S.einde){speelPraat();return}
+const verder=()=>{clearTimeout(klok);if(typeof DEALS!=='undefined'&&DEALS.houdt())return;if(ONLINE.aan&&!ONLINE.door())return;const v=S.vraag;if(POL&&S.pol.wacht&&!S.einde){speelPraat();return}
  if(!S.einde&&v){if(!mens(v.p)){const w={kaartje:50,plaats:35,zien:tempo*1.7,vecht:tempo*.8,steun:80,weer:80,negeer:tempo*.7,verdeel:60,loop:tempo*.6}[v.t]??tempo;const met=S.g&&(mens(S.g.p)||mens(S.g.v));if(POL&&praatBeurt())return;klok=setTimeout(()=>zeg(bedenk(S)),vlug&&!met?12:Math.max(Math.min(w,tempo*.3),(v.t==='zien'&&met?Math.max(1700,w):w)-aniMs))}
   else{if(v.t==='zien'){const g=S.g;if(S.a[g.naar]>0&&g.n>0){zeg({});return}}
    if(!veel()||['zien'].includes(v.t))scherm=veel()?scherm:v.p;vlug=false}}

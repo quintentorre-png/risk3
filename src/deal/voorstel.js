@@ -28,7 +28,7 @@ const WV = (() => {
     if (f === 'tegen') return `<div class="acties"><b class="zegt">Alleen als dit erbij komt</b>${knop('tegenja', 'Aannemen', 'go')}${knop('pasaan', 'Tegenvoorstel')}${knop('dicht', 'Negeren')}</div>`;
     if (D.van !== undefined && !D.anders) return `<div class="acties">${knop('neem', 'Aannemen', 'go')}${knop('anders', 'Tegenvoorstel')}${knop('negeer', 'Negeren')}</div>`;
     if (D.van !== undefined) return `<div class="acties">${duur()}${knop('stuur' + q, 'Stuur terug', 'go', !iets())}${knop('terug', 'Toch niet')}</div>`;
-    return `<div class="acties">${duur()}${nr === 2 ? (tel() ? knop('stuur' + (D.kijk || 1), D.straf === undefined ? 'Stuur' : 'Dreig', 'go', !iets() || !WR.past(D, D.kijk || 1)) : '') : knop('stuur' + q, D.straf === undefined ? 'Stuur' : 'Dreig', 'go', !iets() || q === undefined)}${knop('dicht', 'Sluit')}</div>`;
+    return `<div class="acties">${duur()}${nr === 2 ? (tel() ? knop('stuur' + ((D.kijk ?? AND()[0])), D.straf === undefined ? 'Stuur' : 'Dreig', 'go', !iets() || !WR.past(D, (D.kijk ?? AND()[0]))) : '') : knop('stuur' + q, D.straf === undefined ? 'Stuur' : 'Dreig', 'go', !iets() || q === undefined)}${knop('dicht', 'Sluit')}</div>`;
   };
   const kant = (k, q) => k === 'mij' ? 'Jij krijgt' : `${q === undefined ? 'De ander' : N(q)} krijgt`;
   const stempel = () => D.fase === 'ja' ? `<div class="stempel"><img src="assets/deal/lak${met()}.webp" alt=""><b>✓</b></div>` : '';
@@ -41,7 +41,7 @@ const WV = (() => {
   /* ---------- 2: drie weegschalen. Je legt het één keer neer en ziet bij alle drie wat ze ervan vinden ---------- */
   const unit = (q, b, tok, groot) => { const m = mening(q), bezig = D.fase !== 'maak'; return `<div class="unit ${m.st} ${bezig && D.naar !== q ? 'dof' : ''}" style="--k:${PC[q]};--t:${PT[q]};--r:${PR[q]}"><div class="uk">${WT.kopImg(q, m)}<span><b>${N(q)}</b><em>${WT.WOORD[m.st] || '&nbsp;'}</em></span></div>${WT.schaal('s' + q, D, q, b, tok)}<div class="onder"><small>Jij krijgt</small><small>${N(q)} krijgt</small></div>${D.fase === 'maak' && !tel() ? knop('stuur' + q, D.straf === undefined ? `Stuur naar ${N(q)}` : `Dreig ${N(q)}`, 'go', !iets() || m.st === 'past') : ''}${bezig && D.naar === q ? stempel() : ''}</div>`; };
   const drie = () => { if (D.van !== undefined) return een(); if (!tel()) return `<div class="drie">${AND().map(q => unit(q, 316, 64)).join('')}</div>`;
-    const a = D.kijk || 1; return `<div class="klein3">${AND().map(q => { const m = mening(q); return `<button type="button" class="mini ${q === a ? 'aan' : ''}" data-doe="kijk${q}" style="--k:${PC[q]}">${WT.kopImg(q, m)}${WT.schaal('m' + q, { ...D, mij: [], hem: [], straf: undefined }, q, 72, 12, false)}<em>${WT.WOORD[m.st] || N(q)}</em></button>`; }).join('')}</div><div class="drie">${unit(a, 250, 52)}</div>`; };
+    const a = (D.kijk ?? AND()[0]); return `<div class="klein3">${AND().map(q => { const m = mening(q); return `<button type="button" class="mini ${q === a ? 'aan' : ''}" data-doe="kijk${q}" style="--k:${PC[q]}">${WT.kopImg(q, m)}${WT.schaal('m' + q, { ...D, mij: [], hem: [], straf: undefined }, q, 72, 12, false)}<em>${WT.WOORD[m.st] || N(q)}</em></button>`; }).join('')}</div><div class="drie">${unit(a, 250, 52)}</div>`; };
 
   /* ---------- 3: op het bord leggen. De plek waar je loslaat zegt over wie en wat het gaat ---------- */
   const bord = () => { const q = met(), t = tel(); return `${kop()}<div class="midden klein ${q === undefined ? 'wacht' : ''}">${zij('mij', q)}${WT.schaal('bord', D, q, t ? 232 : 330, t ? 40 : 52)}${zij('hem', q)}${stempel()}</div>`; };
@@ -116,7 +116,7 @@ const WV = (() => {
   /* ---------- slepen en tikken ---------- */
   const plek = (x, y) => { for (const e of document.elementsFromPoint(x, y)) { if (e.closest('.geest')) continue; const s = e.closest('.schaal'), w = e.closest('.weeg'), p = e.closest('[data-speler]'); if (p) return { speler: +p.dataset.speler }; if (s) return { kant: s.dataset.kant }; if (w && !w.closest('.mini')) { const r = w.getBoundingClientRect(); return { kant: x < r.left + r.width / 2 ? 'mij' : 'hem' }; } if (e.closest('.la,.acties')) return { la: 1 }; } return {}; };
   const landTok = s => nr === 3 && s && (['vrede', 'wending', 'dreigO', 'dreigA'].includes(s));
-  const neer = e => { if (!open) return; const a = e.target.closest('[data-la]'), o = e.target.closest('[data-op]'); if (!a && !o || (a || o).disabled || D.fase !== 'maak' || D.van !== undefined && !D.anders) return; e.preventDefault(); sleep = { id: a ? a.dataset.la : null, op: o ? o.dataset.op : null, el: a || o, x: e.clientX, y: e.clientY, p: e.pointerId, bezig: false }; };
+  const neer = e => { if (!open) return; const a = e.target.closest('[data-la]'), o = keus ? null : e.target.closest('[data-op]'); if (!a && !o || (a || o).disabled || D.fase !== 'maak' || D.van !== undefined && !D.anders) return; e.preventDefault(); sleep = { id: a ? a.dataset.la : null, op: o ? o.dataset.op : null, el: a || o, x: e.clientX, y: e.clientY, p: e.pointerId, bezig: false }; };
   const beweeg = e => { const s = sleep; if (!s || e.pointerId !== s.p) return; const sc = bus.schaal();
     if (!s.bezig) { if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 7) return; s.bezig = true;
       if (s.op) { const [k, i] = s.op.split(':'); s.kant = k; s.tok = k === 'zwaard' ? { k: 'zwaard', f: D.straf, met: D.met } : D[k][+i]; s.id = WR.idVan(s.tok); }
@@ -135,7 +135,7 @@ const WV = (() => {
     if (d.kant) { if (met() === undefined && nr !== 2) return mis('Kies eerst met wie.'); return plaats(s.id, d.kant); } teken(); };
   const klik = e => { if (!open) return; const d = e.target.closest('[data-doe]'), f = e.target.closest('.kan[data-f]');
     if (f && kies && kies.kan) { const k = kies; kies = null; bus.lichtUit(); return k.klaar(+f.dataset.f); }
-    if (keus && !(d && !d.matches('.donker'))) { const p = plek(e.clientX, e.clientY); if (p.kant && !e.target.closest('[data-op]')) { if (met() === undefined && nr !== 2) return mis('Kies eerst met wie.'); return plaats(keus, p.kant); } }
+    if (keus && !(d && !d.matches('.donker'))) { const p = plek(e.clientX, e.clientY); if (p.kant) { if (met() === undefined && nr !== 2) return mis('Kies eerst met wie.'); return plaats(keus, p.kant); } }
     if (d) doe(d.dataset.doe); };
   /* in voorstel 3 mag je ook tikken in plaats van slepen: eerst het symbool, dan de kelk */
   const tikSpeler = p => { if (!open || nr !== 3 || D.fase !== 'maak' || D.van !== undefined && !D.anders) return false; if (keus) opSpeler(keus, p); else if (p !== WR.ik && D.van === undefined) { zetNaar(p); teken(); } return true; };

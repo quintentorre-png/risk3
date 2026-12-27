@@ -20,7 +20,7 @@ s=s[:a]+"""  /* het oordeel van q komt uit politiek.js; dat kent ook De Wending 
     const o = oordeel(S, v), grens = v.straf === undefined ? kar(S, q).marge : 0; return { x: o.x, d: o.x - grens, ja: o.ja, r: o.r, tegen: o.tegen }; };
 
 """+s[b:]
-s=v(s,"    if (D.van !== undefined) { if (!D.anders) return { st: 'wacht', d: 0 };","    if (D.van === undefined && typeof mens === 'function' && mens(q)) return { st: !D.mij.length && !D.hem.length && D.straf === undefined ? 'leeg' : past(D, q) ? 'vraag' : 'past', d: 0 };\n    if (D.van !== undefined) { if (!D.anders) return { st: 'wacht', d: 0 };")
+s=v(s,"    if (D.van !== undefined) { if (!D.anders) return { st: 'wacht', d: 0 };","    if (D.van === undefined && typeof mens === 'function' && (mens(q) || ONLINE.aan && ONLINE.echt(q))) return { st: !D.mij.length && !D.hem.length && D.straf === undefined ? 'leeg' : past(D, q) ? 'vraag' : 'past', d: 0 };\n    if (D.van !== undefined) { if (!D.anders || typeof ONLINE !== 'undefined' && ONLINE.aan && ONLINE.echt(q)) return { st: 'wacht', d: 0 };")
 s=v(s,"dreigt, ik, NIEUW,","dreigt, get ik() { return ik; }, zetIk: p => { ik = p; schoon(); }, NIEUW,")
 open(R+'src/deal/regel.js','w').write(KOP+s)
 # ---------------- teken.js
@@ -37,10 +37,13 @@ rest=re.sub(r"(?<![\w.'])ik(?![\w'])","WR.ik",rest)
 s=kop+"const N = q => PN[q],"+rest
 assert "WR.WR.ik" not in s
 s=s.replace("[1, 2, 3]","AND()")
+s=s.replace("D.kijk || 1","(D.kijk ?? AND()[0])")   # op de telefoon: speler 0 kan ook de ander zijn
 s=v(s,"const o = WR.antwoordVan(D, q); D.fase = 'denkt';","const v = WR.voorstel(D, q), mag = bus.magSturen && bus.magSturen(v, D); if (mag) return mis(mag); if (bus.stuurEcht && bus.stuurEcht(v, D)) return;\n    const o = WR.antwoordVan(D, q); D.fase = 'denkt';")
 s=v(s,"else D.fase = 'nee'; teken(); }","else D.fase = 'nee'; if (bus.uitslag) bus.uitslag(v, o, D); teken(); }")
 s=v(s,"if (a === 'tegenja' || a === 'neem') { D.fase = 'ja'; D.uit = null; return teken(); }","if (a === 'tegenja' || a === 'neem') { if (bus.neem) bus.neem(a, D); D.fase = 'ja'; D.uit = null; return teken(); }")
 s=v(s,"if (a === 'negeer') return sluit();","if (a === 'negeer') { if (bus.negeer) bus.negeer(D); return sluit(); }")
+s=v(s,"o = e.target.closest('[data-op]'); if (!a && !o","o = keus ? null : e.target.closest('[data-op]'); if (!a && !o")   # met een gekozen symbool legt een tik op de schaal het neer, ook als daar al iets ligt
+s=v(s,"if (p.kant && !e.target.closest('[data-op]')) {","if (p.kant) {")
 open(R+'src/deal/voorstel.js','w').write(KOP+s)
 
 # ---------------- weeg.css: alleen het dealscherm, alles binnen #deal

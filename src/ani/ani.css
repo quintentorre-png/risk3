@@ -25,3 +25,19 @@
 
 /* iemand heeft drie zegels: rode rand om het hele beeld, klopt als een hart */
 .ani-bijna{--k:.35;position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:9vh;font:700 34px/1 "Grenze Gotisch",serif;color:#fff;text-shadow:0 2px 0 #18121e,0 0 18px #000;box-shadow:inset 0 0 calc(60px + 90px*var(--k)) calc(10px + 30px*var(--k)) rgba(214,30,40,calc(.35 + .5*var(--k)));pointer-events:none}
+
+/* je hand als echte kaarten (src/ani/hand.js) */
+#hand.als-kaarten{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;perspective:700px;padding-top:10px}
+#hand.als-kaarten button[data-c]{flex:0 1 calc((100% - 24px)/5);max-width:104px;min-width:58px;min-height:0;padding:0;background:none;border:0;font-size:0;line-height:0;text-align:center;border-radius:8px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out,translate .18s ease-out;transform-style:preserve-3d}
+#hand.als-kaarten button[data-c]:not(:hover){--rx:0deg;--ry:0deg}
+#hand.als-kaarten button[data-c]:hover{translate:0 -8px;z-index:2}
+#hand.als-kaarten button[data-c][aria-pressed="true"]{translate:0 -14px;z-index:3}
+#hand.als-kaarten button[data-c][aria-pressed="true"] .ani-k{filter:drop-shadow(0 0 0 #ffd84a) drop-shadow(0 0 7px #ffd84a) drop-shadow(0 10px 14px #000a)}
+#hand.als-kaarten .hk{display:block;position:relative}
+#hand.als-kaarten .ani-k{filter:drop-shadow(0 6px 8px #0008)}
+#hand.als-kaarten .hk i{position:absolute;inset:4% 5%;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),#fff9 0,#fff0 55%);mix-blend-mode:screen}
+#hand.als-kaarten button[data-c]:hover .hk i{opacity:1}
+#hand.als-kaarten small{display:block;font-size:12px;line-height:1.15;font-weight:700;color:#cfe7e4!important;margin-top:3px}
+
+/* het perkament van een deal */
+.ani-deal{width:min(300px,60vw);line-height:0;filter:drop-shadow(0 12px 18px #000a)}.ani-rol{display:block;width:100%;height:auto;overflow:visible}

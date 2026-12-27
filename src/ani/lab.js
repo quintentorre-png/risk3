@@ -7,7 +7,7 @@ const LAB = (() => {
   addEventListener('hashchange', () => { if (location.hash === '#lab' || document.getElementById('lab')) location.reload(); });
   if (!/[?&]lab\b/.test(location.search) && location.hash !== '#lab') {
     /* geen lab: alleen een knop in de kop om erheen te gaan */
-    addEventListener('load', () => { const k = document.getElementById('kop'); if (!k) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Animatielab'; b.addEventListener('click', () => { location.hash = '#lab'; }); k.appendChild(b); });
+    addEventListener('load', () => { const k = document.getElementById('kop'); if (!k) return; const b = document.createElement('button'); b.type = 'button'; b.id = 'labknop'; b.textContent = 'Animatielab'; b.addEventListener('click', () => { location.hash = '#lab'; }); k.appendChild(b); });
     return null;
   }
   /* een stand midden in een potje: vier computerspelers spelen tot ronde 3 */
@@ -43,6 +43,10 @@ const LAB = (() => {
     negeer: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); N.g.raak[1] = 0; N.g.genegeerd = [false, true]; return [O2, N, { t: 'negeer', p: 0, w: 0 }, { c: 5 }]; },
     pas: O => { const N = kopie(O); N.pas[2] = true; return N; },
     bijna: O => { const O2 = kopie(O), N = kopie(O); openZ(N).slice(0, 3).forEach(k => { N.h[k] = 1; O2.h[k] = -1; }); return [O2, N]; },
+    deal: O => { const N = kopie(O), f = eigen(O, 1)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 1, naar: 0, ja: true, geef: [{ k: 'vrede', f }], vraag: [] }); N.pol.deals.push({ id: N.pol.nr, a: 1, b: 0, geef: [{ k: 'vrede', f }], vraag: [], tot: N.rd + 1, rd: N.rd, gedaan: [] }); return N; },
+    'deal-nee': O => { const N = kopie(O); N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 0, naar: 2, ja: false, geef: [], vraag: [] }); return N; },
+    dreig: O => { const N = kopie(O), f = eigen(O, 0)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'dreig', van: 3, naar: 0, ja: false, straf: f }); N.pol.dreig.push({ p: 3, q: 0, f, rd: N.rd, b: N.beurt }); return N; },
+    verraad: O => { const N = kopie(O), f = eigen(O, 0)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'breuk', van: 2, naar: 0, f }); return N; },
     mis: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); O2.g.raak = N.g.raak = [0, 0]; N.g.dood = [0, 0]; return [O2, N]; },
   };
   let basis = null;

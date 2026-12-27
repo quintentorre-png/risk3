@@ -99,6 +99,16 @@ const REGIE = (() => {
     const nv = N.vraag, ov = O.vraag;
     if (!N.einde && nv && nv.t === 'beurt' && !(ov && ov.t === 'beurt' && ov.p === nv.p) && N.rd > 0 && !(v.p === nv.p && v.t !== 'beurt')) zeg('beurt', { p: nv.p });
     if (N.einde && !O.einde) zeg('einde', { p: N.einde.p, hoe: N.einde.hoe });
+    /* deals, dreigementen en verraad: alles wat er sinds de oude stand gezegd is */
+    if (N.pol && N.pol.praat) {
+      const laatst = O.pol && O.pol.praat && O.pol.praat.length ? O.pol.praat[O.pol.praat.length - 1].nr : 0;
+      const veld = m => { const t = [...(m.geef || []), ...(m.vraag || [])].find(t => t && t.k === 'vrede' && t.f !== undefined); return t ? t.f : null; };
+      for (const m of N.pol.praat) if (m.nr > laatst) {
+        if (m.t === 'deal') zeg(m.ja ? 'deal' : 'deal-nee', { van: m.van, naar: m.naar, f: m.ja ? veld(m) : null });
+        else if (m.t === 'dreig' && m.straf !== undefined) zeg('dreig', { van: m.van, naar: m.naar, f: m.straf });
+        else if (m.t === 'breuk') zeg('verraad', { van: m.van, naar: m.naar, f: m.f === undefined ? null : m.f });
+      }
+    }
     return ev;
   };
 
@@ -151,9 +161,29 @@ const REGIE = (() => {
   };
   const worpSleutel = g => g && g.st ? JSON.stringify([g.van, g.naar, g.st, g.raak, g.genegeerd, g.keus]) : '';
   const legerHtml = (n, p) => BORD.fiche(n, p);
+  /* wat van de politiek op het bord blijft liggen: het groene koord van een vrede (d-vrede) en het zwaard van een dreigement */
+  const pol = { g: null, sl: '' };
+  const zwaardHtml = p => `<path d="M0-300V0" stroke="#f0e4c4" stroke-width="2" stroke-dasharray="5 4"/><g transform="rotate(180)"><path d="M-5-46H5L7 4H-7Z" fill="#f4ead0" stroke="#18121e" stroke-width="3.5" stroke-linejoin="round"/><path d="M-17 4H17" stroke="${BORD.kleur(p)}" stroke-width="8" stroke-linecap="round"/><path d="M-17 4H17" fill="none" stroke="#18121e" stroke-width="2"/><path d="M0 8V22" stroke="#18121e" stroke-width="7" stroke-linecap="round"/></g>`;
+  const syncPol = S => {
+    const P = S.pol, vrede = [], dreig = [];
+    if (P) {
+      for (const d of P.deals || []) if (!d.uit && d.tot >= S.rd) for (const t of [...d.geef, ...d.vraag]) if (t.k === 'vrede' && t.f !== undefined && !vrede.includes(t.f)) vrede.push(t.f);
+      for (const d of P.dreig || []) if (d.rd === S.rd && !dreig.some(x => x.f === d.f)) dreig.push(d);
+    }
+    const sl = vrede.join() + '|' + dreig.map(d => d.f + ':' + d.p).join();
+    if (sl === pol.sl && (!pol.g || pol.g.isConnected)) return;
+    if (pol.g) { gsap.killTweensOf(pol.g.querySelectorAll('.zw')); pol.g.remove(); } pol.g = null; pol.sl = sl;
+    if (!vrede.length && !dreig.length) return;
+    const L = BORD.laag(); if (!L) return;
+    pol.g = BORD.maak(vrede.map(f => { const p = BORD.plek(f); return `<path d="${BORD.vorm(f)}" fill="none" stroke="#18121e" stroke-width="11" stroke-linejoin="round" opacity=".7"/><path d="${BORD.vorm(f)}" fill="none" stroke="#3fbf6a" stroke-width="6" stroke-linejoin="round" stroke-dasharray="16 10"/><path transform="translate(${p[0] - 40} ${p[1] - 30})" d="M0-15Q10-11 14-12Q15 6 0 15Q-15 6-14-12Q-10-11 0-15Z" fill="#3fbf6a" stroke="#18121e" stroke-width="3" stroke-linejoin="round"/>`; }).join('')
+      + dreig.map(d => { const p = BORD.plek(d.f); return `<g transform="translate(${p[0] + 30} ${p[1] - 62})"><g class="zw">${zwaardHtml(d.p)}</g></g>`; }).join(''));
+    if (!pol.g) return;
+    pol.g.setAttribute('pointer-events', 'none'); L.insertBefore(pol.g, L.firstChild);
+    if (!ANI.RM) pol.g.querySelectorAll('.zw').forEach(z => gsap.fromTo(z, { rotation: -7, svgOrigin: '0 -300' }, { rotation: 7, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+  };
   const sync = S => {
     if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); if (typeof gsap !== 'undefined' && BORD.ingezoomd()) { BORD.camUit(0); BORD.spot(null, 0); } return; }
-    BORD.leg();
+    BORD.leg(); syncPol(S);
     if (!S.g && !bezig && BORD.ingezoomd()) { BORD.camUit(); BORD.spot(null); }
     const g = S.g, sl = g ? `${g.van}>${g.naar}:${g.n}` : '';
     if (sl !== strijd.sleutel && !bezig) {
@@ -213,12 +243,12 @@ const REGIE = (() => {
       /* tikken versnelt wat er speelt, twee keer tikken slaat het over (m-tempo) */
       let tik = 0; const opTik = () => { if (af) return; if (++tik === 1) tl.timeScale(ts * 3); else { tl.progress(1); klaar(); } };
       addEventListener('pointerdown', opTik, true);
-      const klaar = () => { if (af) return; af = true; removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); res(duur / ts * 1000 / ANI.inst.tempo); };
+      const klaar = () => { if (af) return; af = true; removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); if (typeof RUST !== 'undefined') RUST.groot(O, N); res(duur / ts * 1000 / ANI.inst.tempo); };
       bezig = { tl, klaar, nr };
       tl.eventCallback('onComplete', klaar); tl.play();
       setTimeout(klaar, 6500);
     });
   };
 
-  return { verschil, speel, stop, sync, opstelling, legStenen, steenHtml, get bezig() { return !!bezig; } };
+  return { zwaardHtml, verschil, speel, stop, sync, opstelling, legStenen, steenHtml, get bezig() { return !!bezig; } };
 })();

@@ -28,3 +28,6 @@
 
 /* een gebied aanwijzen (o-aanwijzen): wat je nu kunt kiezen krijgt een gouden rand, de rest blijft liggen */
 #kaart .w-kan:hover,#kaart .w-kan:focus-visible{stroke:#ffd84a;stroke-width:9;stroke-linejoin:round;fill:#ffe9a0;fill-opacity:.16;outline:none;filter:drop-shadow(0 5px 0 #18121e99)}
+
+/* telefoon: de kop past op één of twee regels, het lab is er alleen op een groot scherm */
+@media(max-width:820px){#kop{flex-wrap:wrap;gap:6px}#kop h1{flex:0 0 auto}#kop span{flex:1 1 auto}#kop button{min-height:36px;padding:3px 10px;font-size:14px}#labknop{display:none}}

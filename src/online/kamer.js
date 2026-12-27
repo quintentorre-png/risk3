@@ -66,6 +66,7 @@ const ONLINE = (() => {
     if (!m || !aan) return;
     if (soort === 'weg') { const e = er.get(m.id); if (e && e.k === m.k) e.t = 0; na(); return; }
     if (soort === 'stand') { keten = keten.then(() => ontvang(m)).catch(console.error); return; }
+    if (soort === 'wijs') { const p = aanZet(); if (p >= 0 && p !== null && stoel[p].id === m.id && typeof WIJS !== 'undefined') WIJS.hoor(m, p); return; }
     if (soort !== 'hier' || !m.id) return;
     if (m.id === id && m.k !== klant) { /* zelfde speler in twee tabbladen: het nieuwste wordt een nieuwe speler */
       if (m.s < sinds || m.s === sinds && m.k < klant) { id = nummer(); opslag('tab', 'risk3-wie', id); er = new Map(); } hier(); if (m.id === id) return; }
@@ -128,6 +129,7 @@ const ONLINE = (() => {
   const laatComputer = p => zetStoel(p, { door: 1 });
   const naamIk = () => schoon(opslag('thuis', 'risk3-naam'));
   const zetNaam = n => { opslag('thuis', 'risk3-naam', schoon(n)); const p = plek(); if (p >= 0) zetStoel(p, { naam: schoon(n) }); else na(); };
+  const wijs = w => { if (lijn && nu) lijn.stuur('wijs', { id, n: nu.n, w }); };   // vluchtig: zie wijs.js
   const meld_ = t => { melding = { t, tot: Date.now() + 6000 }; teken_(); };
 
   /* ---------- openen, beginnen, weggaan ---------- */
@@ -163,6 +165,6 @@ const ONLINE = (() => {
   return { get aan() { return aan; }, get tv() { return tv; }, get code() { return code; }, get stoel() { return stoel; }, get lobby() { return lobby; }, get geladen() { return geladen; }, get bekend() { return bekend; }, get potje() { return !!nu && !nu.e; }, get n() { return nu ? nu.n : 0; },
     get verbonden() { return !!lijn && lijn.binnen; }, get melding() { return melding && melding.tot > Date.now() ? melding.t : ''; }, get kleur() { return KLEUR; },
     get tvs() { let n = 0; for (const [, e] of er) if (e.tv && Date.now() - e.t < WEG) n++; return n; },
-    mens: mijn, echt, erIs, wegSinds, plek, aanZet, magDoen, door, stuur, zit, opstaan, laatComputer, ikBenEr, naamIk, zetNaam, meld: meld_, open, maak, start, weg, naarLobby, vanLink, bij: f => luister.push(f),
+    mens: mijn, echt, erIs, wegSinds, plek, aanZet, magDoen, door, stuur, zit, opstaan, laatComputer, wijs, ikBenEr, naamIk, zetNaam, meld: meld_, open, maak, start, weg, naarLobby, vanLink, bij: f => luister.push(f),
     kamers: () => Object.entries(opslag('thuis', 'risk3-kamers') || {}).filter(([, k]) => Date.now() - k.t < 864e5).sort((a, b) => b[1].t - a[1].t).map(([c, k]) => ({ code: c, tv: k.tv })), _lijn: () => lijn };
 })();

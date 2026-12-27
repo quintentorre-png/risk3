@@ -10,7 +10,8 @@ const ANI = (() => {
   try { Object.assign(inst, JSON.parse(localStorage.getItem('risk3-ani') || '{}')); } catch {}
   const bewaar = () => { try { localStorage.setItem('risk3-ani', JSON.stringify(inst)); } catch {} };
   /* aan(): mogen er nu animaties spelen? Niet in een verborgen tabblad, niet als het spel vooruitspoelt. */
-  const aan = () => inst.aan && !document.hidden && typeof gsap !== 'undefined';
+  let stil = false; const zetStil = v => { stil = !!v; };   // stil: dit scherm laat geen animaties zien (de telefoon als controller)
+  const aan = () => inst.aan && !stil && !document.hidden && typeof gsap !== 'undefined';
   const nN = n => Math.max(1, Math.round(n * (inst.vol && !RM ? 1 : .45)));
   const lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a), kies = l => l[Math.random() * l.length | 0];
 
@@ -136,7 +137,7 @@ const ANI = (() => {
   };
 
   return {
-    RM, inst, bewaar, aan, nN, lerp, rnd, kies, KL, zetTempo,
+    RM, inst, bewaar, aan, zetStil, nN, lerp, rnd, kies, KL, zetTempo,
     get ctx() { return ctx; }, get W() { return W; }, get H() { return H; }, cam,
     gloed, schokgolf, stralen, deeltje, burst, stof, rook, laag, weg, flits, schud, hitstop, veilig,
     scene, scenes, maak, kiesVersie, versieVan, keuzes,

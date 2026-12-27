@@ -19,7 +19,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `lib/gsap/` | GSAP 3.15, zelf meegeleverd zodat het spel niet van een andere site afhangt. Gratis, ook de plugins (standaardlicentie van GSAP). |
 | `test/` | `node test/potjes.js 40` speelt hele potjes en controleert de stand. `node test/regie.js 8` controleert dat de animatieregie elke stap aankan. |
-| `tools/` | `neem_over.py` (zie onderaan), `maak_kaart.py`. |
+| `tools/` | `maak_kaart.py`, `bundel.py` (alles in één bestand, zelden nodig). |
 | `balans/` | Het materiaal van de balanstests en de bottraining. |
 | `ontwerp/` | Alles wat voor het spel ontworpen is: borden, steden, zegels, speelkaarten, spelregels, de lijst met animatievoorstellen. Niets hiervan wordt door het spel geladen. |
 
@@ -34,6 +34,8 @@ Zelfde gedachte als in Elementalspel: animaties zijn alleen beeld, de regels wet
 
 Een nieuwe animatie: voeg in `scenes/` een `ANI.scene('naam', { titel, code, versies: { A(e) { … return tijdlijn } } })` toe, en als het een nieuw soort gebeurtenis is ook een regel in `verschil` in `regie.js` en een voorbeeld in `lab.js`. `code` verwijst naar het voorstel in `ontwerp/animaties/lijst.md`.
 
-## Zolang er nog in de projectmap gewerkt wordt
+## Deze repo is de vaste bron
 
-Andere taken passen het spel nog aan in de gedeelde projectmap. `python3 tools/neem_over.py` neemt die versie over en zet de haken voor de animaties opnieuw in `scherm.js`. Pas `src/regels`, `src/bots`, `src/scherm` en `src/stijl.css` dus nog niet hier met de hand aan: dat wordt overschreven. Zodra deze repo de vaste plek is, vervalt dit script.
+Sinds 27-12-2026 staat het spel alleen nog hier. Regels, bots, scherm en animaties wijzig je in deze repo, op `main`. De map `spel/` in de gedeelde projectmap is een oude kopie en wordt niet meer bijgewerkt. Meerdere taken werken tegelijk op `main`: haal eerst de laatste stand op en houd commits klein.
+
+De animaties haken op vier plekken in `src/scherm/scherm.js`: `zeg` bewaart de oude stand en roept `naAni` aan, `verder` trekt de animatietijd van de wachttijd af, `teken` roept `REGIE.sync(S)` aan, en `terug` en `naarBegin` stoppen een lopende animatie. Het getekende bord haakt bij `WERELD.plekken(PL,PC)` en in `tekenKaart`. Laat die staan als je het scherm aanpast.

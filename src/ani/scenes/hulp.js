@@ -108,7 +108,8 @@ const SC = (() => {
   };
 
   /* ---------- de kaart zoals in de animatielijst: perkament, plaat, naam en Romeins nummer; de rug is donkerblauw met goud ---------- */
-  const PLAAT = { 'De Opmars': 'opmars', 'De Oogst': 'oogst', 'De Heer': 'heer', 'Kolonisten': 'kolonisten', 'Het Oordeel': 'bom' };
+  /* de plaatjes staan los in assets/kaart/: een nieuw plaatje is alleen het bestand vervangen */
+  const PLAAT = { 'De Geliefden': 'geliefden', 'De Wending': 'wending', 'Kolonisten': 'kolonisten', 'Het Beloofde Land': 'land', 'De Opmars': 'opmars', 'De Oogst': 'oogst', 'De Heer': 'heer', 'Het Oordeel': 'bom', 'De Volle Kelk': 'kelk', 'De Magiër': 'magier', 'De Herinnering': 'herinnering' };
   const romeins = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || String(n);
   const kaartSvg = (c, o = {}) => {
     const kop = `<svg class="ani-k" viewBox="-78 -130 156 262" xmlns="http://www.w3.org/2000/svg"><rect x="-72" y="-121" width="144" height="246" rx="9" fill="${INK}" opacity=".55"/>`;

@@ -59,6 +59,8 @@ const WERELD = (() => {
 
   /* ---------- tekenen ---------- */
   const opTafel = () => typeof TAFEL !== 'undefined' ? TAFEL.actief() : document.body.classList.contains('tafel'), isWeg = (soort, sleutel) => weg[soort].has(String(sleutel));
+  /* de omtrek van de kelk in de hoofdstad: ster, schaal en de twee watervallen (bordeenheden) */
+  const KELKVORM = 'M671.9 367.1L676.7 384.8L693.8 390L680.2 396.3L677.5 402.5L697.9 403.5L716.7 409.8L720.4 416L720.8 498.3L726 501.5L725 506.7L620.8 506.7L619.8 501.5L624.6 498.3L624.6 416L627.1 409.8L646.9 403.5L666.3 402.5L663.5 396.3L650 390L667.1 384.8Z';
   const lagen = k => {
     if (k.querySelector('#w-dyn') && k.dataset.tafel === String(opTafel())) return;
     k.dataset.tafel = opTafel();
@@ -76,10 +78,12 @@ const WERELD = (() => {
     if (typeof BEZIT !== 'undefined') { const b = k.querySelector('#w-bezit'), u = BEZIT.beeld(S.o); if (b && b.getAttribute('href') !== u) b.setAttribute('href', u); }
     const op = new Set(opties()), g = S.g, bezig = op.size > 0, z = openZ(S).includes(ui.zegel) ? zegel(S, ui.zegel)[4] : null;
     const kies1 = [ui.van, ui.naar, ui.f].filter(x => x !== undefined);
-    const rand = (f, kl, w = 7) => `<path d="${T[f].d}" fill="none" stroke="#18121e" stroke-width="${w + 5}" stroke-linejoin="round" opacity=".55"/><path d="${T[f].d}" fill="none" stroke="${kl}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    const lijn_ = f => V[f].lijn || T[f].d;
+    const rand = (f, kl, w = 7) => `<path d="${lijn_(f)}" fill="none" stroke="#18121e" stroke-width="${w + 5}" stroke-linejoin="round" opacity=".55"/><path d="${lijn_(f)}" fill="none" stroke="${kl}" stroke-width="${w}" stroke-linejoin="round"/>`;
     let q = '';
     /* de gebieden zelf: onzichtbaar, alleen om aan te tikken; wat nu niet kan wordt donkerder */
-    q += T.map((t, i) => { const dim = bezig && !op.has(i) && !kies1.includes(i) || z && !z.includes(i) && !bezig && z.length; return `<path data-i="${i}" d="${t.d}" fill="${dim ? '#0f1524' : '#fff'}" fill-opacity="${dim ? .5 : 0}" ${op.has(i) ? `class="w-kan kan" tabindex="0" role="button" aria-label="${naam(i)}"` : ''}/>`; }).join('');
+    const isDim = i => bezig && !op.has(i) && !kies1.includes(i) || z && !z.includes(i) && !bezig && z.length;
+    q += T.map((t, i) => { const dim = isDim(i); return `<path data-i="${i}" d="${t.d}" fill="${dim ? '#0f1524' : '#fff'}" fill-opacity="${dim ? .5 : 0}" ${op.has(i) ? `class="w-kan kan" tabindex="0" role="button" aria-label="${naam(i)}"` : ''}/>`; }).join('');
     q += '<g pointer-events="none">';
     if (z && z.length) z.forEach(f => q += rand(f, '#7ff0dc', 9)); if (bezig && op.size < 30) op.forEach(f => q += rand(f, '#fff', 6)); kies1.forEach(f => q += rand(f, '#ecc43e', 11)); if (S.knal != null) q += rand(S.knal, '#ff7a4d', 13);
     if (g) q += rand(g.van, '#fff', 8) + rand(g.naar, '#ff7a4d', 11);
@@ -87,6 +91,8 @@ const WERELD = (() => {
     const lijn = g ? [g.van, g.naar] : ui.van !== undefined && ui.naar !== undefined ? [ui.van, ui.naar] : null;
     if (lijn && !g) q += pijl(legerPlek(lijn[0]), legerPlek(lijn[1]), '#ecc43e', '#18121e', 9);
     if (POL) q += praatKaart(rand);
+    /* de kelk van de hoofdstad ligt een laag boven de grenzen: het bord wordt daar nog eens getekend, zodat elke lijn achter de kelk door loopt */
+    q += `<clipPath id="w-kelkknip"><path d="${KELKVORM}"/></clipPath><g clip-path="url(#w-kelkknip)">${opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/>' : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/>'}${isDim(0) ? `<path d="${KELKVORM}" fill="#0f1524" fill-opacity=".5"/>` : ''}</g>`;
     /* steden, legers en oordelen, van boven naar beneden zodat wat vooraan staat ook vooraan ligt */
     const ding = [];
     T.forEach((t, i) => {

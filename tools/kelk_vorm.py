@@ -21,5 +21,7 @@ stad = veelhoek(velden[HOOFDSTAD]).union(kelk)
 zand = veelhoek(velden[WOESTIJN]).difference(kelk.buffer(1.5))
 open('src/scherm/wereld-kelk.js', 'w').write(
     '/* Gemaakt door tools/kelk_vorm.py: de kelk hoort bij de hoofdstad, niet bij de woestijn erboven. */\n'
+    '/* .lijn is de grens zoals hij op het bord getekend staat: die loopt achter de kelk door (Q, 27-12 18:38 UTC). .d is de vorm om aan te tikken, met de kelk erbij. */\n'
+    f'WERELD_VELD[{HOOFDSTAD}].lijn = WERELD_VELD[{HOOFDSTAD}].d; WERELD_VELD[{WOESTIJN}].lijn = WERELD_VELD[{WOESTIJN}].d;\n'
     f'WERELD_VELD[{HOOFDSTAD}].d = "{pad(stad)}";\nWERELD_VELD[{WOESTIJN}].d = "{pad(zand)}";\n')
 print('klaar', round(stad.area), round(zand.area))

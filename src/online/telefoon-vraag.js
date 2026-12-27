@@ -17,6 +17,7 @@ const TVRAAG = (() => {
 
   /* terug binnen de vraag, of anders de vorige zet ongedaan maken */
   const terugStap = v => { if (st.stap) return () => { schoon(); teken(); }; if (ui.praat && ui.praat.kies) return () => { ui.praat.kies = null; teken(); };
+    if (ui.praat) return TDEAL.terug();
     if (ui.modus) return () => { leeg(); teken(); };
     if (ui.naar !== undefined) return () => zetUi({ naar: undefined }); if (ui.f !== undefined) return () => zetUi({ f: undefined, weg: undefined });
     if (ui.van !== undefined && !vast(v)) return () => zetUi({ van: undefined }); return kanTerug() ? terug : null; };
@@ -79,7 +80,7 @@ const TVRAAG = (() => {
     if (S.einde) return { einde: 1, kop: `${PN[S.einde.p]} wint!`, html: `<div class="t-winnaar">${OBEELD.stuk(S.einde.p, 'ruiter')}<p>${aantalZegels(S, S.einde.p)} zegels na ronde ${S.rd}</p></div>`, knoppen: [knop('nieuw', 'Nog een potje', naarBegin, 'reus')] };
     if (w) return w.nu && w.nu.geef && w.fase === 0 && ONLINE.mens(w.nu.naar) ? deal(w.nu) : null;
     if (!v || !ONLINE.mens(v.p)) return null;
-    if (ui.praat) return ui.praat.kies ? { kop: 'Kies een gebied', sub: ui.praat.kop, kan: ui.praat.kies(), ok: f => { ui.praat.gekozen(f); teken(); } } : { kop: 'Praten', paneel: 1 };
+    if (ui.praat) return ui.praat.kies ? { kop: 'Kies een gebied', sub: /vrede/.test(ui.praat.kop) ? 'De buren tellen ook mee' : ui.praat.kop, kan: ui.praat.kies(), ok: f => { ui.praat.gekozen(f); teken(); } } : TDEAL.nu();
     return VRAAG[v.t] ? VRAAG[v.t](v) : { kop: 'Jouw beurt', paneel: 1 }; };
   return { nu, st, schoon, gebruik, mag, terugStap, praat: () => { schoon(); leeg(); ui.praat = { soort: 'deal', geef: [], vraag: [] }; teken(); } };
 })();

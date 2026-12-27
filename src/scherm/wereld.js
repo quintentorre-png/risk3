@@ -3,7 +3,10 @@
    de stukken die er staan, net als op tafel. Dit bestand zet de 33 gebieden op hun plek op de tekening
    (omtrek, legers, bouwplekken) en tekent alles wat op het bord ligt. */
 const WERELD = (() => {
-  const V = WERELD_VELD, KLEUR = ['#4d92dd', '#e8455f', '#a263e0', '#f39a2c'], NAAM = ['Blauw', 'Rood', 'Paars', 'Oranje'];
+  const V = WERELD_VELD, KLEUR = ['#2f86f0', '#d3202f', '#f7f3ea', '#1d1822'], NAAM = ['Blauw', 'Rood', 'Wit', 'Zwart'];
+  /* leesbaarheid per speler: PT = tekst óp een vlak in de spelerskleur, PR = het randje eromheen (licht om zwart, donker om de rest),
+     PL = de spelerskleur als tekst op een donkere ondergrond, PD = als tekst op perkament */
+  Object.assign(window, { PT: ['#fff', '#fff', '#1d1822', '#f7f3ea'], PR: ['#14101c', '#14101c', '#14101c', '#efe6d0'], PL: ['#6fb0ff', '#ff6b78', '#f7f3ea', '#b9b2c6'], PD: ['#1c63c4', '#b3121f', '#6d655a', '#1d1822'] });
   const STAD = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };
   const ZEGEL = { kroon: 'hoofdstad', stad: 'steden', land: 'gebieden', holy1: 'holy', holy2: 'holy', hs1: 'tweede', hs2: 'tweede', graan: 'boerderijen', ring: 'rond' };
   /* de stukken hebben hun eigen kleuren; de namen van de spelers volgen die */
@@ -49,7 +52,7 @@ const WERELD = (() => {
   /* animaties mogen een leger of een stad even uit beeld houden tot ze hem zelf hebben laten zien */
   const weg = { leger: new Set(), stad: new Set(), zwaard: new Set(), zegel: new Set(), zstuk: new Set() };
   /* het perkament met de rondes: de zes kringen, de plek van het stuk ernaast, en per speler een lichte tint voor die plek */
-  const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f5a7b4', '#d3b4f2', '#fad09a'];
+  const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f2a3a8', '#fffdf6', '#77707f'];
   WERELD_LEVEN.zeg = [128, 296, 464, 632, 800, 968].map(y => [1477, y]);
   const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; };
   const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; } weg[s].clear(); } };
@@ -58,12 +61,14 @@ const WERELD = (() => {
   const lagen = k => {
     if (k.querySelector('#w-dyn')) return;
     k.setAttribute('viewBox', typeof BORD !== 'undefined' ? BORD.vbTekst() : '0 0 1635 1090');
-    k.innerHTML = `<image href="assets/bord/kaart.webp" width="1635" height="1090"/><image href="assets/mana/zeehoek.webp" x="1172" y="906" width="220" height="170"/><g id="w-rol"><rect x="1348" y="30" width="40" height="1030" fill="url(#w-rolsch)"/><rect x="1388" y="44" width="228" height="1004" fill="#2a1c18"/><image href="assets/bord/perkament.webp" x="1378" y="20" width="246" height="1050" preserveAspectRatio="none"/></g><defs><linearGradient id="w-rolsch"><stop offset="0" stop-color="#0c0818" stop-opacity="0"/><stop offset="1" stop-color="#0c0818" stop-opacity=".55"/></linearGradient></defs><g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-dyn"></g>`;
+    k.innerHTML = `<image href="assets/bord/kaart.webp" width="1635" height="1090"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/><image href="assets/mana/zeehoek.webp" x="1172" y="906" width="220" height="170"/><g id="w-rol"><rect x="1348" y="30" width="40" height="1030" fill="url(#w-rolsch)"/><rect x="1388" y="44" width="228" height="1004" fill="#2a1c18"/><image href="assets/bord/perkament.webp" x="1378" y="20" width="246" height="1050" preserveAspectRatio="none"/></g><defs><linearGradient id="w-rolsch"><stop offset="0" stop-color="#0c0818" stop-opacity="0"/><stop offset="1" stop-color="#0c0818" stop-opacity=".55"/></linearGradient></defs><g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-dyn"></g>`;
   };
   const pijl = (a, b, kleur, rand, dik) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], s = [a[0] + u[0] * 34, a[1] + u[1] * 34], e = [b[0] - u[0] * 52, b[1] - u[1] * 52], lijn = `M${s}L${e}`, punt = `M${e[0] + u[0] * 22} ${e[1] + u[1] * 22}L${e[0] - u[1] * 17} ${e[1] + u[0] * 17}L${e[0] + u[1] * 17} ${e[1] - u[0] * 17}Z`;
     return `<path d="${lijn}" stroke="${rand}" stroke-width="${dik + 8}" stroke-linecap="round"/><path d="${lijn}" stroke="${kleur}" stroke-width="${dik}" stroke-linecap="round"/><path d="${punt}" fill="${kleur}" stroke="${rand}" stroke-width="4" stroke-linejoin="round"/>`; };
   const teken = () => {
     const k = document.getElementById('kaart'); lagen(k);
+    /* de kleur van de eigenaar langs de buitengrens van zijn land */
+    if (typeof BEZIT !== 'undefined') { const b = k.querySelector('#w-bezit'), u = BEZIT.beeld(S.o); if (b && b.getAttribute('href') !== u) b.setAttribute('href', u); }
     const op = new Set(opties()), g = S.g, bezig = op.size > 0, z = openZ(S).includes(ui.zegel) ? zegel(S, ui.zegel)[4] : null;
     const kies1 = [ui.van, ui.naar, ui.f].filter(x => x !== undefined);
     const rand = (f, kl, w = 7) => `<path d="${T[f].d}" fill="none" stroke="#18121e" stroke-width="${w + 5}" stroke-linejoin="round" opacity=".55"/><path d="${T[f].d}" fill="none" stroke="${kl}" stroke-width="${w}" stroke-linejoin="round"/>`;

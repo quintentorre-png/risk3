@@ -29,6 +29,9 @@ def vervang(tekst, oud, nieuw, n=1, regex=False):
 
 
 doek = lees('doek.js')
+# de spelerskleuren van het spel (blauw, rood, wit, zwart) in plaats van die uit de schetsen
+doek = doek.replace("const KL=['#4d92dd','#e8455f','#a263e0','#f39a2c'],DK=['#1d3f70','#6e1730','#44216b','#7a4308'];", "const KL=['#2f86f0','#d3202f','#f7f3ea','#1d1822'],DK=['#143c70','#5e0e15','#68625c','#0c0a0e'];")
+assert "'#2f86f0'" in doek
 doek = vervang(doek, 'c.setTransform(1,0,0,1,0,0);c.globalAlpha=kl(a);c.fillStyle=kleur;c.fillRect(0,0,c.canvas.width,c.canvas.height)',
                'c.setTransform(BASIS);c.globalAlpha=kl(a);c.fillStyle=kleur;c.fillRect(0,0,W,H)')
 doek = vervang(doek, 'camera(x,y,z,vrij);f();', 'camera(x,y,z,vrij);HAAK.cam&&HAAK.cam(x,y,z,vrij);f();')

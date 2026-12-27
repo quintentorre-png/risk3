@@ -83,9 +83,9 @@ const WERELD = (() => {
     });
     for (const f of S.z.hs) { const [x, y] = legerPlek(f); ding.push([y - 1, `<g transform="translate(${x - 44} ${y - 30}) scale(1.3)">${kroon(0, 0, 1, '#ecc43e')}</g>`]); }
     q += ding.sort((a, b) => a[0] - b[0]).map(d => d[1]).join('');
-    /* de zegels van dit potje op hun cirkels rechts, met het stuk van de eigenaar ernaast */
+    /* de zegels van dit potje op hun cirkels rechts, met het stuk van de eigenaar ernaast; open zegels in de getekende vorm B (Q) */
     if (S.zs && S.open) S.zs.forEach((kz, i) => { const [x, y] = WERELD_LEVEN.zeg[i], open = i < S.open, h = open ? S.h[kz] : -1;
-      q += `<image href="assets/zegel/${open ? ZEGEL[kz] : 'achter'}.webp" x="${x - 68}" y="${y - 68}" width="136" height="136" ${open ? '' : 'opacity=".8"'}/>`;
+      q += `<image href="${open && typeof SCHETSLAAG !== 'undefined' ? SCHETSLAAG.zegelUrl(kz) : `assets/zegel/${open ? ZEGEL[kz] : 'achter'}.webp`}" x="${x - 68}" y="${y - 68}" width="136" height="136" ${open ? '' : 'opacity=".8"'}/>`;
       if (h >= 0) q += `<g transform="translate(${x + 104} ${y + 22})">${leger(1, h, true)}</g>`; });
     /* het licht schuift mee (o-dagnacht): van ochtend in ronde 1 tot rood avondlicht in de laatste ronde (b-slot) */
     const licht = [null, null, ['#fff0c8', .12], ['#ffe2a8', .18], ['#ffd08a', .24], ['#ffb877', .3], ['#ff9a6a', .36], ['#d9584a', .5]][Math.min(7, S.rd || 0)];

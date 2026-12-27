@@ -58,3 +58,7 @@
 .ani-terugblik{position:fixed;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 30px/1 "Grenze Gotisch",serif;color:#fff;text-shadow:0 2px 0 #18121e,0 0 14px #000;pointer-events:none}
 .ani-terugblik i{display:block;width:220px;height:6px;border-radius:3px;background:#18121eaa;overflow:hidden}.ani-terugblik u{display:block;height:100%;width:0;background:#ffd84a}
 #terugblik[hidden]{display:none}
+
+/* de zegels in de strook: het getekende zegel (vorm B), met een rand in de kleur van de eigenaar */
+#zegels img.zegel-b{display:block;width:100%;max-width:50px;margin:0 auto 2px;border-radius:50%;box-shadow:0 0 0 3px var(--c,transparent)}
+@media(min-width:1180px){#zegels img.zegel-b{max-width:44px}}

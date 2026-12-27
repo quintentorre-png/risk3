@@ -14,6 +14,11 @@ const REGIE = (() => {
     const ev = [], klaar = new Set(), zeg = (t, o) => ev.push(Object.assign({ t }, o));
     a = a || {};
     if (v.t === 'beurt' && a.c && a.k !== 'pas') zeg('kaart', { p: v.p, c: a.c, hoe: a.k, sterk: !!a.sterk });
+    /* De Oogst: de legers die erbij komen horen bij één scène over alle boerderijen, niet bij losse plaatsingen */
+    if (v.t === 'beurt' && a.c && a.k === 'effect' && soortKaart(a.c) === 11) {
+      const velden = []; for (let f = 0; f < 33; f++) if (N.o[f] === v.p && O.o[f] === v.p && N.a[f] > O.a[f]) velden.push(f);
+      if (velden.length) { zeg('oogst', { p: v.p, velden, n0: velden.map(f => O.a[f]), n: velden.map(f => N.a[f]) }); velden.forEach(f => klaar.add(f)); }
+    }
     for (let p = 0; p < 4; p++) if (N.pas && O.pas && N.pas[p] && !O.pas[p]) zeg('pas', { p });
     if (v.t === 'weer' && a.c) zeg('kaart', { p: v.p, c: a.c, hoe: 'effect' });
 
@@ -183,6 +188,7 @@ const REGIE = (() => {
   };
   const sync = S => {
     if (typeof TERUGBLIK !== 'undefined' && S) TERUGBLIK.noteer(S);
+    if (typeof SCHETSLAAG !== 'undefined' && S) SCHETSLAAG.kleedZegels(S);
     if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); if (typeof gsap !== 'undefined' && BORD.ingezoomd()) { BORD.camUit(0); BORD.spot(null, 0); } return; }
     BORD.leg(); syncPol(S);
     if (!S.g && !bezig && BORD.ingezoomd()) { BORD.camUit(); BORD.spot(null); }
@@ -219,6 +225,7 @@ const REGIE = (() => {
     /* dekjes eerst: overal waar het aantal verandert blijft het oude aantal staan */
     for (const e of ev) {
       if (e.t === 'plaats' || e.t === 'sterf') dek(e.f, e.n0, O, N);
+      if (e.t === 'oogst') e.velden.forEach((f, i) => dek(f, e.n0[i], O, N));
       if (e.t === 'loop') { dek(e.van, e.van0, O, N); dek(e.naar, e.naar0, O, N); }
       if (e.t === 'aanval') dek(e.van, e.van0, O, N);
       if (e.t === 'doden') dek(e.naar, e.nV0, O, N);
@@ -236,7 +243,9 @@ const REGIE = (() => {
     if (!duur) { ruimDekjes(); sync(N); return Promise.resolve(0); }
     /* een lange rij (het begin van een ronde) speelt sneller af, zodat het nooit sleept */
     /* de snelheid die de speler in het menu koos telt mee, en zetten van een computerspeler gaan iets vlotter */
-    const ts = (duur > 4.5 ? duur / 4.5 : 1) * Math.min(2.4, Math.max(.7, (opties && opties.snel) || 1));
+    /* een scène die `lang` heet (het einde, een nieuw zegel) krijgt de tijd die hij nodig heeft */
+    const lang = ev.some(e => ANI.scenes[e.t] && ANI.scenes[e.t].lang);
+    const ts = lang ? 1 : (duur > 4.5 ? duur / 4.5 : 1) * Math.min(2.4, Math.max(.7, (opties && opties.snel) || 1));
     tl.timeScale(ts);
     const nr = ++beurtNr;
     return new Promise(res => {
@@ -247,7 +256,7 @@ const REGIE = (() => {
       const klaar = () => { if (af) return; af = true; removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); if (typeof RUST !== 'undefined') RUST.groot(O, N); res(duur / ts * 1000 / ANI.inst.tempo); };
       bezig = { tl, klaar, nr };
       tl.eventCallback('onComplete', klaar); tl.play();
-      setTimeout(klaar, 6500);
+      setTimeout(klaar, lang ? duur * 1000 + 1500 : 6500);
     });
   };
 

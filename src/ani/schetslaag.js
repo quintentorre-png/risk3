@@ -1,0 +1,100 @@
+/* SCHETSLAAG · speelt een scène uit SCHETS (de schetsen van ronde 2) af boven het echte bord
+   De schets tekent op het doek van ANI, precies over de kaart. Het bord en de legers tekent hij niet zelf:
+   die liggen er echt onder. Zoomt de schets in, dan zoomt het echte bord mee (BORD.cam).
+   Een scène verandert nooit de stand; hij krijgt alleen mee wie er speelt en om welke gebieden het gaat. */
+const SCHETSLAAG = (() => {
+  const { S: SC_, B, KL, DK, W, H, h } = SCHETS;
+  const beeld = (sleutel, pad) => { const i = new Image(); i.onload = () => { B[sleutel] = i; }; i.src = pad; return i; };
+  /* de beelden die de schetsen nodig hebben, uit de beelden van het spel zelf */
+  beeld('kaart', 'assets/bord/kaart.webp'); beeld('z-achter', 'assets/zegel/achter.webp');
+  const STUK = [0, 1, 2, 3].map(p => beeld('leger' + p, `assets/stuk/leger${p}.webp`));
+  [0, 1, 2, 3].forEach(p => beeld('ruiter' + p, `assets/stuk/ruiter${p}.webp`));
+  beeld('legerb', 'assets/stuk/legerb.webp');
+
+  const donker = k => '#' + [1, 3, 5].map(i => Math.round(parseInt(k.substr(i, 2), 16) * .42).toString(16).padStart(2, '0')).join('');
+  /* de schetsen tekenen altijd "speler 0": zet daar de speler neer om wie het gaat */
+  const wie = p => { KL[0] = PC[p]; DK[0] = donker(PC[p]); if (STUK[p].complete) B.leger0 = STUK[p]; SCHETS.zet({ wie: PN[p] }); };
+
+  /* de camera van de schets stuurt het echte bord */
+  const cam = (x, y, z, vrij) => {
+    if (!vrij) { x = Math.max(W / 2 / z, Math.min(W - W / 2 / z, x)); y = Math.max(H / 2 / z, Math.min(H - H / 2 / z, y)); }
+    BORD.cam(x, y, z, 0);
+  };
+  const teken = (sc, t) => {
+    const c = ANI.ctx, k = BORD.kaart(); if (!c || !k) return;
+    const r = k.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H); if (!s) return;
+    c.save(); c.translate(r.left + (r.width - W * s) / 2, r.top + (r.height - H * s) / 2); c.scale(s, s);
+    c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    SCHETS.zet({ c, basis: c.getTransform(), haak: { cam } });
+    try { sc.f(t); } catch (e) { if (!teken.fout) { teken.fout = true; console.error('schets', e); } }
+    c.restore();
+  };
+  /* speel(scène, duur): een tijdlijn die de schets van begin tot eind laat zien. Zonder duur: zo lang als de schets zelf. */
+  const speel = (sc, duur) => {
+    if (typeof sc === 'string') sc = SC_[sc];
+    const o = { t: 0 }; let l = null;
+    const uit = () => { if (l) { ANI.weg(l); l = null; BORD.camUit(0); } };
+    return gsap.timeline({ onInterrupt: uit })
+      .call(() => { if (!l) l = ANI.laag(() => teken(sc, o.t)); })
+      .to(o, { t: sc.d, duration: duur || sc.d, ease: 'none' })
+      .call(uit);
+  };
+
+  /* ---------- kaarten als beeld, voor het upgraden: dezelfde kaart als overal in het spel ---------- */
+  const alsData = pad => new Promise(res => {
+    const i = new Image(); i.onerror = () => res('');
+    i.onload = () => { const d = document.createElement('canvas'); d.width = i.naturalWidth; d.height = i.naturalHeight; d.getContext('2d').drawImage(i, 0, 0); try { res(d.toDataURL('image/jpeg', .86)); } catch { res(''); } };
+    i.src = pad;
+  });
+  const KD = {};
+  const kaartDoek = (kaart, goud) => {
+    const sl = kaart + (goud ? 'g' : ''); if (KD[sl]) return KD[sl];
+    const d = KD[sl] = document.createElement('canvas'); d.width = 420; d.height = 720;
+    const x = d.getContext('2d'), k = 420 / 144; let plaat = null;
+    /* de tekst zetten we er zelf op: in een los beeld doet het lettertype van het spel niet mee */
+    const verf = () => {
+      x.globalCompositeOperation = 'source-over'; x.fillStyle = '#efe3c4'; x.fillRect(0, 0, 420, 720);
+      if (plaat) x.drawImage(plaat, -6 * k, -6 * k, 156 * k, 262 * k);
+      const naam = KAART[kaart][0]; x.textAlign = 'center'; x.fillStyle = SC.INK;
+      x.font = `700 ${(naam.length > 13 ? 18 : 22) * k}px "Grenze Gotisch",serif`; x.fillText(naam, 210, (82 + 124) * k);
+      x.font = `600 ${16 * k}px "Grenze Gotisch",serif`; x.fillText(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][NR[kaart]] || '', 210, (107 + 124) * k);
+      /* de kant met de upgrade is het negatief van de kaart (Q, 27-12) */
+      if (goud) { x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(0, 0, 420, 720); x.globalCompositeOperation = 'source-over'; }
+    };
+    let svg = SC.kaartSvg(kaart, {}).replace(/<text[^>]*>[^<]*<\/text>/g, '').replace('<svg ', '<svg width="156" height="262" ');
+    const m = /href="([^"]+)"/.exec(svg);
+    (m ? alsData(m[1]) : Promise.resolve('')).then(data => {
+      if (m) svg = svg.replace(m[1], data);
+      const i = new Image(); i.onload = () => { plaat = i; verf(); };
+      i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+    verf();
+    return d;
+  };
+  /* zet de kaart klaar die in de schets van het upgraden omdraait */
+  const kaarten = kaart => { B['opm-v'] = kaartDoek(kaart, false); B['opm-a'] = kaartDoek(kaart, true); };
+
+  /* ---------- zegels in de gekozen vorm (B): los beeld voor de strook onder het bord ---------- */
+  const ZNAAM = { kroon: 'hoofdstad', stad: 'steden', land: 'gebieden', holy: 'holy', hs: 'tweede', graan: 'boer', ring: 'rond' };
+  const zegelSleutel = k => ZNAAM[k.replace(/\d$/, '')] || 'tweede';
+  const ZU = {};
+  const zegelUrl = k => {
+    const z = zegelSleutel(k); if (ZU[z]) return ZU[z];
+    const d = document.createElement('canvas'); d.width = d.height = 144; const x = d.getContext('2d');
+    SCHETS.zet({ c: x, basis: new DOMMatrix() }); h.met(() => h.zegelB(z, 64), 70, 68);
+    return ZU[z] = d.toDataURL('image/png');
+  };
+  /* de strook: elk open zegel krijgt het getekende zegel, met een rand in de kleur van de eigenaar */
+  const kleedZegels = S => {
+    if (!S || !S.h) return;
+    document.querySelectorAll('#zegels button[data-k]').forEach(b => {
+      const k = b.dataset.k, svg = b.querySelector('svg'); if (!svg || !(k in S.h)) return;
+      const i = document.createElement('img'); i.className = 'zegel-b'; i.alt = ''; i.src = zegelUrl(k);
+      i.style.setProperty('--c', S.h[k] < 0 ? 'transparent' : PC[S.h[k]]); svg.replaceWith(i);
+    });
+  };
+  /* het lettertype van de zegels moet er zijn voor het eerste zegel getekend wordt */
+  if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Grenze Gotisch"').then(() => { for (const k in ZU) delete ZU[k]; if (typeof S !== 'undefined' && S) kleedZegels(S); }).catch(() => {});
+
+  return { speel, wie, kaarten, kaartDoek, zegelSleutel, zegelUrl, kleedZegels, h, W, H };
+})();

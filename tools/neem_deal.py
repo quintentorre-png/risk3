@@ -37,7 +37,7 @@ rest=re.sub(r"(?<![\w.'])ik(?![\w'])","WR.ik",rest)
 s=kop+"const N = q => PN[q],"+rest
 assert "WR.WR.ik" not in s
 s=s.replace("[1, 2, 3]","AND()")
-s=v(s,"const o = WR.antwoordVan(D, q); D.fase = 'denkt';","const v = WR.voorstel(D, q), mag = bus.magSturen && bus.magSturen(v, D); if (mag) return mis(mag); if (bus.stuurEcht && bus.stuurEcht(v, D)) return;\n    const o = WR.antwoordVan(D, q); D.fase = 'denkt';")
+s=v(s,"const o = WR.antwoordVan(D, q); D.fase = 'denkt';","const v = WR.voorstel(D, q), mag = bus.magSturen && bus.magSturen(v, D); if (mag) return mis(mag); const echt = bus.stuurEcht && bus.stuurEcht(v, D); if (typeof echt === 'string') return mis(echt); if (echt) return;\n    const o = WR.antwoordVan(D, q); D.fase = 'denkt';")
 s=v(s,"else D.fase = 'nee'; teken(); }","else D.fase = 'nee'; if (bus.uitslag) bus.uitslag(v, o, D); teken(); }")
 s=v(s,"if (a === 'tegenja' || a === 'neem') { D.fase = 'ja'; D.uit = null; return teken(); }","if (a === 'tegenja' || a === 'neem') { if (bus.neem) bus.neem(a, D); D.fase = 'ja'; D.uit = null; return teken(); }")
 s=v(s,"if (a === 'negeer') return sluit();","if (a === 'negeer') { if (bus.negeer) bus.negeer(D); return sluit(); }")

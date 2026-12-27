@@ -91,3 +91,6 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 #dealidee button:hover,#dealidee button:focus-visible{background:rgba(44,38,64,.95)}
 #dealidee em{font-style:normal;align-self:flex-start;padding:0 8px;border-radius:5px;background:var(--c);color:var(--t)}
 #dealidee small{font-size:13px;color:#f3d56a}
+
+/* een gebiedsnaam in een tekst: ga erover of tik erop en het gebied licht op (src/scherm/veldnaam.js) */
+.veldnaam{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}

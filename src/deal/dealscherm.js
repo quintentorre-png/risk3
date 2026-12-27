@@ -57,6 +57,7 @@ const DEALS = (() => {
     if (!el) { el = document.createElement('div'); el.id = 'deal'; WV.nr = 2; WV.hang(el, bus); el.addEventListener('click', e => { e.stopPropagation(); WV.klik(e); }); /* stop: de lobby luistert op het hele document naar dezelfde data-doe */ }
     if (tel() && !telVak) { telVak = document.createElement('div'); telVak.id = 'dealtel'; telVak.className = 'dealtel'; document.body.append(telVak); }
     const ouder = tel() ? telVak : document.getElementById('tafel'); if (ouder && el.parentNode !== ouder) ouder.append(el); maat();
+    if (typeof DEALIDEE !== 'undefined') DEALIDEE.hang(); /* de knoppen met kant-en-klare deals, src/deal/idee.js */
   };
   addEventListener('resize', maat);
   /* begin(d): open het dealscherm. d = waar het mee begint (leeg = zelf iets maken). Geeft false als het hier niet kan. */

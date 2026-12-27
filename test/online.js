@@ -1,0 +1,55 @@
+// node test/online.js: twee spelers en een tv in echte browsers, met de proeflijn uit test/lijn.js. Tijdens het potje gaat er
+// expres van alles mis: berichtjes raken kwijt, de lijn valt weg, een speler ververst, een speler verdwijnt en komt terug.
+// Aan het eind moet iedereen precies dezelfde stand hebben. Heeft playwright en ws nodig (geen onderdeel van de gewone test).
+const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
+const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(8124);
+const lijn = require('./lijn.js')(8123, { verlies: .08 }), url = 'http://localhost:8124/?lijn=ws://127.0.0.1:8123/ws';
+const wacht = ms => new Promise(r => setTimeout(r, ms)), eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goed:', t); };
+const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date.now() < e) { if (await f()) { console.log('  goed:', t); return; } await wacht(200); } throw Error('Duurde te lang: ' + t); };
+(async () => {
+  const b = await chromium.launch(), fouten = [];
+  const nieuw = async (naam, o = {}) => { const c = await b.newContext({ viewport: { width: 1280, height: 760 }, ...o }); await c.route(/fonts\./, r => r.abort()); c.maak = async u => { const p = await c.newPage(); p.on('pageerror', e => fouten.push(naam + ': ' + e.message)); p.on('console', m => m.type() === 'error' && !/ERR_FAILED|WebSocket/.test(m.text()) && fouten.push(naam + ': ' + m.text())); await p.goto(u); return p; }; return c; };
+  const staat = p => p.evaluate(() => ({ n: ONLINE.n, s: S && JSON.stringify(S), plek: ONLINE.plek(), lobby: ONLINE.lobby, einde: !!(S && S.einde), rd: S && S.rd, zet: ONLINE.aanZet(), scherm }));
+  const speel = p => p.evaluate(() => { ANI.inst.aan = false; tempo = 25; clearInterval(window._auto); window._auto = setInterval(() => { if (!S || S.einde || ONLINE.lobby) return; const w = S.pol && S.pol.wacht;
+    if (w) { if (w.nu && w.nu.geef && w.fase === 0 && ONLINE.mens(w.nu.naar)) document.getElementById(Math.random() < .5 ? 'k-ja' : 'k-nee')?.click(); return; }
+    if (S.vraag && ONLINE.mens(S.vraag.p)) zeg(bedenk(S)); }, 30); });
+  const foto = async (p, n) => { if (beeld) await p.screenshot({ path: `${beeld}/${n}.png` }); };
+
+  const cA = await nieuw('Anna'), cB = await nieuw('Bram', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), cT = await nieuw('tv', { viewport: { width: 1920, height: 1080 } });
+  let A = await cA.maak(url); await A.click('[data-doe=open]'); await foto(A, '1-kies'); await A.fill('#o-naam', 'Anna'); await A.click('[data-doe=nieuw]'); await A.waitForSelector('.oplek.ik');
+  const code = await A.evaluate(() => ONLINE.code); console.log('kamer', code);
+  let T = await cT.maak(`${url}#tv=${code}`), B = await cB.maak(`${url}#kamer=${code}`);
+  await B.fill('#o-naam', 'Bram<b>'); await B.click('[data-doe=naam]');
+  await tot(async () => (await staat(B)).plek === 1, 'Bram zit op de tweede plek');
+  await tot(() => T.evaluate(() => document.querySelectorAll('.oplek')[1]?.textContent.includes('Bramb')), 'de tv ziet Bram, zonder opmaak in de naam');
+  await foto(A, '2-kamer'); await foto(B, '2-telefoon'); await foto(T, '2-tv');
+  await A.click('[data-doe=start]'); await tot(async () => !(await staat(B)).lobby && !(await staat(T)).lobby, 'het potje begint overal');
+
+  /* eerst een stukje met animaties en echte klikken */
+  await tot(async () => (await staat(A)).zet === 0, 'Anna is aan zet'); await A.click('[id^=k-t]'); await tot(async () => (await staat(T)).n >= 2, 'de tv krijgt de eerste zet');
+  await tot(async () => (await staat(B)).zet === 1 && await B.locator('[id^=k-t]').count() > 0, 'Bram mag trekken'); await B.locator('[id^=k-t]').first().click();
+  eis(await A.evaluate(() => PN.slice(0, 2).join()) === 'Anna,Bramb', 'de namen staan in het spel');
+  for (const p of [A, B, T]) await speel(p);
+  await tot(async () => (await staat(T)).rd >= 1, 'ronde 1', 60000);
+  eis(await T.evaluate(() => !document.querySelector('#hand button') && !document.querySelector('#paneel').getClientRects().length), 'de tv toont geen kaarten en geen vragen');
+  eis(await A.evaluate(() => scherm === 0) && await B.evaluate(() => scherm === 1), 'ieder ziet zijn eigen kant'); await foto(T, '3-tv'); await foto(A, '3-anna'); await foto(B, '3-bram');
+
+  console.log('de lijn valt weg'); lijn.stand.dood = true; lijn.verbreek(); await wacht(1500);
+  eis(await B.evaluate(() => !document.getElementById('obalk').hidden), 'je ziet dat er geen verbinding is'); await foto(B, '4-weg'); lijn.stand.dood = false; lijn.verbreek();
+  const n0 = (await staat(T)).n; await tot(async () => (await staat(T)).n > n0 + 8, 'het gaat vanzelf verder');
+  console.log('Bram ververst'); await B.reload(); await tot(async () => { const s = await staat(B); return s.plek === 1 && !s.lobby && s.s; }, 'Bram zit weer in het potje'); await speel(B);
+  console.log('de tv ververst'); await T.reload(); await tot(async () => (await staat(T)).s, 'de tv doet weer mee'); await speel(T);
+  console.log('Bram sluit zijn browser'); await B.close();
+  await tot(async () => (await staat(A)).zet === 1, 'er wordt op Bram gewacht', 60000); await wacht(500); await tot(() => A.locator('[data-doe=comp]').count(), 'Anna mag de computer laten spelen', 30000); await foto(A, '5-wachten');
+  await A.click('[data-doe=comp]'); const n1 = (await staat(A)).n; await tot(async () => (await staat(A)).n > n1 + 12, 'de computer speelt voor Bram');
+  B = await cB.maak(`${url}#kamer=${code}`); await tot(async () => { const s = await staat(B); return s.plek === 1 && !s.lobby && await B.evaluate(() => ONLINE.mens(1)); }, 'Bram komt terug en speelt zelf weer'); await speel(B);
+  console.log('de tv gaat uit, die bediende de computerspelers'); await T.close(); const n2 = (await staat(A)).n; await tot(async () => (await staat(A)).n > n2 + 25, 'een speler neemt dat over', 60000);
+  T = await cT.maak(`${url}#tv=${code}`); await speel(T);
+  console.log('iedereen ververst tegelijk'); await Promise.all([A.reload(), B.reload(), T.reload()]); for (const p of [A, B, T]) await speel(p);
+  await tot(async () => (await staat(A)).einde && (await staat(B)).einde && (await staat(T)).einde, 'het potje loopt tot het einde', 240000);
+  await wacht(6000); const [a, c, d] = [await staat(A), await staat(B), await staat(T)]; eis(a.n === c.n && c.n === d.n && a.s === c.s && c.s === d.s, `iedereen heeft dezelfde eindstand (n ${a.n})`); await foto(T, '6-einde');
+  await A.click('#k-nieuw'); await A.click('[data-doe=start]'); await tot(async () => !(await staat(B)).einde && !(await staat(T)).einde, 'nog een potje in dezelfde kamer');
+  console.log(`berichtjes ${lijn.stand.berichten}, grootste ${lijn.stand.grootst} tekens`); if (fouten.length) throw Error('Fouten in de pagina:\n' + [...new Set(fouten)].join('\n'));
+  await b.close(); web.close(); lijn.stop(); console.log('Alles goed.'); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

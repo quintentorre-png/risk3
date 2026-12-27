@@ -32,8 +32,9 @@ const PL=T.map((t,i)=>{const c=t.c;if(t.t==='C')return {leg:[0,14],s:[],vest:[70
 
 let S=null,ui={},stapelTerug=[],klok=null,vlug=false,scherm=0,tempo=900,logVan=0;
 const leeg=()=>ui={zegel:ui.zegel};
-const mens=p=>S.mens.includes(p),veel=()=>S.mens.length>1;
-const bewaar=()=>{try{localStorage.setItem('risk3-potje',JSON.stringify({S,scherm,tempo,logVan}))}catch{}};
+// ONLINE (src/online/kamer.js): bij samen spelen op afstand is alleen de speler op dit scherm een 'mens', en gaat elke nieuwe stand naar de anderen
+const mens=p=>ONLINE.aan?ONLINE.mens(p):S.mens.includes(p),veel=()=>!ONLINE.aan&&S.mens.length>1;
+const bewaar=(v,a)=>{if(ONLINE.aan){ONLINE.stuur(v,a);return}try{localStorage.setItem('risk3-potje',JSON.stringify({S,scherm,tempo,logVan}))}catch{}};
 const kl=(p,t=PN[p])=>`<b style="--c:${p<0?'#fff':PC[p]}">${t}</b>`,leg1=n=>n+(n===1?' leger':' legers');
 const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
 
@@ -59,12 +60,12 @@ const zeg=a=>{const v=S.vraag,mensen=mens(v.p),oud=vlug||typeof REGIE==='undefin
    try{antwoord(S,v.t==='beurt'?{k:'pas'}:v.t==='vecht'?{k:'gooi'}:{klaar:1})}catch{S.vraag=null;loop(S)}}}
  if(!S.vraag||S.vraag.p!==v.p)stapelTerug=stapelTerug.filter(x=>x.tv===S.toeval);
  const pas=ui.van;leeg();if(v.t==='loop'&&!a.klaar&&S.vraag?.t==='loop'&&S.a[pas]>1&&lopers(S,v.p,S.vraag)[pas])ui.van=pas;
- if(mensen)logVan=Math.min(logVan,S.log.length);bewaar();naAni(oud,v,a)};
+ if(mensen)logVan=Math.min(logVan,S.log.length);bewaar(v,a);naAni(oud,v,a)};
 // ANI: eerst de nieuwe stand tekenen, dan laten zien wat er gebeurde, dan pas verder. Een nieuw antwoord breekt de animatie af.
 let aniNr=0,aniMs=0;const naAni=(O,v,a)=>{if(!O){verder();return}clearTimeout(klok);teken();const n=++aniNr;REGIE.speel(O,S,v,a,{snel:900/tempo*(mens(v.p)?1:1.3)*(v.t==='opzet'||v.t==='kaartje'?1.8:1)}).then(ms=>{if(n!==aniNr||!S)return;aniMs=ms||0;try{verder()}finally{aniMs=0}})};
 const terug=()=>{const x=stapelTerug.pop();if(!x)return;aniNr++;if(typeof REGIE!=='undefined')REGIE.stop();S=JSON.parse(x.s);leeg();bewaar();verder()};
 const kanTerug=()=>stapelTerug.length>0&&stapelTerug.at(-1).tv===S.toeval;
-const verder=()=>{clearTimeout(klok);const v=S.vraag;if(POL&&S.pol.wacht&&!S.einde){speelPraat();return}
+const verder=()=>{clearTimeout(klok);if(ONLINE.aan&&!ONLINE.door())return;const v=S.vraag;if(POL&&S.pol.wacht&&!S.einde){speelPraat();return}
  if(!S.einde&&v){if(!mens(v.p)){const w={kaartje:50,plaats:35,zien:tempo*1.7,vecht:tempo*.8,steun:80,weer:80,negeer:tempo*.7,verdeel:60,loop:tempo*.6}[v.t]??tempo;const met=S.g&&(mens(S.g.p)||mens(S.g.v));if(POL&&praatBeurt())return;klok=setTimeout(()=>zeg(bedenk(S)),vlug&&!met?12:Math.max(Math.min(w,tempo*.3),(v.t==='zien'&&met?Math.max(1700,w):w)-aniMs))}
   else{if(v.t==='zien'){const g=S.g;if(S.a[g.naar]>0&&g.n>0){zeg({});return}}
    if(!veel()||['zien'].includes(v.t))scherm=veel()?scherm:v.p;vlug=false}}
@@ -188,7 +189,7 @@ for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventLi
 
 let keuze={mens:[0],soort:'dobbel',sterkte:1};
 const STERK=[[0,'Rustig','Maakt vaak foutjes. Goed om te leren.'],[1,'Sterk','Speelt om te winnen, en sluit deals als dat helpt.']];
-const naarBegin=()=>{clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}try{localStorage.removeItem('risk3-potje')}catch{}S=null;$('spel').hidden=true;$('begin').hidden=false;toonBegin();scrollTo(0,0)};
+const naarBegin=()=>{if(ONLINE.aan){ONLINE.naarLobby();return}clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}try{localStorage.removeItem('risk3-potje')}catch{}S=null;$('spel').hidden=true;$('begin').hidden=false;toonBegin();scrollTo(0,0)};
 const toonBegin=()=>{$('b-wie').innerHTML=PN.map((n,p)=>`<button type="button" data-p="${p}" style="--c:${PC[p]}" aria-pressed="${keuze.mens.includes(p)}">${n}<small>${keuze.mens.includes(p)?'mens':'computer'}</small></button>`).join('');
  $('b-sterk').innerHTML=STERK.map(([k,n,t])=>`<button type="button" data-v="${k}" aria-pressed="${keuze.sterkte===k}">${n}<small>${t}</small></button>`).join('');
  $('start').disabled=!keuze.mens.length;
@@ -198,6 +199,6 @@ $('b-sterk').addEventListener('click',e=>{const b=e.target.closest('[data-v]');i
 $('start').addEventListener('click',()=>{S=nieuwSpel(keuze);if(POL)nieuwePol(S);scherm=keuze.mens[0];logVan=0;stapelTerug=[];ui={};bewaar();verder();scrollTo(0,0)});
 // oudere potjes krijgen de nieuwe zegels; twee vragen bestaan niet meer
 const oudPotje=()=>{const v=S.vraag;for(let q=0;q<4;q++)if(![S.hand[q],S.stapel[q],S.af[q]].some(l=>l.includes(12)))S.stapel[q].unshift(12);S.c[0]=S.c[0].slice(0,SLOTS.C);S.todo=S.todo.filter(x=>STAP[x.d]);if(!S.zs){const n=S.z.terr?Math.min(REGELS.zegels,Math.max(2,S.rd+1)):0;kiesZegels(S);S.stijl=S.stijl.map(()=>CAT.map(()=>.75+rnd(S)*.6));for(let i=0;i<n;i++)openZegel(S);hertel(S);bewaar()}if(v?.t==='deal'){S.vraag={t:'bond',p:v.van,sterk:v.v.sterk};return}if(v?.t==='sloop')S.c[v.f]=[];else if(v?.t==='stad'){S.vraag={t:'bouw',p:v.p};return}else if(v?.t!=='verhuisNaar')return;S.vraag=null;loop(S)};
-const begin=d=>{let x=d&&d.S?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('risk3-potje'))}catch{}
+const begin=d=>{if(ONLINE.vanLink())return;let x=d&&d.S?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('risk3-potje'))}catch{}
  if(x&&x.S&&x.S.v===1){({S,scherm,tempo=900,logVan=0}=x);keuze={mens:S.mens,soort:'dobbel',sterkte:S.sterkte};leeg();oudPotje();if(POL&&!S.pol)nieuwePol(S);verder()}else{$('begin').hidden=false;toonBegin()}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S?{S,scherm,tempo,logVan}:{});if(hot?.ready)hot.ready(begin);else begin(hot?.data);

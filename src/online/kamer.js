@@ -1,0 +1,168 @@
+/* ONLINE · samen één potje spelen, ieder op een eigen scherm
+
+   Er is geen baas en geen server die het potje kent. Iedereen in de kamer heeft altijd de hele stand.
+   - Wie een keuze maakt, voert die zelf uit en stuurt de nieuwe stand rond, met een volgnummer n dat telkens 1 hoger is.
+     De hoogste n geldt. Sturen twee spelers precies tegelijk dezelfde n, dan wint bij iedereen dezelfde (de laagste w).
+   - Elke 5 seconden zegt iedereen "ik ben er", met het nummer van de stand die hij heeft. Loopt iemand achter, omdat er een
+     berichtje kwijt was of omdat hij weg was, dan stuurt een ander de laatste stand opnieuw. Zo haakt iedereen altijd weer aan.
+   - De stand staat ook in de eigen browser. Verversen kan dus altijd, zelfs als iedereen tegelijk weg was.
+   - Wie op welke plek zit gaat net zo rond: elke plek heeft een versie v, de hoogste geldt.
+   - Computerspelers worden door één scherm bediend (eerst de tv, dan een speler). Valt dat weg, dan neemt een ander het over.
+   De tv is een gewone deelnemer zonder plek: hij heeft de stand, maar mens(p) is er nooit waar.
+
+   Het scherm (scherm.js) merkt hier weinig van: mens, bewaar, verder en naarBegin vragen het hier na. */
+const ONLINE = (() => {
+  const KLOP = 5000, WEG = 13000, TEKENS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+  const nummer = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const klant = nummer(), sinds = Date.now(), KLEUR = typeof PN === 'undefined' ? [] : [...PN];
+  const opslag = (waar, k, v) => { try { const o = waar === 'tab' ? sessionStorage : localStorage; if (v === undefined) return JSON.parse(o.getItem(k)); if (v === null) o.removeItem(k); else o.setItem(k, JSON.stringify(v)); } catch { return null; } };
+
+  let aan = false, tv = false, code = '', id = '', lijn = null, stoel = legeStoelen(), er = new Map(), bekend = false;
+  let nu = null;                 // de laatste stand: {n, w, j (JSON), v, a}
+  let rij = [], bezig = 0;       // standen van anderen die nog getoond moeten worden, en sinds wanneer er een animatie loopt
+  let laatst = 0, wasDoen = null, teller = 0, tikker = null, lobby = true, antwoordKlok = null, melding = null, geladen = false, keten = Promise.resolve();
+  const luister = []; const teken_ = () => luister.forEach(f => f());
+  function legeStoelen() { return [0, 1, 2, 3].map(() => ({ id: '', naam: '', door: 0, v: 0 })); }
+
+  /* ---------- wie is wie ---------- */
+  const plek = () => tv ? -1 : stoel.findIndex(s => s.id && s.id === id);
+  const erIs = p => { const s = stoel[p]; if (!s.id) return false; if (s.id === id) return true; const e = er.get(s.id); return !!e && Date.now() - e.t < WEG; };
+  const wegSinds = p => { const s = stoel[p]; if (!s.id || erIs(p)) return 0; const e = er.get(s.id); return Date.now() - (e ? e.t : sinds); };
+  const echt = p => aan && p >= 0 && !!stoel[p].id && !stoel[p].door;   // hier beslist een mens
+  const mijn = p => echt(p) && p === plek();
+  /* welk scherm bedient de computerspelers? Eerst een scherm dat aan staat, dan de tv, dan op volgorde */
+  const bediener = () => {
+    const l = [{ id, tv, z: !document.hidden, zit: plek() >= 0 }]; for (const [k, e] of er) if (Date.now() - e.t < WEG) l.push({ id: k, tv: e.tv, z: e.z, zit: stoel.some(s => s.id === k) });
+    return l.filter(x => x.tv || x.zit).sort((a, b) => b.z - a.z || !!b.tv - !!a.tv || (a.id < b.id ? -1 : 1)).map(x => x.id);
+  };
+  /* wie is er aan zet: een plek, of -1 voor een computerspeler */
+  const aanZet = () => { if (!S || S.einde) return null; const w = S.pol && S.pol.wacht; if (w) return w.nu && w.nu.geef && w.fase === 0 && echt(w.nu.naar) ? w.nu.naar : -1; return S.vraag ? (echt(S.vraag.p) ? S.vraag.p : -1) : null; };
+  const magDoen = () => {
+    const p = aanZet(); if (p === null) return false; if (p >= 0) return p === plek();
+    if (!lijn || !lijn.binnen) return false; const l = bediener(), i = l.indexOf(id); if (i < 0) return false;
+    return i === 0 || Date.now() - laatst > 14000 + 5000 * i;   // de bediener doet niets: de volgende neemt het over
+  };
+
+  /* ---------- inpakken: de stand als kleine tekst ---------- */
+  const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+  const pak = async j => { if (typeof CompressionStream === 'undefined') return 'j' + j; const r = new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'))); return 'z' + b64(new Uint8Array(await r.arrayBuffer())); };
+  const uit = async s => { if (s[0] === 'j') return s.slice(1); const b = Uint8Array.from(atob(s.slice(1)), c => c.charCodeAt(0)); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); };
+  /* tekst van een ander komt op het scherm: haal alles weg waar je een pagina mee kunt veranderen */
+  const veilig = j => JSON.parse(j, (k, x) => typeof x === 'string' ? x.replace(/[<>"'&`]/g, '') : x);
+  const schoon = n => String(n || '').replace(/[^\p{L}\p{N} .-]/gu, '').trim().slice(0, 14);
+
+  /* ---------- bewaren in de eigen browser ---------- */
+  const bewaarKamer = () => { if (!code) return; const k = opslag('thuis', 'risk3-kamers') || {}; k[code] = { id, tv, t: Date.now(), stoel, nu };
+    for (const c of Object.keys(k).sort((a, b) => k[b].t - k[a].t).slice(3)) delete k[c]; opslag('thuis', 'risk3-kamers', k); };
+
+  /* ---------- berichten ---------- */
+  const hier = (vraag = 0) => lijn && lijn.stuur('hier', { id, k: klant, s: sinds, tv: tv ? 1 : 0, z: document.hidden ? 0 : 1, n: nu ? nu.n : 0, w: nu ? nu.w : '', stoel, bekend: bekend ? 1 : 0, vraag });
+  const nieuwer = (n, w, dan) => !dan || n > dan.n || n === dan.n && w < dan.w;
+  const stuurStand = () => { const x = nu; if (!x) return; keten = keten.then(async () => { if (nu !== x && nu.n - x.n > 3) return; const s = await pak(x.j); lijn && lijn.stuur('stand', { n: x.n, w: x.w, s, v: x.v, a: x.a }); }).catch(console.error); };
+  const stoelen = l => { let anders = false; if (Array.isArray(l)) l.slice(0, 4).forEach((s, p) => { const o = stoel[p]; if (!s || !(s.v > o.v || s.v === o.v && s.id !== o.id && String(s.id) < o.id && s.id)) return;
+      stoel[p] = { id: String(s.id || '').slice(0, 40), naam: schoon(s.naam), door: s.door ? 1 : 0, v: +s.v }; anders = true; });
+    if (anders) { namen(); bewaarKamer(); } return anders; };
+  const bericht = (soort, m) => {
+    if (!m || !aan) return;
+    if (soort === 'weg') { const e = er.get(m.id); if (e && e.k === m.k) e.t = 0; na(); return; }
+    if (soort === 'stand') { keten = keten.then(() => ontvang(m)).catch(console.error); return; }
+    if (soort !== 'hier' || !m.id) return;
+    if (m.id === id && m.k !== klant) { /* zelfde speler in twee tabbladen: het nieuwste wordt een nieuwe speler */
+      if (m.s < sinds || m.s === sinds && m.k < klant) { id = nummer(); opslag('tab', 'risk3-wie', id); er = new Map(); } hier(); if (m.id === id) return; }
+    const nieuw = !er.has(m.id) || Date.now() - er.get(m.id).t > WEG;
+    er.set(m.id, { t: Date.now(), k: m.k, z: m.z, tv: m.tv }); if (m.bekend) bekend = true;
+    stoelen(m.stoel); if (m.vraag || nieuw) setTimeout(() => hier(), 50 + Math.random() * 250);
+    /* heeft de ander een oudere stand? Stuur de onze, tenzij iemand anders dat net al deed */
+    if (nu && (m.n !== nu.n || m.w !== nu.w) && nieuwer(nu.n, nu.w, { n: m.n, w: m.w || '~' }) && !antwoordKlok) { const x = nu; antwoordKlok = setTimeout(() => { antwoordKlok = null; if (nu === x) stuurStand(); }, nu.w.startsWith(klant) ? 60 : 200 + Math.random() * 500); }
+    na();
+  };
+  const ontvang = async m => {
+    if (!(m.n > 0) || typeof m.s !== 'string' || typeof m.w !== 'string') return;
+    if (nu && m.n === nu.n && m.w === nu.w && antwoordKlok) { clearTimeout(antwoordKlok); antwoordKlok = null; }
+    if (!nieuwer(m.n, m.w, nu)) return;
+    const j = await uit(m.s), s = veilig(j); if (s.v !== 1 || !Array.isArray(s.o) || !nieuwer(m.n, m.w, nu)) return;
+    const volgt = nu && m.n === nu.n + 1; nu = { n: m.n, w: m.w, j: JSON.stringify(s), v: m.v ? veilig(JSON.stringify(m.v)) : null, a: m.a ? veilig(JSON.stringify(m.a)) : null, e: !!s.einde }; bekend = true; laatst = Date.now(); bewaarKamer();
+    if (!geladen || !tv && plek() < 0) { teken_(); return; }
+    rij.push({ ...nu, volgt }); if (rij.length > 4) rij = [{ ...rij.at(-1), volgt: false }];
+    if (!lobby || !nu.e) { lobby = false; if (!bezig) volgende(); } teken_();
+  };
+
+  /* ---------- de stand tonen ---------- */
+  const namen = () => { for (let p = 0; p < 4; p++) PN[p] = aan && stoel[p].id && stoel[p].naam ? stoel[p].naam : KLEUR[p]; };
+  const toon = x => {
+    clearTimeout(klok); aniNr++; const oud = S, nr = S && S.pol ? S.pol.nr : 0, volgt = x.volgt && oud && x.v && x.a && !document.hidden && typeof REGIE !== 'undefined' && ANI.aan();
+    if (!volgt && typeof REGIE !== 'undefined') REGIE.stop();
+    if (!oud) logVan = 1e9; S = JSON.parse(x.j); logVan = Math.min(logVan, S.log.length); stapelTerug = []; vlug = false; scherm = plek(); ui = { zegel: ui.zegel, info: ui.info, speler: ui.speler }; laatst = Date.now();
+    for (const m of S.pol ? S.pol.praat : []) if (oud && m.nr > nr && m.van === plek() && m.ja !== undefined && echt(m.naar)) meld_(`${PN[m.naar]} zegt ${m.ja ? 'ja' : 'nee'} tegen je voorstel.`);
+    bezig = Date.now(); naAni(volgt ? oud : null, x.v || { t: 'x', p: 0 }, x.a || {});
+  };
+  const volgende = () => { const x = rij.shift(); if (!x) return false; if (rij.length > 2) { x.volgt = false; } toon(x); return true; };
+  /* verder() in scherm.js vraagt: mag dit scherm nu zelf iets doen? */
+  const door = () => { bezig = 0; if (rij.length) { volgende(); return false; } const p = plek(); if (p >= 0) scherm = p; wasDoen = magDoen(); na(); if (!wasDoen) { teken(); return false; } return true; };
+  /* bewaar() in scherm.js: de stand is veranderd, stuur hem rond */
+  const stuur = (v, a) => {
+    if (!S) return; if (v) bezig = Date.now(); const j = JSON.stringify(S); if (nu && nu.j === j) return; rij = [];
+    nu = { n: (nu ? nu.n : 0) + 1, w: `${klant}-${++teller}`, j, v: v ? JSON.parse(JSON.stringify(v)) : null, a: a ? JSON.parse(JSON.stringify(a)) : null, e: !!S.einde }; laatst = Date.now(); bewaarKamer(); stuurStand();
+  };
+
+  /* ---------- de klok: elke seconde kijken of er iets moet ---------- */
+  const na = () => {
+    if (!aan) return; const p = plek();
+    /* nog geen potje: ga vanzelf op de eerste vrije plek zitten */
+    if (!nu && bekend && !tv && p < 0 && naamIk() && geladen) { const q = stoel.findIndex(s => !s.id); if (q >= 0) { zit(q); return; } }
+    if (S && !lobby && !tv && p < 0 && geladen) lobby = true;
+    if (S && !lobby && !bezig && magDoen() !== wasDoen) { verder(); return; }
+    document.title = document.hidden && S && !lobby && p >= 0 && aanZet() === p ? '● Jij bent aan de beurt' : 'Risk 3'; teken_();
+  };
+  let klop = 0; const tik_ = () => { if (!aan) return; if (Date.now() - klop >= KLOP - 100) { klop = Date.now(); hier(); } if (bezig && Date.now() - bezig > 12000) { bezig = 0; if (rij.length) volgende(); } na(); };
+  const terugErbij = () => { if (!aan || document.hidden) return; lijn && lijn.wakker(); ikBenEr(); };
+  const ikBenEr = () => { const p = plek(); if (p >= 0 && stoel[p].door) zetStoel(p, { door: 0 }); };
+
+  /* ---------- plekken ---------- */
+  const zetStoel = (p, x) => { stoel[p] = { ...stoel[p], ...x, v: stoel[p].v + 1 }; namen(); bewaarKamer(); hier(); if (S && !lobby && !bezig) verder(); teken_(); };
+  const zit = p => {
+    const o = plek(); if (o === p) return; if (o >= 0) stoel[o] = { id: '', naam: '', door: 0, v: stoel[o].v + 1 };
+    zetStoel(p, { id, naam: naamIk(), door: 0 }); if (nu && !nu.e) { lobby = false; rij = []; toon({ ...nu, volgt: false }); }
+  };
+  const opstaan = p => zetStoel(p, { id: '', naam: '', door: 0 });
+  const laatComputer = p => zetStoel(p, { door: 1 });
+  const naamIk = () => schoon(opslag('thuis', 'risk3-naam'));
+  const zetNaam = n => { opslag('thuis', 'risk3-naam', schoon(n)); const p = plek(); if (p >= 0) zetStoel(p, { naam: schoon(n) }); else na(); };
+  const meld_ = t => { melding = { t, tot: Date.now() + 6000 }; teken_(); };
+
+  /* ---------- openen, beginnen, weggaan ---------- */
+  const open = (c, alsTv, nieuw) => {
+    const was = (opslag('thuis', 'risk3-kamers') || {})[c]; aan = true; tv = !!alsTv; code = c; bekend = !!nieuw; lobby = true; geladen = false;
+    id = opslag('tab', 'risk3-wie') || nummer(); const oudId = was && !was.tv && !tv ? was.id : '';
+    if (was && !nieuw) { stoel = was.stoel; nu = was.nu; }
+    history.replaceState(null, '', `${location.pathname}${location.search}#${tv ? 'tv' : 'kamer'}=${c}`);
+    document.body.classList.add('online'); document.body.classList.toggle('tv', tv); namen();
+    lijn = new Lijn(c, { bericht, staat: ok => { if (ok) { klop = Date.now(); hier(1); if (nu && nu.w.startsWith(klant)) stuurStand(); } na(); } });
+    clearInterval(tikker); tikker = setInterval(tik_, 1000); teken_();
+    /* even luisteren wie er al is. Was ik hier eerder in deze browser en zit er niemand op mijn plek, dan ben ik dat weer */
+    const klaar = () => { if (geladen || !aan) return; if (!lijn.binnen && Date.now() - begin0 < 6000) { setTimeout(klaar, 400); return; }
+      geladen = true; if (was && nu) bekend = true; if (oudId && plek() < 0 && !(er.get(oudId) && Date.now() - er.get(oudId).t < WEG)) id = oudId; opslag('tab', 'risk3-wie', id); hier();
+      if (nu && (tv || plek() >= 0)) { lobby = false; if (!S) { rij = []; toon({ ...nu, volgt: false }); } } ikBenEr(); na(); teken_(); };
+    const begin0 = Date.now(); setTimeout(klaar, nieuw ? 0 : 1300);
+  };
+  const maak = alsTv => { const u = crypto.getRandomValues(new Uint32Array(5)); open([...u].map(x => TEKENS[x % TEKENS.length]).join(''), alsTv, true); };
+  const start = sterkte => { rij = []; lobby = false; S = nieuwSpel({ mens: [0, 1, 2, 3].filter(p => stoel[p].id), soort: 'dobbel', sterkte }); if (POL) nieuwePol(S); scherm = plek(); logVan = 0; stapelTerug = []; ui = {}; stuur(); verder(); scrollTo(0, 0); };
+  /* terug naar het beginscherm. Je plek blijft van jou, tenzij je hem opgeeft */
+  const weg = opgeven => { if (opgeven && plek() >= 0) opstaan(plek()); afscheid(); aan = false; setTimeout(() => { if (lijn) lijn.stop(); if (opgeven) { const k = opslag('thuis', 'risk3-kamers') || {}; delete k[code]; opslag('thuis', 'risk3-kamers', k); } history.replaceState(null, '', location.pathname + location.search); location.reload(); }, 150); };
+  const afscheid = () => { if (aan && lijn) lijn.stuur('weg', { id, k: klant }); };
+  const naarLobby = () => { clearTimeout(klok); aniNr++; if (typeof REGIE !== 'undefined') REGIE.stop(); lobby = true; teken_(); };
+  const uitLink = () => { const m = /^#(kamer|tv)=([A-Za-z]{4,6})$/.exec(location.hash); return m && { tv: m[1] === 'tv', code: m[2].toUpperCase() }; };
+  /* begin() in scherm.js: staat er een kamer in de link, dan openen we die in plaats van het bewaarde potje */
+  const vanLink = () => { const l = uitLink(); if (!l) return false; addEventListener('load', () => open(l.code, l.tv)); return true; };
+  if (typeof addEventListener === 'function' && typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (aan) hier(); na(); } else terugErbij(); });
+    addEventListener('online', terugErbij); addEventListener('pageshow', e => { if (e.persisted) terugErbij(); }); addEventListener('pagehide', afscheid);
+    for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (aan) ikBenEr(); }, true);
+    addEventListener('hashchange', () => { const l = uitLink(); if (l && (l.code !== code || l.tv !== tv)) location.reload(); });
+  }
+  return { get aan() { return aan; }, get tv() { return tv; }, get code() { return code; }, get stoel() { return stoel; }, get lobby() { return lobby; }, get geladen() { return geladen; }, get bekend() { return bekend; }, get potje() { return !!nu && !nu.e; }, get n() { return nu ? nu.n : 0; },
+    get verbonden() { return !!lijn && lijn.binnen; }, get melding() { return melding && melding.tot > Date.now() ? melding.t : ''; }, get kleur() { return KLEUR; },
+    get tvs() { let n = 0; for (const [, e] of er) if (e.tv && Date.now() - e.t < WEG) n++; return n; },
+    mens: mijn, echt, erIs, wegSinds, plek, aanZet, magDoen, door, stuur, zit, opstaan, laatComputer, ikBenEr, naamIk, zetNaam, meld: meld_, open, maak, start, weg, naarLobby, vanLink, bij: f => luister.push(f),
+    kamers: () => Object.entries(opslag('thuis', 'risk3-kamers') || {}).filter(([, k]) => Date.now() - k.t < 864e5).sort((a, b) => b[1].t - a[1].t).map(([c, k]) => ({ code: c, tv: k.tv })), _lijn: () => lijn };
+})();

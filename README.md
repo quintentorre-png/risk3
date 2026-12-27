@@ -1,6 +1,6 @@
 # Risk 3
 
-Een fantasy-bordspel over gebieden, mana en zegels, voor 4 spelers op de kaart Kruisvuur. Dit is de online versie: één of meer mensen op één scherm, de rest computer.
+Een fantasy-bordspel over gebieden, mana en zegels, voor 4 spelers op de kaart Kruisvuur. Dit is de online versie: alleen, samen op één scherm, of ieder op een eigen scherm (zie Online samen spelen). De rest speelt de computer.
 
 Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:8000. Er is geen bouwstap.
 
@@ -17,6 +17,8 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/` | Wat je ziet en aantikt: `scherm.js`, `praat.js` (het dealscherm) en het getekende bord De Wereld: `wereld.js` tekent alles wat op het bord ligt, `wereld-data.js` zegt waar elk gebied ligt, `wereld-leven.js` is de kleine beweging op de kaart. |
 | `assets/` | Het beeld dat het spel laadt: het bord, de stukken, de steden en de zegels. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
+| `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |
+| `lib/qr/` | Maakt de QR-code van een kamer. |
 | `lib/gsap/` | GSAP 3.15, zelf meegeleverd zodat het spel niet van een andere site afhangt. Gratis, ook de plugins (standaardlicentie van GSAP). |
 | `test/` | `node test/potjes.js 40` speelt hele potjes en controleert de stand. `node test/regie.js 8` controleert dat de animatieregie elke stap aankan. |
 | `tools/` | `maak_kaart.py`, `bundel.py` (alles in één bestand, zelden nodig). |
@@ -33,6 +35,17 @@ Zelfde gedachte als in Elementalspel: animaties zijn alleen beeld, de regels wet
 4. **`scenes/`**: per gebeurtenis een scène. Een scène kan meer versies hebben (`A`, `B`); in het lab kies je welke.
 
 Een nieuwe animatie: voeg in `scenes/` een `ANI.scene('naam', { titel, code, versies: { A(e) { … return tijdlijn } } })` toe, en als het een nieuw soort gebeurtenis is ook een regel in `verschil` in `regie.js` en een voorbeeld in `lab.js`. `code` verwijst naar het voorstel in `ontwerp/animaties/lijst.md`.
+
+## Online samen spelen
+
+- `#kamer=CODE` achter de link: meespelen. `#tv=CODE`: alleen het bord, voor een tv. De tv neemt geen plek in en toont nooit handkaarten.
+- `instelling.js` zegt waar de lijn loopt: hetzelfde gratis Supabase-project als coopspel, alleen Realtime broadcast. Er wordt daar niets opgeslagen.
+- `lijn.js` is de verbinding en herstelt zichzelf. `kamer.js` (ONLINE) regelt plekken en de stand, `lobby.js` en `online.css` wat je ervan ziet.
+- Er is geen server die het spel kent. Wie een keuze maakt, stuurt daarna de **hele nieuwe stand** met een volgnummer; de hoogste geldt. Elke 5 seconden zegt iedereen welk nummer hij heeft, en wie achterloopt krijgt de laatste stand opnieuw. Verschillen in versie of een gemist bericht kunnen het potje dus niet uit elkaar laten lopen. Elke browser bewaart de stand ook zelf.
+- Eén scherm bedient de computerspelers (eerst de tv) en een ander neemt het over als dat wegvalt.
+- Haken in het scherm: `mens`, `veel`, `bewaar(v, a)`, `verder`, `naarBegin` en `begin` in `scherm.js`, en `speelPraat` en `f.stuur` in `praat.js`. Verandert de stand, roep dan `bewaar()` aan, anders zien de anderen het niet.
+- De stand bevat ook andermans kaarten. Het scherm toont ze niet, maar wie handig is met een browser kan ze vinden. Voor vrienden is dat genoeg.
+- Testen: `node test/online.js` speelt met twee spelers en een tv in echte browsers, met een nagemaakte lijn (`test/lijn.js`) die berichtjes kwijtraakt en wegvalt. Nodig: `playwright` en `ws` (`PW=` en `WS=` wijzen de map aan). Hoort niet bij de gewone test.
 
 ## Deze repo is de vaste bron
 

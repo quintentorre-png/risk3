@@ -85,6 +85,7 @@ kop="""/* Het dealscherm met de drie weegschalen (voorstel 2 van Q). Overgenomen
 #deal *{box-sizing:border-box}#deal img{-webkit-user-drag:none;pointer-events:none}
 #deal button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;margin:0;min-height:0;box-shadow:none;border-radius:0;touch-action:manipulation}
 #deal p{margin:0}
+#deal .unit.ja,#deal .unit.nee{background:none;width:434px;height:auto;border-radius:0;margin:0;color:inherit}/* .ja is ook het groene rondje uit stijl.css */
 """
 open(R+'src/deal/weeg.css','w').write(kop+uit+'\n')
 print('ok css',len(uit))

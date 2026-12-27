@@ -52,7 +52,7 @@ body.telefoon #dealbrieven{top:112px;translate:none;left:8px;grid-auto-flow:colu
 #deal .mini .weeg{position:absolute!important;left:12px;top:24px;transform-origin:0 0}
 #deal .mini em{position:absolute;right:6px;top:4px;font-size:18px}
 .dealtel #deal .drie{top:120px;gap:0}
-.dealtel #deal .unit{width:374px}
+.dealtel #deal .unit,.dealtel #deal .unit.ja,.dealtel #deal .unit.nee{width:374px}
 .dealtel #deal .uk{display:none}
 .dealtel #deal .unit .kn{position:static}
 .dealtel #deal.v2 .onder{margin:2px 0 6px}
@@ -99,3 +99,4 @@ body.telefoon #dealbrieven{top:112px;translate:none;left:8px;grid-auto-flow:colu
 #deal .vlag img{width:100%;height:100%}
 .dealtel #deal .la{grid-template-columns:repeat(5,1fr);padding:8px 3px 6px}
 .dealtel #deal .stuk small{font-size:13px;letter-spacing:-.02em;white-space:nowrap}
+#deal .mini .raakvlak{display:none}

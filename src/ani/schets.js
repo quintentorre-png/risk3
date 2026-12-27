@@ -4,7 +4,7 @@
    Elke scène is S.naam = { d: duur in tellen, f: t => teken }. src/ani/schetslaag.js speelt ze af. */
 const SCHETS=(()=>{
 const VELD=WERELD_VELD,D=WERELD_LEVEN;
-let BASIS=new DOMMatrix,HAAK={},WIE='Blauw',WZ=['hoofdstad','holy','boer'];
+let BASIS=new DOMMatrix,HAAK={},WIE='Blauw',WZ=['hoofdstad','holy','boer'],KOST=1;
 // ===== doek.js
 // Tekenkern van de schetsen. Alles staat op één canvas, in bordmaten (1635 bij 1090).
 // Een scène is een zuivere functie van de tijd: f(t) tekent het beeld op tijdstip t en onthoudt niets.
@@ -393,7 +393,7 @@ S.upC={d:8,f(t){
 
 // ===== s2.js
 // Lading 1, deel 2: door de tunnel, winnen
-const MOND=[[530,942],[1212,732]];
+let MOND=[[530,942],[1212,732]];
 const mondP=(x,y,s=1)=>new Path2D(`M${x-21*s} ${y+17*s}V${y-4*s}A${21*s} ${19*s} 0 0 1 ${x+21*s} ${y-4*s}V${y+17*s}Z`);
 const mondLicht=(i,a,t)=>{const [x,y]=MOND[i],f=.8+.2*golf(t,2.3,i)*golf(t,3.7);if(a<=0)return;c.save();c.clip(mondP(x,y));c.globalAlpha=a;const g=c.createRadialGradient(x,y+6,2,x,y+6,34);g.addColorStop(0,'#ffe9a8');g.addColorStop(.5,'#f08a2c');g.addColorStop(1,'#4a1c10');c.fillStyle=g;c.fillRect(x-40,y-40,80,80);c.restore();gloed(x,y+16,110*f,'#ff9a3c',.55*a,.6)};
 const fakkel=(x,y,t,i=0,s=1)=>{gloed(x,y-14*s,74*s,'#ff9a3c',.5+.12*golf(t,2.7,i));lijn(`M${x} ${y+16*s}L${x+2*s} ${y-6*s}`,'#8a5a33',4*s,4*s);vlam(x+2*s,y-5*s,20*s,t*1.6,i)};
@@ -766,7 +766,7 @@ S.maC={d:8,f(t){const {er,af,n}=manaTijd(t);manaDecor(t,sn(P(t,.1,.7)));kaartBet
 // ---------- mag niet ----------
 const ketting=(a,b,q,t)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(L/26),r=Math.atan2(b[1]-a[1],b[0]-a[0]);for(let i=0;i<n*q;i++){const u=(i+.5)/n;met(()=>{if(i%2){inkt(rrect(-17,-10,34,20,10),null,13);inkt(rrect(-17,-10,34,20,10),null,6.5,'#a8a2b4')}else{inkt('M-16 0H16',null,15);inkt('M-16 0H16',null,8,'#d8d3e0')}},mix(a[0],b[0],u),mix(a[1],b[1],u)+Math.sin(u*PI)*8*golf(t,.8),1,r)}};
 S.kaA={d:5,f(t){const q=sn(P(t,0,.5)),op=uit(P(t,.2,.9)),k=t-1.55,sch=k>0?Math.exp(-k*3.4)*Math.sin(k*38):0,na=inn(P(t,4,4.7));wereld(()=>bodem(t));vol('#0a0716',.62*q*(1-na));const x=817+sch*26,y=mix(1450,545,op)+na*1000;met(()=>{kaart('k7-1',0,0,400);if(k>-.45){vol('#000',0);const u=uit(P(k,-.42,-.02));c.save();c.globalCompositeOperation='saturation';c.globalAlpha=P(k,-.1,.2);c.fillStyle='#777';c.fill(rrect(-200,-343,400,686,20));c.restore();ketting([-330,-250],[330,270],u,t);ketting([330,-250],[-330,270],uit(P(k,-.32,.04)),t)}
- if(k>0){const s=mix(2.6,1,inn(P(k,0,.16)));met(()=>{inkt('M-36-26V-64A36 36 0 0 1 36-64V-26',null,24);inkt('M-36-26V-64A36 36 0 0 1 36-64V-26',null,13,'#c9c4d2');inkt(rrect(-62,-34,124,104,14),GOUD,8);inkt('M44-30Q56 20 44 66H62V-30Z','#c9861e',0);inkt(rrect(-62,-34,124,104,14),null,8);met(()=>druppel(0,0,1.7),0,14);schrift('1',0,22,34,{b:0,k:INK});inkt('M-46-18h22',null,6,'rgba(255,255,255,.7)')},0,14,s,sch*.12)}},x,y,1,sch*.03);
+ if(k>0){const s=mix(2.6,1,inn(P(k,0,.16)));met(()=>{inkt('M-36-26V-64A36 36 0 0 1 36-64V-26',null,24);inkt('M-36-26V-64A36 36 0 0 1 36-64V-26',null,13,'#c9c4d2');inkt(rrect(-62,-34,124,104,14),GOUD,8);inkt('M44-30Q56 20 44 66H62V-30Z','#c9861e',0);inkt(rrect(-62,-34,124,104,14),null,8);met(()=>druppel(0,0,1.7),0,14);schrift(String(KOST),0,22,34,{b:0,k:INK});inkt('M-46-18h22',null,6,'rgba(255,255,255,.7)')},0,14,s,sch*.12)}},x,y,1,sch*.03);
  if(k>.14){vonken(t,1.71,817,560,36,620);ring(817,560,uit(P(k,.14,.7))*420,40,'#ffd36b',1-P(k,.14,.7))}
  // de kelken op het bord trekken aandacht: daar haal je mana
  if(k>1)D.kelk.forEach(([a,b],i)=>{const u=(t*.9+i*.2)%1;ring(a,b-60,20+u*90,12,MANA,(1-u)*(1-na))})}};
@@ -977,7 +977,7 @@ S.herA={d:9.6,f(t){const q=sn(P(t,.1,1))*(1-io(P(t,8.7,9.5))),op=sn(P(t,.5,1.5))
 /* de weg van de camera langs de boerderijen van de oogst */
 const OFPAD=()=>{const p=OF.map(f=>LP(f)).sort((a,b)=>a[0]-b[0]);return p.length>1?p:[p[0],[p[0][0]+1,p[0][1]]]};
 return {S,B,KL,DK,W,H,VELD,D,
- zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;
+ zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;
   if(o.of&&o.of.length){OF=o.of;const p=OF.map(f=>LP(f));OFM=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];OST=Math.min(.42,1.5/Math.max(1,OF.length-1))}},
- h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk}};
+ h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag}};
 })();

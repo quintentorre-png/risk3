@@ -2,15 +2,7 @@
 (() => {
   const max = (n, m) => Math.min(n, m);
 
-  /* loop: de legers hobbelen één voor één naar het buurgebied; de fiches tellen mee */
-  ANI.scene('loop', { titel: 'Legers lopen', code: 'l-lopen', versies: {
-    A(e) {
-      const tl = gsap.timeline(), a = BORD.plek(e.van), b = BORD.plek(e.naar), k = max(e.n, 6), eind = e.ctx.N.a[e.naar];
-      tl.call(() => e.ctx.tel(e.van, e.van0 - e.n));
-      for (let i = 0; i < k; i++) tl.add(SC.sprong(BORD.soldaat(e.p), a, b, { duur: .36, land: () => { const P = SC.sch(b); ANI.stof(P.x, P.y + 12 * SC.sc(), 2, null, 2 * SC.sc()); if (!e.leeg) e.ctx.tel(e.naar, Math.round(e.naar0 + (eind - e.naar0) * (i + 1) / k)); } }), i * .06);
-      if (!e.leeg) tl.call(() => e.ctx.tel(e.naar, eind));
-      return tl;
-    } } });
+  /* lopen staat in ronde2.js: de mars uit de schetsen */
 
   /* plaats: nieuwe legers vallen uit de lucht op hun gebied */
   ANI.scene('plaats', { titel: 'Legers erbij', code: 'l-plaatsen', versies: {

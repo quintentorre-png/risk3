@@ -12,31 +12,38 @@ const SCHETSLAAG = (() => {
   beeld('legerb', 'assets/stuk/legerb.webp');
 
   const donker = k => '#' + [1, 3, 5].map(i => Math.round(parseInt(k.substr(i, 2), 16) * .42).toString(16).padStart(2, '0')).join('');
-  /* de schetsen tekenen altijd "speler 0": zet daar de speler neer om wie het gaat */
-  const wie = p => { KL[0] = PC[p]; DK[0] = donker(PC[p]); if (STUK[p].complete) B.leger0 = STUK[p]; SCHETS.zet({ wie: PN[p] }); };
+  /* de schetsen kennen vier spelers met vaste kleuren: dat worden de kleuren van het spel. Scènes over één speler
+     tekenen altijd "speler 0": daar zetten we de speler neer om wie het gaat. */
+  const wie = p => {
+    for (let i = 0; i < 4; i++) { KL[i] = PC[i]; DK[i] = donker(PC[i]); }
+    const q = p == null || p < 0 ? 0 : p; KL[0] = PC[q]; DK[0] = donker(PC[q]); if (STUK[q].complete) B.leger0 = STUK[q]; SCHETS.zet({ wie: PN[q] });
+  };
 
   /* de camera van de schets stuurt het echte bord */
   const cam = (x, y, z, vrij) => {
     if (!vrij) { x = Math.max(W / 2 / z, Math.min(W - W / 2 / z, x)); y = Math.max(H / 2 / z, Math.min(H - H / 2 / z, y)); }
     BORD.cam(x, y, z, 0);
   };
-  const teken = (sc, t) => {
+  /* o.p: de speler om wie het gaat; o.zet: wat de schets verder moet weten (boerderijen, zegels, kosten);
+     o.vast: de schets blijft van de camera af en tekent mee met hoe het bord nu staat (ook ingezoomd in een gevecht) */
+  const teken = (sc, t, o) => {
     const c = ANI.ctx, k = BORD.kaart(); if (!c || !k) return;
     const r = k.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H); if (!s) return;
     c.save(); c.translate(r.left + (r.width - W * s) / 2, r.top + (r.height - H * s) / 2); c.scale(s, s);
     c.beginPath(); c.rect(0, 0, W, H); c.clip();
-    SCHETS.zet({ c, basis: c.getTransform(), haak: { cam } });
+    if (o.vast) { const v = BORD.vbTekst().split(' ').map(Number); c.scale(W / v[2], W / v[2]); c.translate(-v[0], -v[1]); }
+    wie(o.p); SCHETS.zet(Object.assign({ c, basis: c.getTransform(), haak: o.vast ? {} : { cam } }, o.zet));
     try { sc.f(t); } catch (e) { if (!teken.fout) { teken.fout = true; console.error('schets', e); } }
     c.restore();
   };
-  /* speel(scène, duur): een tijdlijn die de schets van begin tot eind laat zien. Zonder duur: zo lang als de schets zelf. */
-  const speel = (sc, duur) => {
+  /* speel(scène, duur, o): een tijdlijn die de schets van begin tot eind laat zien. Zonder duur: zo lang als de schets zelf. */
+  const speel = (sc, duur, o = {}) => {
     if (typeof sc === 'string') sc = SC_[sc];
-    const o = { t: 0 }; let l = null;
-    const uit = () => { if (l) { ANI.weg(l); l = null; BORD.camUit(0); } };
+    const klok = { t: 0 }; let l = null;
+    const uit = () => { if (l) { ANI.weg(l); l = null; if (!o.vast) BORD.camUit(0); } };
     return gsap.timeline({ onInterrupt: uit })
-      .call(() => { if (!l) l = ANI.laag(() => teken(sc, o.t)); })
-      .to(o, { t: sc.d, duration: duur || sc.d, ease: 'none' })
+      .call(() => { if (!l) l = ANI.laag(() => teken(sc, klok.t, o)); })
+      .to(klok, { t: sc.d, duration: duur || sc.d, ease: 'none' })
       .call(uit);
   };
 
@@ -72,7 +79,7 @@ const SCHETSLAAG = (() => {
     return d;
   };
   /* zet de kaart klaar die in de schets van het upgraden omdraait */
-  const kaarten = kaart => { B['opm-v'] = kaartDoek(kaart, false); B['opm-a'] = kaartDoek(kaart, true); };
+  const kaarten = kaart => { B['opm-v'] = B['k7-1'] = kaartDoek(kaart, false); B['opm-a'] = kaartDoek(kaart, true); };
 
   /* ---------- zegels in de gekozen vorm (B): los beeld voor de strook onder het bord ---------- */
   const ZNAAM = { kroon: 'hoofdstad', stad: 'steden', land: 'gebieden', holy: 'holy', hs: 'tweede', graan: 'boer', ring: 'rond' };
@@ -81,7 +88,7 @@ const SCHETSLAAG = (() => {
   const zegelUrl = k => {
     const z = zegelSleutel(k); if (ZU[z]) return ZU[z];
     const d = document.createElement('canvas'); d.width = d.height = 144; const x = d.getContext('2d');
-    SCHETS.zet({ c: x, basis: new DOMMatrix() }); h.met(() => h.zegelB(z, 64), 70, 68);
+    SCHETS.zet({ c: x, basis: new DOMMatrix(), haak: {} }); h.met(() => h.zegelB(z, 64), 70, 68);
     return ZU[z] = d.toDataURL('image/png');
   };
   /* de strook: elk open zegel krijgt het getekende zegel, met een rand in de kleur van de eigenaar */

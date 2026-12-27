@@ -49,9 +49,11 @@ s1 = vervang(s1, 'c.setTransform(1,0,0,1,0,0)', 'c.setTransform(BASIS)', n=None)
 
 s2 = lees('s2.js')
 s2 = vervang(s2, "lint('Blauw wint',", "lint(WIE+' wint',", n=None)
+s2 = vervang(s2, 'const MOND=[[530,942],[1212,732]];', 'let MOND=[[530,942],[1212,732]];')
 s2 = vervang(s2, "prent('z-'+zegelR[i],x,y,s,{r:(1-vl)*0+sam*6})", "met(()=>zegelB(WZ[i],s/2),x,y,1,sam*6)")
 
 s3, s4 = lees('s3.js'), lees('s4.js')
+s3 = vervang(s3, "schrift('1',0,22,34,{b:0,k:INK})", "schrift(String(KOST),0,22,34,{b:0,k:INK})")
 for naam, t in (('s2', s2), ('s3', s3), ('s4', s4)):
     if 'setTransform(1,0,0,1,0,0)' in t or 'c.canvas' in t:
         raise SystemExit(naam + ' tekent buiten het bord: eerst hier aanpassen')
@@ -62,15 +64,15 @@ kop = '''/* SCHETS · de tekenfuncties uit de schetsen van ronde 2
    Elke scène is S.naam = { d: duur in tellen, f: t => teken }. src/ani/schetslaag.js speelt ze af. */
 const SCHETS=(()=>{
 const VELD=WERELD_VELD,D=WERELD_LEVEN;
-let BASIS=new DOMMatrix,HAAK={},WIE='Blauw',WZ=['hoofdstad','holy','boer'];
+let BASIS=new DOMMatrix,HAAK={},WIE='Blauw',WZ=['hoofdstad','holy','boer'],KOST=1;
 '''
 voet = '''
 /* de weg van de camera langs de boerderijen van de oogst */
 const OFPAD=()=>{const p=OF.map(f=>LP(f)).sort((a,b)=>a[0]-b[0]);return p.length>1?p:[p[0],[p[0][0]+1,p[0][1]]]};
 return {S,B,KL,DK,W,H,VELD,D,
- zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;
+ zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;
   if(o.of&&o.of.length){OF=o.of;const p=OF.map(f=>LP(f));OFM=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];OST=Math.min(.42,1.5/Math.max(1,OF.length-1))}},
- h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk}};
+ h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag}};
 })();
 '''
 uit = kop + '\n'.join(['// ===== doek.js', doek, '// ===== figuren.js', lees('figuren.js'), '// ===== s1.js', s1,

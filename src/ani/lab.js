@@ -50,9 +50,12 @@ const LAB = (() => {
     verraad: O => { const N = kopie(O), f = eigen(O, 0)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'breuk', van: 2, naar: 0, f }); return N; },
     mis: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); O2.g.raak = N.g.raak = [0, 0]; N.g.dood = [0, 0]; return [O2, N]; },
   };
+  const LOS = { magniet: () => ({ p: 0, c: 4, kost: 2 }) };
   let basis = null;
   const speel = naam => {
     REGIE.stop();
+    /* een scène die niet uit de stand komt (mag niet) speelt los */
+    if (LOS[naam]) { S = kopie(basis); teken(); const tl = ANI.maak(naam, LOS[naam]()); return new Promise(k => tl ? tl.eventCallback('onComplete', () => setTimeout(k, 500)) : k()); }
     let r = VOORBEELD[naam](kopie(basis)); if (!Array.isArray(r)) r = [kopie(basis), r];
     const [O, N, v = { t: 'lab', p: 0 }, a = {}] = r;
     /* het bord laat eerst de oude stand zien, dan de nieuwe met de animatie, en gaat daarna terug */

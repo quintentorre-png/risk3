@@ -1,9 +1,6 @@
 // Beeld van PixelLab: kelken, manadruppel, ramen, vaandels en handen. Hier alleen de beweging.
-// ---------- het bord voor op het scherm: zegeltoren rechts, geen provinciekaart meer ----------
-const bordN=(t,ex=[],hoek=true)=>{tekenBord();const z=pl('zeehoek');if(hoek&&z)c.drawImage(z,1172,906,220,170);WIEKEN(t);
- const dk=pl('toren-donker'),li=pl('toren-licht');if(dk)c.drawImage(dk,1386,20,230,1050);
- for(let i=0;i<2;i++){const [x,y]=D.zeg[i],y0=i?194.6:20,y1=i?369.8:194.6;if(li){const k=li.height/1050;c.drawImage(li,0,(y0-20)*k,li.width,(y1-y0)*k,1386,y0,230,y1-y0)}met(()=>ZEGEL.B(zegelRij[i],50,t),x,y);stuk(EIG[i],1565,y+12,{s:.8})}
- bez(ex)};
+// ---------- het bord voor op het scherm: perkament met de zegels rechts, geen provinciekaart meer ----------
+const bordN=(t,ex=[],hoek=true,r={})=>{tekenBord();const z=pl('zeehoek');if(hoek&&z)c.drawImage(z,1172,906,220,170);WIEKEN(t);rol(t,r);bez(ex)};
 
 // ---------- mana ----------
 // waar de vloeistof zit in het beeld van 680 breed: [boven, onder, midden x]

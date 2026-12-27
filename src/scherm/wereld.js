@@ -47,7 +47,10 @@ const WERELD = (() => {
   const zwaardPlek = f => { const [x, y] = legerPlek(f); return [x, y - 200]; };
 
   /* animaties mogen een leger of een stad even uit beeld houden tot ze hem zelf hebben laten zien */
-  const weg = { leger: new Set(), stad: new Set(), zwaard: new Set() };
+  const weg = { leger: new Set(), stad: new Set(), zwaard: new Set(), zegel: new Set(), zstuk: new Set() };
+  /* het perkament met de rondes: de zes kringen, de plek van het stuk ernaast, en per speler een lichte tint voor die plek */
+  const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f5a7b4', '#d3b4f2', '#fad09a'];
+  WERELD_LEVEN.zeg = [128, 296, 464, 632, 800, 968].map(y => [1477, y]);
   const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; };
   const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; } weg[s].clear(); } };
 
@@ -55,7 +58,7 @@ const WERELD = (() => {
   const lagen = k => {
     if (k.querySelector('#w-dyn')) return;
     k.setAttribute('viewBox', typeof BORD !== 'undefined' ? BORD.vbTekst() : '0 0 1635 1090');
-    k.innerHTML = `<image href="assets/bord/kaart.webp" width="1635" height="1090"/><image href="assets/mana/zeehoek.webp" x="1172" y="906" width="220" height="170"/><g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-dyn"></g>`;
+    k.innerHTML = `<image href="assets/bord/kaart.webp" width="1635" height="1090"/><image href="assets/mana/zeehoek.webp" x="1172" y="906" width="220" height="170"/><g id="w-rol"><rect x="1348" y="30" width="40" height="1030" fill="url(#w-rolsch)"/><rect x="1388" y="44" width="228" height="1004" fill="#2a1c18"/><image href="assets/bord/perkament.webp" x="1378" y="20" width="246" height="1050" preserveAspectRatio="none"/></g><defs><linearGradient id="w-rolsch"><stop offset="0" stop-color="#0c0818" stop-opacity="0"/><stop offset="1" stop-color="#0c0818" stop-opacity=".55"/></linearGradient></defs><g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-dyn"></g>`;
   };
   const pijl = (a, b, kleur, rand, dik) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], s = [a[0] + u[0] * 34, a[1] + u[1] * 34], e = [b[0] - u[0] * 52, b[1] - u[1] * 52], lijn = `M${s}L${e}`, punt = `M${e[0] + u[0] * 22} ${e[1] + u[1] * 22}L${e[0] - u[1] * 17} ${e[1] + u[0] * 17}L${e[0] + u[1] * 17} ${e[1] - u[0] * 17}Z`;
     return `<path d="${lijn}" stroke="${rand}" stroke-width="${dik + 8}" stroke-linecap="round"/><path d="${lijn}" stroke="${kleur}" stroke-width="${dik}" stroke-linecap="round"/><path d="${punt}" fill="${kleur}" stroke="${rand}" stroke-width="4" stroke-linejoin="round"/>`; };
@@ -85,10 +88,14 @@ const WERELD = (() => {
     });
     for (const f of S.z.hs) { const [x, y] = legerPlek(f); ding.push([y - 1, `<g transform="translate(${x - 44} ${y - 30}) scale(1.3)">${kroon(0, 0, 1, '#ecc43e')}</g>`]); }
     q += ding.sort((a, b) => a[0] - b[0]).map(d => d[1]).join('');
-    /* de zegels van dit potje op hun cirkels rechts, met het stuk van de eigenaar in de nis van de toren ernaast; open zegels in de getekende vorm B (Q) */
-    if (S.zs && S.open) S.zs.forEach((kz, i) => { const [x, y] = WERELD_LEVEN.zeg[i], open = i < S.open, h = open ? S.h[kz] : -1;
-      q += `<image href="${open && typeof SCHETSLAAG !== 'undefined' ? SCHETSLAAG.zegelUrl(kz) : `assets/zegel/${open ? ZEGEL[kz] : 'achter'}.webp`}" x="${x - 68}" y="${y - 68}" width="136" height="136" ${open ? `class="w-zegel${typeof ui !== 'undefined' && ui.zegel === kz ? ' gekozen' : ''}" data-k="${kz}" pointer-events="all" tabindex="0" role="button" aria-label="Zegel ${typeof ZK !== 'undefined' ? ZK[kz] : kz}"` : 'opacity=".8"'}/>`;
-      if (h >= 0) q += `<g transform="translate(${x + 100} ${y + 17})">${leger(1, h, true)}</g>`; });
+    /* het perkament rechts (Q koos het perkament, niet de toren): per ronde een kring. Een zegel dat open is ligt erop,
+       de plek ernaast heeft de kleur van de eigenaar met zijn stuk erin. Het cijfer van deze ronde is rood. */
+    if (S.zs) S.zs.forEach((kz, i) => { const [x, y] = WERELD_LEVEN.zeg[i], open = i < (S.open || 0), h = open ? S.h[kz] : -1;
+      q += `<circle cx="${x}" cy="${y}" r="44" fill="rgba(120,84,50,.13)" stroke="#5a3a29" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="36" fill="none" stroke="#8a6a4a" stroke-width="1.8" stroke-dasharray="5 8"/>`
+        + `<circle id="w-zplek-${i}" cx="${ROLX}" cy="${y + 16}" r="27" fill="${h >= 0 ? ROLKLEUR[h] : 'rgba(120,84,50,.15)'}" stroke="#5a3a29" stroke-width="2.6"/>`
+        + (i ? `<text x="${ROLX}" y="${y - 20}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="${i === S.rd ? 38 : 32}" fill="${i === S.rd ? '#a3172a' : '#4a3026'}">${['', 'I', 'II', 'III', 'IV', 'V'][i]}</text>` : '');
+      if (open && !weg.zegel.has(String(i))) q += `<image id="w-zegel-${i}" href="${typeof SCHETSLAAG !== 'undefined' ? SCHETSLAAG.zegelUrl(kz) : `assets/zegel/${ZEGEL[kz]}.webp`}" x="${x - 48}" y="${y - 48}" width="96" height="96" class="w-zegel${typeof ui !== 'undefined' && ui.zegel === kz ? ' gekozen' : ''}" data-k="${kz}" pointer-events="all" tabindex="0" role="button" aria-label="Zegel ${typeof ZK !== 'undefined' ? ZK[kz] : kz}"/>`;
+      if (h >= 0 && !weg.zstuk.has(String(i))) q += `<g id="w-zstuk-${i}" transform="translate(${ROLX} ${y + 34}) scale(.8)">${leger(1, h, true)}</g>`; });
     /* het licht schuift mee (o-dagnacht): van ochtend in ronde 1 tot rood avondlicht in de laatste ronde (b-slot) */
     const licht = [null, null, ['#fff0c8', .12], ['#ffe2a8', .18], ['#ffd08a', .24], ['#ffb877', .3], ['#ff9a6a', .36], ['#d9584a', .5]][Math.min(7, S.rd || 0)];
     k.querySelector('#w-dyn').innerHTML = q + '</g>' + (licht ? `<rect x="-60" y="-60" width="1755" height="1210" fill="${licht[0]}" opacity="${licht[1]}" style="mix-blend-mode:multiply" pointer-events="none"/>` : '');
@@ -101,5 +108,5 @@ const WERELD = (() => {
     new MutationObserver(zet).observe(b, { childList: true }); zet();
   });
 
-  return { aan: true, plekken, teken, leger, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR };
+  return { aan: true, plekken, teken, leger, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
 })();

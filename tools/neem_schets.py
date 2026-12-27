@@ -70,6 +70,35 @@ for naam, t in (('s2', s2), ('s3', s3), ('s4', s4), ('s5', s5), ('s6', s6)):
     if 'setTransform(1,0,0,1,0,0)' in t or 'c.canvas' in t:
         raise SystemExit(naam + ' tekent buiten het bord: eerst hier aanpassen')
 
+# ----- de keuzes van Q van 17:14 UTC: s7 tot en met s10 -----
+s7, s8, s9, s10 = lees('s7.js'), lees('s8.js'), lees('s9.js'), lees('s10.js')
+# het echte bord, het echte perkament en de echte legers liggen er al
+s7 = vervang(s7, "const bordN=(t,ex=[],hoek=true,r={})=>{tekenBord();const z=pl('zeehoek');if(hoek&&z)c.drawImage(z,1172,906,220,170);WIEKEN(t);rol(t,r);bez(ex)};", "const bordN=()=>{};")
+# Kolonisten: de plek en de soort stad komen uit het spel; de legers plaatst het spel zelf
+s8 = vervang(s8, "const KV=[640,868],kolo=", "let KV=[640,868],STADK='vesting',LB=[1048,762],OUD=[],KIES=0,MIJN8=[],ZI=1,OUDP=null,NWP=0,STEMPEL='boer';const kolo=")
+s8 = vervang(s8, "bordN(t,[22]);[[752,806],[790,830],[752,850]].forEach(([x,y])=>stuk(0,x,y));f(t);hop8(t,1.15,KV[0]-66,KV[1]+22,0);hop8(t,1.28,KV[0]+66,KV[1]+26,0)},kamer(t,d,680,800,2.2,.28,.45)", "f(t)},kamer(t,d,KV[0],KV[1]-60,2.2,.28,.45)")
+s8 = vervang(s8, "met(()=>stad('vesting',0,0,118),x,y+(1-uit(u))*110", "met(()=>stad(STADK,0,0,118),x,y+(1-uit(u))*110")
+# Het Beloofde Land: alleen het licht en de stad; lopen doet het spel daarna
+s8 = vervang(s8, "const LB=[1048,762],LPAD=", "const LPAD=")
+s8 = vervang(s8, "bordN(t,[22]);voor(t);mars(0,LPAD(),t,.45,1.25,3,{gang:4});stadF(t)},kamer(t,d,900,760,1.75,.4,.5))", "voor(t);stadF(t)},kamer(t,d,LB[0],LB[1]-40,1.75,.4,.5))")
+s8 = vervang(s8, "met(()=>stad('boerderij',0,0,122),LB[0],LB[1]-(1-u)*330,1,0,a)", "met(()=>stad(STADK,0,0,122),LB[0],LB[1]-(1-u)*330,1,0,a)")
+# De Herinnering: de echte aflegstapel en de kaart die gekozen is
+s8 = vervang(s8, "const OUD=['k5-1','k6-1','k3-1','k9-1','k7-1','k2-1','k8-1'];", "")
+s8 = vervang(s8, "const PL_=OUD.map((k,i)=>[W/2+(i-3)*214,440+Math.abs(i-3)**2*9,(i-3)*.05]),kies=4,", "const MID=(OUD.length-1)/2,PL_=OUD.map((k,i)=>[W/2+(i-MID)*214,440+Math.abs(i-MID)**2*9,(i-MID)*.05]),kies=KIES,")
+s8 = vervang(s8, "kaart('k11-1',0,0,128,{r:golf(t,.7)*.04})},lx,yy,1,0,la);wijzer(lx+30,yy+50,1.2)}", "kaart('k11-1',0,0,128,{r:golf(t,.7)*.04})},lx,yy,1,0,la)}")
+# nieuwe ronde: het zegel dat opengaat wordt gestempeld; jouw beurt: jouw gebieden, je echte hand ligt er al
+s8 = vervang(s8, "const raamAan=(i,t,s)=>stempelR(i,t,s+.3);", "const raamAan=(i,t,s)=>stempelR(ZI,t,s+.3);")
+s8 = vervang(s8, "const MIJN8=[22,21];", "")
+s8 = vervang(s8, "const handO=(q,n=5)=>HAND8.slice(0,n).forEach(", "const handO=()=>{},handOud=(q,n=5)=>HAND8.slice(0,n).forEach(")
+s10 = vervang(s10, "met(()=>ZEGEL.B(zegelRij[i],45,t),x,y-(1-e)*150,", "met(()=>zegelB(STEMPEL,45),x,y-(1-e)*150,")
+# een zegel wisselt: welke kring, wie eraf gaat (OUDP, kan niemand zijn) en wie erop komt (NWP)
+s10 = vervang(s10, "S.wcD={d:2.6,f(t){const zy=ZR[1][1],", "S.wcD={d:2.6,f(t){const zy=ZR[ZI][1],")
+s10 = vervang(s10, "bordN(t,[],true,{zonder:1});legerplekR(1,0,kl_,1);", "legerplekR(ZI,NWP,kl_,OUDP);")
+s10 = vervang(s10, "const u=t-.95;if(u<0)stuk(1,nx,ny,", "const u=t-.95;if(OUDP===null);else if(u<0)stuk(1,nx,ny,")
+for naam, t in (('s7', s7), ('s8', s8), ('s9', s9), ('s10', s10)):
+    if 'setTransform(1,0,0,1,0,0)' in t or 'c.canvas' in t:
+        print('LET OP', naam, 'tekent buiten het bord')
+
 kop = '''/* SCHETS · de tekenfuncties uit de schetsen van ronde 2
    GEMAAKT door tools/neem_schets.py uit ontwerp/animaties/ronde2. Niet met de hand wijzigen:
    pas de schets of het script aan en draai het script opnieuw.
@@ -82,12 +111,12 @@ voet = '''
 /* de weg van de camera langs de boerderijen van de oogst */
 const OFPAD=()=>{const p=OF.map(f=>LP(f)).sort((a,b)=>a[0]-b[0]);return p.length>1?p:[p[0],[p[0][0]+1,p[0][1]]]};
 return {S,B,KL,DK,W,H,VELD,D,
- zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;if(o.doel!=null){DOEL=o.doel;O24=LP(DOEL)}if(o.ring){RINGV=o.ring;RINGY=o.ringY}if(o.volk)VOLK=o.volk;if(o.alles!=null)ALLES=o.alles;
+ zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;if(o.doel!=null){DOEL=o.doel;O24=LP(DOEL)}if(o.ring){RINGV=o.ring;RINGY=o.ringY}if(o.volk)VOLK=o.volk;if(o.kv)KV=o.kv;if(o.stadk)STADK=o.stadk;if(o.lb)LB=o.lb;if(o.oud){OUD=o.oud;KIES=o.kies}if(o.mijn)MIJN8=o.mijn;if(o.zi!=null)ZI=o.zi;if(o.oudp!==undefined)OUDP=o.oudp;if(o.nwp!=null)NWP=o.nwp;if(o.stempel)STEMPEL=o.stempel;if(o.alles!=null)ALLES=o.alles;
   if(o.of&&o.of.length){OF=o.of;const p=OF.map(f=>LP(f));OFM=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];OST=Math.min(.42,1.5/Math.max(1,OF.length-1))}},
  h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag,zwaard,laarsI,langs,doemrand,dood,donkerVlek,rand,TAU,zwaardH,zwSchaduw,portret,vloei,VP,hz,kelk,mDrup}};
 })();
 '''
 uit = kop + '\n'.join(['// ===== doek.js', doek, '// ===== figuren.js', lees('figuren.js'), '// ===== s1.js', s1,
-                       '// ===== s2.js', s2, '// ===== s3.js', s3, '// ===== s4.js', s4, '// ===== s5.js', s5, '// ===== s6.js', s6, '// ===== s7.js', lees('s7.js')]) + voet
+                       '// ===== s2.js', s2, '// ===== s3.js', s3, '// ===== s4.js', s4, '// ===== s5.js', s5, '// ===== s6.js', s6, '// ===== s7.js', s7, '// ===== s8.js', s8, '// ===== s9.js', s9, '// ===== s10.js', s10]) + voet
 (WORTEL / 'src' / 'ani' / 'schets.js').write_text(uit, encoding='utf8')
 print('src/ani/schets.js', len(uit) // 1024, 'kB')

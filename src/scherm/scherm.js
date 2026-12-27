@@ -151,7 +151,7 @@ const paneel=()=>{const v=S.vraag,W=$('paneel');let h='',f={};
  case 'zien':{const g=S.g,win=S.a[g.naar]<=0&&g.n>0;h=`<h3>${win?'Gewonnen!':'Verloren'}</h3>${gevecht()}<p>${win?`Je ${leg1(g.n)} ${g.n===1?'trekt':'trekken'} ${naam(g.naar)} in.`:S.a[g.naar]<=0?'Iedereen is dood. De verdediger houdt het gebied met 1 leger.':'Al je aanvallers zijn dood.'}</p>${B('ok','Verder','go')}`;f.ok=meth({});break}}
  zet(W,h,f)};
 const mv=h=>typeof metVelden==='function'?metVelden(h):h; // gebiedsnamen worden aanwijsbaar (src/scherm/veldnaam.js)
-const zet=(W,h,f)=>{const a=document.activeElement?.id;W.innerHTML=mv(h);for(const k in f)$('k-'+k)?.addEventListener('click',f[k]);
+const zet=(W,h,f)=>{const a=document.activeElement?.id;W.innerHTML=mv(h);if(W.id==='paneel'&&typeof VELDWIJS!=='undefined')VELDWIJS.bijVraag(S&&S.vraag&&mens(S.vraag.p)&&!S.einde?W.innerHTML:''); /* alleen bij een vraag aan een mens blijft de rand staan; nieuws licht kort op */for(const k in f)$('k-'+k)?.addEventListener('click',f[k]);
  $('k-min')?.addEventListener('click',()=>{ui.n--;teken()});$('k-plus')?.addEventListener('click',()=>{ui.n++;teken()});const r=$('k-n');r?.addEventListener('input',()=>{ui.n=+r.value;W.querySelector('.st0 b').textContent=leg1(ui.n);$('k-ok').textContent=$('k-ok').textContent.replace(/\d+$/,ui.n)});r?.addEventListener('change',teken);if(a?.startsWith('k-'))$(a)?.focus({preventScroll:true})};
 
 // op een telefoon: schuif zo ver dat de knoppen en je kaarten in beeld zijn, maar houd de kaart zichtbaar
@@ -165,7 +165,7 @@ const teken=()=>{const v=S.vraag,p=scherm;$('begin').hidden=true;$('spel').hidde
  tekenKaart();paneel();
  const mag=v&&v.p===p&&mens(p)&&(v.t==='beurt'||v.t==='vecht'&&ui.modus||['steun','negeer'].includes(v.t)),zie=mens(p)&&!S.einde&&(!v||!mens(v.p)||v.p===p);
  if(POL)tekenDeals();$('hand').innerHTML=zie&&!ui.praat&&!(POL&&S.pol.wacht)?S.hand[p].map(c=>`<button type="button" data-c="${c}" class="${plus(S,p,c)?'st':''}" aria-pressed="${ui.kaart===c}">${NR[c]}. ${KAART[c][0]}<small>${kost(S,p,c,false)?manat(kost(S,p,c,false)):'gratis'}${plus(S,p,c)?', upgrade':''}</small></button>`).join(''):'';$('hand').dataset.mag=mag?1:'';
- zichtbaar();$('log').innerHTML=mv(S.log.slice(-60).reverse().map(regel).join(''));if(typeof TAFEL!=='undefined')TAFEL.teken();if(typeof KAARTBLAD!=='undefined')KAARTBLAD.na();if(typeof REGIE!=='undefined')REGIE.sync(S);if(typeof OSCHERM!=='undefined')OSCHERM.na()}; // OSCHERM (src/online/): de tv en de telefoon tekenen mee
+ zichtbaar();$('log').innerHTML=mv(S.log.slice(-60).reverse().map(regel).join(''));if(typeof VELDWIJS!=='undefined')VELDWIJS.bijLog(S);if(typeof TAFEL!=='undefined')TAFEL.teken();if(typeof KAARTBLAD!=='undefined')KAARTBLAD.na();if(typeof REGIE!=='undefined')REGIE.sync(S);if(typeof OSCHERM!=='undefined')OSCHERM.na()}; // OSCHERM (src/online/): de tv en de telefoon tekenen mee
 
 $('kaart').addEventListener('click',e=>{const op=opties(),r=$('kaart').getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(r);let f=e.target.closest('[data-i]')?.dataset.i;f=f===undefined?undefined:+f;
  if(op.length&&!op.includes(f)){let b=null;for(const o of op)for(const c of [PL[o].leg,...T[o].c]){const d=Math.hypot(c[0]-q.x,c[1]-q.y);if(d<78&&(!b||d<b.d))b={d,o}}if(b)f=b.o}

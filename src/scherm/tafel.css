@@ -46,17 +46,23 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 #t-bericht>*{margin:0;padding:8px 14px;font-size:16px;line-height:1.25}#t-bericht #info b{display:block;font:700 22px/1.05 "Grenze Gotisch",serif}
 
 /* ---------- het vel met de vraag: rechts, over het papier ---------- */
-#tafel #paneel{position:absolute;right:5px;top:452px;translate:0 -50%;width:max(296px,calc(var(--k) - 10px));max-height:560px;overflow:auto;margin:0;padding:12px 14px;font-size:16px;line-height:1.25;z-index:40;scrollbar-width:thin}
+#tafel #paneel{position:absolute;right:5px;top:452px;translate:0 -50%;width:calc(var(--k) - 8px);box-sizing:border-box;max-height:740px;overflow:auto;margin:0;padding:11px 12px;font-size:16px;line-height:1.25;z-index:40;scrollbar-width:thin}
 #tafel #paneel h3{font-size:24px;margin:0 0 6px}#tafel #paneel p{margin:6px 0}#tafel #paneel .rij{gap:8px}#tafel #paneel button{min-height:40px;padding:3px 12px;font-size:16px}
 #tafel #paneel .nieuws{display:none}
+/* het vel is smal: de twee kanten van een gevecht onder hun eigen getal, en kleinere tabs */
+#tafel #paneel .kracht{gap:5px}#tafel #paneel .kracht>div{flex-direction:column;justify-content:center;gap:2px;padding:4px 5px;font-size:15px;text-align:center;overflow-wrap:anywhere}#tafel #paneel .kracht>div:first-child{flex-direction:column-reverse}
+#tafel #paneel .worp>div{gap:4px}#tafel #paneel .worp i{width:31px;height:31px;border-width:2.5px}#tafel #paneel .worp small{white-space:nowrap;font-size:14px}
+#tafel #paneel .tabs{gap:4px}#tafel #paneel .tabs button{padding:2px;font-size:14px;gap:2px}#tafel #paneel .tabs .ic{width:20px;height:20px;flex:none}
 /* in je beurt zonder gekozen kaart blijven alleen de knoppen over: je kaarten en de gloed om je kelk zeggen de rest */
 #tafel #paneel[data-t="beurt"]{width:auto;top:auto;bottom:168px;right:calc(var(--k) + 12px);translate:none;padding:8px;background:none;border:0;box-shadow:none}
 #tafel #paneel[data-t="beurt"]>:not(.rij){display:none}#tafel #paneel[data-t="beurt"] .rij{flex-direction:column;align-items:stretch;gap:6px;margin:0}
 
 /* ---------- je kaarten: laag over de onderrand, omhoog als je ze aanwijst ---------- */
 #tafel #hand.als-kaarten,#tafel #hand{position:absolute;left:var(--mid);bottom:0;translate:-50% 0;width:max-content;max-width:none;display:flex;flex-wrap:nowrap;gap:5px;justify-content:center;margin:0;padding:0 14px;transform:translateY(calc(100% - 70px));transition:transform .18s ease-out;z-index:35}
-#tafel #hand:hover,#tafel #hand.hoog,#tafel #hand:focus-within{transform:translateY(calc(100% - 205px))}
+#tafel #hand:not(.t-laag):hover,#tafel #hand.hoog,#tafel #hand:focus-within{transform:translateY(calc(100% - 205px))}
 #tafel #hand:has([aria-pressed=true]){transform:translateY(4px)}
+/* moet je iets op het bord aantikken, dan zakt de hand zodat hij geen gebied bedekt; hij komt dan ook niet omhoog */
+#tafel #hand.t-laag{transform:translateY(calc(100% - 40px))}
 #tafel #hand.als-kaarten button[data-c]{flex:none;width:126px;max-width:none;min-width:0;touch-action:none;cursor:grab}
 #tafel #hand:not(.t-mag) button[data-c]{filter:brightness(.72);cursor:pointer}#tafel #hand:not(.t-mag):hover button[data-c]{filter:none}
 #tafel #hand.als-kaarten small{color:#fff!important;font-size:14px;text-shadow:0 1px 0 #18121e,0 0 4px #18121e;padding-bottom:4px}

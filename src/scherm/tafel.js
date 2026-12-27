@@ -54,13 +54,17 @@ const TAFEL = (() => {
     if (typeof BORD !== 'undefined' && BORD.thuis) BORD.thuis(m.vb.x, m.vb.y - top / e, innerWidth / e, innerHeight / e);
   };
 
+  const meet = el => el.querySelectorAll('.z-zegel').forEach(z => { const r = z.getBoundingClientRect(); if (r.width) plek[z.dataset.i] = r; });
+  /* liggen de zegels naast het bord in plaats van erop? Zo is het hier, en ook als je alleen op een telefoon speelt (alleen.js) */
+  const naast = () => actief() || B.classList.contains('half');
+
   const tekenTafel = () => {
     if (!actief() || typeof S === 'undefined' || !S) return;
     bouw(); pas();
     const v = S.vraag, ik = S.mens && mens(scherm) ? scherm : -1, wacht = typeof POL !== 'undefined' && POL && S.pol && S.pol.wacht;
         ZIJ.kelken(kelken, S, { ik }); ZIJ.perkament(perk, S, { zegel: ui.zegel });
     /* waar elk zegel nu ligt (voor de animaties) */
-    laag.querySelectorAll('.z-zegel').forEach(z => { const r = z.getBoundingClientRect(); if (r.width) plek[z.dataset.i] = r; });
+    meet(laag);
     /* knoppen die anderen in de kop zetten (geluid, volledig scherm) horen nu op het papier */
     for (const k of [...document.querySelectorAll('#kop button')]) knoppen.insertBefore(k, dealknop);
     dealknop.hidden = $$('deals').hidden || !$$('deals').innerHTML;
@@ -69,6 +73,7 @@ const TAFEL = (() => {
     p.hidden = !S.einde && !wacht && (!v || !mens(v.p));
     p.dataset.t = !v || S.einde ? 'einde' : v.t + (ui.praat || wacht ? '-praat' : ui.kaart ? '-kaart' : ui.pas ? '-pas' : '');
     $$('hand').classList.toggle('t-mag', !!$$('hand').dataset.mag);
+    $$('hand').classList.toggle('t-laag', opties().length > 0);
     laag.classList.toggle('kan-deal', kanDeal());
   };
 
@@ -108,5 +113,5 @@ const TAFEL = (() => {
   if (typeof S !== 'undefined' && S && S.vraag !== undefined) try { teken(); } catch (e) { console.error(e); }
   /* voor de animaties: het midden van zegel i op het scherm, en de plek waar het lag voor het van eigenaar wisselde (eenmalig) */
   const zegelPlek = i => plek[i] ? { x: plek[i].left + plek[i].width / 2, y: plek[i].top + plek[i].height / 2, b: plek[i].width } : null;
-  return { teken: tekenTafel, actief, zegelPlek, schaal: () => schaal };
+  return { teken: tekenTafel, actief, naast, meet, zegelPlek, schaal: () => schaal };
 })();

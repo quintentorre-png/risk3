@@ -5,7 +5,7 @@
   const STADNAAM = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };
   const plekVan = e => { const L = PL[e.f]; return (L.s && L.s[e.plek]) || L.leg; };
   const ik = () => typeof scherm !== 'undefined' ? scherm : 0;
-  const opTafel = () => typeof TAFEL !== 'undefined' && TAFEL.actief();
+  const opTafel = () => typeof TAFEL !== 'undefined' && TAFEL.naast();
   /* op het speelscherm liggen de zegels op de papieren zijkanten: zeg de schetsen waar zegel i daar ligt, in bordmaten */
   const zegelNaarBord = i => { const q = opTafel() && TAFEL.zegelPlek(i); if (!q || !SCHETS.ZR) return; const m = BORD.kaart().getScreenCTM().inverse(), b = new DOMPoint(q.x, q.y).matrixTransform(m); SCHETS.ZR[i][0] = b.x; SCHETS.ZR[i][1] = b.y; };
 

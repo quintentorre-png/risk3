@@ -1,0 +1,14 @@
+/* Alleen spelen op een telefoon: het bord en de kaarten samen op één scherm (alleen.js). */
+body.half{background:#123a63}
+body.telefoon.half #spel:not([hidden]){display:block!important;position:fixed;inset:0;margin:0;padding:0;max-width:none;overflow:hidden;background:#123a63}
+body.half #kop,body.half #wie,body.half #zegels,body.half #zij,body.half #tafel{display:none!important}
+body.half #bord{position:absolute;margin:0;padding:0;max-width:none;display:block;overflow:hidden}
+body.half #kaart{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:none}
+#half{position:fixed;inset:0;z-index:14;pointer-events:none}#half[hidden]{display:none}#half>*{position:absolute}#half button{pointer-events:auto;margin:0;min-height:0;box-shadow:none}
+.h-speler.z-speler{position:absolute;width:auto;display:block;background:var(--k);color:var(--t);border:2px solid var(--r);border-radius:8px;padding:3px 5px;font:800 15px/1 "Alegreya Sans",sans-serif}
+.h-speler .z-kelk{display:flex;align-items:center;gap:2px;pointer-events:auto}.h-speler .z-kelk::before{display:none!important}.h-speler .z-kelk img{position:static;width:10px;height:14px;object-fit:contain;filter:none}
+.h-speler .z-kelk i{width:9px;height:13px;border-radius:2px;background:#16243f;border:1.5px solid currentColor;margin-left:4px}
+.h-speler.nu{box-shadow:0 0 0 3px #ffd23f,0 0 12px 4px #ffd23f99!important}.h-speler.past{background:#77727e;color:#2b2630;border-color:#18121e}.h-speler.past .z-kelk{filter:none}
+.h0{left:5px;bottom:5px}.h1{left:5px;top:5px}.h2{right:5px;top:5px}.h3{right:5px;bottom:5px}
+.h-strook{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 8px;box-sizing:border-box;background:#efe3c4;border-top:2.5px solid #18121e;border-bottom:2.5px solid #18121e;color:#4a3026}
+.h-strook b{font:700 18px/1 "Grenze Gotisch",serif;white-space:nowrap}.h-strook .z-rij{gap:2px}.h-strook .z-zegel{width:32px;height:32px}.h-strook .z-eig{width:15px;border-width:2px;aspect-ratio:1}

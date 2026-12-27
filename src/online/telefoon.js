@@ -5,9 +5,9 @@ const TELEFOON = (() => {
   const houder = document.createElement('div'), kast = document.createElement('div'); kast.hidden = true; kast.appendChild(houder); document.body.appendChild(kast);   // hier wacht het gewone paneel als het niet te zien is
   let i0 = 0, veld, H = 780, SC1 = 1, oud = '', nu = null, sleep = null, wasMijn = false, sleutel = '', thuis = null, handWas = '', knoppen = new Map();
   const st = TVRAAG.st, B = (t, naam_, k = '', uit = false) => `<button type="button" data-t="${t}" class="${k}" ${uit ? 'disabled' : ''}>${naam_}</button>`;
-  const maat = () => { const w = innerWidth, h = innerHeight; H = Math.max(600, Math.min(900, Math.round(390 * h / w))); SC1 = Math.min(w / 390, h / H); vel.style.cssText = `width:390px;height:${H}px;left:${(w - 390 * SC1) / 2}px;top:${(h - H * SC1) / 2}px;transform:scale(${SC1})`; };
+  const maat = () => { const { x, y, w, h } = ALLEEN.vak(); H = Math.max(600, Math.min(900, Math.round(390 * h / w))); SC1 = Math.min(w / 390, h / H); vel.style.cssText = `width:390px;height:${H}px;left:${x + (w - 390 * SC1) / 2}px;top:${y + (h - H * SC1) / 2}px;transform:scale(${SC1})`; };
   /* het gewone paneel verhuist mee, voor de paar schermen die de telefoon niet zelf tekent (een deal maken) */
-  const wissel = aan => { const p = document.getElementById('paneel'); if (aan) { thuis = thuis || { ouder: p.parentNode, na: p.nextSibling }; houder.appendChild(p); } else if (thuis) { thuis.ouder.insertBefore(p, thuis.na); thuis = null; } vel.hidden = !aan; oud = ''; };
+  const wissel = aan => { const p = document.getElementById('paneel'); if (aan) { p.hidden = false; thuis = thuis || { ouder: p.parentNode, na: p.nextSibling }; houder.appendChild(p); } else if (thuis) { thuis.ouder.insertBefore(p, thuis.na); thuis = null; } vel.hidden = !aan; oud = ''; };
 
   const kop = (t, sub, wie) => `<header class="t-kop">${OBEELD.kelk(S.mana[scherm], 92)}<div><strong style="font-size:${Math.max(19, Math.min(31, Math.floor(420 / t.length)))}px">${t}</strong>${sub ? `<small>${sub}</small>` : ''}</div>${B('menu', '☰', 't-menu')}</header>`;
   const rijen = l => { const reus = l.filter(k => k.k === 'reus'), rest = l.filter(k => k.k !== 'reus'); return `<div class="t-onder">${reus.map(k => B(k.id, k.t, 'go reus', k.uit)).join('')}${rest.length ? `<div class="t-rest n${rest.length}">${rest.map(k => B(k.id, k.t, k.k, k.uit)).join('')}</div>` : ''}</div>`; };
@@ -20,7 +20,7 @@ const TELEFOON = (() => {
     const mijn = !!nu && !nu.einde; if (mijn && !wasMijn && navigator.vibrate) try { navigator.vibrate([60, 60, 60]); } catch {} wasMijn = mijn;
     knoppen = new Map(); const erbij = l => (l || []).forEach(k => k && knoppen.set(k.id, k)), back = mijn && !(S.pol && S.pol.wacht) ? TVRAAG.terugStap(v) : null; if (back) knoppen.set('terug', { doe: back });
     let h = '', terugB = back ? B('terug', 'Terug', 't-klein') : '';
-    if (!nu) { const l = S.hand[scherm]; i0 = Math.max(0, Math.min(i0, l.length - 1)); h = kop(S.rd && S.pas[scherm] ? 'Je hebt gepast' : wacht(), S.rd && S.pas[scherm] ? wacht() : '') + (l.length ? TKAART.waaier(l, i0, handHoog(50)) + TKAART.stippen(l, i0) : '<div class="t-midden"><p class="t-zin">Kijk naar de tv.</p></div>'); }
+    if (!nu) { const l = S.hand[scherm]; i0 = Math.max(0, Math.min(i0, l.length - 1)); h = kop(S.rd && S.pas[scherm] ? 'Je hebt gepast' : wacht(), S.rd && S.pas[scherm] ? wacht() : '') + (l.length ? TKAART.waaier(l, i0, handHoog(ONLINE.aan ? 50 : 130)) + TKAART.stippen(l, i0) : '<div class="t-midden"><p class="t-zin">Kijk naar ' + (ONLINE.aan ? 'de tv' : 'het bord') + '.</p></div>') + ALLEEN.vlug(knoppen); }
     else if (nu.kan && !nu.kan.length) { erbij(nu.extra); h = kop(nu.kop, nu.sub) + '<div class="t-midden"><p class="t-zin">Er is nu geen gebied waar dat kan.</p></div>' + `<div class="t-extra">${terugB}<span></span>${(nu.extra || []).map(x => B(x.id, x.t, 't-klein')).join('')}</div>`; }
     else if (nu.kan) {
       const k = [...nu.kan]; if (!k.includes(veld)) veld = k.includes(ui.laatst) ? ui.laatst : ui.van !== undefined && k.length ? dichtst(k, ui.van) : k.includes(0) && k.length > 1 ? k.find(f => f) : k[0]; st.veld = veld;
@@ -55,5 +55,7 @@ const TELEFOON = (() => {
     const b = e.target.closest('button[data-t],button[data-raam]'); if (!b || b.disabled || houder.contains(b)) return; if (b.dataset.raam) { TVRAAG.gebruik(b.dataset.raam, nu.hand[i0]); return; } const t = b.dataset.t;
     if (t === 'menu') document.getElementById('menu').click(); else if (t === 'vorig') stap(-1); else if (t === 'volgend') stap(1);
     else if (t === 'min' || t === 'meer') { ui.n = Math.max(1, Math.min(ui.max, ui.n + (t === 'min' ? -1 : 1))); hertek(); } else if (knoppen.has(t)) knoppen.get(t).doe(); });
-  return { teken, wissel, wijst };
+  /* op het bord zelf een gebied aantikken kan ook, als dat in beeld is (alleen.js) */
+  const kies = f => { if (!nu || !nu.kan || !nu.kan.includes(f)) return false; veld = f; hertek(); return true; };
+  return { teken, wissel, wijst, kies };
 })();

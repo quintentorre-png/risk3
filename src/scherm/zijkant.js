@@ -14,7 +14,8 @@ const ZIJ = (() => {
     for (let j = 1; j < 4; j++) { const q = o[(i + j) % 4]; if (!S.pas[q]) return q; } return -1; };
   /* de maten van het scherm op een tafel van 900 hoog en b breed: k = breedte van het perkament, r = waar het begint,
      mid = het midden van het bord, s = schaal van het bord, vb = het venster op het bord */
-  const maten = b => { const k = Math.max(196, Math.min(300, b - 1310)), r = b - k - 2, w = r + 12, s = Math.min(.885, (w - 90) / 1265), y0 = Math.max(6, (884 - 996 * s) / 2);
+  /* smaller dan 238 mag het perkament niet: het vel met de vraag ligt eroverheen en moet van de gebieden af blijven */
+  const maten = b => { const k = Math.max(238, Math.min(300, b - 1310)), r = b - k - 2, w = r + 12, s = Math.min(.885, (w - 90) / 1265), y0 = Math.max(6, (884 - 996 * s) / 2);
     return { s, k, r, mid: w / 2, vb: { x: 699 - w / 2 / s, y: 48 - y0 / s, w: b / s, h: 900 / s } }; };
   const zegelBeeld = k => typeof SCHETSLAAG !== 'undefined' ? SCHETSLAAG.zegelUrl(k) : 'assets/zegel/achter.webp';
   const verborgen = (soort, i) => typeof WERELD !== 'undefined' && WERELD.isWeg && WERELD.isWeg(soort, i);

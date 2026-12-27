@@ -78,8 +78,8 @@ const TVRAAG = (() => {
   /* wat moet er nu op de telefoon? null = wachten op een ander */
   const nu = () => { const v = S.vraag, w = S.pol && S.pol.wacht;
     if (S.einde) return { einde: 1, kop: `${PN[S.einde.p]} wint!`, html: `<div class="t-winnaar">${OBEELD.stuk(S.einde.p, 'ruiter')}<p>${aantalZegels(S, S.einde.p)} zegels na ronde ${S.rd}</p></div>`, knoppen: [knop('nieuw', 'Nog een potje', naarBegin, 'reus')] };
-    if (w) return w.nu && w.nu.geef && w.fase === 0 && ONLINE.mens(w.nu.naar) ? deal(w.nu) : null;
-    if (!v || !ONLINE.mens(v.p)) return null;
+    if (w) return w.nu && w.nu.geef && w.fase === 0 && mens(w.nu.naar) ? deal(w.nu) : null;
+    if (!v || !mens(v.p)) return null; if (v.p !== scherm) return { kop: `Geef door aan ${PN[v.p]}`, paneel: 1 };
     if (ui.praat) return ui.praat.kies ? { kop: 'Kies een gebied', sub: /vrede/.test(ui.praat.kop) ? 'De buren tellen ook mee' : ui.praat.kop, kan: ui.praat.kies(), ok: f => { ui.praat.gekozen(f); teken(); } } : TDEAL.nu();
     return VRAAG[v.t] ? VRAAG[v.t](v) : { kop: 'Jouw beurt', paneel: 1 }; };
   return { nu, st, schoon, gebruik, mag, terugStap, praat: () => { schoon(); leeg(); ui.praat = { soort: 'deal', geef: [], vraag: [] }; teken(); } };

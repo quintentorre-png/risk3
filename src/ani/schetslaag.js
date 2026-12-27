@@ -11,13 +11,18 @@ const SCHETSLAAG = (() => {
   [0, 1, 2, 3].forEach(p => beeld('ruiter' + p, `assets/stuk/ruiter${p}.webp`));
   beeld('legerb', 'assets/stuk/legerb.webp');
   ['kelkD', 'kelkD-m', 'water', 'druppel', 'zeehoek'].forEach(n => beeld(n, `assets/mana/${n}.webp`));
+  ['vesting', 'boerderij', 'schutterstoren'].forEach(n => beeld(n, `assets/stad/${n}.webp`)); ['hart', 'klok'].forEach(n => beeld(n, `assets/schets/${n}.webp`));
+  /* de rug van een kaart, voor kaarten die getrokken worden */
+  { const d = B.rug = document.createElement('canvas'); d.width = 280; d.height = 480; const x = d.getContext('2d'); x.fillStyle = '#16243f'; x.fillRect(0, 0, 280, 480); x.strokeStyle = '#18121e'; x.lineWidth = 10; x.strokeRect(5, 5, 270, 470); x.strokeStyle = '#e2b33c'; x.lineWidth = 4; x.strokeRect(20, 20, 240, 440); x.translate(140, 240); x.rotate(Math.PI / 4); x.strokeRect(-46, -46, 92, 92); x.fillStyle = '#e2b33c'; x.fillRect(-16, -16, 32, 32); }
 
   const donker = k => '#' + [1, 3, 5].map(i => Math.round(parseInt(k.substr(i, 2), 16) * .42).toString(16).padStart(2, '0')).join('');
   /* de schetsen kennen vier spelers met vaste kleuren: dat worden de kleuren van het spel. Scènes over één speler
      tekenen altijd "speler 0": daar zetten we de speler neer om wie het gaat. */
-  const wie = p => {
+  const wie = (p, p2) => {
     for (let i = 0; i < 4; i++) { KL[i] = PC[i]; DK[i] = donker(PC[i]); }
     const q = p == null || p < 0 ? 0 : p; KL[0] = PC[q]; DK[0] = donker(PC[q]); if (STUK[q].complete) B.leger0 = STUK[q]; SCHETS.zet({ wie: PN[q] });
+    /* een tweede speler in de scène (bondgenoot, of wie zijn zegel verliest) staat op plek 1 */
+    const r = p2 == null || p2 < 0 ? 1 : p2; KL[1] = PC[r]; DK[1] = donker(PC[r]); if (STUK[r].complete) B.leger1 = STUK[r];
   };
 
   /* de camera van de schets stuurt het echte bord */
@@ -33,7 +38,7 @@ const SCHETSLAAG = (() => {
     c.save(); c.translate(r.left + (r.width - W * s) / 2, r.top + (r.height - H * s) / 2); c.scale(s, s);
     c.beginPath(); c.rect(0, 0, W, H); c.clip();
     if (o.vast) { const v = BORD.vbTekst().split(' ').map(Number); c.scale(W / v[2], W / v[2]); c.translate(-v[0], -v[1]); }
-    if (!o.zelf) wie(o.p); SCHETS.zet(Object.assign({ c, basis: c.getTransform(), haak: Object.assign(o.vast ? { vast: true } : { cam }, o.geenStuk ? { geenStuk: true } : null) }, o.zet));
+    if (!o.zelf) wie(o.p, o.p2); SCHETS.zet(Object.assign({ c, basis: c.getTransform(), haak: Object.assign(o.vast ? { vast: true } : { cam }, o.geenStuk ? { geenStuk: true } : null) }, o.zet));
     try { sc.f(t); } catch (e) { if (!teken.fout) { teken.fout = true; console.error('schets', e); } }
     c.restore();
   };
@@ -83,6 +88,8 @@ const SCHETSLAAG = (() => {
     return d;
   };
   /* zet de kaart klaar die in de schets van het upgraden omdraait */
+  /* de kaarten van De Herinnering: de stapel waaruit gekozen wordt, en de kaart zelf als lamp */
+  const stapelBeeld = (lijst, opw) => { B['k11-1'] = kaartDoek(1, false); return lijst.map((c, i) => { B['hr' + i] = kaartDoek(c, opw(c)); return 'hr' + i; }); };
   const kaarten = kaart => { B['opm-v'] = B['k7-1'] = kaartDoek(kaart, false); B['opm-a'] = kaartDoek(kaart, true); };
 
   /* ---------- zegels in de gekozen vorm (B): los beeld voor de strook onder het bord ---------- */
@@ -113,5 +120,5 @@ const SCHETSLAAG = (() => {
   /* het lettertype van de zegels moet er zijn voor het eerste zegel getekend wordt */
   if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Grenze Gotisch"').then(() => { for (const k in ZU) delete ZU[k]; if (typeof S !== 'undefined' && S) kleedZegels(S); }).catch(() => {});
 
-  return { speel, opBord, wie, kaarten, kaartDoek, zegelSleutel, zegelUrl, kleedZegels, zwaardSvg, h, W, H };
+  return { speel, opBord, stapelBeeld, wie, kaarten, kaartDoek, zegelSleutel, zegelUrl, kleedZegels, zwaardSvg, h, W, H };
 })();

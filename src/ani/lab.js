@@ -37,8 +37,8 @@ const LAB = (() => {
     kaart: O => [O, kopie(O), { t: 'beurt', p: Math.random() * 4 | 0 }, { c: 1 + (Math.random() * 11 | 0), k: 'effect' }],
     zegel: O => { const N = kopie(O), k = O.zs[0]; N.h[k] = (O.h[k] + 2) % 4; return N; },
     'zegel-open': O => { const N = kopie(O), O2 = kopie(O); O2.open = N.open - 1; return [O2, N]; },
-    ronde: O => { const N = kopie(O); N.rd = O.rd + 1; return N; },
-    beurt: O => { const O2 = kopie(O); O2.vraag = { t: 'beurt', p: 3 }; return [O2, kopie(O)]; },
+    ronde: O => { const N = kopie(O), O2 = kopie(O); N.rd = O.rd + 1; O2.open = N.open - 1; return [O2, N]; },
+    beurt: O => { const O2 = kopie(O); O2.vraag = { t: 'beurt', p: 3 }; return [O2, kopie(O), { t: 'beurt', p: 3 }, { k: 'pas' }]; },
     einde: O => { const N = kopie(O); N.einde = { p: 2, hoe: 'zegels' }; return N; },
     negeer: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); N.g.raak[1] = 0; N.g.genegeerd = [false, true]; return [O2, N, { t: 'negeer', p: 0, w: 0 }, { c: 5 }]; },
     heer: O => { const N = VOORBEELD.aanval(O), O2 = kopie(N); N.g.heer = 1; return [O2, N]; },
@@ -51,7 +51,9 @@ const LAB = (() => {
     verraad: O => { const N = kopie(O), f = eigen(O, 0)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'breuk', van: 2, naar: 0, f }); return N; },
     mis: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); O2.g.raak = N.g.raak = [0, 0]; N.g.dood = [0, 0]; return [O2, N]; },
   };
-  const LOS = { magniet: () => ({ p: 0, c: 4, kost: 2 }), start: () => ({ S }), laars: () => ({ p: 0, n: 10 }) };
+  const LOS = {
+    geliefden: () => ({ p: 0, q: 1 + (Math.random() * 3 | 0), beide: Math.random() < .4 }), herinnering: () => ({ p: 0, c: 6, stapel: [3, 5, 6, 8, 9] }),
+    magniet: () => ({ p: 0, c: 4, kost: 2 }), start: () => ({ S }), laars: () => ({ p: 0, n: 10 }) };
   let basis = null;
   const speel = naam => {
     REGIE.stop();

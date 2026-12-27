@@ -1363,7 +1363,7 @@ const straal=(x,y,b,a)=>{if(a<=0)return;licht(()=>{const g=c.createLinearGradien
 // ---------- Kolonisten: drie keer snel ----------
 let KV=[640,868],STADK='vesting',LB=[1048,762],OUD=[],KIES=0,MIJN8=[],ZI=1,OUDP=null,NWP=0,STEMPEL='boer';const kolo=(d,f)=>({d,f(t){wereld(()=>{f(t)},kamer(t,d,KV[0],KV[1]-60,2.2,.28,.45),[env(t,.78,1.0,.02,.18)*7,t])}});
 S.boB=kolo(2.6,t=>{const u=P(t,.35,.8),[x,y]=KV,sc=mix(.2,1,veer(u)),na=t>.8?Math.exp(-(t-.8)*8)*Math.cos((t-.8)*26)*.13:0;if(u<=0)return;
- c.save();c.beginPath();c.rect(x-150,y-300,300,310);c.clip();met(()=>stad(STADK,0,0,118),x,y+(1-uit(u))*110,sc*(1+na*.7),0,1,sc*(1-na));c.restore();
+ c.save();c.beginPath();c.rect(x-150,y-300,300,310);c.clip();met(()=>stad(STADK,0,0,88),x,y+(1-uit(u))*110,sc*(1+na*.7),0,1,sc*(1-na));c.restore();
  stofring(t,.38,x,y+4,16,260,'#c9b48a',15);stofring(t,.72,x,y+6,14,210,BOT,13);deel(t,.36,20,i=>({x:x+hz(i)*50,y,vx:hz(i,2)*260,vy:-240-h(i,3)*260,g:1100,l:.7,r:4+h(i,4)*6,s:'brok',k:i%2?'#6b4a2a':'#8a9a4a'}))});
 S.boC=kolo(2.6,t=>{const [x,y]=KV,k='vesting',b=118;const plat=uit(P(t,.25,.42));met(()=>{inkt(rrect(-62,-13,124,26,5),'#e8d8ae',4);inkt('M0-13V13',null,2.5)},x,y+1,plat,0,plat*(1-P(t,1.5,1.9)));
  const m=veer(P(t,.4,.66)),l=veer(P(t,.56,.8)),r=veer(P(t,.64,.88));
@@ -1375,7 +1375,7 @@ S.boD=kolo(2.6,t=>{const [x,y]=KV,n=4;for(let i=0;i<n;i++){const s=.28+i*.13,u=P
 // ---------- Het Beloofde Land: je legers trekken erheen, de stad verschijnt in het licht ----------
 const LPAD=()=>[...boog([696,843],[850,752],-.16),...boog([850,752],[968,772],.16)];
 const beloofd=(d,voor,stadF)=>({d,f(t){wereld(()=>{voor(t);stadF(t)},kamer(t,d,LB[0],LB[1]-40,1.75,.4,.5))}});
-S.laB=beloofd(4,t=>straal(...LB,64,env(t,.3,3.4,.4,.5)*(.85+.1*golf(t,.8))),t=>{const u=io(P(t,1.75,2.5)),a=P(t,1.7,1.9);if(a<=0)return;met(()=>stad(STADK,0,0,122),LB[0],LB[1]-(1-u)*330,1,0,a);gloed(LB[0],LB[1]-40-(1-u)*330,130,'#fff1c0',.7*(1-P(t,2.5,3.1)));if(u>=1)ring(...LB,uit(P(t,2.5,3.1))*230,30,'#ffe08a',1-P(t,2.5,3.1),.45);stofring(t,2.5,...LB,12,190,'#fff1c0');deel(t,1.8,26,i=>({x:LB[0]+hz(i)*70,y:LB[1]-300+h(i,2)*260,vx:0,vy:50+h(i,3)*60,l:1+h(i,4),na:h(i,5)*.8,r:12+h(i,6)*12,s:'gloed',k:'#ffe9b0',w:.1}))});
+S.laB=beloofd(4,t=>straal(...LB,64,env(t,.3,3.4,.4,.5)*(.85+.1*golf(t,.8))),t=>{const u=io(P(t,1.75,2.5)),a=P(t,1.7,1.9);if(a<=0)return;met(()=>stad(STADK,0,0,88),LB[0],LB[1]-(1-u)*330,1,0,a);gloed(LB[0],LB[1]-40-(1-u)*330,130,'#fff1c0',.7*(1-P(t,2.5,3.1)));if(u>=1)ring(...LB,uit(P(t,2.5,3.1))*230,30,'#ffe08a',1-P(t,2.5,3.1),.45);stofring(t,2.5,...LB,12,190,'#fff1c0');deel(t,1.8,26,i=>({x:LB[0]+hz(i)*70,y:LB[1]-300+h(i,2)*260,vx:0,vy:50+h(i,3)*60,l:1+h(i,4),na:h(i,5)*.8,r:12+h(i,6)*12,s:'gloed',k:'#ffe9b0',w:.1}))});
 const duif=(t,x,y,b,r=0,q=1)=>{const v=Math.sin(t*15);gloed(x,y,b*.75,'#ffe9b0',.55);prent('duif',x,y-v*b*.045,b,{r,sx:q,sy:1+v*.13})};
 S.laC=beloofd(4,()=>{},t=>{const v=io(P(t,.3,1.75)),p=[[640,560],[820,585],[970,600],LB.map((z,i)=>z-(i?70:0))],[x,y]=langs(bocht(p),v),u=P(t,1.75,2.15);
  if(t<1.95){for(let i=0;i<16;i++){const w=v-i*.022;if(w>0){const [a,b]=langs(bocht(p),w);gloed(a,b+hz(i)*14+i*2,18-i*.6,'#ffe9b0',.7*(1-i/16))}}duif(t,x,y,150,golf(t,.6)*.06)}

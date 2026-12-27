@@ -77,11 +77,11 @@ s7 = vervang(s7, "const bordN=(t,ex=[],hoek=true,r={})=>{tekenBord();const z=pl(
 # Kolonisten: de plek en de soort stad komen uit het spel; de legers plaatst het spel zelf
 s8 = vervang(s8, "const KV=[640,868],kolo=", "let KV=[640,868],STADK='vesting',LB=[1048,762],OUD=[],KIES=0,MIJN8=[],ZI=1,OUDP=null,NWP=0,STEMPEL='boer';const kolo=")
 s8 = vervang(s8, "bordN(t,[22]);[[752,806],[790,830],[752,850]].forEach(([x,y])=>stuk(0,x,y));f(t);hop8(t,1.15,KV[0]-66,KV[1]+22,0);hop8(t,1.28,KV[0]+66,KV[1]+26,0)},kamer(t,d,680,800,2.2,.28,.45)", "f(t)},kamer(t,d,KV[0],KV[1]-60,2.2,.28,.45)")
-s8 = vervang(s8, "met(()=>stad('vesting',0,0,118),x,y+(1-uit(u))*110", "met(()=>stad(STADK,0,0,118),x,y+(1-uit(u))*110")
+s8 = vervang(s8, "met(()=>stad('vesting',0,0,118),x,y+(1-uit(u))*110", "met(()=>stad(STADK,0,0,88),x,y+(1-uit(u))*110")
 # Het Beloofde Land: alleen het licht en de stad; lopen doet het spel daarna
 s8 = vervang(s8, "const LB=[1048,762],LPAD=", "const LPAD=")
 s8 = vervang(s8, "bordN(t,[22]);voor(t);mars(0,LPAD(),t,.45,1.25,3,{gang:4});stadF(t)},kamer(t,d,900,760,1.75,.4,.5))", "voor(t);stadF(t)},kamer(t,d,LB[0],LB[1]-40,1.75,.4,.5))")
-s8 = vervang(s8, "met(()=>stad('boerderij',0,0,122),LB[0],LB[1]-(1-u)*330,1,0,a)", "met(()=>stad(STADK,0,0,122),LB[0],LB[1]-(1-u)*330,1,0,a)")
+s8 = vervang(s8, "met(()=>stad('boerderij',0,0,122),LB[0],LB[1]-(1-u)*330,1,0,a)", "met(()=>stad(STADK,0,0,88),LB[0],LB[1]-(1-u)*330,1,0,a)")
 # De Herinnering: de echte aflegstapel en de kaart die gekozen is
 s8 = vervang(s8, "const OUD=['k5-1','k6-1','k3-1','k9-1','k7-1','k2-1','k8-1'];", "")
 s8 = vervang(s8, "const PL_=OUD.map((k,i)=>[W/2+(i-3)*214,440+Math.abs(i-3)**2*9,(i-3)*.05]),kies=4,", "const MID=(OUD.length-1)/2,PL_=OUD.map((k,i)=>[W/2+(i-MID)*214,440+Math.abs(i-MID)**2*9,(i-MID)*.05]),kies=KIES,")

@@ -22,6 +22,9 @@ const REGIE = (() => {
     }
     for (let p = 0; p < 4; p++) if (N.pas && O.pas && N.pas[p] && !O.pas[p]) zeg('pas', { p });
     if (v.t === 'weer' && a.c) zeg('kaart', { p: v.p, c: a.c, hoe: 'effect' });
+    /* De Geliefden: wie er een kaart krijgt, en of je er zelf ook een trekt. De Herinnering: uit welke kaarten er gekozen is */
+    if (v.t === 'bond' && a.q != null) zeg('geliefden', { p: v.p, q: a.q, beide: !!v.sterk });
+    if (v.t === 'kiesKaart' && v.wat === 'terug' && a.c) zeg('herinnering', { p: v.p, c: a.c, stapel: kaartKeus(O, v) });
 
     /* gevecht */
     const og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
@@ -78,7 +81,7 @@ const REGIE = (() => {
       if (klaar.has('c' + f)) continue; const oc = O.c[f], nc = N.c[f];
       for (let j = 0; j < Math.max(oc.length, nc.length); j++) {
         if (oc[j] === nc[j]) continue;
-        if (nc[j]) zeg('bouw', { f, plek: j, soort: nc[j], was: oc[j] || null, p: N.o[f] });
+        if (nc[j]) zeg('bouw', { f, plek: j, soort: nc[j], was: oc[j] || null, p: N.o[f], licht: !!(N.vraag && N.vraag.t === 'loop' && !N.g) });
         else zeg('sloop', { f, plek: j, soort: oc[j] });
       }
     }
@@ -98,14 +101,14 @@ const REGIE = (() => {
     for (let p = 0; p < 4; p++) { const d = N.mana[p] - O.mana[p]; if (d) zeg('mana', { p, d, bron: d > 0 && typeof KELK !== 'undefined' ? KELK.filter(f => N.o[f] === p) : [], samen: k++ > 0 }); }
     for (let p = 0; p < 4; p++) for (const c of N.up[p]) if (!O.up[p].includes(c)) zeg('upgrade', { p, c });
     if (N.open > O.open) for (let i = O.open; i < N.open; i++) zeg('zegel-open', { k: N.zs[i], i });
-    for (const z of N.zs || []) if (O.h && N.h[z] !== O.h[z]) zeg('zegel', { k: z, van: O.h[z], naar: N.h[z] });
+    for (const z of N.zs || []) if (O.h && N.h[z] !== O.h[z]) zeg('zegel', { k: z, i: N.zs.indexOf(z), van: O.h[z], naar: N.h[z] });
     /* iemand heeft nu drie zegels en wint dus na deze ronde als niemand iets doet */
     if (O.h && N.h && !N.einde) for (let p = 0; p < 4; p++) if (aantalZegels(N, p) >= REGELS.winZegels && aantalZegels(O, p) < REGELS.winZegels) zeg('bijna', { p });
 
     /* ronde, beurt, einde */
-    if (N.rd !== O.rd && N.rd > 0) zeg('ronde', { rd: N.rd, laatste: N.rd >= REGELS.rondes });
+    if (N.rd !== O.rd && N.rd > 0) zeg('ronde', { rd: N.rd, laatste: N.rd >= REGELS.rondes, i: N.open > O.open ? N.open - 1 : -1, k: N.open > O.open ? N.zs[N.open - 1] : null });
     const nv = N.vraag, ov = O.vraag;
-    if (!N.einde && nv && nv.t === 'beurt' && !(ov && ov.t === 'beurt' && ov.p === nv.p) && N.rd > 0 && !(v.p === nv.p && v.t !== 'beurt')) zeg('beurt', { p: nv.p });
+    if (!N.einde && nv && nv.t === 'beurt' && !(ov && ov.t === 'beurt' && ov.p === nv.p) && N.rd > 0 && !(v.p === nv.p && v.t !== 'beurt')) zeg('beurt', { p: nv.p, mijn: N.o.flatMap((q, f) => q === nv.p ? [f] : []) });
     if (N.einde && !O.einde) zeg('einde', { p: N.einde.p, hoe: N.einde.hoe });
     /* deals, dreigementen en verraad: alles wat er sinds de oude stand gezegd is */
     if (N.pol && N.pol.praat) {
@@ -117,6 +120,10 @@ const REGIE = (() => {
         else if (m.t === 'breuk') zeg('verraad', { van: m.van, naar: m.naar, f: m.f === undefined ? null : m.f });
       }
     }
+    /* de volgorde van een nieuwe ronde (Q): eerst de klok en het zegel, dan alle mana, dan pas de legers */
+    const rang = e => e.t === 'ronde' ? 0 : e.t === 'zegel-open' ? 1 : e.t === 'mana' && e.d > 0 ? 2 : 3;
+    if (ev.some(e => e.t === 'ronde') || (ev.some(e => e.t === 'mana' && e.d > 0) && ev.some(e => e.t === 'plaats') && !ev.some(e => e.t === 'kaart' || e.t === 'verover')))
+      ev.map((e, i) => [e, i]).sort((a, b) => rang(a[0]) - rang(b[0]) || a[1] - b[1]).forEach((x, i) => { ev[i] = x[0]; });
     return ev;
   };
 
@@ -239,6 +246,8 @@ const REGIE = (() => {
       if (e.t === 'oordeel-schuift') WERELD.verberg('zwaard', e.naar, true);
       if (e.t === 'verover' && e.strijd) dek(e.f, 0, O, N);
       if (e.t === 'mana' && typeof MANAPOT !== 'undefined') MANAPOT.houd(e.p, N.mana[e.p] - e.d);
+      if (e.t === 'ronde' && e.i >= 0) WERELD.verberg('zegel', e.i, true);
+      if (e.t === 'zegel' && e.naar >= 0) WERELD.verberg('zstuk', e.i, true);
       if (e.t === 'bouw') WERELD.verberg('stad', e.f + '-' + e.plek, true);
       if (e.t === 'terug' && e.n0 != null) dek(e.van, e.n0, O, N);
     }

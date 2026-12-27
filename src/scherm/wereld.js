@@ -3,7 +3,10 @@
    de stukken die er staan, net als op tafel. Dit bestand zet de 33 gebieden op hun plek op de tekening
    (omtrek, legers, bouwplekken) en tekent alles wat op het bord ligt. */
 const WERELD = (() => {
-  const V = WERELD_VELD, KLEUR = ['#4d92dd', '#e8455f', '#a263e0', '#f39a2c'], NAAM = ['Blauw', 'Rood', 'Paars', 'Oranje'];
+  const V = WERELD_VELD, KLEUR = ['#2f86f0', '#d3202f', '#f7f3ea', '#1d1822'], NAAM = ['Blauw', 'Rood', 'Wit', 'Zwart'];
+  /* leesbaarheid per speler: PT = tekst óp een vlak in de spelerskleur, PR = het randje eromheen (licht om zwart, donker om de rest),
+     PL = de spelerskleur als tekst op een donkere ondergrond, PD = als tekst op perkament */
+  Object.assign(window, { PT: ['#fff', '#fff', '#1d1822', '#f7f3ea'], PR: ['#14101c', '#14101c', '#14101c', '#efe6d0'], PL: ['#6fb0ff', '#ff6b78', '#f7f3ea', '#b9b2c6'], PD: ['#1c63c4', '#b3121f', '#6d655a', '#1d1822'] });
   const STAD = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };
   const ZEGEL = { kroon: 'hoofdstad', stad: 'steden', land: 'gebieden', holy1: 'holy', holy2: 'holy', hs1: 'tweede', hs2: 'tweede', graan: 'boerderijen', ring: 'rond' };
   /* de stukken hebben hun eigen kleuren; de namen van de spelers volgen die */
@@ -49,7 +52,7 @@ const WERELD = (() => {
   /* animaties mogen een leger of een stad even uit beeld houden tot ze hem zelf hebben laten zien */
   const weg = { leger: new Set(), stad: new Set(), zwaard: new Set(), zegel: new Set(), zstuk: new Set() };
   /* het perkament met de rondes: de zes kringen, de plek van het stuk ernaast, en per speler een lichte tint voor die plek */
-  const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f5a7b4', '#d3b4f2', '#fad09a'];
+  const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f2a3a8', '#fffdf6', '#77707f'];
   WERELD_LEVEN.zeg = [128, 296, 464, 632, 800, 968].map(y => [1477, y]);
   const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; };
   const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; } weg[s].clear(); } };

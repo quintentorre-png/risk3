@@ -28,16 +28,17 @@ const SCHETSLAAG = (() => {
   /* de camera van de schets stuurt het echte bord */
   const cam = (x, y, z, vrij) => {
     if (!vrij) { x = Math.max(W / 2 / z, Math.min(W - W / 2 / z, x)); y = Math.max(H / 2 / z, Math.min(H - H / 2 / z, y)); }
-    BORD.cam(x, y, z, 0);
+    BORD.cam(x, y, z, [W / 2, H / 2]);
   };
   /* o.p: de speler om wie het gaat; o.zet: wat de schets verder moet weten (boerderijen, zegels, kosten);
      o.vast: de schets blijft van de camera af en tekent mee met hoe het bord nu staat (ook ingezoomd in een gevecht) */
   const teken = (sc, t, o) => {
     const c = ANI.ctx, k = BORD.kaart(); if (!c || !k) return;
-    const r = k.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H); if (!s) return;
-    c.save(); c.translate(r.left + (r.width - W * s) / 2, r.top + (r.height - H * s) / 2); c.scale(s, s);
-    c.beginPath(); c.rect(0, 0, W, H); c.clip();
-    if (o.vast) { const v = BORD.vbTekst().split(' ').map(Number); c.scale(W / v[2], W / v[2]); c.translate(-v[0], -v[1]); }
+    /* vast: teken door het venster zoals het bord nu staat; anders door het thuisvenster, en stuurt de schets zelf de camera */
+    const n = BORD.vbTekst().split(' ').map(Number), th = BORD.thuisVb(), v = o.vast ? { x: n[0], y: n[1], w: n[2], h: n[3] } : th;
+    const r = k.getBoundingClientRect(), s = Math.min(r.width / v.w, r.height / v.h); if (!s) return;
+    c.save(); c.translate(r.left + (r.width - v.w * s) / 2, r.top + (r.height - v.h * s) / 2); c.scale(s, s); c.translate(-v.x, -v.y);
+    c.beginPath(); c.rect(v.x, v.y, v.w, v.h); c.clip();
     if (!o.zelf) wie(o.p, o.p2); SCHETS.zet(Object.assign({ c, basis: c.getTransform(), haak: Object.assign(o.vast ? { vast: true } : { cam }, o.geenStuk ? { geenStuk: true } : null) }, o.zet));
     try { sc.f(t); } catch (e) { if (!teken.fout) { teken.fout = true; console.error('schets', e); } }
     c.restore();

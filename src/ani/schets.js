@@ -32,7 +32,7 @@ const stil=(t,...st)=>{let q=t;for(const [a,d] of st){if(t>a)q-=Math.min(d,t-a)*
 const met=(f,x=0,y=0,s=1,r=0,a=1,sy=s)=>{if(a<=.003)return;c.save();c.translate(x,y);if(r)c.rotate(r);if(s!==1||sy!==1)c.scale(s||1e-4,sy||1e-4);c.globalAlpha*=kl(a);f();c.restore()};
 const camera=(x,y,z=1,vrij=0)=>{if(!vrij){x=kl(x,W/2/z,W-W/2/z);y=kl(y,H/2/z,H-H/2/z)}c.translate(W/2,H/2);c.scale(z,z);c.translate(-x,-y)};
 const wereld=(f,[x,y,z,vrij]=[W/2,H/2,1],[k=0,t=0]=[])=>{if(HAAK.vast){f();return}c.save();if(k>.05){z=Math.max(z,1+k/500);c.translate(hz(Math.floor(t*40),1)*k,hz(Math.floor(t*40),2)*k)}camera(x,y,z,vrij);HAAK.cam&&HAAK.cam(x,y,z,vrij);f();c.restore()};
-const vol=(kleur,a=1)=>{if(a<=0)return;c.save();c.setTransform(BASIS);c.globalAlpha=kl(a);c.fillStyle=kleur;c.fillRect(0,0,W,H);c.restore()};
+const vol=(kleur,a=1)=>{if(a<=0)return;c.save();c.setTransform(BASIS);c.globalAlpha=kl(a);c.fillStyle=kleur;c.fillRect(-900,-400,W+1800,H+800);c.restore()};
 const meng=(m,f)=>{c.save();c.globalCompositeOperation=m;f();c.restore()};
 const pl=k=>B[k]&&B[k].width?B[k]:null;
 const prent=(k,x,y,b,{r=0,a=1,sx=1,sy=1,ax=.5,ay=.5,f=''}={})=>{const i=pl(k);if(!i||a<=0)return;const hh=b*i.height/i.width;c.save();c.translate(x,y);if(r)c.rotate(r);c.scale(sx,sy);c.globalAlpha*=kl(a);if(f)c.filter=f;c.drawImage(i,-b*ax,-hh*ay,b,hh);c.restore()};
@@ -51,7 +51,7 @@ const donkerVlek=(x,y,r,k='#000000',a=1,sy=1)=>{if(a<=.004)return;c.save();c.glo
 const ring=(x,y,r,b,k='#ffffff',a=1,sy=1)=>{if(a<=0||r<=0)return;c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.scale(1,sy);const q=rgb(k).join(),g=c.createRadialGradient(0,0,Math.max(0,r-b),0,0,r+b);g.addColorStop(0,`rgba(${q},0)`);g.addColorStop(.6,`rgba(${q},${.8*a})`);g.addColorStop(.72,`rgba(255,255,255,${.6*a})`);g.addColorStop(1,`rgba(${q},0)`);c.fillStyle=g;c.beginPath();c.arc(0,0,r+b,0,TAU);c.fill();c.restore()};
 // het hele bord donker, met een lichte plek
 const nacht=(a,x,y,r,k=NACHT,sy=.75)=>{if(a<=0)return;const q=rgb(k).join();c.save();c.translate(x??W/2,y??H/2);c.scale(1,sy);const g=c.createRadialGradient(0,0,r*.25||1,0,0,r||1);g.addColorStop(0,`rgba(${q},${r?0:a})`);g.addColorStop(1,`rgba(${q},${a})`);c.fillStyle=g;c.fillRect(-4000,-4000,8000,8000);c.restore()};
-const rand=(k='#000000',a=.6)=>{const g=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95),q=rgb(k).join();g.addColorStop(0,`rgba(${q},0)`);g.addColorStop(1,`rgba(${q},${a})`);c.fillStyle=g;c.fillRect(0,0,W,H)};
+const rand=(k='#000000',a=.6)=>{const g=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95),q=rgb(k).join();g.addColorStop(0,`rgba(${q},0)`);g.addColorStop(1,`rgba(${q},${a})`);c.fillStyle=g;c.fillRect(-900,-400,W+1800,H+800)};
 
 // ---------- inkt: dikke zwarte lijn, vlakke kleur, net als het bord ----------
 const inkt=(d,vul,b=4,lijn=INK)=>{const p=d instanceof Path2D?d:new Path2D(d);c.lineJoin=c.lineCap='round';if(vul){c.fillStyle=vul;c.fill(p)}if(b){c.strokeStyle=lijn;c.lineWidth=b;c.stroke(p)}};
@@ -178,7 +178,7 @@ const heerT=(t,hy,zw=1)=>{const w=golf(t,.4)*12;
 const WIEKEN=()=>{};
 const bodem=(t,z=1)=>{tekenBord();WIEKEN(t);bezet(z)};
 const doemrand=(q,t,a=1,k='#ff3a1f')=>{const p=.75+.25*golf(t,.9);c.save();c.globalAlpha*=a;c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=13;c.stroke(VP[q]);c.strokeStyle=k;c.lineWidth=7;c.stroke(VP[q]);c.globalCompositeOperation='lighter';for(const [b,g] of [[34,.1],[20,.16],[11,.25]]){c.lineWidth=b;c.globalAlpha=a*g*p;c.stroke(VP[q])}c.restore()};
-const dood=(q,a)=>inVeld(q,()=>{c.globalCompositeOperation='saturation';c.fillStyle=`rgba(120,120,120,${a})`;c.fillRect(0,0,W,H);c.globalCompositeOperation='multiply';c.fillStyle=`rgba(92,70,96,${a})`;c.fillRect(0,0,W,H)});
+const dood=(q,a)=>inVeld(q,()=>{c.globalCompositeOperation='saturation';c.fillStyle=`rgba(120,120,120,${a})`;c.fillRect(-900,-400,W+1800,H+800);c.globalCompositeOperation='multiply';c.fillStyle=`rgba(92,70,96,${a})`;c.fillRect(-900,-400,W+1800,H+800)});
 const barst=(x,y,R,q,t,n=9,s=3)=>{if(q<=0)return;c.save();c.clip(VP[DOEL]);c.translate(x,y);c.scale(1,.6);for(const [k,b] of [[INK,9],['#c8281a',5],['#ffb347',2]]){c.strokeStyle=k;c.lineCap=c.lineJoin='round';for(let i=0;i<n;i++){let a=i/n*TAU+h(i,s),x1=0,y1=0;c.beginPath();c.moveTo(0,0);for(let j=1;j<=5;j++){if(j/5>q+.2)break;const l=R/5*(.7+h(i*9+j,s)*.6)*Math.min(1,(q-(j-1)/5)*5);a+=hz(i*7+j,s)*.55;x1+=Math.cos(a)*l;y1+=Math.sin(a)*l;c.lineTo(x1,y1)}c.lineWidth=b*(k==='#ffb347'?.8+.3*golf(t,1.5,i):1);c.stroke()}}c.restore()};
 // de engel van de kaart, met vleugels die slaan
 const engel=(x,y,b,sl=0,a=1)=>{const i=pl('engel');if(!i||a<=0)return;const g=b*i.height/i.width,k=b/i.width;c.save();c.globalAlpha*=a;c.translate(x-b/2,y-g/2);
@@ -250,7 +250,7 @@ S.ooD={d:15,f(t){const I=9.42;ALLES=1;if(t<I){damocles(t);ALLES=0;return}const k
 const zwarteZon=(x,y,R,t,a=1,k='#ff5a2a')=>{if(a<=0)return;c.save();c.globalAlpha*=a;gloed(x,y,R*3.1,k,.55);gloed(x,y,R*1.9,'#ffb08a',.6);c.save();c.translate(x,y);c.fillStyle=k;for(let i=0;i<26;i++){const l=R*(1.3+.3*golf(t,.8+h(i)*.5,i*2)+.2*h(i));c.rotate(TAU/26);c.beginPath();c.moveTo(-R*.12,-R*.95);c.quadraticCurveTo(R*.12*golf(t,.6,i),-l*.95,R*.05,-l);c.quadraticCurveTo(R*.06,-R,R*.12,-R*.95);c.fill()}c.restore();cirkel(x,y,R,'#0a0610',R*.05,'#ffd9b0');c.restore()};
 S.ooC={d:9,f(t){
  const [x,y]=O24,q=sn(P(t,.1,1.5)),op=uit(P(t,1.4,3.4)),wijs=io(P(t,3.6,4.6)),na=io(P(t,6.8,8.2)),kl_=env(t,4.5,6.9,.1,.6);
- wereld(()=>{bodem(t,0);meng('multiply',()=>{c.fillStyle=`rgba(120,44,70,${.75*q*(1-na*.45)})`;c.fillRect(0,0,W,H)});nacht(.5*q*(1-na*.5),x,y,460);
+ wereld(()=>{bodem(t,0);meng('multiply',()=>{c.fillStyle=`rgba(120,44,70,${.75*q*(1-na*.45)})`;c.fillRect(-900,-400,W+1800,H+800)});nacht(.5*q*(1-na*.5),x,y,460);
   dood(DOEL,P(t,4.4,5.6)*.85);doemrand(DOEL,t,P(t,4,4.7));barst(x,y+30,170,uit(P(t,4.5,6)),t,11,7);
   doelGroep(t,P(t,3.4,4.4));
   const zx=mix(1180,x,na),zy=mix(200,y-150,na),zR=mix(150,46,na);
@@ -269,7 +269,7 @@ S.ooC={d:9,f(t){
 S.valt={d:8,f(t0){
  const t=stil(t0,[2.02,.42]),[x,y]=O24,q=sn(P(t,0,1)),I=2,k=t-I;
  const zuig=inn(P(t,.7,I)),dreun=k>0?Math.exp(-k*1.5):0;
- wereld(()=>{bodem(t,0);lucht(t,'#1a0712',1-P(k,1.5,4));meng('multiply',()=>{c.fillStyle=`rgba(120,44,70,${.7*(1-P(k,.1,2.6)*.6)})`;c.fillRect(0,0,W,H)});dood(DOEL,.85);doemrand(DOEL,t,1-P(k,0,.4));
+ wereld(()=>{bodem(t,0);lucht(t,'#1a0712',1-P(k,1.5,4));meng('multiply',()=>{c.fillStyle=`rgba(120,44,70,${.7*(1-P(k,.1,2.6)*.6)})`;c.fillRect(-900,-400,W+1800,H+800)});dood(DOEL,.85);doemrand(DOEL,t,1-P(k,0,.4));
   if(k>0){donkerVlek(x,y+30,190,'#120a14',.9,.55);barst(x,y+30,230,uit(P(k,0,.25)),t,13,4)}
   // vesting stort in, de helft van het leger ligt
   if(k<.12)doelGroep(t,1);else{const v=P(k,.1,1.1);if(v<1){c.save();c.beginPath();c.rect(560,0,340,322);c.clip();stad(ALLES?'boerderij':'vesting',725+golf(t,14)*4*(1-v),318+inn(v)*96,84,{r:v*.24});c.restore()}
@@ -301,7 +301,7 @@ S.ogA={d:8,f(t){
  const q=sn(P(t,0,1.1)),na=io(P(t,6.7,7.8));
  wereld(()=>{bodem(t);nacht(.34*q*(1-na),OFM[0],OFM[1],900,'#3a1a08',.5);
   OF.forEach((f,k)=>{const s=1+k*OST,[lx,ly]=LP(f),pt=punten(f,46),bij=io(P(t,s+1.7,s+2.45)),klaar=t-(s+3.0);
-   if(t>s-.1)inVeld(f,()=>{c.globalCompositeOperation='soft-light';c.fillStyle=`rgba(255,190,40,${.75*env(t,s-.1,s+3.6,.5,.8)})`;c.fillRect(0,0,W,H)});
+   if(t>s-.1)inVeld(f,()=>{c.globalCompositeOperation='soft-light';c.fillStyle=`rgba(255,190,40,${.75*env(t,s-.1,s+3.6,.5,.8)})`;c.fillRect(-900,-400,W+1800,H+800)});
    if(bij<1)pt.forEach(([x,y],i)=>{const g=veer(P(t,s+(x-lx+150)/300*.6,s+(x-lx+150)/300*.6+.55));if(g<=0)return;const wd=golf(t,.55,-x*.018)*.16,X=mix(x,lx,bij),Y=mix(y,ly-10,bij)-Math.sin(bij*PI)*46;met(()=>graan(24),X,Y-10*g,1,wd+bij*(i%2?7:-7),1,g)});
    if(bij>.6&&klaar<0){const u=P(bij,.6,1),dr=P(t,s+2.45,s+3);met(()=>{gloed(0,0,80,'#ffd36b',.7*u);schoof(1)},lx,ly-14-Math.sin(dr*PI)*64,1.25*veer(u)*(1+golf(t,9)*.03),dr*TAU)}
    if(klaar>=0){const v=elas(P(klaar,0,.8));gloed(lx,ly-20,150,'#ffe7a0',1-P(klaar,0,.6));deel(klaar,0,26,i=>{const a=h(i)*TAU,v=160+h(i,1)*330;return{x:lx,y:ly-24,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8-150,g:620,r:8+h(i,2)*8,l:.7+h(i,3)*.7,s:'graan',d:7}});stofring(klaar,0,lx,ly,12,190,'#ffe7a0');ring(lx,ly,uit(P(klaar,0,.7))*150,16,'#ffd36b',1-P(klaar,0,.7),.45);stuk(0,lx,ly,{sy:v,sx:2-Math.max(.6,v),s:1.45});}});
@@ -316,7 +316,7 @@ S.ogB={d:8,f(t){
  wereld(()=>{tekenBord();bezet();nacht(.3*q*(1-na),780,900,900,'#10204a',.5);
   D.wiek.forEach(([x,y],k)=>{if(!Object.values(MW).some(m=>Math.abs(m[0]-x)<3&&Math.abs(m[1]-y)<3))prent('wiek',x,y,72,{r:t*.35+k})});
   OF.forEach((f,k)=>{const s=.7+k*.38,[mx,my]=MW[f],[lx,ly]=LP(f),v=P(t,s,s+1.6),r=t*.35+k+inn(v)*26+Math.max(0,Math.min(t,s+3.4)-s-1.6)*34+(t>s+3.4?(1-Math.exp(-(t-s-3.4)*2))*17:0),snel=env(t,s+.7,s+3.6,.6,.5),groot=1+.9*env(t,s,s+3.7,.7,.6),kl_=t-(s+3.1);
-   inVeld(f,()=>{c.globalCompositeOperation='soft-light';c.fillStyle=`rgba(255,255,255,${.4*snel})`;c.fillRect(0,0,W,H)});
+   inVeld(f,()=>{c.globalCompositeOperation='soft-light';c.fillStyle=`rgba(255,255,255,${.4*snel})`;c.fillRect(-900,-400,W+1800,H+800)});
    // de wervel: graan draait omhoog en stort zich uit op de plek van het leger
    const wx=mix(mx,lx,sn(P(t,s+1.2,s+2.2)));
    for(const voor of [0,1]){if(voor){prent('wiek',mx,my,72*groot,{r});if(snel>0){c.save();c.globalAlpha=.5*snel;c.strokeStyle='#fff';c.lineWidth=3;for(let i=0;i<4;i++){c.beginPath();c.arc(mx,my,(20+i*7)*groot,r+i*1.7,r+i*1.7+1.5);c.stroke()}c.restore()}if(kl_>0)stuk(0,lx,ly,{s:1.45,sy:elas(P(kl_,0,.7)),r:(1-P(kl_,0,.6))*14*1.0});}
@@ -333,8 +333,8 @@ const bothand=(s,t,g=1)=>met(()=>{ // knokige hand die uit de grond komt
 const maanrood=(x,y,R,t)=>{gloed(x,y,R*2.6,'#ff4a2a',.55);gloed(x,y,R*1.6,'#ff8a5a',.45);c.save();cirkel(x,y,R,'#d8402c',R*.05);const p=new Path2D;p.arc(x,y,R,0,TAU);c.clip(p);c.fillStyle='rgba(90,14,24,.45)';for(const [u,v,r] of [[-.35,-.2,.24],[.3,.25,.3],[.05,-.5,.15],[-.3,.45,.18],[.55,-.3,.13],[-.68,.1,.12]]){c.beginPath();c.arc(x+u*R,y+v*R,r*R,0,TAU);c.fill()}c.strokeStyle='rgba(24,18,30,.55)';c.lineWidth=R*.018;for(let i=0;i<22;i++){const a=.2+i*.06;c.beginPath();c.arc(x-R*.25,y-R*.2,R*(1.05+i%5*.045),a,a+.05+h(i)*.2);c.stroke()}c.restore()};
 S.ogC={d:9,f(t){
  const q=sn(P(t,.1,1.7)),na=io(P(t,7.6,8.8)),op=uit(P(t,.4,2.6));
- wereld(()=>{bodem(t);lucht(t,'#0a0820',q*(1-na));meng('multiply',()=>{c.fillStyle=`rgba(48,40,110,${.86*q*(1-na)})`;c.fillRect(0,0,W,H)});
-  OF.forEach((f,k)=>{const s=2.7+k*.4,a=env(t,s-.6,8,.6,.6);inVeld(f,()=>{c.globalCompositeOperation='lighter';c.fillStyle=`rgba(210,60,20,${.34*a})`;c.fillRect(0,0,W,H)})});
+ wereld(()=>{bodem(t);lucht(t,'#0a0820',q*(1-na));meng('multiply',()=>{c.fillStyle=`rgba(48,40,110,${.86*q*(1-na)})`;c.fillRect(-900,-400,W+1800,H+800)});
+  OF.forEach((f,k)=>{const s=2.7+k*.4,a=env(t,s-.6,8,.6,.6);inVeld(f,()=>{c.globalCompositeOperation='lighter';c.fillStyle=`rgba(210,60,20,${.34*a})`;c.fillRect(-900,-400,W+1800,H+800)})});
   // rode maan met de koningin van de oogst ervoor
   met(()=>{const my=mix(900,215,op);maanrood(817,my,225,t);const a=P(t,1.5,2.6);prent('oogst',800,my+48+golf(t,.22)*5,430,{a});for(const [n,br,yy,kk,ak] of [[13,300,262,'#241a48','#5a4a94'],[9,205,300,'#160f30','#43357a']]){const bol=[];for(let i=0;i<n;i++){const u=i/(n-1)*2-1;bol.push([817+u*br+golf(t,.13,i+n)*10,my+yy+hz(i,n)*14-(1-u*u)*18,(24+h(i,n+2)*26)*(1.25-u*u*.7)])}wolk(bol,kk,5,ak)}},0,-na*620,1,0,P(t,.3,.9)*(1-na));
   OF.forEach((f,k)=>{const s=2.7+k*.4,[lx,ly]=LP(f),b=P(t,s,s+.5),ha=veer(P(t,s+.5,s+.85)),grp=P(t,s+.95,s+1.15),op2=veer(P(t,s+1.5,s+2.1));if(b<=0)return;
@@ -422,7 +422,7 @@ S.tuB={d:9.5,f(t){
  },[mix(mix(W/2,640,q),mix(1130,W/2,na),io(P(t,2.6,7))),mix(mix(H/2,840,q),mix(740,H/2,na),io(P(t,2.6,7))),mix(1,1.7,q*(1-na))],[env(t,1.4,2.3,.2,.4)*5,t]);
  if(op>0){const mid=560,hh=330*op,scheur=(o,s)=>Array.from({length:35},(_,i)=>[-30+i*50,mid+o*hh+hz(i,s)*20*op]);const b=scheur(-1,3),e=scheur(1,8);
   const p=veelh([...b,...e.slice().reverse()]);c.save();c.translate(8,14);c.fillStyle='rgba(10,6,14,.5)';c.fill(p);c.restore();
-  c.save();c.clip(p);c.fillStyle='#4a2f22';c.fillRect(0,0,W,H);
+  c.save();c.clip(p);c.fillStyle='#4a2f22';c.fillRect(-900,-400,W+1800,H+800);
   // aardlagen
   ['#6b4630','#5a3a29','#4a2f22','#3a2530'].forEach((k,j)=>{const y=mid-330+[0,70,520,590][j];const l=[];for(let i=0;i<=18;i++)l.push([i*95-20,y+Math.sin((i*95+cx)*.006+j)*14]);inkt(veelh([[-30,1200],...l,[W+30,1200]]),k,4)});
   for(let i=0;i<120;i++){const x=((h(i)*3600-cx)%3600+3600)%3600-200;if(x>W+60)continue;const y=h(i,2)<.5?mid-300+h(i,3)*110:mid+205+h(i,3)*130;i%17===3?schedel(x,y,1.3,hz(i)*.8):i%23===5?met(()=>inkt('M-26-5Q-34-12-28-14Q-22-16-20-6H20Q22-16 28-14Q34-12 26-5Q36 2 28 6Q22 8 20 1H-20Q-22 8-28 6Q-36 2-26-5Z',BOT,3.4),x,y,1,hz(i,4)):i%13===6?met(()=>{inkt(sterP(17,4,.5),MANA,3.6);gloed(0,0,46,MANA,.5)},x,y,1,h(i)):met(()=>inkt(veelh([[-9,-5],[-2,-10],[9,-5],[7,7],[-6,8]]),i%2?'#8a7a78':'#77564a',3),x,y,.6+h(i,5)*1.2,h(i)*6)}
@@ -439,7 +439,7 @@ S.tuB={d:9.5,f(t){
   for(const [x,y,f,i] of L){c.save();c.globalAlpha=.55;c.fillStyle='#07040a';c.beginPath();c.ellipse(x,gy-12,46,9,0,0,TAU);c.fill();c.restore()}
   for(const [x,y,f,i] of L.reverse()){prent(i===0?'ruiter0':'leger0',x,y+8,i===0?186:112,{ay:1,r:(Math.floor(t*sn_+i*.37)%2?1:-1)*.07*Math.sin(f*PI)+.04});if(i!==2)fakkel(x+(i?56:88),y-(i?100:138),t,i,1.7)}
   // licht van de fakkels: buiten hun kring is het donker
-  c.globalCompositeOperation='multiply';const lx=L.at(-1)[0]-110,g=c.createRadialGradient(lx,mid,120,lx,mid,760);g.addColorStop(0,'#fff4e0');g.addColorStop(.42,'#d9a47c');g.addColorStop(1,'#1c1226');c.fillStyle=g;c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
+  c.globalCompositeOperation='multiply';const lx=L.at(-1)[0]-110,g=c.createRadialGradient(lx,mid,120,lx,mid,760);g.addColorStop(0,'#fff4e0');g.addColorStop(.42,'#d9a47c');g.addColorStop(1,'#1c1226');c.fillStyle=g;c.fillRect(-900,-400,W+1800,H+800);c.globalCompositeOperation='source-over';
   for(const [x,y,,i] of L)if(i!==2)gloed(x+(i?56:88),y-(i?130:166),200+16*golf(t,2.6,i),'#ff9a3c',.24);
   deel(t,2.6,60,i=>({x:h(i)*W,y:gt+12,vx:-160,vy:10,g:620,r:3+h(i,2)*5,l:.75,na:h(i,3)*4,s:'brok',k:'#8a6a4a',b:2,w:.1}));
   c.restore();inkt(vloei(b,false),null,14);inkt(vloei(b,false),null,8,'#efe3c4');inkt(vloei(e,false),null,14);inkt(vloei(e,false),null,8,'#efe3c4')}}};
@@ -511,7 +511,7 @@ S.wiB={d:12,f(t){
  gloed(cx,cy,900,'#ffb347',.32*vul);
  const p=LIJST_(cx,cy,kb,kg);
  met(()=>{
-  if(vul>0){c.save();c.clip(p);const R=vul*900;c.beginPath();c.arc(cx,cy+40,R,0,TAU);c.clip();c.fillStyle='#e8a32c';c.fillRect(0,0,W,H);stralen(cx,cy-70,900,t,'#ffd23f','#f0a42e',22);
+  if(vul>0){c.save();c.clip(p);const R=vul*900;c.beginPath();c.arc(cx,cy+40,R,0,TAU);c.clip();c.fillStyle='#e8a32c';c.fillRect(-900,-400,W+1800,H+800);stralen(cx,cy-70,900,t,'#ffd23f','#f0a42e',22);
    // muur en torens achter de troon
    for(const s of [-1,1]){met(()=>{inkt('M0 520V-120H-26V-150H-8V-138H8V-150H28V-138H44V-150H62V-138H80V-150H106V-120H80V520Z','#8d6f9a',6);inkt('M20-150L40-250L60-150Z','#6b3a92',6);vlag(0,40,-246,t+s,1.25);for(let i=0;i<9;i++)inkt(`M${10+h(i)*50} ${-90+i*40}h18`,null,3)},cx+s*215+(s<0?-80:0),cy+30)}
    // de koning stijgt op
@@ -536,7 +536,7 @@ S.wiC={d:13,f(t){
  const q=sn(P(t,.2,2)),ec=io(P(t,.9,3)),K=3.4,k=t-K,ri=mix(0,1,P(t,4.1,9)**1.02),r=ri<1?ri:1,[rx,ry,ra]=langs(TOCHT,r),slot=io(P(t,8.9,10.2)),zx=mix(98,W/2,ec),mx=mix(1303,W/2,ec),zy=mix(96,230,ec),my=mix(85,230,ec),dag=P(k,0,1.4);
  wereld(()=>{tekenBord();WIEKEN(t);bezet(0);
   lucht(t,'#0b0f2c',q*(1-dag));vol('#070a22',.82*q*(1-dag));
-  if(dag>0){meng('soft-light',()=>{const g=c.createRadialGradient(W/2,230,0,W/2,230,uit(dag)*1700+1);g.addColorStop(0,`rgba(255,214,110,${.95*(1-P(t,5,8)*.45)})`);g.addColorStop(.8,`rgba(255,170,70,${.55*(1-P(t,5,8)*.7)})`);g.addColorStop(1,'rgba(255,170,70,0)');c.fillStyle=g;c.fillRect(0,0,W,H)});ring(W/2,230,uit(dag)*1700,90,'#ffe08a',1-dag,.8)}
+  if(dag>0){meng('soft-light',()=>{const g=c.createRadialGradient(W/2,230,0,W/2,230,uit(dag)*1700+1);g.addColorStop(0,`rgba(255,214,110,${.95*(1-P(t,5,8)*.45)})`);g.addColorStop(.8,`rgba(255,170,70,${.55*(1-P(t,5,8)*.7)})`);g.addColorStop(1,'rgba(255,170,70,0)');c.fillStyle=g;c.fillRect(-900,-400,W+1800,H+800)});ring(W/2,230,uit(dag)*1700,90,'#ffe08a',1-dag,.8)}
   // vlaggen springen op waar de ruiter langskomt, vijanden vallen om
   VELD.forEach((v,i)=>{if(!i)return;const u=(r-dichtst[i])*11;if(u>0){if(u<1.4)gloed(v.c[0],v.c[1],130,'#9ec9ff',1-u/1.4);vlag(0,v.c[0],v.c[1]+20,t+i,1.05*elas(P(u,0,1.6))+.001);stofring(u*.5,0,v.c[0],v.c[1]+20,8,120,'#f0e4c4',8)}});
   // de ruiter zelf, met stof achter zich aan
@@ -773,14 +773,14 @@ S.kaA={d:5,f(t){const q=sn(P(t,0,.5)),op=uit(P(t,.2,.9)),k=t-1.55,sch=k>0?Math.e
 S.kaB={d:5,f(t){// de hand uit de wolk schudt nee
  const q=sn(P(t,.1,.6))*(1-io(P(t,4,4.7))),op=veer(P(t,.7,1.2))*(1-inn(P(t,3.9,4.4))),nee=env(t,1.3,3.7,.15,.3),[bx,by]=LP(22),[x,y]=[901,905];wereld(()=>{bodem(t);
  // jouw stuk probeert een berg op te vallen die niet mag
- const u=P(t,.3,.9),te=P(t,1.3,1.7);inVeld(7,()=>{c.fillStyle=`rgba(163,23,42,${.45*nee})`;c.fillRect(0,0,W,H)});if(nee>0){c.save();c.globalAlpha=nee;c.setLineDash([24,15]);c.lineDashOffset=-t*60;inkt(VP[7],null,15);inkt(VP[7],null,8,'#e8455f');c.restore()}
+ const u=P(t,.3,.9),te=P(t,1.3,1.7);inVeld(7,()=>{c.fillStyle=`rgba(163,23,42,${.45*nee})`;c.fillRect(-900,-400,W+1800,H+800)});if(nee>0){c.save();c.globalAlpha=nee;c.setLineDash([24,15]);c.lineDashOffset=-t*60;inkt(VP[7],null,15);inkt(VP[7],null,8,'#e8455f');c.restore()}
  const px=mix(bx+42,840,uit(u))-uit(te)*98*1,py=mix(by+10,880,uit(u))-Math.sin(u*PI)*40+uit(te)*-37-Math.sin(te*PI)*50;stuk(0,px,py,{r:te>0&&te<1?-te*TAU:0});
  if(op>0){const hx=x+40,hy=y-70;met(()=>{const wk=golf(t,1.5)*.24*nee;gloed(0,-60,260,'#fff6dc',.4);const bol=[];for(let i=0;i<9;i++)bol.push([-96+i*24,66+hz(i)*12-(i%2)*14,30+h(i,2)*16]);
    met(()=>{const vg=(x,y,l,b,r)=>met(()=>{inkt(rrect(-b/2,-l,b,l+34,b/2),BOT,7);inkt(`M${-b*.24} ${-l*.52}h${b*.48}`,null,2.8)},x,y,1,r);vg(-31,-16,62,23,-.2);vg(-10,-24,80,24,-.06);vg(12,-23,74,24,.08);vg(33,-12,56,21,.24);vg(38,30,50,24,1.02);inkt('M-44-12Q-50 34-30 58V70H32V58Q52 30 45-10Q20-34-18-32Q-36-30-44-12Z',BOT,7);inkt('M-41-16Q-20-36 0-35Q24-36 42-14L38 4Q0-12-38 4Z',BOT,0);inkt('M-32 12Q0-8 32 8M-28 28Q-2 14 12 50',null,3)},0,-22,1.25,wk);wolk(bol,'#c9c4d2',6,'#7a7488')},hx,hy,op);
    for(const s of [-1,1]){const u=(t*3)%1;c.save();c.globalAlpha=nee*(1-u);inkt(`M${hx+s*(80+u*30)} ${hy-150}q${s*26} 40 ${s*4} 84`,null,11);inkt(`M${hx+s*(80+u*30)} ${hy-150}q${s*26} 40 ${s*4} 84`,null,5,'#fff');c.restore()}}
  stofring(t,1.3,840,880,10,170);stofring(t,1.7,bx+42,by+10,8,110)},[mix(W/2,820,q),mix(H/2,820,q),mix(1,2,q)],[env(t,1.28,1.6,.02,.25)*6,t])}};
 S.kaC={d:5,f(t){// doornen schieten uit de grens
- const q=sn(P(t,.1,.6))*(1-io(P(t,4,4.7))),op=elas(P(t,1.02,1.7))*(1-inn(P(t,3.6,4))),[bx,by]=LP(22);const pts=(VELD[7].d.match(/-?\d+(\.\d+)?/g)||[]).map(Number);wereld(()=>{bodem(t);const u=P(t,.3,1.05),te=P(t,1.12,1.6);const px=mix(mix(bx+42,828,uit(u)),bx+30,uit(te)),py=mix(mix(by+10,878,uit(u)),by+14,uit(te))-Math.sin(te*PI)*74;if(op>.01){inVeld(7,()=>{c.fillStyle=`rgba(30,14,34,${.55*kl(op)})`;c.fillRect(0,0,W,H)});inkt(VP[7],null,22*kl(op));inkt(VP[7],null,12*kl(op),'#4a2a4a');
+ const q=sn(P(t,.1,.6))*(1-io(P(t,4,4.7))),op=elas(P(t,1.02,1.7))*(1-inn(P(t,3.6,4))),[bx,by]=LP(22);const pts=(VELD[7].d.match(/-?\d+(\.\d+)?/g)||[]).map(Number);wereld(()=>{bodem(t);const u=P(t,.3,1.05),te=P(t,1.12,1.6);const px=mix(mix(bx+42,828,uit(u)),bx+30,uit(te)),py=mix(mix(by+10,878,uit(u)),by+14,uit(te))-Math.sin(te*PI)*74;if(op>.01){inVeld(7,()=>{c.fillStyle=`rgba(30,14,34,${.55*kl(op)})`;c.fillRect(-900,-400,W+1800,H+800)});inkt(VP[7],null,22*kl(op));inkt(VP[7],null,12*kl(op),'#4a2a4a');
   const n=pts.length/2;const l=[];for(let i=0;i<n;i++)l.push([pts[i*2],pts[i*2+1],i]);l.sort((a,b)=>a[1]-b[1]).forEach(([x,y,i])=>{const dx=x-901,dy=y-906,r=Math.atan2(dy,dx)+PI/2+hz(i,3)*.35,L=(i%2?46:30)*(1+h(i)*.5);const d=P(t,1.0+h(i,5)*.12,1.35+h(i,5)*.12);met(()=>{inkt(`M-8 4Q-5-${L*.5} ${hz(i)*7}-${L}Q7-${L*.45} 8 4Z`,'#7a3a5c',4);inkt(`M3 0Q4-${L*.4} ${hz(i)*7}-${L*.9}`,null,2.4,'#c27a9a')},x,y,elas(d)*(op>0?kl(op):0)+.001,r);if(i%5===0)met(()=>{cirkel(0,0,9,'#c2182b',3.4);inkt('M-5 1Q-3-6 3-4Q6 0 2 3',null,2)},x,y-8,kl(op)*1.1)})}
  stuk(0,px,py,{r:te>0&&te<1?-te*TAU:0});if(te>0)klapT(t,1.1,828,860);stofring(t,1.6,bx+30,by+14,9,120)},[mix(W/2,830,q),mix(H/2,850,q),mix(1,2.1,q)],[env(t,1.03,1.45,.02,.3)*9,t])}};
 const klapT=(t,s,x,y,k='#ffd84a',R=62)=>{const u=P(t,s,s+.36);if(u>0&&u<1)met(()=>{inkt(sterP(R,9,.5),k,6);inkt(sterP(R*.5,9,.5),'#fff',0)},x,y,mix(.4,1.2,uit(u)),u*.4,1-inn(u))};
@@ -1065,7 +1065,7 @@ const VOLG=VELD.map((v,i)=>[i,Math.hypot(v.c[0]-679,(v.c[1]-550)*1.2)]).sort((a,
 S.staA={d:11.5,f(t){const naar=io(P(t,2.2,8));
  wereld(()=>{const i=pl('kaart');if(!i)return;
   // zee: eerst leeg perkament, dan loopt de inkt uit
-  c.fillStyle='#e6d5aa';c.fillRect(0,0,W,H);for(let j=0;j<70;j++)inkt(`M${h(j)*W} ${h(j,2)*H}q14-5 ${18+h(j,3)*40} 0`,null,2,'#d0bb8a');
+  c.fillStyle='#e6d5aa';c.fillRect(-900,-400,W+1800,H+800);for(let j=0;j<70;j++)inkt(`M${h(j)*W} ${h(j,2)*H}q14-5 ${18+h(j,3)*40} 0`,null,2,'#d0bb8a');
   const zee=P(t,1.7,4.2);if(zee>0){const bl=new Path2D;for(let j=0;j<20;j++){const a=j/20*TAU,x=684+Math.cos(a)*640,y=545+Math.sin(a)*480,R=uit(P(zee,h(j)*.25,.7+h(j)*.3))*(430+h(j,2)*210);bl.moveTo(x+R,y);bl.arc(x,y,Math.max(.1,R),0,TAU)}c.save();c.clip(bl);c.drawImage(i,0,0,W,H);c.restore();
    if(zee<1){c.save();c.globalAlpha=1-P(zee,.8,1);for(let j=0;j<20;j++){const a=j/20*TAU,R=uit(P(zee,h(j)*.25,.7+h(j)*.3))*(430+h(j,2)*210);if(R>4)for(let k=0;k<3;k++){const b=h(j,k+5)*TAU,x=684+Math.cos(a)*640+Math.cos(b)*R,y=545+Math.sin(a)*480+Math.sin(b)*R;cirkel(x,y,5+h(j,k)*13,'#1d4a6e',0)}}c.restore()}}
   // onder het eiland ligt nog blank perkament tot het land omhoogkomt
@@ -1426,7 +1426,7 @@ S.roB={d:2.6,f(t){const X=1150,s=.5,u=t-s,zw=t<.32?0:Math.sin((t-.32)*7.4)*.55*M
  gloed(X,y+230,420,'#ffd36b',.5*env(t,.2,2.3,.2,.3));prent('klok',X,y,370,{ay:.04,r:zw})}};
 let bordK=null;
 S.roC={d:2.4,f(t){const echt=c;bordK=bordK||doekje(1090,727);const x=bordK.getContext('2d');x.setTransform(1090/W,0,0,1090/W,0,0);c=x;const rond2=t>1.2;bordN(t);if(rond2)raamAan(2,t,1.75);c=echt;
- const a=io(P(t,.15,.75))*PI+io(P(t,1.2,1.8))*PI,ca=Math.cos(a),sa=Math.sin(a),voor=ca>=0,kr=1-.16*Math.sin(P(t,.05,1.95)*PI);c.fillStyle='#0a0d22';c.fillRect(0,0,W,H);sterren(t,.8*P(t,.1,.3),80);
+ const a=io(P(t,.15,.75))*PI+io(P(t,1.2,1.8))*PI,ca=Math.cos(a),sa=Math.sin(a),voor=ca>=0,kr=1-.16*Math.sin(P(t,.05,1.95)*PI);c.fillStyle='#0a0d22';c.fillRect(-900,-400,W+1800,H+800);sterren(t,.8*P(t,.1,.3),80);
  const D3=3600,n=70;met(()=>{for(let i=0;i<n;i++){const u0=i/n-.5,u1=(i+1)/n-.5,pr=u=>{const k=D3/(D3+u*sa*W);return[u*ca*W*k,k]},[x0,k0]=pr(u0),[x1,k1]=pr(u1);if(voor){const s=(k0+k1)/2;c.drawImage(bordK,i/n*1090,0,1090/n,727,Math.min(x0,x1)-.6,-H/2*s,Math.abs(x1-x0)+1.4,H*s)}else{const s=(k0+k1)/2;c.fillStyle='#16275a';c.fillRect(Math.min(x0,x1)-.6,-H/2*s,Math.abs(x1-x0)+1.4,H*s)}}
   if(!voor){const s=Math.abs(ca);c.save();c.scale(s,1);const l=pl('lijst');if(l){c.drawImage(l,-W*.47,-H*.47,W*.94,H*.94)}for(let i=0;i<14;i++)met(()=>inkt(sterP(12+h(i)*12,8,.42),GOUD,3),hz(i)*560,hz(i,3)*330,1);gloed(0,0,420,'#ffd36b',.6);schrift('III',0,10,430,{k:'#ffe9b0',b:.07});c.restore()}
   },W/2,H/2,kr)}};
@@ -1528,7 +1528,7 @@ S.wcD={d:2.6,f(t){const zy=ZR[ZI][1],nx=NX,ny=zy+26,vl=P(t,.3,.72),bx=nx-50,B=[m
 
 /* de weg van de camera langs de boerderijen van de oogst */
 const OFPAD=()=>{const p=OF.map(f=>LP(f)).sort((a,b)=>a[0]-b[0]);return p.length>1?p:[p[0],[p[0][0]+1,p[0][1]]]};
-return {S,B,KL,DK,W,H,VELD,D,
+return {S,B,KL,DK,W,H,VELD,D,ZR,
  zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;if(o.doel!=null){DOEL=o.doel;O24=LP(DOEL)}if(o.ring){RINGV=o.ring;RINGY=o.ringY}if(o.volk)VOLK=o.volk;if(o.kv)KV=o.kv;if(o.stadk)STADK=o.stadk;if(o.lb)LB=o.lb;if(o.oud){OUD=o.oud;KIES=o.kies}if(o.mijn)MIJN8=o.mijn;if(o.zi!=null)ZI=o.zi;if(o.oudp!==undefined)OUDP=o.oudp;if(o.nwp!=null)NWP=o.nwp;if(o.stempel)STEMPEL=o.stempel;if(o.alles!=null)ALLES=o.alles;
   if(o.of&&o.of.length){OF=o.of;const p=OF.map(f=>LP(f));OFM=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];OST=Math.min(.42,1.5/Math.max(1,OF.length-1))}},
  h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag,zwaard,laarsI,langs,doemrand,dood,donkerVlek,rand,TAU,zwaardH,zwSchaduw,portret,vloei,VP,hz,kelk,mDrup}};

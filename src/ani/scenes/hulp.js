@@ -64,7 +64,7 @@ const SC = (() => {
   const el = (html, klas) => { const d = document.createElement('div'); d.className = klas || ''; d.innerHTML = html; domLaag().appendChild(d); return d; };
   /* het midden van een schermdeel, of van het bord als het er niet is */
   const middenVan = q => { const e = typeof q === 'string' ? document.querySelector(q) : q, r = (e && e.getBoundingClientRect().width ? e : BORD.kaart()).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
-  const fiche = p => document.querySelector(`#wie [data-p="${p}"]`);
+  const fiche = p => document.querySelector(`.z-speler[data-p="${p}"] .z-kelk`) || document.querySelector(`#wie [data-p="${p}"]`);
   const letters = t => [...t].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
 
   /* ---------- getekende onderdelen met een inktlijn, zoals in de schetsen die Q koos (ontwerp/animaties) ---------- */

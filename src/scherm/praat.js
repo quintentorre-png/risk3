@@ -38,8 +38,8 @@ const speelPraat=()=>{const w=S.pol.wacht;clearTimeout(klok);
   if(ruil){const {ja,t,...x}=w.nu;const r=S.pol.wacht;S.pol.wacht=null;verwerk(S,x,ja,w.o);if(r.rij.length&&!S.einde&&S.vraag.t==='beurt'){S.pol.wacht=r;r.nu=null}w.nu=null;if(S.pol.wacht)speelPraat();else{bewaar();verder()}return}
   w.nu=null;speelPraat()};
  if(!vlug)teken();klok=setTimeout(door,vlug?5:tempo*(ruil?1.9:1.7))};
-const paneelPraat=W=>{const w=S.pol.wacht,m=w.nu,f={};if(!m)return;const ik=m.geef&&mens(m.naar)&&w.fase===0;let h=`<h3 style="color:${PC[m.van]}">${ik?(m.straf===undefined?`${PN[m.van]} biedt je een deal`:`${PN[m.van]} dreigt`):w.fase===1?(w.tegen?`${PN[m.naar]} wilde meer, en dat mag`:m.ja?`${PN[m.naar]} zegt ja`:`${PN[m.naar]} zegt nee`):m.geef?(m.straf===undefined?`${PN[m.van]} doet een voorstel`:`${PN[m.van]} dreigt`):`${PN[m.van]} seint`}</h3>${zinnen(m)}<p class="klein">${uitleg(m)}</p>`;
- if(ik&&m.naar!==scherm){h=`<h3 style="color:${PC[m.naar]}">Geef het scherm aan ${PN[m.naar]}</h3><p>Er is een voorstel voor je.</p>${B('hier',`Ik ben ${PN[m.naar]}`,'go')}`;return zet(W,h,{hier:()=>{scherm=m.naar;teken()}})}
+const paneelPraat=W=>{const w=S.pol.wacht,m=w.nu,f={};if(!m)return;const ik=m.geef&&mens(m.naar)&&w.fase===0;let h=`<h3 style="color:${PD[m.van]}">${ik?(m.straf===undefined?`${PN[m.van]} biedt je een deal`:`${PN[m.van]} dreigt`):w.fase===1?(w.tegen?`${PN[m.naar]} wilde meer, en dat mag`:m.ja?`${PN[m.naar]} zegt ja`:`${PN[m.naar]} zegt nee`):m.geef?(m.straf===undefined?`${PN[m.van]} doet een voorstel`:`${PN[m.van]} dreigt`):`${PN[m.van]} seint`}</h3>${zinnen(m)}<p class="klein">${uitleg(m)}</p>`;
+ if(ik&&m.naar!==scherm){h=`<h3 style="color:${PD[m.naar]}">Geef het scherm aan ${PN[m.naar]}</h3><p>Er is een voorstel voor je.</p>${B('hier',`Ik ben ${PN[m.naar]}`,'go')}`;return zet(W,h,{hier:()=>{scherm=m.naar;teken()}})}
  if(ik){const kan=m.straf===undefined&&!ONLINE.echt(m.van)&&!m.geef.some(t=>t.k==='vrede');
   if(m.straf!==undefined){const k=angst(S,m,kijk(S,m.naar));h+=`<p>${PN[m.van]} wint dat gevecht ongeveer ${pct(k.k)} van de 100 keer.${k.zeg.length?` Je verliest dan ook het zegel ${zegel(S,k.zeg[0])[0]}.`:''}</p>`}
   h+=`<div class="rij">${B('ja','✓ Ja','go')}${B('nee','✕ Nee')}${kan?B('meer','✓ Alleen als je mij met rust laat'):''}</div>`;
@@ -50,7 +50,7 @@ const paneelPraat=W=>{const w=S.pol.wacht,m=w.nu,f={};if(!m)return;const ik=m.ge
 // zelf een zin maken
 const paneelMaak=W=>{const P=ui.praat,p=S.vraag.p,f={};const al=alarm(S).find(a=>a.q!==p),over=[0,1,2,3].filter(q=>q!==p);const op=P.pol=S.pol.gevraagd&&S.pol.gevraagd.b===S.beurt?S.pol.gevraagd.n:0;
  const terugKnop=B('weg','Terug');f.weg=()=>{leeg();teken()};
- if(P.uitslag){const {v,o}=P.uitslag;let h=`<h3 style="color:${PC[v.naar]}">${PN[v.naar]} zegt ${o.ja?'ja':o.tegen?'niet zo, maar':'nee'}</h3>${zinnen({...v,ja:o.ja})}${redenen(o,4)}`;
+ if(P.uitslag){const {v,o}=P.uitslag;let h=`<h3 style="color:${PD[v.naar]}">${PN[v.naar]} zegt ${o.ja?'ja':o.tegen?'niet zo, maar':'nee'}</h3>${zinnen({...v,ja:o.ja})}${redenen(o,4)}`;
   if(o.tegen&&!P.klaar)h+=`<p>Tegenbod:</p>${zinnen(o.tegen)}<p class="klein">${uitleg(o.tegen)}</p><div class="rij">${B('ok','✓ Ja','go')}${B('nee','✕ Nee')}</div>`;else h+=`<div class="rij">${B('nee',o.ja?'Verder':'Terug','go')}</div>`;
   f.ok=()=>{const x=o.tegen;leeg();stapelTerug=[];verwerk(S,x,true,o);bewaar();verder()};f.nee=()=>{const ja=o.ja;leeg();if(!ja)ui.praat={soort:P.soort,geef:[],vraag:[],naar:v.naar};bewaar();verder()};return zet(W,h,f)}
  let h=`<h3>Praat met tekens</h3><div class="tabs">${[['deal','vriend','Deal'],['dreig','dreig','Dreig'],['sein','ikdoe','Sein']].map(([k,i,n])=>`<button type="button" id="k-t${k}" aria-pressed="${P.soort===k}">${ic(i)}${n}</button>`).join('')}</div>`;

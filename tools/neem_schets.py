@@ -113,13 +113,16 @@ let BASIS=new DOMMatrix,HAAK={},WIE='Blauw',WZ=['hoofdstad','holy','boer'],KOST=
 voet = '''
 /* de weg van de camera langs de boerderijen van de oogst */
 const OFPAD=()=>{const p=OF.map(f=>LP(f)).sort((a,b)=>a[0]-b[0]);return p.length>1?p:[p[0],[p[0][0]+1,p[0][1]]]};
-return {S,B,KL,DK,W,H,VELD,D,
+return {S,B,KL,DK,W,H,VELD,D,ZR,
  zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;if(o.doel!=null){DOEL=o.doel;O24=LP(DOEL)}if(o.ring){RINGV=o.ring;RINGY=o.ringY}if(o.volk)VOLK=o.volk;if(o.kv)KV=o.kv;if(o.stadk)STADK=o.stadk;if(o.lb)LB=o.lb;if(o.oud){OUD=o.oud;KIES=o.kies}if(o.mijn)MIJN8=o.mijn;if(o.zi!=null)ZI=o.zi;if(o.oudp!==undefined)OUDP=o.oudp;if(o.nwp!=null)NWP=o.nwp;if(o.stempel)STEMPEL=o.stempel;if(o.alles!=null)ALLES=o.alles;
   if(o.of&&o.of.length){OF=o.of;const p=OF.map(f=>LP(f));OFM=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];OST=Math.min(.42,1.5/Math.max(1,OF.length-1))}},
  h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag,zwaard,laarsI,langs,doemrand,dood,donkerVlek,rand,TAU,zwaardH,zwSchaduw,portret,vloei,VP,hz,kelk,mDrup}};
 })();
 '''
+# een vlak over het hele bord loopt door tot buiten het bord, want het speelscherm laat ook de zee eromheen zien
+VOL = lambda t: t.replace('fillRect(0,0,W,H)', 'fillRect(-900,-400,W+1800,H+800)')
 uit = kop + '\n'.join(['// ===== doek.js', doek, '// ===== figuren.js', lees('figuren.js'), '// ===== s1.js', s1,
                        '// ===== s2.js', s2, '// ===== s3.js', s3, '// ===== s4.js', s4, '// ===== s5.js', s5, '// ===== s6.js', s6, '// ===== s7.js', s7, '// ===== s8.js', s8, '// ===== s9.js', s9, '// ===== s10.js', s10]) + voet
+uit = VOL(uit)
 (WORTEL / 'src' / 'ani' / 'schets.js').write_text(uit, encoding='utf8')
 print('src/ani/schets.js', len(uit) // 1024, 'kB')

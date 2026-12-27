@@ -15,7 +15,8 @@ const MANAPOT = (() => {
     });
   };
   const kleed = S => {
-    if (!S || !S.mana || !ANI.aan()) { pot.n = null; if (laag) { ANI.weg(laag); laag = null; } return; }
+    /* op het speelscherm heeft elke speler zijn eigen kelk op het papier; dan ligt er geen pot op het bord */
+    if (!S || !S.mana || !ANI.aan() || document.body.classList.contains('tafel')) { pot.n = null; if (laag) { ANI.weg(laag); laag = null; } return; }
     if (!laag) laag = ANI.laag(teken);
     if (vast && performance.now() < vast) return;
     pot.n = pot.peil = S.mana[ik()];

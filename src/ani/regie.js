@@ -93,18 +93,20 @@ const REGIE = (() => {
   const dekjes = {};
   const dek = (f, n, O, N) => {
     if (dekjes[f]) return dekjes[f];
-    const [x, y] = BORD.plek(f), barbaar = (n > 0 ? O : N).o[f] < 0;
-    const g = BORD.maak(n > 0 ? BORD.fiche(n, barbaar) : `<circle r="31" fill="${veldKleur(O, f)}"/>`, x, y);
-    return dekjes[f] = { g, n, barbaar, f, nu: N.o[f] < 0 };
+    /* het echte leger gaat even uit beeld; een kopie met het oude aantal staat op zijn plek */
+    const [x, y] = BORD.plek(f);
+    WERELD.verberg('leger', f, true);
+    const g = BORD.maak(n > 0 ? BORD.fiche(n, O.o[f]) : '', x, y);
+    return dekjes[f] = { g, n, f, p: O.o[f], nu: N.o[f] };
   };
   /* tel(f, n): het fiche springt naar het nieuwe aantal. Meteen aan te roepen of in een tijdlijn te zetten. */
   const tel = (f, n, kleur) => {
-    const d = dekjes[f]; if (!d || !d.g) return; if (!d.n) d.barbaar = d.nu; d.n = n;
-    d.g.innerHTML = n > 0 ? BORD.fiche(n, d.barbaar) : '';
-    if (n > 0) { gsap.fromTo(d.g, { scale: 1.35 }, { scale: 1, duration: .28, ease: 'back.out(3)', transformOrigin: '50% 50%', overwrite: 'auto' }); if (kleur) gsap.fromTo(d.g.firstChild, { attr: { fill: kleur } }, { attr: { fill: d.barbaar ? '#3b2a2a' : '#10282c' }, duration: .5 }); }
+    const d = dekjes[f]; if (!d || !d.g) return; if (!d.n) d.p = d.nu; d.n = n;
+    d.g.innerHTML = n > 0 ? BORD.fiche(n, d.p) : '';
+    if (n > 0) gsap.fromTo(d.g, { scale: 1.3, filter: kleur ? 'brightness(1.9)' : 'brightness(1)' }, { scale: 1, filter: 'brightness(1)', duration: .3, ease: 'back.out(3)', transformOrigin: '50% 100%', overwrite: 'auto' });
   };
   const tmps = [];
-  const ruimDekjes = () => { for (const f in dekjes) { dekjes[f].g && dekjes[f].g.remove(); delete dekjes[f]; } tmps.splice(0).forEach(e => e && e.remove && e.remove()); };
+  const ruimDekjes = () => { for (const f in dekjes) { dekjes[f].g && dekjes[f].g.remove(); delete dekjes[f]; } tmps.splice(0).forEach(e => e && e.remove && e.remove()); if (typeof WERELD !== 'undefined') WERELD.toonAlles(); };
 
   /* ---------- blijvend: het aanvalsleger en de stenen, afgeleid uit de stand ---------- */
   const strijd = { g: null, sleutel: '', stenen: null, worp: '' };
@@ -134,7 +136,7 @@ const REGIE = (() => {
     return { groep, lijst, o };
   };
   const worpSleutel = g => g && g.st ? JSON.stringify([g.van, g.naar, g.st, g.raak, g.genegeerd, g.keus]) : '';
-  const legerHtml = (n, p) => BORD.fiche(n, false).replace('#10282c', PC[p]).replace('fill="#fff"', 'fill="#10282c"');
+  const legerHtml = (n, p) => BORD.fiche(n, p);
   const sync = S => {
     if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); return; }
     BORD.leg();
@@ -176,6 +178,7 @@ const REGIE = (() => {
       if (e.t === 'doden') dek(e.naar, e.nV0, O, N);
       if (e.t === 'oordeel-valt') dek(e.f, e.n0, O, N);
       if (e.t === 'verover' && e.strijd) dek(e.f, 0, O, N);
+      if (e.t === 'bouw') WERELD.verberg('stad', e.f + '-' + e.plek, true);
       if (e.t === 'terug' && e.n0 != null) dek(e.van, e.n0, O, N);
     }
     for (const e of ev) {

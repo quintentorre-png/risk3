@@ -1,0 +1,18 @@
+/* Stijl van het getekende bord en zijn kleine beweging */
+.leven *{pointer-events:none}
+.golf{animation:golf 9s ease-in-out infinite;opacity:0}@keyframes golf{0%,100%{transform:translateX(-7px);opacity:0}50%{transform:translateX(7px);opacity:.85}}
+.pluim{animation:pluim 7s linear infinite;opacity:0}@keyframes pluim{0%{transform:scale(.3);opacity:0}15%{opacity:.95}65%{opacity:.6}100%{transform:translate(9px,-27px) scale(1.5);opacity:0}}
+.gloed{animation:gloed 5s ease-in-out infinite}@keyframes gloed{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.glans{animation:glans 5s ease-in-out infinite}@keyframes glans{0%,100%{opacity:0;transform:scale(.7)}50%{opacity:.85;transform:scale(1.04)}}
+.drup{animation:drup 3.2s ease-in infinite}@keyframes drup{0%{transform:none;opacity:0}15%{opacity:1}75%{transform:translateY(27px);opacity:1}85%,100%{transform:translateY(29px);opacity:0}}
+.vonk{animation:vonk 4.2s ease-out infinite;opacity:0}@keyframes vonk{0%{opacity:0}20%{opacity:1}100%{transform:translateY(-36px);opacity:0}}
+.lamp{animation:lamp 3.7s ease-in-out infinite}@keyframes lamp{0%,100%{opacity:.45}30%{opacity:.85}45%{opacity:.55}70%{opacity:1}}
+.wolk{animation:wolk 95s linear infinite}.wolk.later{animation-duration:120s;animation-delay:-70s}@keyframes wolk{from{transform:translateX(-300px)}to{transform:translateX(1720px)}}
+.wolk{animation-delay:-30s}
+.zwerm{animation:zwerm 48s linear infinite -14s}@keyframes zwerm{0%{transform:translate(-80px,640px)}60%,100%{transform:translate(1500px,130px)}}
+.slag{animation:slag .8s ease-in-out infinite alternate}@keyframes slag{from{transform:scaleY(1)}to{transform:scaleY(.25)}}
+.val{animation:val 1.3s linear infinite}@keyframes val{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+.wiek{animation:wiek 26s linear infinite;transform-origin:0 0}@keyframes wiek{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.leven{display:none}.wiek{animation:none}}
+#kaart .w-kan{cursor:pointer}#kaart .w-n{font-family:"Alegreya Sans",sans-serif;font-weight:800;text-anchor:middle}
+#kaart{background:#0f1524;border-radius:10px}

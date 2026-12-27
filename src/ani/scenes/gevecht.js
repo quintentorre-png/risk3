@@ -80,11 +80,7 @@
   ANI.scene('verover', { titel: 'Gebied veroverd', code: 'g-verover', versies: {
     A(e) {
       const tl = gsap.timeline(), kl = BORD.kleur(e.naar), b = BORD.plek(e.f);
-      /* het gebied houdt zijn oude kleur tot de winnaar landt */
-      const oud = SC.vlak(e.f, e.ctx.veldKleur(e.ctx.O, e.f)), groep = oud && oud.parentNode;
-      if (groep) BORD.laag().prepend(groep);
       const land = () => {
-        if (oud) gsap.to(oud, { opacity: 0, duration: .45, onComplete: () => SC.wegMet(oud) });
         e.ctx.tel(e.f, e.n);
         const P = SC.sch(b), s = SC.sc(), o = { t: 0 };
         ANI.stof(P.x, P.y + 14 * s, 8, null, 4 * s);

@@ -14,7 +14,8 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/laad.js` | De volgorde waarin alles geladen wordt. Een nieuw bestand zet je hier in de lijst. |
 | `src/regels/` | `kaart.js` (de 33 gebieden) en `engine.js` (alle regels, zonder scherm). De stand is gewone JSON; elke keuze is een vraag met een antwoord. |
 | `src/bots/` | De computerspelers: `brein.js` (getrainde getallen), `ai.js`, `politiek.js` (deals en dreigen). |
-| `src/scherm/` | Wat je ziet en aantikt: `scherm.js` en `praat.js` (het dealscherm). |
+| `src/scherm/` | Wat je ziet en aantikt: `scherm.js`, `praat.js` (het dealscherm) en het getekende bord De Wereld: `wereld.js` tekent alles wat op het bord ligt, `wereld-data.js` zegt waar elk gebied ligt, `wereld-leven.js` is de kleine beweging op de kaart. |
+| `assets/` | Het beeld dat het spel laadt: het bord, de stukken, de steden en de zegels. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `lib/gsap/` | GSAP 3.15, zelf meegeleverd zodat het spel niet van een andere site afhangt. Gratis, ook de plugins (standaardlicentie van GSAP). |
 | `test/` | `node test/potjes.js 40` speelt hele potjes en controleert de stand. `node test/regie.js 8` controleert dat de animatieregie elke stap aankan. |

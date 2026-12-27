@@ -28,7 +28,7 @@ const PL=T.map((t,i)=>{const c=t.c;if(t.t==='C')return {leg:[0,14],s:[],vest:[70
  if(t.t==='D'){const b=i===1?[243,0]:i===2?[-243,0]:[-14,i===5?112:-112];return {leg:b,k:i<3?[b[0]-52,0]:[46,i===5?82:-82],s:[]}}
  if(t.t==='3'){const m=[0,1].map(k=>c.reduce((n,q)=>n+q[k],0)/4),uit=(q,f)=>[m[0]+(q[0]-m[0])*f,m[1]+(q[1]-m[1])*f];return {leg:m,bron:uit(c[0],1.3),s:[uit(c[3],1.3),uit(c[1],1.08),uit(c[2],1.08)]}}
  const m=[(c[0][0]+c[1][0])/2,(c[0][1]+c[1][1])/2],uit=q=>[q[0]+(q[0]-m[0])*.22,q[1]+(q[1]-m[1])*.22];
- return t.t==='F'||t.t==='M'?{leg:m,k:uit(c[0]),s:[uit(c[1])]}:{leg:m,s:c.map(uit)}});
+ return t.t==='F'||t.t==='M'?{leg:m,k:uit(c[0]),s:[uit(c[1])]}:{leg:m,s:c.map(uit)}});WERELD.plekken(PL,PC);
 
 let S=null,ui={},stapelTerug=[],klok=null,vlug=false,scherm=0,tempo=900,logVan=0;
 const leeg=()=>ui={zegel:ui.zegel};
@@ -78,7 +78,7 @@ const veldInfo=f=>{const t=T[f],o=S.o[f],s=[];s.push(o>=0?`${PN[o]}, ${leg1(S.a[
 const zegelInfo=k=>{if(k.startsWith('dicht'))return `<b>Dicht zegel</b>Dit gaat open aan het begin van ronde ${k.slice(5)}.`;const i=zegel(S,k),n=[0,1,2,3].map(i[3]);
  return `<b>${i[0]}: ${S.h[k]<0?'van niemand':'van '+PN[S.h[k]]}</b>${i[1]} Stand: ${n.map((x,p)=>`${PN[p]} ${x}`).join(', ')}.`};
 
-const tekenKaart=()=>{const op=new Set(opties()),v=S.vraag,g=S.g,bezig=op.size>0,z=openZ(S).includes(ui.zegel)?zegel(S,ui.zegel)[4]:null;let q='';
+const tekenKaart=()=>{if(WERELD.aan)return WERELD.teken();const op=new Set(opties()),v=S.vraag,g=S.g,bezig=op.size>0,z=openZ(S).includes(ui.zegel)?zegel(S,ui.zegel)[4]:null;let q='';
  const kies1=[ui.van,ui.naar,ui.f].filter(x=>x!==undefined);
  q+=T.map((t,i)=>{const o=S.o[i],basis=o>=0?PC[o]:t.t==='C'?'#f4d98c':'#d3dedb',dim=bezig&&!op.has(i)&&!kies1.includes(i)||z&&!z.includes(i)&&!bezig&&z.length;return `<g data-i="${i}" ${op.has(i)?`class="kan" tabindex="0" role="button" aria-label="${naam(i)}"`:''}><path d="${t.d}" fill="${dim?mix(basis,.42,20):basis}" stroke="#0b2d34" stroke-width="6" stroke-linejoin="round"/><path d="${t.l}" stroke="#0b2d34" stroke-width="2" opacity=".3" fill="none"/></g>`}).join('');
  q+='<g pointer-events="none">';

@@ -31,7 +31,7 @@ const BORD = (() => {
   /* kaartmaten -> schermpunten, voor de tekenlaag met licht en deeltjes */
   const scherm = ([x, y]) => { const m = kaart().getScreenCTM(); return { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f }; };
   const schaal = () => { const m = kaart().getScreenCTM(); return m ? m.a : 1; };
-  const kleur = p => p < 0 ? '#ff9079' : PC[p];
+  const kleur = p => p < 0 ? '#b9b3bf' : PC[p];
 
   /* een los onderdeel in de laag; `html` is SVG-tekst, het staat met zijn midden op (x, y) */
   const maak = (html, x, y) => {
@@ -42,10 +42,10 @@ const BORD = (() => {
   };
   const ruim = () => { if (fx) fx.replaceChildren(); };
 
-  /* het fiche met het aantal legers, precies zoals het spel het tekent */
-  const fiche = (n, barbaar) => `<circle r="27" fill="${barbaar ? '#3b2a2a' : '#10282c'}" stroke="${barbaar ? '#ff9079' : '#fff'}" stroke-width="3.5"/><text y="13" font-size="${n > 9 ? 34 : 39}" fill="${barbaar ? '#ffb9a8' : '#fff'}" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-weight="800">${n}</text>`;
-  /* een klein leger onderweg: een bolletje in de kleur van de speler */
-  const soldaat = p => `<circle r="11" fill="${kleur(p)}" stroke="#10282c" stroke-width="3"/><circle r="4" cy="-2" cx="-2" fill="#fff" opacity=".55"/>`;
+  /* een leger met zijn aantal, precies zoals het spel het tekent (p = de speler, -1 = barbaren) */
+  const fiche = (n, p) => WERELD.leger(n, p);
+  /* een klein leger onderweg: één stuk in de kleur van de speler */
+  const soldaat = p => WERELD.leger(1, p, true);
   const vorm = f => T[f].d;
 
   return { laag, leg, plek, midden, scherm, schaal, kleur, maak, ruim, fiche, soldaat, vorm, kaart };

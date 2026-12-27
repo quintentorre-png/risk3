@@ -15,7 +15,7 @@ for f, d in PLEK.items():
 s = open(f'{bron}/pagina.html').read()
 m = re.search(r'<style>\n(.*?)</style>', s, re.S); assert m, 'geen <style> in pagina.html'
 open('src/stijl.css', 'w').write(m.group(1))
-s = s.replace(m.group(0), '<link rel="stylesheet" href="src/stijl.css">\n<link rel="stylesheet" href="src/ani/ani.css">')
+s = s.replace(m.group(0), '<link rel="stylesheet" href="src/stijl.css">\n<link rel="stylesheet" href="src/scherm/wereld.css">\n<link rel="stylesheet" href="src/ani/ani.css">')
 m = re.search(r'<script>\n__KAART__.*?</script>', s, re.S); assert m, 'geen scriptblok in pagina.html'
 s = s.replace(m.group(0), '<script src="src/laad.js"></script>')
 open('index.html', 'w').write(s)
@@ -26,6 +26,9 @@ def haak(oud, nieuw):
     global s
     assert s.count(oud) == 1, f'haak past niet meer ({s.count(oud)} keer gevonden): {oud[:70]}'
     s = s.replace(oud, nieuw)
+# 0. het getekende bord: de plekken van alles, en het tekenen van de kaart
+haak("t.t==='F'||t.t==='M'?{leg:m,k:uit(c[0]),s:[uit(c[1])]}:{leg:m,s:c.map(uit)}});", "t.t==='F'||t.t==='M'?{leg:m,k:uit(c[0]),s:[uit(c[1])]}:{leg:m,s:c.map(uit)}});WERELD.plekken(PL,PC);")
+haak("const tekenKaart=()=>{", "const tekenKaart=()=>{if(WERELD.aan)return WERELD.teken();")
 # 1. voor elk antwoord de oude stand onthouden, erna de animaties spelen en dan pas verder
 haak("const zeg=a=>{const v=S.vraag,mensen=mens(v.p);", "const zeg=a=>{const v=S.vraag,mensen=mens(v.p),oud=vlug||typeof REGIE==='undefined'||!ANI.aan()?null:JSON.parse(JSON.stringify(S));")
 haak("if(mensen)logVan=Math.min(logVan,S.log.length);bewaar();verder()};", "if(mensen)logVan=Math.min(logVan,S.log.length);bewaar();naAni(oud,v,a)};\n"

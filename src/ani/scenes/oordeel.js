@@ -1,7 +1,6 @@
 /* Het Oordeel: gelegd, verschoven, gevallen. De hardste klap van het spel. */
 (() => {
-  const K = ANI.KL, bomPlek = f => { const [x, y] = BORD.plek(f); return [x - 28, y - 26]; };
-  const zon = `<circle r="24" fill="#18121e" stroke="#f4bd3a" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M0-28L4-40L-4-40Z" fill="#f4bd3a"/>`).join('')}`;
+  const K = ANI.KL, bomPlek = f => WERELD.bomPlek(f), zon = WERELD.zon;
 
   /* een zwarte zon zakt uit de lucht en blijft boven het gebied hangen */
   ANI.scene('oordeel-leg', { titel: 'Het Oordeel wordt geveld', code: 'k-oordeel', versies: {
@@ -9,7 +8,7 @@
       const tl = gsap.timeline(), q = bomPlek(e.f), schaduw = SC.vlak(e.f, '#18121e', 0), z = BORD.maak(zon, q[0], q[1] - 260); if (!z) return tl;
       e.ctx.tmp(z); if (schaduw) e.ctx.tmp(schaduw.parentNode);
       tl.fromTo(z, { opacity: 0, scale: 2.2, transformOrigin: '50% 50%' }, { opacity: 1, duration: .2 })
-        .to(z, { y: q[1], scale: 1, rotation: 180, duration: .75, ease: 'power2.inOut' }, 0);
+        .to(z, { y: q[1], scale: 1, rotation: 360, duration: .75, ease: 'power2.inOut' }, 0);
       if (schaduw) tl.to(schaduw, { opacity: .55, duration: .5 }, .2).to(schaduw, { opacity: 0, duration: .5 }, 1);
       tl.call(() => { const P = SC.sch(q), s = SC.sc(); ANI.burst(P.x, P.y, 12, K.as, 3 * s, { soort: 'gloed', s: 7 * s, life: .7 }); ANI.schud(BORD.kaart(), 3, 200); }, null, .75)
         .to(z, { opacity: 0, duration: .25 }, 1.1);

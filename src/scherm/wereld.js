@@ -3,10 +3,10 @@
    de stukken die er staan, net als op tafel. Dit bestand zet de 33 gebieden op hun plek op de tekening
    (omtrek, legers, bouwplekken) en tekent alles wat op het bord ligt. */
 const WERELD = (() => {
-  const V = WERELD_VELD, KLEUR = ['#2f86f0', '#d3202f', '#f7f3ea', '#1d1822'], NAAM = ['Blauw', 'Rood', 'Wit', 'Zwart'];
+  const V = WERELD_VELD, KLEUR = ['#2f86f0', '#d3202f', '#f4c20d', '#1d1822'], NAAM = ['Blauw', 'Rood', 'Geel', 'Zwart']; // Q 27-12 19:29 UTC: wit is geel geworden, de barbaren zijn groen (BEZIT.BARBAAR)
   /* leesbaarheid per speler: PT = tekst óp een vlak in de spelerskleur, PR = het randje eromheen (licht om zwart, donker om de rest),
      PH = de spelerskleur als tekst op een donkere ondergrond, PD = als tekst op perkament */
-  Object.assign(window, { PT: ['#fff', '#fff', '#1d1822', '#f7f3ea'], PR: ['#14101c', '#14101c', '#14101c', '#efe6d0'], PH: ['#6fb0ff', '#ff6b78', '#f7f3ea', '#b9b2c6'], PD: ['#1c63c4', '#b3121f', '#6d655a', '#1d1822'] });
+  Object.assign(window, { PT: ['#fff', '#fff', '#1d1822', '#f7f3ea'], PR: ['#14101c', '#14101c', '#14101c', '#efe6d0'], PH: ['#6fb0ff', '#ff6b78', '#ffd84a', '#b9b2c6'], PD: ['#1c63c4', '#b3121f', '#7d5c00', '#1d1822'] });
   const STAD = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };
   const ZEGEL = { kroon: 'hoofdstad', stad: 'steden', land: 'gebieden', holy1: 'holy', holy2: 'holy', hs1: 'tweede', hs2: 'tweede', graan: 'boerderijen', ring: 'rond' };
   /* de stukken hebben hun eigen kleuren; de namen van de spelers volgen die */

@@ -10,7 +10,7 @@ let BASIS=new DOMMatrix,HAAK={},WIE='Blauw',WZ=['hoofdstad','holy','boer'],WP=nu
 // Een scène is een zuivere functie van de tijd: f(t) tekent het beeld op tijdstip t en onthoudt niets.
 // Daardoor kun je vooruit- en terugspoelen, vertragen en elk beeldje los nakijken.
 const W=1635,H=1090,INK='#18121e',BOT='#f4ead0',GOUD='#ffd23f',MANA='#7fe3ee',BLOED='#a3172a',NACHT='#0b1030',PI=Math.PI,TAU=PI*2;
-const KL=['#2f86f0','#d3202f','#f7f3ea','#1d1822'],DK=['#143c70','#5e0e15','#68625c','#0c0a0e'];
+const KL=['#2f86f0','#d3202f','#f4c20d','#1d1822'],DK=['#143c70','#5e0e15','#7a5700','#0c0a0e'];
 let c=null;const B={};
 const BEELD='kelkD kelkD-m raam-breed raam-roos perkament duif hart klok toren-donker toren-licht zeehoek kelkA kelkA-m kelkB kelkB-m kelkC kelkC-m water druppel van-aanval van-loop raam-aanval raam-loop lijst hand-zwaard hand-staf handen wiel kelk kaart hand zon maan wiek vesting boerderij schutterstoren leger0 leger1 leger2 leger3 legerb ruiter0 ruiter1 ruiter2 ruiter3 ruiterb opm-v opm-a k1-1 k2-1 k3-1 k4-1 k5-1 k6-1 k7-1 k8-1 k9-1 k10-1 k11-1 z-achter z-boerderijen z-gebieden z-holy z-hoofdstad z-rond z-steden z-tweede'.split(' ');
 const laadBeelden=meld=>{let n=0;return Promise.all(BEELD.map(k=>new Promise(r=>{const i=new Image;i.onload=i.onerror=()=>{B[k]=i;meld&&meld(++n/BEELD.length);r()};i.src='a/'+k+'.webp'})))};

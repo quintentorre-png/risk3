@@ -75,8 +75,8 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 /* ---------- wit en zwart als spelerskleur: tekst op een zwart vlak wordt licht, witte tekst op perkament wordt grijs ---------- */
 [style*="--c:#1d1822"]{--donker:#f7f3ea}
 .wie[style*="--c:#1d1822"],.kracht>div[style*="--c:#1d1822"],.st4 button[style*="--c:#1d1822"],button.spk[style*="--c:#1d1822"]{color:#f7f3ea;box-shadow:0 0 0 2px #efe6d0 inset}
-.wie[style*="--c:#f7f3ea"],.kracht>div[style*="--c:#f7f3ea"],.st4 button[style*="--c:#f7f3ea"],button.spk[style*="--c:#f7f3ea"]{box-shadow:0 0 0 2px #18121e inset}
-#log b[style*="--c:#f7f3ea"],#paneel b[style*="--c:#f7f3ea"],dialog b[style*="--c:#f7f3ea"]{color:#6d655a}
+.wie[style*="--c:#f4c20d"],.kracht>div[style*="--c:#f4c20d"],.st4 button[style*="--c:#f4c20d"],button.spk[style*="--c:#f4c20d"]{box-shadow:0 0 0 2px #18121e inset}
+#log b[style*="--c:#f4c20d"],#paneel b[style*="--c:#f4c20d"],dialog b[style*="--c:#f4c20d"]{color:#7d5c00}
 /* het dealvenster: alle tegels en de knop Stuur moeten zonder schuiven passen */
 #tafel #paneel:has(.tegels){max-height:740px;top:440px}
 #tafel #paneel .tegels{grid-template-columns:repeat(4,1fr);gap:5px}

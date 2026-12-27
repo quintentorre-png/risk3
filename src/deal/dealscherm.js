@@ -81,7 +81,7 @@ const DEALS = (() => {
   BOD.bij(brieven);
   /* na elke tekenbeurt van het scherm: de stand kan veranderd zijn terwijl je aan het wegen bent */
   const na = () => { if (typeof S === 'undefined' || !S) { vakje.hidden = true; return; } if (open()) { hang();   // na verversen of wisselen van scherm kan de tafel opnieuw gemaakt zijn: dan hoort het venster weer aan de nieuwe
-      const w = S.pol && S.pol.wacht, weg = WV.D.bond && WV.D.fase === 'maak' && !(S.vraag && S.vraag.t === 'bond') || binnen && WV.D.fase === 'maak' && !(w && JSON.stringify(w.nu) === JSON.stringify(binnen));   // elders al beantwoord of vervallen
+      const w = S.pol && S.pol.wacht, weg = WV.D.bond && WV.D.fase === 'maak' && !(S.vraag && S.vraag.t === 'bond') || binnen && WV.D.fase === 'maak' && !(w && JSON.stringify(w.nu) === JSON.stringify(binnen)) || WV.D.fase === 'sein' && !alarm(S).some(a => a.q !== scherm);   // elders al beantwoord of vervallen, of niemand wint nog bijna
       if (weg) binnen = null; if (weg || !kan()) WV.sluit(); else { const n = S.beurt + '/' + (S.vraag ? S.vraag.t + S.vraag.p : ''); if (n !== stand) { stand = n; WR.schoon(); if (!el.classList.contains('sleept')) WV.teken(); } } } brieven(); };
   return { kan, open, houdt: () => open() && !ONLINE.aan, begin, bond, aanbod, na, brieven };
 })();

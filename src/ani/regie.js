@@ -139,7 +139,9 @@ const REGIE = (() => {
   };
   /* tel(f, n): het fiche springt naar het nieuwe aantal. Meteen aan te roepen of in een tijdlijn te zetten. */
   const tel = (f, n, kleur) => {
-    const d = dekjes[f]; if (!d || !d.g) return; if (!d.n) d.p = d.nu; d.n = n;
+    const d = dekjes[f]; if (!d || !d.g) return;
+    if (n > 0 && d.n === n && d.p === d.nu) return; /* het staat er al: niet nog eens opspringen */
+    if (!d.n) d.p = d.nu; d.n = n;
     d.g.innerHTML = n > 0 ? BORD.fiche(n, d.p) : '';
     if (n > 0) gsap.fromTo(d.g, { scale: 1.3, filter: kleur ? 'brightness(1.9)' : 'brightness(1)' }, { scale: 1, filter: 'brightness(1)', duration: .3, ease: 'back.out(3)', transformOrigin: '50% 100%', overwrite: 'auto' });
   };

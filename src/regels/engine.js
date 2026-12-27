@@ -1,6 +1,6 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:1,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:2,negeerMana:2,basisMana:0,basisLegers:2,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
- loop:10,loopUpgrade:15,leegPerLoop:1,gevechtLoop:6,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ loop:10,loopUpgrade:15,leegPerLoop:1,gevechtLoop:6,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",2,null,"Pak 1 kaart uit je aflegstapel.","Pak 1 kaart uit je aflegstapel of uit je deck. Dit kost je geen mana meer."],
@@ -24,12 +24,15 @@ const SLOTS={C:0,D:0,M:1,F:1,2:2,3:3,W:0},soort=t=>T.flatMap((x,i)=>x.t===t?[i]:
 const DUBBEL=[2,6,8]; // hier kun je extra mana betalen voor meer: zie KAART[c][5]
 const GRATIS2=[8]; // met de upgrade is dat extra gratis
 const VERLOOP=[7,9]; // afgelegd in een gevecht geven deze kaarten evenveel beweging als daarbuiten, en werkt hun upgrade ook
-const BERG=soort('M'),POORT=soort('W'),BOER=soort('F'),RING=[1,2,5,6,9,10,11,12],DRIE=[9,10,11,12],KELK=[0,...DRIE]; // KELK: geeft mana
+const BERG=soort('M'),POORT=soort('W'),BOER=soort('F'),RING=[1,2,5,6,9,10,11,12],DRIE=[9,10,11,12],KELK=[0,...DRIE],HEIDE=soort('2'); // KELK: geeft mana
 // Negen zegels. Een potje gebruikt er zes: de hoofdstad en vijf andere. CAT is de hele voorraad, S.zs zijn de zes van dit potje, S.open ervan liggen open.
-const CAT=['kroon','stad','land','holy1','holy2','hs1','hs2','graan','ring'];
-const HS=[13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]; // hier kan een extra hoofdstad komen: geen manaveld, berg, woestijn of wormgat
+const CAT=['kroon','stad','land','holy1','holy2','hs1','heide','graan','ring']; // Q 27-12 20:29 UTC: nog maar één tweede hoofdstad, en het zegel Heide erbij
+const HS=[25,26,27,28]; // hier kan de tweede hoofdstad komen: de boerderijen aan de buitenrand (lezing: niet de boerderijen waar een speler begint)
+const hoofd=(S,f)=>f===0||!!(S.z&&S.z.hs&&S.z.hs.includes(f)); // de hoofdstad in het midden, of een boerderij die een hoofdstad is geworden
+const plekken=(S,f)=>hoofd(S,f)?0:SLOTS[T[f].t]; // een hoofdstad heeft geen bouwplekken
+const isBoer=(S,f)=>T[f].t==='F'&&!hoofd(S,f);
 const STAD={boer:['Boerderij','+1 leger per ronde'],vest:['Vesting','+1 steen bij verdedigen, een aanvaller raakt 1 hoger, en hij vangt een oordeel op'],toren:['Schutterstoren','+1 steen en je raakt 1 lager als je vanuit hier aanvalt']};
-const heeft=(S,f,s)=>{let n=f===0&&s==='vest'?1:0;for(const x of S.c[f])if(x===s)n++;return n}; // de hoofdstad is uit zichzelf een vesting
+const heeft=(S,f,s)=>{let n=hoofd(S,f)&&s==='vest'?1:0;for(const x of S.c[f])if(x===s)n++;return n}; // de hoofdstad is uit zichzelf een vesting
 const naam=i=>i===0?'de hoofdstad':({D:'woestijn ',M:'berg ',F:'boerderij ',W:'wormgat '}[T[i].t]||'veld ')+i;
 
 // Toeval uit de stand zelf, zodat een bewaard potje precies zo verdergaat
@@ -39,8 +42,8 @@ const schud=(S,l)=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=tot(S,i+1);[l
 
 const van=(S,p)=>S.o.flatMap((q,i)=>q===p?[i]:[]);
 const tel=(S,p,l)=>{let n=0;for(const f of l)if(S.o[f]===p)n++;return n};
-const boerderijen=(S,p)=>van(S,p).reduce((n,f)=>n+(T[f].t==='F')+heeft(S,f,'boer'),0);
-const manaPlus=(S,p)=>REGELS.basisMana+tel(S,p,KELK)*REGELS.bronMana;
+const boerderijen=(S,p)=>van(S,p).reduce((n,f)=>n+isBoer(S,f)+heeft(S,f,'boer'),0);
+const manaPlus=(S,p)=>REGELS.basisMana+(tel(S,p,KELK)+tel(S,p,S.z.hs))*REGELS.bronMana;
 const legerPlus=(S,p)=>REGELS.basisLegers+boerderijen(S,p);
 // Eén zegel: [titel, uitleg, minimum, telling per speler, gebieden]
 const zegel=(S,k)=>({
@@ -48,10 +51,11 @@ const zegel=(S,k)=>({
  stad:()=>['Meeste steden',`Heb de meeste gebouwde steden, minstens ${REGELS.stadMin}. Veroverde steden tellen mee.`,REGELS.stadMin,p=>{let n=0;for(let f=0;f<33;f++)if(S.o[f]===p)n+=S.c[f].length;return n},S.c.flatMap((c,f)=>c.length?[f]:[])],
  land:()=>['Meeste gebieden',`Heb de meeste gebieden op de hele kaart, minstens ${REGELS.landMin}.`,REGELS.landMin,p=>van(S,p).length,[]],
  holy1:()=>holy(S,0),holy2:()=>holy(S,1),hs1:()=>extraStad(S,0),hs2:()=>extraStad(S,1),
- graan:()=>['Boerderijen',`Heb de meeste boerderijen van de kaart, minstens ${REGELS.deelMin}. Zelfgebouwde boerderijen tellen mee.`,REGELS.deelMin,p=>boerderijen(S,p),S.c.flatMap((c,f)=>T[f].t==='F'||c.includes('boer')?[f]:[])],
+ graan:()=>['Boerderijen',`Heb de meeste boerderijen van de kaart, minstens ${REGELS.deelMin}. Zelfgebouwde boerderijen tellen mee.`,REGELS.deelMin,p=>boerderijen(S,p),S.c.flatMap((c,f)=>isBoer(S,f)||c.includes('boer')?[f]:[])],
+ heide:()=>['Heide',`Heb de meeste heidevelden, minstens ${REGELS.heideMin}. Heide is een veld met 2 bouwplekken en verder niets.`,REGELS.heideMin,p=>tel(S,p,HEIDE),HEIDE],
  ring:()=>['Rond de hoofdstad',`Heb de meeste gebieden die aan de hoofdstad grenzen, minstens ${REGELS.ringMin}.`,REGELS.ringMin,p=>tel(S,p,RING),RING]}[k]());
 const holy=(S,i)=>{const c=S.z.holy[i];return [`${i?'Tweede ':'De '}Heilige Grond: ${CN[c]}`,`Heb de meeste gebieden in ${CN[c]}, minstens ${REGELS.deelMin}.`,REGELS.deelMin,p=>tel(S,p,CON[c]),CON[c]]};
-const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdstad: ${naam(f)}`,'Bezit het gebied met het extra kroontje.',1,p=>+(S.o[f]===p),[f]]};
+const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdstad`,`Bezit de ${i?'derde':'tweede'} hoofdstad. Dat was boerderij ${f}: het is nu een hoofdstad zoals die in het midden, met muren, 1 mana per ronde en geen bouwplekken.`,1,p=>+(S.o[f]===p),[f]]};
 const openZ=S=>S.zs.slice(0,S.open);
 const houder=(S,k)=>{const i=zegel(S,k),n=[0,1,2,3].map(i[3]),m=Math.max(...n),h=S.h[k];if(m<i[2])return -1;if(h>=0&&n[h]===m)return h;return n.filter(x=>x===m).length===1?n.indexOf(m):-1};
 const aantalZegels=(S,p)=>openZ(S).filter(k=>S.h[k]===p).length;
@@ -73,15 +77,15 @@ const leegVeld=(S,f)=>S.o[f]<0&&!S.a[f];
 const doelen=(S,p,f)=>T[f].n.filter(n=>S.o[n]!==p);
 const aanvallers=(S,p)=>van(S,p).filter(f=>S.a[f]>1&&doelen(S,p,f).length);
 // Is een gebied vol, dan mag je er ook bouwen, maar dan vernietig je een stad die er al staat
-const bouwbaar=(S,p)=>van(S,p).filter(f=>SLOTS[T[f].t]);
-const vol=(S,f)=>S.c[f].length>=SLOTS[T[f].t];
+const bouwbaar=(S,p)=>van(S,p).filter(f=>plekken(S,f));
+const vol=(S,f)=>S.c[f].length>=plekken(S,f);
 const lopers=(S,p,v)=>{ // zetten die nu mogen: {van:{naar:max}}
  const u={};const blijf=v.strijd&&v.uit!==undefined?0:1; // de verdediger mag een gevecht helemaal verlaten
  for(const f of van(S,p)){if(S.a[f]<=blijf||v.naar===f||v.uit!==undefined&&v.uit!==f)continue;const d=bereik(S,p,f,v.door);
   for(const n in d){if(v.naar!==undefined&&+n!==v.naar||S.o[n]!==p&&(v.nieuw||0)>=REGELS.leegPerLoop)continue;const m=Math.min(S.a[f]-blijf,Math.floor(v.over/d[n]));if(m>0)(u[f]=u[f]||{})[n]=m}}return u};
 // ver: hoeveel gebieden ver de pijl mag wijzen (2 met de upgrade van De Wending; Q, 27-12)
 const pijlen=(S,f,ver=1)=>(ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))].filter(n=>n!==f):T[f].n).filter(n=>{const zien=new Set([f]);let x=n;while(x!==undefined&&x!==null){if(zien.has(x))return false;zien.add(x);x=S.pijl[x]}return true});
-const bouwplekken=(S,p)=>bouwbaar(S,p).reduce((n,f)=>n+SLOTS[T[f].t],0),vrijePlek=(S,p)=>bouwbaar(S,p).some(f=>!vol(S,f));
+const bouwplekken=(S,p)=>bouwbaar(S,p).reduce((n,f)=>n+plekken(S,f),0),vrijePlek=(S,p)=>bouwbaar(S,p).some(f=>!vol(S,f));
 const kanEffect=(S,p,c,sterk)=>{if(S.mana[p]<kost(S,p,c,sterk)||sterk&&(!DUBBEL.includes(c)||GRATIS2.includes(c)&&plus(S,p,c)))return false;const v=van(S,p).length;
  return {1:()=>kaartKeus(S,{p,wat:'terug'}).length>0,2:()=>v&&(!sterk||kaartKeus(S,{p}).length>1),5:()=>S.o.some(q=>q>=0),6:()=>bouwplekken(S,p)>(sterk?1:0),7:()=>bouwplekken(S,p),9:()=>v,10:()=>aanvallers(S,p).length,11:()=>boerderijen(S,p)}[soortKaart(c)]?.()??true};
 
@@ -114,7 +118,7 @@ const kansNu=(S,g)=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),bonusV(S,g.n
 // Zegels schudden: hoofdstad plus vijf van de andere acht. De eerste Heilige Grond die opengaat heet altijd holy1, net zo bij de extra hoofdsteden
 const kiesZegels=S=>{const n={};S.zs=['kroon',...schud(S,CAT.slice(1)).slice(0,REGELS.zegels-1)].map(k=>{const m=/^(holy|hs)/.exec(k);return m?m[1]+(n[m[1]]=(n[m[1]]||0)+1):k});S.open=0;S.z={holy:[],hs:[]};S.h={};CAT.forEach(k=>S.h[k]=-1)};
 const openZegel=S=>{if(S.open>=S.zs.length)return;const k=S.zs[S.open];
- if(k.startsWith('holy'))S.z.holy.push(kies(S,[0,1,2,3,4,5].filter(c=>!S.z.holy.includes(c))));if(k.startsWith('hs'))S.z.hs.push(kies(S,HS.filter(f=>!S.z.hs.includes(f))));
+ if(k.startsWith('holy'))S.z.holy.push(kies(S,[0,1,2,3,4,5].filter(c=>!S.z.holy.includes(c))));if(k.startsWith('hs')){const f=kies(S,HS.filter(f=>!S.z.hs.includes(f)));S.z.hs.push(f);if(S.c[f].length){S.c[f]=[];meld(S,-1,`De steden in boerderij ${f} maken plaats voor de nieuwe hoofdstad`)}}
  S.open++;meld(S,-1,`Nieuw zegel open: ${zegel(S,k)[0]}`)};
 
 const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}={})=>{
@@ -122,7 +126,7 @@ const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}=
   mana:Array(4).fill(REGELS.startMana),hand:[[],[],[],[]],stapel:[[],[],[],[]],af:[[],[],[],[]],up:[[],[],[],[]],pas:[false,false,false,false],gekeken:[false,false,false,false],
   bom:[],pijl:{},todo:[],vraag:null,g:null,log:[],worpen:0,einde:null,stuk:[],stijl:[]};
  kiesZegels(S);
- THUIS.forEach((l,p)=>l.forEach(f=>{S.o[f]=p;S.a[f]=REGELS.startMin}));POORT.forEach(f=>S.a[f]=REGELS.barbaren);S.a[0]=REGELS.barbarenHoofdstad;
+ THUIS.forEach((l,p)=>l.forEach(f=>{S.o[f]=p;S.a[f]=REGELS.startMin}));S.a[0]=REGELS.barbarenHoofdstad;
  for(let p=0;p<4;p++){S.stapel[p]=schud(S,DECK);S.stijl[p]=CAT.map(()=>.75+rnd(S)*.6)}
  S.stuk=schud(S,[0,1,2,3]);S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
  S.vrijStuk=[0,1,2,3];
@@ -137,7 +141,7 @@ const kijkWinst=S=>{const p=winnaar(S),n=aantalZegels(S,p),drie=n>=REGELS.winZeg
 const vraag=(S,v)=>S.vraag=v;
 const STAP={
  kaartje(S,{p}){vraag(S,{t:'kaartje',p})},
- zegelsKlaar(S){openZegel(S);openZegel(S)},
+ zegelsKlaar(S){for(let i=0;i<REGELS.startOpen;i++)openZegel(S)},
  plaats(S,x){if(x.n>0&&van(S,x.p).length)vraag(S,{t:'plaats',p:x.p,over:x.n,n:x.n,waarom:x.waarom,gezet:{}})},
  opzet(S,{p}){vraag(S,{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)})},
  ronde(S){S.fase='ronde';S.rd++;S.orde=[0,1,2,3].map(i=>(S.start+S.rd-1+i)%4);S.pas.fill(false);S.gekeken.fill(false);
@@ -157,14 +161,14 @@ const STAP={
  beurt(S,{p}){vraag(S,{t:'beurt',p})},
  naBeurt(S,{p}){for(const b of S.bom.filter(b=>S.o[b.f]===p&&b.t<S.beurt))doe(S,{d:'knal',b})},
  knal(S,{b}){const i=S.bom.findIndex(x=>x.id===b.id);if(i<0)return;b=S.bom.splice(i,1)[0];const f=S.knal=b.f,a=S.a[f],c=S.c[f].length,w=S.c[f].indexOf('vest'),loon=n=>{if(b.zwaar&&n&&S.o[f]!==b.p){S.mana[b.p]+=n;meld(S,b.p,`krijgt ${n} mana voor de gevallen legers`)}};
-  if(heeft(S,f,'vest')){const n=Math.floor(a/2);S.a[f]-=n;if(w>=0)S.c[f].splice(w,1);meld(S,-1,`Het oordeel valt in ${naam(f)}: ${f?'een vesting vangt hem op en gaat kapot':'de muren vangen hem op'}, ${n} ${n===1?'leger':'legers'} dood`);loon(n);return}
+  if(heeft(S,f,'vest')){const n=Math.floor(a/2);S.a[f]-=n;if(w>=0)S.c[f].splice(w,1);meld(S,-1,`Het oordeel valt in ${naam(f)}: ${hoofd(S,f)?'de muren vangen hem op':'een vesting vangt hem op en gaat kapot'}, ${n} ${n===1?'leger':'legers'} dood`);loon(n);return}
   meld(S,-1,`Het oordeel valt in ${naam(f)}: ${a} ${a===1?'leger':'legers'} dood${c?` en ${c} ${c>1?'steden':'stad'} kapot`:''}`);loon(a);S.a[f]=0;S.o[f]=-1;S.c[f]=[]},
  eindeRonde(S){doe(S,...S.bom.map(b=>({d:'knal',b})),{d:'eindeRonde2'})},
  eindeRonde2(S){S.pijl={}; // pijlen gelden voor de hele ronde
   for(let p=0;p<4;p++){S.af[p].push(...S.hand[p]);S.hand[p]=[]}
   if(kijkWinst(S))return;
   doe(S,{d:'ronde'})},
- oogst(S,{p}){const l=van(S,p).filter(f=>T[f].t==='F'||S.c[f].includes('boer'));if(l.length)vraag(S,{t:'oogst',p,n:3,vrij:l})},
+ oogst(S,{p}){const l=van(S,p).filter(f=>isBoer(S,f)||S.c[f].includes('boer'));if(l.length)vraag(S,{t:'oogst',p,n:3,vrij:l})},
  bouw(S,x){if(bouwbaar(S,x.p).length)vraag(S,{t:'bouw',...x})},
  schuif(S,{p,ander}){const l=ander===undefined?van(S,p):van(S,p).filter(f=>f!==ander);if(l.some(f=>pijlen(S,f).length))vraag(S,{t:'pijl',p,uit:ander===undefined?null:l,ander})},
  loop(S,x){const v={t:'loop',...x,gedaan:0};if(Object.keys(lopers(S,x.p,v)).length)vraag(S,v)},
@@ -199,7 +203,7 @@ const kanHalen=(S,w,c)=>{const g=S.g,p=w?g.v:g.p;return p>=0&&g.worp>0&&kanLoop(
 // De Heer als reactie, vóór een worp: de goedkoopste die je kunt betalen
 const weerKaart=(S,p)=>[10,12].filter(c=>S.hand[p].includes(c)&&S.mana[p]>=kost(S,p,c,false)).sort((a,b)=>kost(S,p,a,false)-kost(S,p,b,false))[0];
 // Eenvoudige keuze, alleen nog voor metingen met de oude computerspelers (balans/bottraining): alleen als het de kans echt verandert
-const weerKeuze=S=>{const g=S.g,p=g.v,b=bonusV(S,g.naar),k=x=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),x)[0];return k(b)-k(b+1)>=(S.pas[p]?.04:g.naar===0||S.c[g.naar].length>1?.08:.12)?{c:weerKaart(S,p)}:{}};
+const weerKeuze=S=>{const g=S.g,p=g.v,b=bonusV(S,g.naar),k=x=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),x)[0];return k(b)-k(b+1)>=(S.pas[p]?.04:hoofd(S,g.naar)||S.c[g.naar].length>1?.08:.12)?{c:weerKaart(S,p)}:{}};
 const magKaart=(S,p,c)=>S.hand[p].includes(c);
 const eis=(x,t)=>{if(!x)throw Error('Mag niet: '+t)};
 const zetPijl=(S,f,n)=>{S.pijl[f]=n;for(const b of S.bom)if(b.f===f)glij(S,b)};
@@ -218,7 +222,7 @@ const ANTW={
    4:()=>vraag(S,{t:'bom',p,zwaar:s}),5:()=>doe(S,{d:'plaats1',p,n:s?4:2,ver:s?2:1}),6:()=>doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
    7:()=>doe(S,{d:'bouw',p},{d:'loop',p,...loopMet(S,p,c)}),
    8:()=>doe(S,{d:'bond',p,sterk:twee}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,...loopMet(S,p,c)}),
-   10:()=>doe(S,{d:'aanval',p,heer:1,door:s?REGELS.doorUpgrade:1,gratis:s?1:0}),11:()=>{if(s)doe(S,{d:'oogst',p});for(const f of van(S,p))S.a[f]+=(T[f].t==='F')+heeft(S,f,'boer')}})[soortKaart(c)]()},
+   10:()=>doe(S,{d:'aanval',p,heer:1,door:s?REGELS.doorUpgrade:1,gratis:s?1:0}),11:()=>{if(s)doe(S,{d:'oogst',p});for(const f of van(S,p))S.a[f]+=isBoer(S,f)+heeft(S,f,'boer')}})[soortKaart(c)]()},
  kiesKaart(S,v,a){const p=v.p,c=a.c;if(v.wat==='terug'){eis(kaartKeus(S,v).includes(c),'terughalen');const uit=S.af[p].includes(c)?S.af[p]:S.stapel[p];uit.splice(uit.indexOf(c),1);S.hand[p].push(c);if(uit===S.stapel[p])S.stapel[p]=schud(S,S.stapel[p]);meld(S,p,uit===S.af[p]?`haalt ${KAART[c][0]} terug`:`pakt ${KAART[c][0]} uit het deck`)}
   else{eis(S.hand[p].includes(c)&&c!==2&&!plus(S,p,c),'sterker maken');S.up[p].push(c);meld(S,p,`upgradet ${KAART[c][0]} voor de rest van het spel`)}
   if(v.n>1&&kaartKeus(S,{...v,n:1}).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:v.n-1})},

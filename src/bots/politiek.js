@@ -117,6 +117,8 @@ const polNa=(S,v,a,g0)=>{const P=S.pol;if(!P)return;
 // Eén antwoord geven mét politieke boekhouding
 const zet2=(S,a)=>{const v=S.vraag,g0=v.t==='aanval'&&a.naar!==undefined?{q:S.o[a.naar]}:v.t==='bom'?{q:S.o[a.f]}:null;antwoord(S,a);polNa(S,v,a,g0);return S};
 
+// het gebied van a dat b het meest bedreigt: {f, x: wat het a kost in winstkans, m: kans dat het lukt}
+const druk=(S,B,a,b)=>{const l=[];for(const f of van(S,a)){let m=0;for(const n of BUUR[f])if(S.o[n]===b&&S.a[n]>2)m=Math.max(m,kans(S.gevechtsoort,S.a[n]-1,S.a[f],bonusA(S,{van:n}),bonusV(S,f))[0]);if(m>.3){const L=nuS(B);L.o[f]=b;L.a[f]=2;l.push({f,x:m*(waarde(B,a)-waarde(L,a)),m})}}return l.sort((x,y)=>y.x-x.x)[0]};
 // Wat zegt of vraagt een computerspeler aan het begin van zijn beurt? Geeft [tekens, voorstel]
 const politiek=(S,p)=>{const P=S.pol,uit=[],k=kar(S,p);if(P.klaar===S.beurt)return [uit,null];P.klaar=S.beurt;const K=kijk(S,p),B=K.B,al=alarm(S).find(a=>a.q!==p);
  const V=[];const wil=(v,extra=0)=>{v={van:p,tot:Math.min(REGELS.rondes,S.rd+1),geef:[],vraag:[],...v};const x=som(S,p,v,K)+extra;if(x>.003)V.push({v,x})};
@@ -127,7 +129,7 @@ const politiek=(S,p)=>{const P=S.pol,uit=[],k=kar(S,p);if(P.klaar===S.beurt)retu
   for(const [r] of an.slice(0,2)){const b=[{k:'aanval',q:al.q}];wil({naar:r,vraag:b,tot:S.rd});wil({naar:r,geef:[{k:'vrede'}],vraag:b});if(kaart)wil({naar:r,geef:[{k:'kaart'}],vraag:b,tot:S.rd});if(leg5){const g=S.bom.map(x=>x.f).find(f=>S.o[f]===r);if(g!==undefined)wil({naar:r,geef:[{k:'wending',f:g}],vraag:b})}}}
  for(let q=0;q<4;q++){if(q===p||al&&al.q===q)continue;const loopt=P.deals.some(d=>!d.uit&&d.tot>=S.rd&&(d.a===p&&d.b===q||d.a===q&&d.b===p));
   // de plek waar q mij het meest bedreigt, en de plek die q het liefst houdt en waar ik bij kan
-  let g=null,s=null;const druk=(a,b)=>{const l=[];for(const f of van(S,a)){let m=0;for(const n of BUUR[f])if(S.o[n]===b&&S.a[n]>2)m=Math.max(m,kans(S.gevechtsoort,S.a[n]-1,S.a[f],bonusA(S,{van:n}),bonusV(S,f))[0]);if(m>.3){const L=nuS(B);L.o[f]=b;L.a[f]=2;l.push({f,x:m*(waarde(B,a)-waarde(L,a)),m})}}return l.sort((x,y)=>y.x-x.x)[0]};g=druk(p,q);s=druk(q,p);
+  let g=null,s=null;g=druk(S,B,p,q);s=druk(S,B,q,p);
   if(!loopt){const t={k:'vrede',...(g?{f:g.f}:{})},u={k:'vrede',...(s?{f:s.f}:{})};if(g){wil({naar:q,geef:[t],vraag:[t]});wil({naar:q,geef:[{k:'later'}],vraag:[t]});if(s)wil({naar:q,geef:[u],vraag:[t]});wil({naar:q,geef:[{k:'vrede'}],vraag:[{k:'vrede'}]});if(kaart)wil({naar:q,geef:[{k:'kaart'}],vraag:[t]});if(leg5){const h=S.bom.map(x=>x.f).find(f=>S.o[f]===q);if(h!==undefined)wil({naar:q,geef:[{k:'wending',f:h}],vraag:[t]})}}
    let top=-1;for(let r=0;r<4;r++)if(r!==p&&r!==q&&(top<0||aantalZegels(S,r)>aantalZegels(S,top)))top=r;if(top>=0&&aantalZegels(S,top)>=2){wil({naar:q,geef:[{k:'aanval',q:top}],vraag:[{k:'aanval',q:top}]});if(kaart)wil({naar:q,geef:[{k:'kaart'}],vraag:[{k:'aanval',q:top}]})}}
   // dreigen met Het Oordeel: op het gebied waar het de ander het meest kost

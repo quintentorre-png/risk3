@@ -18,7 +18,10 @@ const VELDWIJS = (() => {
     if (!lijn || lijn.parentNode !== k) { lijn = document.createElementNS('http://www.w3.org/2000/svg', 'g'); lijn.id = 'w-wijs'; lijn.setAttribute('pointer-events', 'none'); k.appendChild(lijn); }
     const h = f >= 0 ? rand(f, 7, 1) : [...new Set(nieuws)].map(g => rand(g, 6, .95)).join('') + vraag.filter(g => !nieuws.includes(g)).map(g => rand(g, 4, .8)).join('');
     if (lijn.innerHTML !== h) lijn.innerHTML = h;
+    if (hoort) hoort(vast >= 0 ? [vast] : [...new Set(nieuws)], vast >= 0);
   };
+  /* bij(f): f krijgt de gebieden die nu oplichten, en of iemand zelf op een naam tikte (alleen.js schuift daar het beeld heen) */
+  let hoort = null; const bij = f => { hoort = f; };
   const wijs = f => trek(f);
   const velden = h => [...String(h).matchAll(/data-veld="(\d+)"/g)].map(m => +m[1]);
   /* vanzelf (Q 27-12 20:39 UTC: je moet meteen zien om welk gebied het gaat). De vraag die openstaat houdt een dunne rand,
@@ -32,6 +35,6 @@ const VELDWIJS = (() => {
   document.addEventListener('pointerout', e => { if (e.pointerType !== 'touch' && veld(e) >= 0) wijs(vast); });
   /* met een vinger: een tik zet de rand vast, een tik ergens anders haalt hem weg */
   document.addEventListener('click', e => { const f = veld(e); if (f < 0 && vast < 0) return; vast = f === vast ? -1 : f; wijs(vast); });
-  return { metVelden, wijs, bijVraag, bijLog };
+  return { metVelden, wijs, bijVraag, bijLog, bij };
 })();
 const metVelden = VELDWIJS.metVelden;

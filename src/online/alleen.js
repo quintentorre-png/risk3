@@ -23,8 +23,21 @@ const ALLEEN = (() => {
     /* het eiland loopt van 62 tot 1336 en van 36 tot 1058: dat past altijd precies in het vak */
     const e = Math.min(m.bord.w / 1286, m.bord.h / 1030), w = m.bord.w / e, h = m.bord.h / e; BORD.thuis(699 - w / 2, 547 - h / 2, w, h);
     laag.firstChild.innerHTML = [0, 1, 2, 3].map(speler).join('');
-    laag.lastChild.innerHTML = `<b>${S.rd ? `Ronde ${S.rd}` : 'Begin'}</b>${(S.zs || []).map(zegelRij).join('')}`; TAFEL.meet(laag); BORD.leg();
+    laag.lastChild.innerHTML = `<b>${S.rd ? `Ronde ${S.rd}` : 'Begin'}</b>${(S.zs || []).map(zegelRij).join('')}`; TAFEL.meet(laag); BORD.leg(); if (doel.length) kijk(doel);
   };
+  /* het bord is hier klein. Gaat het nieuws over een gebied en is het daarna aan jou, of tik je zelf op een gebiedsnaam, dan schuift het beeld
+     daar even naartoe (Q 27-12 20:39 UTC). Bij de eerste aanraking zie je het hele bord weer; tijdens een gevecht of animatie blijft de camera van REGIE. */
+  let doel = [], mijn = false;
+  const kijk = (l, zelf) => {
+    if (!half() || !S) { doel = []; mijn = false; return; } doel = l;
+    if (l.length && (zelf || mijn || S.vraag && S.vraag.t === 'beurt' && mens(S.vraag.p)) && !S.g && !S.einde && !REGIE.bezig) {
+      if (zelf && $$('dlg').open) $$('dlg').close();
+      const x = l.map(f => PL[f].leg[0]), y = l.map(f => PL[f].leg[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), t = BORD.thuisVb(), z = Math.min(2.1, t.w / (x1 - x0 + 420), t.h / (y1 - y0 + 380));
+      if (z > 1.15) { mijn = true; BORD.cam((x0 + x1) / 2, (y0 + y1) / 2, z, .5); return; } }
+    if (mijn) { mijn = false; if (!S.g) BORD.camUit(.4); }
+  };
+  if (typeof VELDWIJS !== 'undefined') VELDWIJS.bij(kijk);
+  document.addEventListener('pointerdown', e => { if (mijn && !(e.target.closest && e.target.closest('#kaart'))) kijk([]); }, true);   // op het bord zelf eerst de tik, anders schuift het onder je vinger weg
   const zet = aan => {
     if (aan === half()) return; document.body.classList.toggle('half', aan);
     if (aan && !laag) {

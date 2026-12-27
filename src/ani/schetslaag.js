@@ -98,6 +98,7 @@ const SCHETSLAAG = (() => {
   const zegelSleutel = k => ZNAAM[k.replace(/\d$/, '')] || 'tweede';
   const ZU = {};
   const zegelUrl = k => {
+    if (k === 'heide') return 'assets/zegel/heide.webp'; /* het zegel Heide is een los beeld (tools/zegel_heide.py), de rest tekent de schets */
     const z = zegelSleutel(k); if (ZU[z]) return ZU[z];
     const d = document.createElement('canvas'); d.width = d.height = 144; const x = d.getContext('2d');
     SCHETS.zet({ c: x, basis: new DOMMatrix(), haak: {} }); h.met(() => h.zegelB(z, 64), 70, 68);

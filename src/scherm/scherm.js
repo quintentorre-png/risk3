@@ -22,7 +22,7 @@ bom:`<circle cy="3" r="13" fill="#10282c" stroke="#fff" stroke-width="2.5"/><pat
 ruit:`<path d="M0-14L10-2L0 14L-10-2Z" fill="#8ffbe6" ${LN}/>`};
 const mix=(c,k,m=255)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+m*k).toString(16).padStart(2,'0')).join('');
 const zegelSvg=(ic,p)=>`<svg viewBox="-34 -34 68 68" aria-hidden="true"><path d="${Array.from({length:24},(_,j)=>{const a=j/24*6.283,r=j%2?31:27;return(j?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${p<0?'#48686d':PC[p]}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>${IC[ic]}</svg>`;
-const icoon=k=>k.replace(/\d$/,''),ZK={kroon:'Hoofdstad',stad:'Steden',land:'Gebieden',holy1:'Heilige Grond',holy2:'Heilige Grond 2',hs1:'2e hoofd&shy;stad',hs2:'3e hoofd&shy;stad',graan:'Boerderijen',ring:'Rond hoofd&shy;stad'};
+const icoon=k=>k.replace(/\d$/,''),ZK={kroon:'Hoofdstad',stad:'Steden',land:'Gebieden',holy1:'Heilige Grond',holy2:'Heilige Grond 2',hs1:'2e hoofd&shy;stad',hs2:'3e hoofd&shy;stad',graan:'Boerderijen',heide:'Heide',ring:'Rond hoofd&shy;stad'};
 // waar staat wat in een veld
 const PL=T.map((t,i)=>{const c=t.c;if(t.t==='C')return {leg:[0,14],s:[],vest:[70,2],bron:[-65,2]};if(t.t==='W')return {leg:c[0],s:[]};
  if(t.t==='D'){const b=i===1?[243,0]:i===2?[-243,0]:[-14,i===5?112:-112];return {leg:b,k:i<3?[b[0]-52,0]:[46,i===5?82:-82],s:[]}}
@@ -72,9 +72,9 @@ const verder=()=>{clearTimeout(klok);if(typeof DEALS!=='undefined'&&DEALS.houdt(
  teken()};
 
 const veldInfo=f=>{const t=T[f],o=S.o[f],s=[];s.push(o>=0?`${PN[o]}, ${leg1(S.a[f])}`:S.a[f]?`${S.a[f]} barbaren`:'Leeg, je kunt zo binnenlopen');
- if(t.t==='D')s.push(STAD.toren[1]);if(t.t==='M')s.push('+1 steen bij verdedigen, en een aanvaller raakt 1 hoger');if(t.t==='F')s.push('+1 leger per ronde');if(t.t==='W')s.push('grenst aan de andere 3 wormgaten');
- if(!f)s.push('+1 mana per ronde','uit zichzelf een vesting');if(DRIE.includes(f))s.push('manabron: +1 mana per ronde');const v=SLOTS[t.t]-S.c[f].length;if(S.c[f].length)s.push(Object.keys(STAD).filter(c=>S.c[f].includes(c)).map(c=>{const n=S.c[f].filter(x=>x===c).length;return `${n>1?n+' keer ':''}${STAD[c][0].toLowerCase()} (${STAD[c][1]})`}).join(', '));if(v)s.push(`nog ${v} ${v>1?'plekken':'plek'} voor een stad`);S.z.hs.forEach((x,i)=>x===f&&s.push(i?'derde hoofdstad':'tweede hoofdstad'));if(f)s.push('provincie '+CN[COF[f]]);
- const b=S.bom.find(b=>b.f===f);if(b)s.push('oordeel: na '+(o>=0&&!S.pas[o]?`de volgende beurt van ${PN[o]}`:'deze ronde')+(heeft(S,f,'vest')?` sterft hier de helft van de legers${f?' en gaat 1 vesting kapot':''}`:' gaat hier alles kapot')+(b.zwaar&&o!==b.p?`, en ${PN[b.p]} krijgt 1 mana per dood leger`:''));if(S.pijl[f]!==undefined)s.push('pijl naar '+naam(S.pijl[f])+' tot het eind van de ronde');
+ if(t.t==='D')s.push(STAD.toren[1]);if(t.t==='M')s.push('+1 steen bij verdedigen, en een aanvaller raakt 1 hoger');if(isBoer(S,f))s.push('+1 leger per ronde');if(t.t==='W')s.push('grenst aan de andere 3 wormgaten');
+ if(hoofd(S,f))s.push('+1 mana per ronde','uit zichzelf een vesting');if(DRIE.includes(f))s.push('manabron: +1 mana per ronde');const v=plekken(S,f)-S.c[f].length;if(S.c[f].length)s.push(Object.keys(STAD).filter(c=>S.c[f].includes(c)).map(c=>{const n=S.c[f].filter(x=>x===c).length;return `${n>1?n+' keer ':''}${STAD[c][0].toLowerCase()} (${STAD[c][1]})`}).join(', '));if(v)s.push(`nog ${v} ${v>1?'plekken':'plek'} voor een stad`);S.z.hs.forEach((x,i)=>x===f&&s.push(i?'derde hoofdstad':'tweede hoofdstad'));if(f)s.push('provincie '+CN[COF[f]]);
+ const b=S.bom.find(b=>b.f===f);if(b)s.push('oordeel: na '+(o>=0&&!S.pas[o]?`de volgende beurt van ${PN[o]}`:'deze ronde')+(heeft(S,f,'vest')?` sterft hier de helft van de legers${hoofd(S,f)?'':' en gaat 1 vesting kapot'}`:' gaat hier alles kapot')+(b.zwaar&&o!==b.p?`, en ${PN[b.p]} krijgt 1 mana per dood leger`:''));if(S.pijl[f]!==undefined)s.push('pijl naar '+naam(S.pijl[f])+' tot het eind van de ronde');
  const n=naam(f);return `<b>${n[0].toUpperCase()+n.slice(1)}</b>${s.join('. ')}.`};
 const zegelInfo=k=>{if(k.startsWith('dicht'))return `<b>Dicht zegel</b>Dit gaat open aan het begin van ronde ${k.slice(5)}.`;const i=zegel(S,k),n=[0,1,2,3].map(i[3]);
  return `<b>${i[0]}: ${S.h[k]<0?'van niemand':'van '+PN[S.h[k]]}</b>${i[1]} Stand: ${n.map((x,p)=>`${PN[p]} ${x}`).join(', ')}.`};

@@ -62,3 +62,8 @@
 /* de zegels in de strook: het getekende zegel (vorm B), met een rand in de kleur van de eigenaar */
 #zegels img.zegel-b{display:block;width:100%;max-width:50px;margin:0 auto 2px;border-radius:50%;box-shadow:0 0 0 3px var(--c,transparent)}
 @media(min-width:1180px){#zegels img.zegel-b{max-width:44px}}
+
+/* de strook met spelers: doodshoofd in spelerskleur, op volgorde van de beurt; wie aan de beurt is staat in een gouden ring */
+#wie.koppen button{position:relative;padding-left:52px;min-height:46px}
+#wie.koppen img.kop{position:absolute;left:3px;top:50%;width:44px;height:44px;transform:translateY(-50%);border-radius:50%}
+#wie.koppen button.voorop img.kop{width:50px;height:50px;left:0;box-shadow:0 0 0 3px #ffe27a,0 0 12px 3px rgba(255,226,122,.7)}

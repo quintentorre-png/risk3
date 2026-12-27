@@ -84,10 +84,10 @@ const OFPAD=()=>{const p=OF.map(f=>LP(f)).sort((a,b)=>a[0]-b[0]);return p.length
 return {S,B,KL,DK,W,H,VELD,D,
  zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;if(o.doel!=null){DOEL=o.doel;O24=LP(DOEL)}if(o.ring){RINGV=o.ring;RINGY=o.ringY}if(o.volk)VOLK=o.volk;if(o.alles!=null)ALLES=o.alles;
   if(o.of&&o.of.length){OF=o.of;const p=OF.map(f=>LP(f));OFM=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];OST=Math.min(.42,1.5/Math.max(1,OF.length-1))}},
- h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag,zwaard,laarsI,langs,doemrand,dood,donkerVlek,rand,TAU}};
+ h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag,zwaard,laarsI,langs,doemrand,dood,donkerVlek,rand,TAU,zwaardH,zwSchaduw,portret,vloei,VP,hz}};
 })();
 '''
 uit = kop + '\n'.join(['// ===== doek.js', doek, '// ===== figuren.js', lees('figuren.js'), '// ===== s1.js', s1,
-                       '// ===== s2.js', s2, '// ===== s3.js', s3, '// ===== s4.js', s4, '// ===== s5.js', s5, '// ===== s6.js', s6]) + voet
+                       '// ===== s2.js', s2, '// ===== s3.js', s3, '// ===== s4.js', s4, '// ===== s5.js', s5, '// ===== s6.js', s6, '// ===== s7.js', lees('s7.js')]) + voet
 (WORTEL / 'src' / 'ani' / 'schets.js').write_text(uit, encoding='utf8')
 print('src/ani/schets.js', len(uit) // 1024, 'kB')

@@ -15,14 +15,23 @@
       return tl;
     } } });
 
-  /* De Wending verplaatst alleen het hangende zwaard: het gaat niet af (Q) */
-  ANI.scene('oordeel-schuift', { titel: 'Het Oordeel schuift door', code: 'k-wending', versies: {
+  /* De Wending (schets weB) verplaatst alleen het hangende zwaard, het gaat niet af (Q): eerst vloeit de schaduw
+     als inkt over de grens het andere gebied in, dan volgt het zwaard zijn schaduw en blijft daar hangen. */
+  ANI.scene('oordeel-schuift', { titel: 'De Wending: het Oordeel schuift door', code: 'k-wending', versies: {
     A(e) {
-      const tl = gsap.timeline(), a = hang(e.van), b = hang(e.naar), z = BORD.maak(zw(), a[0], a[1]); if (!z) return tl;
-      e.ctx.tmp(z); const kant = b[0] > a[0] ? 1 : -1;
-      return tl.to(z, { x: b[0], y: b[1], duration: .75, ease: 'power2.inOut' }, 0)
-        .to(z, { rotation: -9 * kant, duration: .3, ease: 'power1.out', transformOrigin: '50% 0%' }, 0)
-        .to(z, { rotation: 0, duration: .9, ease: 'elastic.out(1.3,.3)' }, .45);
+      const { P, io, uit, mix, vloei, VP, hz, TAU, doemrand, zwSchaduw, zwaardH, ring } = SCHETSLAAG.h;
+      const punt = f => { const q = hang(f); return [q[0], q[1] + 123]; }, a = punt(e.van), b = punt(e.naar), ca = WERELD_VELD[e.van].c, cb = WERELD_VELD[e.naar].c;
+      const waar = w => [mix(a[0], b[0], w), mix(a[1], b[1], w) - Math.sin(w * Math.PI) * 60];
+      const sc = { d: 2.6, f(t) {
+        const c = ANI.ctx, vs = io(P(t, .15, .9)), v = io(P(t, .85, 1.35)), na = t - 1.35, sl = na < 0 ? 0 : Math.exp(-na * 2.6) * Math.sin(na * 8) * .05, weg = 1 - P(t, 2.2, 2.6);
+        const vlek = (f, [x0, y0], q) => { if (q <= 0) return; c.save(); c.clip(VP[f]); const p = []; for (let i = 0; i < 22; i++) { const h = i / 22 * TAU, R = q * 320 * (1 + .16 * Math.sin(h * 3 + t * 2) + .1 * hz(i, f)); p.push([x0 + Math.cos(h) * R, y0 + Math.sin(h) * R * .8]); } c.globalAlpha *= .6 * weg; c.fillStyle = '#1a0a18'; c.fill(vloei(p)); c.restore(); };
+        vlek(e.van, ca, 1 - vs); vlek(e.naar, cb, vs); doemrand(e.van, t, (1 - vs) * weg); doemrand(e.naar, t, vs * weg);
+        zwSchaduw(mix(a[0], b[0], vs), mix(a[1], b[1], vs) + 70, .7 * weg);
+        if (v > 0 && v < 1) for (let j = 3; j > 0; j--) { const w = Math.max(0, v - j * .12); zwaardH(t, ...waar(w), 0, .16, .42); }
+        zwaardH(t, ...waar(v), sl, 1, .42);
+        if (na > 0) ring(b[0], b[1] + 60, uit(P(na, 0, .5)) * 170, 22, '#ff7a5a', 1 - P(na, 0, .5), .55);
+      } };
+      return SCHETSLAAG.speel(sc, sc.d, { vast: true });
     } } });
 
   /* het laatste draadje breekt: het zwaard valt, dan de klap uit de schets (het zwaard blijft even in de grond staan) */

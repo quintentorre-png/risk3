@@ -194,6 +194,7 @@ const REGIE = (() => {
   const sync = S => {
     if (typeof TERUGBLIK !== 'undefined' && S) TERUGBLIK.noteer(S);
     if (typeof SCHETSLAAG !== 'undefined' && S) SCHETSLAAG.kleedZegels(S);
+    if (typeof VOLGORDE !== 'undefined' && S) VOLGORDE.kleed(S);
     if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); if (typeof gsap !== 'undefined' && BORD.ingezoomd()) { BORD.camUit(0); BORD.spot(null, 0); } return; }
     BORD.leg(); syncPol(S);
     if (!S.g && !bezig && BORD.ingezoomd()) { BORD.camUit(); BORD.spot(null); }

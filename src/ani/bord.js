@@ -9,23 +9,30 @@ const BORD = (() => {
   const kaart = () => document.getElementById('kaart');
   /* de camera: kaart en laag kijken door hetzelfde venster (viewBox). Inzoomen is dat venster kleiner maken. */
   const BREED = 1635, HOOG = 1090, vb = { x: 0, y: 0, w: BREED, h: HOOG };
+  /* het thuisvenster: wat je ziet als er niet is ingezoomd. Gewoon het hele bord; het speelscherm (TAFEL) zet het zo dat het eiland het scherm vult. */
+  const TH = { x: 0, y: 0, w: BREED, h: HOOG };
+  const thuis = (x, y, w, h) => { const was = vb.w >= TH.w - 1; Object.assign(TH, { x, y, w, h }); camSleutel = ''; if (was) { if (camTw) camTw.kill(); Object.assign(vb, TH); zetVb(); leg(); } };
+  const thuisVb = () => Object.assign({}, TH);
   let camTw = null, camSleutel = '', spotEl = null;
   const vbTekst = () => `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`;
   const zetVb = () => { const t = vbTekst(), k = kaart(); if (k) k.setAttribute('viewBox', t); if (fx) fx.setAttribute('viewBox', t); };
   const cam = (x, y, z = 1, duur = .7) => {
-    const w = BREED / z, h = HOOG / z, nx = Math.max(0, Math.min(BREED - w, x - w / 2)), ny = Math.max(0, Math.min(HOOG - h, y - h / 2)), sl = [nx, ny, w].map(Math.round).join();
+    const w = TH.w / z, h = TH.h / z, anker = Array.isArray(duur) ? duur : null; if (anker) duur = 0;
+    /* met een anker (de schetsen): het punt komt te liggen waar dat anker in het thuisvenster ligt; anders in het midden, binnen het thuisvenster */
+    const G = TH.w > BREED ? { x: Math.min(TH.x, -700), y: Math.min(TH.y, -205), w: 2800, h: 1500 } : TH;
+    const nx = anker ? x - (anker[0] - TH.x) / z : Math.max(G.x, Math.min(G.x + Math.max(G.w, TH.w) - w, x - w / 2)), ny = anker ? y - (anker[1] - TH.y) / z : Math.max(G.y, Math.min(G.y + Math.max(G.h, TH.h) - h, y - h / 2)), sl = [nx, ny, w].map(Math.round).join();
     if (sl === camSleutel) return gsap.timeline();
     camSleutel = sl; if (camTw) camTw.kill();
     if (!duur || !ANI.aan()) { Object.assign(vb, { x: nx, y: ny, w, h }); zetVb(); return gsap.timeline(); }
     return camTw = gsap.to(vb, { x: nx, y: ny, w, h, duration: duur, ease: 'power2.inOut', onUpdate: zetVb });
   };
-  const camUit = (duur = .6) => cam(BREED / 2, HOOG / 2, 1, duur);
-  const ingezoomd = () => vb.w < BREED - 1;
+  const camUit = (duur = .6) => cam(TH.x + TH.w / 2, TH.y + TH.h / 2, 1, duur);
+  const ingezoomd = () => vb.w < TH.w - 1;
   /* de schijnwerper: alles wordt donker behalve deze gebieden */
   const spot = (velden, duur = .35) => {
     if (spotEl) { const e = spotEl; spotEl = null; gsap.to(e, { opacity: 0, duration: duur, onComplete: () => e.remove() }); }
     if (!velden || !laag()) return;
-    spotEl = document.createElementNS(NS, 'path'); spotEl.setAttribute('d', `M-200-200H${BREED + 200}V${HOOG + 200}H-200Z` + velden.map(f => vorm(f)).join(''));
+    spotEl = document.createElementNS(NS, 'path'); spotEl.setAttribute('d', `M-900-500H${BREED + 900}V${HOOG + 500}H-900Z` + velden.map(f => vorm(f)).join(''));
     spotEl.setAttribute('fill-rule', 'evenodd'); spotEl.setAttribute('fill', '#0a0f1c'); fx.insertBefore(spotEl, fx.firstChild);
     gsap.fromTo(spotEl, { opacity: 0 }, { opacity: .5, duration: duur });
   };
@@ -70,5 +77,5 @@ const BORD = (() => {
   const soldaat = p => WERELD.leger(1, p, true);
   const vorm = f => T[f].d;
 
-  return { cam, camUit, ingezoomd, spot, vbTekst, laag, leg, plek, midden, scherm, schaal, kleur, maak, ruim, fiche, soldaat, vorm, kaart };
+  return { thuis, thuisVb, cam, camUit, ingezoomd, spot, vbTekst, laag, leg, plek, midden, scherm, schaal, kleur, maak, ruim, fiche, soldaat, vorm, kaart };
 })();

@@ -71,7 +71,7 @@ const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde
  for(const c of H)for(const st of [false,true]){if(!kanEffect(S,p,c,st))continue;const k=kost(S,p,c,st),s=c===2?st:plus(S,p,c),L=zonder(licht(S),p,c);L.mana[p]-=k;const a={k:'effect',c,sterk:st},sk=soortKaart(c);
   if(sk===10){if(s){const y=aanvalplan(L,p,1,.12,1);if(y)kan(y.x,a,{aanval:y.a})}else{const z=aanvalplan(L,p,1);if(z)kan(z.x,a,{aanval:z.a,heer:1});const y=aanvalplan(L,p,0,.12,1);if(y)kan(y.x,a,{aanval:y.a,heer:2})}}
   if(c===9){const z=besteVeld(L,p,3);if(z){L.a[z.f]+=3;const [l,x]=looplan(L,p,loopMet(S,p,c));kan(x,a,{zet:[z.f,z.f,z.f],loop:l})}}
-  if(c===6){const z=besteBouw(L,p,s?4:2);if(z){let x=z.x;if(!z.a.klaar)L.a[z.a.f]+=s?4:2;bouwIn(L,z.a);if(st||s){const y=besteBouw(L,p);if(y)x=y.x}kan(x,a,{bouw:z.a})}}
+  if(c===6){const z=besteBouw(L,p,s?4:2);if(z){let x=z.x;if(!z.a.klaar)L.a[z.a.f]+=s?4:2;bouwIn(L,z.a);if(st){const y=besteBouw(L,p);if(y)x=y.x}kan(x,a,{bouw:z.a})}}
   if(c===7){const z=besteBouw(L,p);if(z){bouwIn(L,z.a);const [l,y]=looplan(L,p,loopMet(S,p,c));kan(y,a,{bouw:z.a,loop:l})}}
   if(c===5){const e=S.bom.find(b=>S.o[b.f]===p);if(e){const l=pijlen(S,e.f).filter(n=>S.o[n]!==p);let y=null;for(const n of l.length?l:[]){const Q=licht(L);Q.a[e.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===e.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y)kan(y.x,a,{zet1:e.f,pijl:y.n})}else if(van(S,p).length){const z=besteVeld(L,p,s?4:2);if(z)kan(z.x,a,{zet1:z.f})}}
   if(c===11){const l=van(L,p).filter(f=>T[f].t==='F'||L.c[f].includes('boer'));if(s){const z=besteVeld(L,p,3,l);if(z)L.a[z.f]+=3}for(const f of l)L.a[f]+=(T[f].t==='F')+heeft(L,f,'boer');kan(waarde(L,p),a)}
@@ -119,5 +119,6 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'verdeel':{const g=S.g,s=g.st[v.w],h=s[0]>=s[1]?0:1,ik=v.w?S.a[g.naar]:g.n,ander=v.w?g.n:S.a[g.naar];return {i:Math.random()<(ik>=ander?.72:.5)?h:1-h}}
  case 'negeer':{const g=S.g,r=g.raak[1-v.w],V=S.a[g.naar],mij=g.raak[v.w],n0=v.w?g.n-mij:g.n-r,v0=v.w?V-r:V-mij,n1=v.w?n0:g.n,v1=v.w?V:v0;const L=licht(S),nee=gevechtW(L,p,n0,v0);const c=laagste(S,p),M=zonder(licht(S),p,c);M.mana[p]-=REGELS.negeerMana;return gevechtW(M,p,n1,v1)>nee+.004?{c}:{}}
  case 'zien':return {}}};
-const bedenk=antwoordNu;
+// na De Herinnering met upgrade mag alleen de teruggehaalde kaart: de bot kijkt dan naar een hand met alleen die kaart
+const bedenk=S=>S.vraag&&S.vraag.t==='beurt'&&S.vraag.nu?antwoordNu({...S,hand:S.hand.map((h,q)=>q===S.vraag.p?[S.vraag.nu]:h)}):antwoordNu(S);
 const NET=maakNet(NETWERK);

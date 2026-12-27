@@ -8,13 +8,13 @@ const KAART=[null,
 ["De Volle Kelk",0,null,"Krijg 4 mana.","Krijg 7 mana."],
 ["Het Oordeel",0,null,"Leg een oordeel in een gebied. Na de beurt van de eigenaar gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond, en gaat alleen 1 vesting kapot. De vesting van de hoofdstad gaat nooit kapot.","Je krijgt 1 mana voor elk leger dat sterft, behalve voor je eigen legers."],
 ["De Wending",0,null,"Plaats 2 legers in een gebied naar keuze en leg daar een pijl naar een buurgebied. De pijl blijft de hele ronde liggen en elk oordeel schuift die kant op. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers en leg 2 pijlen, waarvan 1 in een ander gebied."],
-["Kolonisten",0,2,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
+["De Bouwmeester",0,2,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
 ["Het Beloofde Land",0,null,"Bouw een stad en verplaats daarna met 10 beweging. Leg je hem af in een gevecht, dan krijg je ook 10 beweging.","Je krijgt 15 beweging in plaats van 10, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
 ["De Geliefden",0,3,"Kies een andere speler. Die trekt 1 kaart. Je mag er een belofte voor vragen, maar geen mana.","Zelf een kaart trekken is gratis.","Trek zelf ook 1 kaart."],
 ["De Opmars",0,null,"Plaats 3 legers en verplaats met 10 beweging. Leg je hem af in een gevecht, dan krijg je ook 10 beweging.","Je krijgt 15 beweging in plaats van 10, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
 ["De Heer",0,null,"Val aan. Je raakt dit hele gevecht op 4, 5 en 6. Win je, dan mag je voor 1 mana één keer doorvallen naar een gebied naast het veroverde. Je mag hem ook spelen in een gevecht dat al loopt, als aanvaller of als verdediger: dan raak je de rest van dat gevecht op 4, 5 en 6.","Doorvallen is gratis en mag 2 keer."],
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij die je hebt.","Plaats eerst 3 legers op één van je boerderijen, en daarna 1 leger op elke boerderij die je hebt."]];
-const NR=[0,11,10,9,8,2,3,4,1,5,7,6,7]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
+const NR=[0,3,10,1,8,2,11,4,9,5,7,6,7]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee
 const DECK=[1,2,3,4,5,6,7,8,9,10,11,12],soortKaart=c=>c===12?10:c;
 const PN=['Blauw','Roze','Groen','Oranje'],THUIS=[[9,17],[10,18],[11,19],[12,20]],STUK=[[21,25],[22,26],[23,27],[24,28]];

@@ -109,7 +109,7 @@ const SC = (() => {
 
   /* ---------- de kaart zoals in de animatielijst: perkament, plaat, naam en Romeins nummer; de rug is donkerblauw met goud ---------- */
   /* de plaatjes staan los in assets/kaart/: een nieuw plaatje is alleen het bestand vervangen */
-  const PLAAT = { 'De Geliefden': 'geliefden', 'De Wending': 'wending', 'Kolonisten': 'kolonisten', 'Het Beloofde Land': 'land', 'De Opmars': 'opmars', 'De Oogst': 'oogst', 'De Heer': 'heer', 'Het Oordeel': 'bom', 'De Volle Kelk': 'kelk', 'De Magiër': 'magier', 'De Herinnering': 'herinnering' };
+  const PLAAT = { 'De Geliefden': 'geliefden', 'De Wending': 'wending', 'De Bouwmeester': 'kolonisten', 'Het Beloofde Land': 'land', 'De Opmars': 'opmars', 'De Oogst': 'oogst', 'De Heer': 'heer', 'Het Oordeel': 'bom', 'De Volle Kelk': 'kelk', 'De Magiër': 'magier', 'De Herinnering': 'herinnering' };
   const romeins = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || String(n);
   /* HEEL: de kaarten zijn hele beelden uit assets/kaart/heel/ (nummer-0 gewoon, nummer-1 de upgradekant; De Magiër heeft er geen).
      Voorlopig tot Q ze goedkeurt: nieuwe versie = de bestanden vervangen; HEEL op false geeft de oude getekende kaart terug. */

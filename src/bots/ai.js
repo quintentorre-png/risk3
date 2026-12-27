@@ -111,7 +111,9 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
    for(const m of l){if(S.o[m]===p||S.o[m]<0)continue;let x;if(bm){const L=licht(S);L.bom=L.bom.map(b=>b.f===f?{...b,f:m}:b);x=10+waarde(L,p)}else x=.02*S.a[f]+.001*S.a[m];if(!b||x>b.x)b={x,f,naar:m}}}return b?{f:b.f,naar:b.naar}:{}}
  case 'bom':return uit('bom')||{f:besteBom(S,p,v.zwaar)?.f??HS.find(f=>S.o[f]!==p)};
  case 'kiesKaart':{const l=kaartKeus(S,v),k=P.kies;while(k&&k.length){const c=k.shift();if(l.includes(c))return {c}}let b=null;for(const c of l){const L=licht(S);if(v.wat==='terug')L.hand[p]=[...L.hand[p],c];else L.up[p]=[...L.up[p],c];const x=waarde(L,p);if(!b||x>b.x)b={x,c}}return {c:b.c}}
- case 'bond':{const q=uit('bond');return {q:q!==undefined&&q!==p?q:[0,1,2,3].filter(q=>q!==p).sort((a,b)=>aantalZegels(S,a)-aantalZegels(S,b))[0]}}
+ case 'bond':{const q=uit('bond'),bel=typeof tegoed==='function'?tegoed(S,p):[];
+  // een beloofde kaart: wie zijn woord houdt geeft hem aan wie hem te goed heeft, een onbetrouwbaar karakter alleen als hij zelf niets beters weet
+  if(bel.length&&(q===undefined||q===p||bel.includes(q)||kar(S,p).trouw>=1))return {q:bel.includes(q)?q:bel[0]};return {q:q!==undefined&&q!==p?q:[0,1,2,3].filter(q=>q!==p).sort((a,b)=>aantalZegels(S,a)-aantalZegels(S,b))[0]}}
  case 'vecht':{const g=S.g,V=S.a[g.naar],L=licht(S);let door=gevechtW(L,p,g.n,V)+(S.pol&&g.v>=0?polZet(S,p,g.naar)*kansNu(S,g)[0]:0),k=kansNu(S,g)[0];let hulp=null;if(!g.kaart[0]&&k<.8&&g.tel[0]<2&&kanHalen(S,0)){hulp=besteHulp(S,p,g.van,0)}
   if(g.worp){L.a[g.van]+=g.n;let c=null;const stop=waarde(L,p);if(stop>=door&&(!hulp||stop>=hulp.x)&&(!c||gevechtLoop(S,p,c).over>=g.n))return c?{k:'weg',c}:{k:'stop'}}return hulp&&hulp.x>door+.004?{k:'versterk',c:hulp.c}:{k:'gooi'}}
  case 'weer':{const g=S.g,c=weerKaart(S,p);if(!c)return {};const nu=gevechtW(licht(S),p,g.n,S.a[g.naar]),L=zonder(licht(S),p,c);L.mana[p]-=kost(S,p,c,false);L.g={...g,heer:g.heer|2};return gevechtW(L,p,g.n,S.a[g.naar])>nu?{c}:{}}

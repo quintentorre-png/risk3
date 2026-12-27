@@ -1,5 +1,6 @@
 // Politiek voor Risk 3: tekens, deals, dreigen en verraad. Werkt bovenop engine.js en ai.js. Alles wordt gewogen in winstkans.
 // Wat nu wordt gegeven (een kaart, legers) is echt. Wat later komt (vrede, een aanval) is een belofte, en die mag je breken. Mana ruilen kan niet.
+// {k:'later'} = een kaart via mijn volgende Geliefden (Q, 27-12 18:14 UTC): een belofte die loopt tot het eind van het potje.
 // tegels: {k:'kaart'} (via Bondgenoot) {k:'legers',f} (via Doorschuiven, in gebied f van de ander) {k:'vrede',f} (f en alles wat eraan grenst; zonder f = overal) {k:'aanval',q}
 const KARAKTER={eed:{naam:'De Trouwe',trouw:1.6,marge:.002,bluf:.1,wrok:1,dreig:.6},koop:{naam:'De Koopman',trouw:1,marge:.006,bluf:.4,wrok:.7,dreig:.8},slang:{naam:'De Slang',trouw:.35,marge:.002,bluf:.85,wrok:.6,dreig:1},beer:{naam:'De Wreker',trouw:1.1,marge:.004,bluf:.3,wrok:2.2,dreig:1.5}};
 const vier=x=>[0,1,2,3].map(()=>[0,1,2,3].map(()=>x));
@@ -46,6 +47,7 @@ const weeg=(S,ik,t,wie,krijgt,tot,K)=>{const geef=ik===wie,B=K.B,ver=S.pol.vert[
   // wat doet de beste aanval van de ander op q met mijn kans?
   let b=null;for(const f of aanvallers(B,wie))for(const n of doelen(B,wie,f)){if(B.o[n]!==t.q)continue;const g={van:f,naar:n},at=B.a[f]-1,[k,e]=kans(S.gevechtsoort,at,B.a[n],bonusA(B,g),bonusV(B,n));if(k<.15)continue;const L=licht(B);L.a[f]=1;L.o[n]=wie;L.a[n]=Math.max(1,Math.round(e));const u=k*(waarde(L,wie)-waarde(B,wie)),x=k*(waarde(L,ik)-K.nu);if(!b||u>b.u)b={u,x}}
   if(!b)return {x:-9,w:`jij kunt niet bij ${PN[t.q]}`};const op=alarm(S).some(a=>a.q===t.q);return {x:ver*b.x*.8,w:op?`jij kunt ${PN[t.q]} stoppen`:`${PN[t.q]} wordt zwakker`}}
+ if(t.k==='later'){if(geef)return {x:-.003,w:'mijn volgende Geliefden ligt dan vast'};return {x:Math.max(.002,.006*ver),w:ver<.45?'een kaart later, als jij je woord houdt':'later een kaart van jou'}}
  return {x:0,w:''}};
 // Een hele deal voor speler ik
 const som=(S,ik,v,K,r=[])=>{let x=0;for(const [l,wie,aan] of [[v.geef,v.van,v.naar],[v.vraag,v.naar,v.van]])for(const t of l){const o=weeg(S,ik,t,wie,aan,v.tot,K);x+=o.x;r.push(o)}
@@ -73,12 +75,24 @@ const zegPol=(S,m)=>{const P=S.pol;P.praat.push({nr:++P.nr,rd:S.rd,b:S.beurt,...
 const verwerk=(S,v,ja,o)=>{const P=S.pol,p=v.van,q=v.naar;zegPol(S,{t:v.straf===undefined?'deal':'dreig',...v,ja,r:o&&o.r});
  if(!ja){if(v.straf!==undefined)P.dreig.push({p,q,f:v.straf,rd:S.rd,b:S.beurt});return}
  const later=t=>t.k==='vrede'||t.k==='aanval',g=v.geef.filter(later),w=v.vraag.filter(later);if(v.straf!==undefined){g.push({k:'vrede',f:v.straf});P.wrok[q][p]+=.4}
- if(g.length||w.length)P.deals.push({id:P.nr,a:p,b:q,geef:g,vraag:w,tot:v.tot,rd:S.rd,b0:S.beurt,gedaan:[]});meld(S,p,v.straf===undefined?`sluit een deal met ${PN[q]}`:`dwingt ${PN[q]} tot een deal`);
- if(v.geef.some(t=>t.k==='kaart')){antwoord(S,{k:'effect',c:8,sterk:false});antwoord(S,{q})}
+ if(g.length||w.length)P.deals.push({id:P.nr,a:p,b:q,geef:g,vraag:w,tot:v.tot,rd:S.rd,b0:S.beurt,gedaan:[]});
+ // een kaart via een volgende Geliefden is een eigen afspraak, die blijft staan tot hij is nagekomen of gebroken
+ const straks=t=>t.k==='later',lg=v.geef.filter(straks),lw=v.vraag.filter(straks);if(lg.length||lw.length)P.deals.push({id:P.nr+.5,a:p,b:q,geef:lg,vraag:lw,tot:REGELS.rondes,rd:S.rd,b0:S.beurt,gedaan:[]});meld(S,p,v.straf===undefined?`sluit een deal met ${PN[q]}`:`dwingt ${PN[q]} tot een deal`);
+ // de kaart geven: De Geliefden spelen op q. Ligt de vraag van De Geliefden al open (je speelde hem zelf), dan is alleen het antwoord nog nodig
+ if(v.geef.some(t=>t.k==='kaart')){if(!(S.vraag&&S.vraag.t==='bond'&&S.vraag.p===p))antwoord(S,{k:'effect',c:8,sterk:false});antwoord(S,{q});bondNa(S,p,q)}
  else{const t=v.geef.find(t=>t.k==='legers');if(t){antwoord(S,{k:'effect',c:5,sterk:false});antwoord(S,{f:t.f})}}};
 // Na elke zet: is er een belofte gebroken of gehouden?
 const verraad=(S,p,q,f)=>{const P=S.pol;for(const t of beloften(S,p,q))if(t.k==='vrede'&&inVrede(t,f)&&!t.d.uit){t.d.uit='breuk';t.d.door=p;P.breuk[p]++;for(let r=0;r<4;r++)if(r!==p)P.vert[r][p]*=r===q?.3:.65;P.wrok[q][p]+=1;zegPol(S,{t:'breuk',van:p,naar:q,f});meld(S,p,`breekt de vrede met ${PN[q]}`)}};
+// Iemand speelt De Geliefden op q: komt hij daarmee een belofte na, of breekt hij er een?
+const bondNa=(S,p,q)=>{const P=S.pol;if(!P)return;const heeft=(d,x)=>(d.a===x?d.geef:d.b===x?d.vraag:[]).some(t=>t.k==='later'),open=P.deals.filter(d=>!d.uit&&heeft(d,p)&&!(d.gedaan||[]).includes(p));if(!open.length)return;
+ const aan=d=>d.a===p?d.b:d.a,goed=open.find(d=>aan(d)===q),d=goed||open[0],x=aan(d);(d.gedaan=d.gedaan||[]).push(p);
+ if(goed){P.trouw[p]++;for(let r=0;r<4;r++)if(r!==p)P.vert[r][p]=Math.min(.95,P.vert[r][p]+(r===q?.12:.04));meld(S,p,`komt zijn belofte aan ${PN[q]} na`)}
+ else{P.breuk[p]++;for(let r=0;r<4;r++)if(r!==p)P.vert[r][p]*=r===x?.4:.75;P.wrok[x][p]+=.8;zegPol(S,{t:'loos',van:p,naar:x});meld(S,p,`geeft de beloofde kaart niet aan ${PN[x]}`)}
+ if([d.a,d.b].every(y=>!heeft(d,y)||d.gedaan.includes(y)))d.uit='klaar'};
+// wie heeft van p nog een kaart te goed via zijn volgende Geliefden?
+const tegoed=(S,p)=>!S.pol?[]:S.pol.deals.filter(d=>!d.uit&&!(d.gedaan||[]).includes(p)&&(d.a===p?d.geef:d.b===p?d.vraag:[]).some(t=>t.k==='later')).map(d=>d.a===p?d.b:d.a);
 const polNa=(S,v,a,g0)=>{const P=S.pol;if(!P)return;
+ if(v.t==='bond'&&a&&a.q!==undefined)bondNa(S,v.p,a.q);
  if(v.t==='aanval'&&a.naar!==undefined&&g0){const q=g0.q;if(q>=0){verraad(S,v.p,q,a.naar);for(const t of beloften(S,v.p))if(t.k==='aanval'&&t.q===q)(t.d.gedaan=t.d.gedaan||[]).push(v.p);P.dreig=P.dreig.filter(d=>{if(d.p===v.p&&d.f===a.naar){P.ernst[d.p]=Math.min(.95,P.ernst[d.p]+.15);return false}return true})}}
  if(v.t==='bom'&&g0&&g0.q>=0&&g0.q!==v.p)verraad(S,v.p,g0.q,a.f);
  if(S.rd!==P.rd){P.rd=S.rd;for(const d of P.deals)if(!d.uit&&d.tot<S.rd){d.uit='klaar';for(const [x,y,l] of [[d.a,d.b,d.geef],[d.b,d.a,d.vraag]]){if(!l.length)continue;if(l.some(t=>t.k==='aanval')&&!(d.gedaan||[]).includes(x)){P.breuk[x]++;P.vert[y][x]*=.6;zegPol(S,{t:'loos',van:x,naar:y})}else{P.trouw[x]++;for(let r=0;r<4;r++)if(r!==x)P.vert[r][x]=Math.min(.95,P.vert[r][x]+(r===y?.12:.04))}}}
@@ -97,7 +111,7 @@ const politiek=(S,p)=>{const P=S.pol,uit=[],k=kar(S,p);if(P.klaar===S.beurt)retu
  for(let q=0;q<4;q++){if(q===p||al&&al.q===q)continue;const loopt=P.deals.some(d=>!d.uit&&d.tot>=S.rd&&(d.a===p&&d.b===q||d.a===q&&d.b===p));
   // de plek waar q mij het meest bedreigt, en de plek die q het liefst houdt en waar ik bij kan
   let g=null,s=null;const druk=(a,b)=>{const l=[];for(const f of van(S,a)){let m=0;for(const n of BUUR[f])if(S.o[n]===b&&S.a[n]>2)m=Math.max(m,kans(S.gevechtsoort,S.a[n]-1,S.a[f],bonusA(S,{van:n}),bonusV(S,f))[0]);if(m>.3){const L=licht(B);L.o[f]=b;L.a[f]=2;l.push({f,x:m*(waarde(B,a)-waarde(L,a)),m})}}return l.sort((x,y)=>y.x-x.x)[0]};g=druk(p,q);s=druk(q,p);
-  if(!loopt){const t={k:'vrede',...(g?{f:g.f}:{})},u={k:'vrede',...(s?{f:s.f}:{})};if(g){wil({naar:q,geef:[t],vraag:[t]});if(s)wil({naar:q,geef:[u],vraag:[t]});wil({naar:q,geef:[{k:'vrede'}],vraag:[{k:'vrede'}]});if(kaart)wil({naar:q,geef:[{k:'kaart'}],vraag:[t]});if(leg5&&s)wil({naar:q,geef:[{k:'legers',f:s.f}],vraag:[t]})}
+  if(!loopt){const t={k:'vrede',...(g?{f:g.f}:{})},u={k:'vrede',...(s?{f:s.f}:{})};if(g){wil({naar:q,geef:[t],vraag:[t]});wil({naar:q,geef:[{k:'later'}],vraag:[t]});if(s)wil({naar:q,geef:[u],vraag:[t]});wil({naar:q,geef:[{k:'vrede'}],vraag:[{k:'vrede'}]});if(kaart)wil({naar:q,geef:[{k:'kaart'}],vraag:[t]});if(leg5&&s)wil({naar:q,geef:[{k:'legers',f:s.f}],vraag:[t]})}
    let top=-1;for(let r=0;r<4;r++)if(r!==p&&r!==q&&(top<0||aantalZegels(S,r)>aantalZegels(S,top)))top=r;if(top>=0&&aantalZegels(S,top)>=2){wil({naar:q,geef:[{k:'aanval',q:top}],vraag:[{k:'aanval',q:top}]});if(kaart)wil({naar:q,geef:[{k:'kaart'}],vraag:[{k:'aanval',q:top}]})}}
   if(s&&s.m>.5&&!P.dreig.some(d=>d.p===p)&&!P.praat.some(m=>m.t==='dreig'&&m.van===p&&m.rd>=S.rd-(k.dreig>1?0:1))){const e=.006*(k.dreig-1);if(g)wil({naar:q,vraag:[{k:'vrede',f:g.f}],straf:s.f},e);if(al)wil({naar:q,vraag:[{k:'aanval',q:al.q}],straf:s.f,tot:S.rd},e+.01)}}
  // schat in of de ander ja zegt, zonder diens kaarten te kennen; niet twee keer hetzelfde vragen na een nee

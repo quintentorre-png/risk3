@@ -77,16 +77,16 @@ const WERELD = (() => {
     const k = document.getElementById('kaart'); lagen(k);
     /* de kleur van de eigenaar langs de buitengrens van zijn land */
     if (typeof BEZIT !== 'undefined') { const b = k.querySelector('#w-bezit'), u = BEZIT.beeld(S.o); if (b && b.getAttribute('href') !== u) b.setAttribute('href', u); }
-    const op = new Set(opties()), g = S.g, bezig = op.size > 0, z = openZ(S).includes(ui.zegel) ? zegel(S, ui.zegel)[4] : null;
+    const op = new Set(opties()), g = S.g, bezig = op.size > 0;
     const kies1 = [ui.van, ui.naar, ui.f].filter(x => x !== undefined);
     const lijn_ = f => V[f].lijn || T[f].d;
     const rand = (f, kl, w = 7) => `<path d="${lijn_(f)}" fill="none" stroke="#18121e" stroke-width="${w + 5}" stroke-linejoin="round" opacity=".55"/><path d="${lijn_(f)}" fill="none" stroke="${kl}" stroke-width="${w}" stroke-linejoin="round"/>`;
     let q = '';
     /* de gebieden zelf: onzichtbaar, alleen om aan te tikken; wat nu niet kan wordt donkerder */
-    const isDim = i => bezig && !op.has(i) && !kies1.includes(i) || z && !z.includes(i) && !bezig && z.length;
+    const isDim = i => bezig && !op.has(i) && !kies1.includes(i);
     q += T.map((t, i) => { const dim = isDim(i); return `<path data-i="${i}" d="${t.d}" fill="${dim ? '#0f1524' : '#fff'}" fill-opacity="${dim ? .5 : 0}" ${op.has(i) ? `class="w-kan kan" tabindex="0" role="button" aria-label="${naam(i)}"` : ''}/>`; }).join('');
     q += '<g pointer-events="none">';
-    if (z && z.length) z.forEach(f => q += rand(f, '#7ff0dc', 9)); if (bezig && op.size < 30) op.forEach(f => q += rand(f, '#fff', 6)); kies1.forEach(f => q += rand(f, '#ecc43e', 11)); if (S.knal != null) q += rand(S.knal, '#ff7a4d', 13);
+    if (bezig && op.size < 30) op.forEach(f => q += rand(f, '#fff', 6)); kies1.forEach(f => q += rand(f, '#ecc43e', 11)); if (S.knal != null) q += rand(S.knal, '#ff7a4d', 13);
     if (g) q += rand(g.van, '#fff', 8) + rand(g.naar, '#ff7a4d', 11);
     /* de kelk van de hoofdstad ligt een laag boven de grenzen: het bord wordt daar nog eens getekend, zodat elke lijn achter de kelk door loopt. Pijlen, afspraken, steden en legers komen er weer boven (Q 27-12 19:15 UTC) */
     q += `<clipPath id="w-kelkknip"><path d="${KELKVORM}"/></clipPath><g clip-path="url(#w-kelkknip)">${bordBeeld()}${isDim(0) ? `<path d="${KELKVORM}" fill="#0f1524" fill-opacity=".5"/>` : ''}</g>`;
@@ -115,7 +115,7 @@ const WERELD = (() => {
       q += `<circle cx="${x}" cy="${y}" r="44" fill="rgba(120,84,50,.13)" stroke="#5a3a29" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="36" fill="none" stroke="#8a6a4a" stroke-width="1.8" stroke-dasharray="5 8"/>`
         + `<circle id="w-zplek-${i}" cx="${ROLX}" cy="${y + 16}" r="27" fill="${h >= 0 ? ROLKLEUR[h] : 'rgba(120,84,50,.15)'}" stroke="#5a3a29" stroke-width="2.6"/>`
         + (i ? `<text x="${ROLX}" y="${y - 20}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="${i === S.rd ? 38 : 32}" fill="${i === S.rd ? '#a3172a' : '#4a3026'}">${['', 'I', 'II', 'III', 'IV', 'V'][i]}</text>` : '');
-      if (open && !weg.zegel.has(String(i))) q += `<image id="w-zegel-${i}" href="${typeof SCHETSLAAG !== 'undefined' ? SCHETSLAAG.zegelUrl(kz) : `assets/zegel/${ZEGEL[kz]}.webp`}" x="${x - 48}" y="${y - 48}" width="96" height="96" class="w-zegel${typeof ui !== 'undefined' && ui.zegel === kz ? ' gekozen' : ''}" data-k="${kz}" pointer-events="all" tabindex="0" role="button" aria-label="Zegel ${typeof ZK !== 'undefined' ? ZK[kz] : kz}"/>`;
+      if (open && !weg.zegel.has(String(i))) q += `<image id="w-zegel-${i}" href="${typeof SCHETSLAAG !== 'undefined' ? SCHETSLAAG.zegelUrl(kz) : `assets/zegel/${ZEGEL[kz]}.webp`}" x="${x - 48}" y="${y - 48}" width="96" height="96" class="w-zegel" data-k="${kz}" pointer-events="all" tabindex="0" role="button" aria-label="Zegel ${typeof ZK !== 'undefined' ? ZK[kz] : kz}"/>`;
       if (h >= 0 && !weg.zstuk.has(String(i))) q += `<g id="w-zstuk-${i}" transform="translate(${ROLX} ${y + 34}) scale(.8)">${leger(1, h, true)}</g>`; });
     /* het licht schuift mee (o-dagnacht): van ochtend in ronde 1 tot rood avondlicht in de laatste ronde (b-slot) */
     const licht = [null, null, ['#fff0c8', .12], ['#ffe2a8', .18], ['#ffd08a', .24], ['#ffb877', .3], ['#ff9a6a', .36], ['#d9584a', .5]][Math.min(7, S.rd || 0)];
@@ -129,5 +129,5 @@ const WERELD = (() => {
     new MutationObserver(zet).observe(b, { childList: true }); zet();
   });
 
-  return { aan: true, isWeg, plekken, teken, leger, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
+  return { aan: true, kelkvorm: KELKVORM, isWeg, plekken, teken, leger, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
 })();

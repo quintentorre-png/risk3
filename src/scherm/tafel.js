@@ -63,7 +63,7 @@ const TAFEL = (() => {
     if (!actief() || typeof S === 'undefined' || !S) return;
     bouw(); pas();
     const v = S.vraag, ik = S.mens && mens(scherm) ? scherm : -1, wacht = typeof POL !== 'undefined' && POL && S.pol && S.pol.wacht;
-        ZIJ.kelken(kelken, S, { ik }); ZIJ.perkament(perk, S, { zegel: ui.zegel });
+        ZIJ.kelken(kelken, S, { ik }); ZIJ.perkament(perk, S);
     /* waar elk zegel nu ligt (voor de animaties) */
     meet(laag);
     /* knoppen die anderen in de kop zetten (geluid, volledig scherm) horen nu op het papier */

@@ -103,7 +103,7 @@ const ONLINE = (() => {
   const toon = x => {
     clearTimeout(klok); aniNr++; const oud = S, nr = S && S.pol ? S.pol.nr : 0, volgt = x.volgt && oud && x.v && x.a && !document.hidden && typeof REGIE !== 'undefined' && ANI.aan();
     if (!volgt && typeof REGIE !== 'undefined') REGIE.stop();
-    if (!oud) logVan = 1e9; S = JSON.parse(x.j); logVan = Math.min(logVan, S.log.length); stapelTerug = []; vlug = false; scherm = plek(); ui = { zegel: ui.zegel, info: ui.info, speler: ui.speler }; laatst = Date.now();
+    if (!oud) logVan = 1e9; S = JSON.parse(x.j); logVan = Math.min(logVan, S.log.length); stapelTerug = []; vlug = false; scherm = plek(); ui = {}; laatst = Date.now();
     for (const m of S.pol ? S.pol.praat : []) if (oud && m.nr > nr && m.van === plek() && m.ja !== undefined) meld_(`${PN[m.naar]} zegt ${m.ja ? 'ja' : 'nee'} tegen je voorstel.`);
     bezig = Date.now(); naAni(volgt ? oud : null, x.v || { t: 'x', p: 0 }, x.a || {});
   };

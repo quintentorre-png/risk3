@@ -26,7 +26,8 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
       const sl = (v.mag ? v.soort : 'wacht') + i; if (!gezien[sl]) { gezien[sl] = 1; await wacht(250); await foto(p, 'tel-' + sl); }
       if (!v.mag) continue; deed = true;
       await p.evaluate(() => { const t = document.getElementById('tel'), l = [...t.querySelectorAll('button:not(:disabled):not(.t-kaart)')].filter(b => b.dataset.t !== 'menu' && b.getClientRects().length), z = l.filter(b => !['terug', 'pas', 'vorig', 'niet'].includes(b.dataset.t)), g = l.filter(b => b.classList.contains('go') || b.dataset.raam);
-        const r = Math.random(), k = r < .6 && g.length ? g : r < .95 && z.length ? z : l; const x = k[Math.random() * k.length | 0]; if (x) x.click(); }); tikken++;
+        const r = Math.random(), k = r < .6 && g.length ? g : r < .95 && z.length ? z : l; /* in het dealscherm blijf je anders eindeloos tekens aan en uit zetten: vaker versturen of terug */
+        const vast = ui.praat && Math.random() < .5 && ['stuur', 'zonder', 'terug'].map(n => l.find(b => b.dataset.t === n)).filter(Boolean); const x = vast && vast.length ? vast[Math.random() * vast.length | 0] : k[Math.random() * k.length | 0]; if (x) x.click(); }); tikken++;
       if (v.soort && v.soort.endsWith('-kaart') && (!vlug || licht < 8)) { await wacht(330); const l = await T.evaluate(() => (document.getElementById('w-wijs') || {}).childElementCount || 0); if (l) { licht++; if (!gezien['licht' + v.soort]) { gezien['licht' + v.soort] = 1; await foto(T, 'tv-' + v.soort); } } }
     }
     const nu = JSON.stringify(s); if (nu === vorige && !deed) { if (++stil > 100) throw Error('het staat stil: ' + await T.evaluate(() => JSON.stringify([S.vraag, S.pol && S.pol.wacht, ONLINE.aanZet()]))); } else stil = 0; vorige = nu;

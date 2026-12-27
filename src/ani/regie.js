@@ -231,13 +231,14 @@ const REGIE = (() => {
 
   /* ---------- speel: alle gebeurtenissen achter elkaar, en dan verder ---------- */
   let bezig = null, beurtNr = 0;
-  const stop = () => { if (bezig) { const b = bezig; bezig = null; b.tl.progress(1); b.klaar(); } ruimDekjes(); };
+  const stop = () => { if (bezig) { const b = bezig; bezig = null; b.los(); b.tl.progress(1); b.klaar(); } ruimDekjes(); };
   const speel = (O, N, v, a, opties) => {
     stop();
     if (!ANI.aan() || (opties && opties.vlug)) { sync(N); return Promise.resolve(0); }
     let ev; try { ev = verschil(O, N, v, a); } catch (e) { console.error(e); ev = []; }
     if (!ev.length) { sync(N); return Promise.resolve(0); }
     BORD.laag();
+    let wacht = null, extra = 0;   // wacht: de gespeelde kaart van een ander, die blijft liggen tot je hem wegklikt
     const tl = gsap.timeline({ paused: true }), ctx = { O, N, dek: (f, n) => dek(f, n == null ? O.a[f] : n, O, N), tel, strijd, opstelling, legStenen, legerHtml, veldKleur, worpSleutel, zetLeger, zetStenen, tmp: e => { tmps.push(e); return e; } };
     /* dekjes eerst: overal waar het aantal verandert blijft het oude aantal staan */
     for (const e of ev) {
@@ -260,6 +261,8 @@ const REGIE = (() => {
     for (const e of ev) {
       const s = ANI.maak(e.t, Object.assign({ ctx }, e)); if (!s) continue;
       tl.add(s, e.samen ? '<0.08' : '>');
+      if (e.t === 'kaart') extra = s.duration() / 2;   // de kaart kreeg twee keer zoveel tijd; de rest van de rij gaat daar niet sneller door
+      if (s.houd && !(opties && opties.door)) wacht = { van: s.startTime(), tot: s.startTime() + s.houd, hint: s.hint };
       if (typeof GELUID !== 'undefined') tl.call(GELUID.speel, [e.t, e], s.startTime());
     }
     const duur = tl.duration();
@@ -268,18 +271,31 @@ const REGIE = (() => {
     /* de snelheid die de speler in het menu koos telt mee, en zetten van een computerspeler gaan iets vlotter */
     /* een scène die `lang` heet (het einde, een nieuw zegel) krijgt de tijd die hij nodig heeft */
     const lang = ev.some(e => ANI.scenes[e.t] && ANI.scenes[e.t].lang);
-    const ts = lang ? 1 : (duur > 4.5 ? duur / 4.5 : 1) * Math.min(2.4, Math.max(.7, (opties && opties.snel) || 1));
+    const ts = lang ? 1 : Math.max(1, (duur - extra) / 4.5) * Math.min(2.4, Math.max(.7, (opties && opties.snel) || 1));
     tl.timeScale(ts);
     const nr = ++beurtNr;
     return new Promise(res => {
       let af = false;
       /* tikken versnelt wat er speelt, twee keer tikken slaat het over (m-tempo) */
-      let tik = 0; const opTik = () => { if (af) return; if (++tik === 1) tl.timeScale(ts * 3); else { tl.progress(1); klaar(); } };
+      let tik = 0; const opTik = e => { if (af || e.target.id === 'ani-dek') return; if (++tik === 1) tl.timeScale(ts * 3); else { los(); tl.progress(1); klaar(); } };
       addEventListener('pointerdown', opTik, true);
-      const klaar = () => { if (af) return; af = true; removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); if (typeof RUST !== 'undefined') RUST.groot(O, N); res(duur / ts * 1000 / ANI.inst.tempo); };
-      bezig = { tl, klaar, nr };
+      /* de kaart van een ander blijft liggen tot iemand klikt of een toets indrukt. Online en als er niemand kijkt gaat hij vanzelf
+         weg, anders wacht iedereen op één scherm. Een klik ervoor doet hem ook al weg, en telt niet voor wat eronder ligt */
+      let dek0 = null, vanzelf = null, grens = null;
+      const opToets = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); weg(); } };
+      const los = () => { wacht = null; clearTimeout(vanzelf); if (dek0) { dek0.remove(); dek0 = null; removeEventListener('keydown', opToets, true); } };
+      const weg = e => { if (!wacht || af) return; const t = wacht.tot; los(); zetGrens(); if (tl.time() < t) tl.time(t, false); tl.play();
+        const onder = e && e.clientX != null && document.elementFromPoint(e.clientX, e.clientY), knop = onder && onder.closest('#k-vlug,[data-doe="vlug"],#menu'); if (knop) knop.click(); };
+      const zetGrens = () => { clearTimeout(grens); grens = setTimeout(klaar, lang ? duur * 1000 + 1500 : 6500 + extra * 2000 / ts); };
+      if (wacht) {
+        tl.call(() => { if (!wacht || dek0) return; dek0 = SC.el('', ''); dek0.id = 'ani-dek'; dek0.addEventListener('click', weg); addEventListener('keydown', opToets, true); }, null, wacht.van);
+        tl.call(() => { if (!wacht) return; tl.pause(); clearTimeout(grens);
+          const kijkt = !ONLINE.aan && !document.getElementById('lab') && typeof S !== 'undefined' && S && S.mens.length; if (kijkt) wacht.hint.textContent = matchMedia('(hover:none)').matches ? 'Tik om verder te gaan' : 'Klik om verder te gaan'; else vanzelf = setTimeout(weg, 3500); }, null, wacht.tot);
+      }
+      const klaar = () => { if (af) return; af = true; clearTimeout(grens); los(); removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); if (typeof RUST !== 'undefined') RUST.groot(O, N); res(duur / ts * 1000 / ANI.inst.tempo); };
+      bezig = { tl, klaar, nr, los };
       tl.eventCallback('onComplete', klaar); tl.play();
-      setTimeout(klaar, lang ? duur * 1000 + 1500 : 6500);
+      zetGrens();
     });
   };
 

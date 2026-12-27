@@ -62,7 +62,7 @@ const zeg=a=>{const v=S.vraag,mensen=mens(v.p),oud=vlug||typeof REGIE==='undefin
  const pas=ui.van;leeg();if(v.t==='loop'&&!a.klaar&&S.vraag?.t==='loop'&&S.a[pas]>1&&lopers(S,v.p,S.vraag)[pas])ui.van=pas;
  if(mensen)logVan=Math.min(logVan,S.log.length);bewaar(v,a);naAni(oud,v,a)};
 // ANI: eerst de nieuwe stand tekenen, dan laten zien wat er gebeurde, dan pas verder. Een nieuw antwoord breekt de animatie af.
-let aniNr=0,aniMs=0;const naAni=(O,v,a)=>{if(!O){verder();return}clearTimeout(klok);teken();const n=++aniNr;REGIE.speel(O,S,v,a,{snel:900/tempo*(mens(v.p)?1:1.3)*(v.t==='opzet'||v.t==='kaartje'?1.8:1)}).then(ms=>{if(n!==aniNr||!S)return;aniMs=ms||0;try{verder()}finally{aniMs=0}})};
+let aniNr=0,aniMs=0;const naAni=(O,v,a)=>{if(!O){verder();return}clearTimeout(klok);teken();const n=++aniNr;REGIE.speel(O,S,v,a,{door:vlug,snel:900/tempo*(mens(v.p)?1:1.3)*(v.t==='opzet'||v.t==='kaartje'?1.8:1)}).then(ms=>{if(n!==aniNr||!S)return;aniMs=ms||0;try{verder()}finally{aniMs=0}})};
 const terug=()=>{const x=stapelTerug.pop();if(!x)return;aniNr++;if(typeof REGIE!=='undefined')REGIE.stop();S=JSON.parse(x.s);leeg();bewaar();verder()};
 const kanTerug=()=>stapelTerug.length>0&&stapelTerug.at(-1).tv===S.toeval;
 const verder=()=>{clearTimeout(klok);if(typeof DEALS!=='undefined'&&DEALS.houdt())return;if(ONLINE.aan&&!ONLINE.door())return;const v=S.vraag;if(POL&&S.pol.wacht&&!S.einde){speelPraat();return}

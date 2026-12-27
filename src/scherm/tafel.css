@@ -1,7 +1,7 @@
 /* TAFEL · het speelscherm zonder scrollen: het bord vult het venster, papieren zijkanten met de spelers, je kaarten onderaan.
    Alles ligt op een laag van 900 hoog die met het venster meeschaalt (zie tafel.js). Geldt niet op de tv en de telefoon. */
-body.tafel:not(.tv):not(.telefoon):has(#spel:not([hidden])){overflow:hidden;height:100dvh}
-body.tafel:not(.tv):not(.telefoon) #spel:not([hidden]){position:fixed;inset:0;display:block;margin:0;padding:0;max-width:none;overflow:hidden;background:#123a63}
+body.tafel:not(.tv):not(.telefoon):has(#spel:not([hidden])){overflow:clip;height:100dvh}
+body.tafel:not(.tv):not(.telefoon) #spel:not([hidden]){position:fixed;inset:0;display:block;margin:0;padding:0;max-width:none;overflow:clip;background:#123a63}
 body.tafel:not(.tv):not(.telefoon) #kop,body.tafel:not(.tv):not(.telefoon) #wie,body.tafel:not(.tv):not(.telefoon) #zij{display:none}
 body.tafel:not(.tv):not(.telefoon) #bord{position:absolute;inset:0;margin:0;padding:0;max-width:none;display:block}
 body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:none}
@@ -52,12 +52,15 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 #tafel #paneel[data-t="beurt"]>:not(.rij){display:none}#tafel #paneel[data-t="beurt"] .rij{flex-direction:column;align-items:stretch;gap:6px;margin:0}
 
 /* ---------- je kaarten: laag over de onderrand, omhoog als je ze aanwijst ---------- */
-#tafel #hand.als-kaarten,#tafel #hand{position:absolute;left:var(--mid);bottom:0;translate:-50% 0;width:max-content;max-width:none;display:flex;flex-wrap:nowrap;gap:5px;justify-content:center;margin:0;padding:0 14px;transform:translateY(calc(100% - 70px));transition:transform .18s ease-out;z-index:35}
-#tafel #hand:not(.t-laag):hover,#tafel #hand.hoog,#tafel #hand:focus-within{transform:translateY(calc(100% - 205px))}
+#tafel #hand.als-kaarten,#tafel #hand{position:absolute;left:var(--mid);bottom:0;translate:-50% 0;width:max-content;display:flex;flex-wrap:nowrap;gap:5px;justify-content:center;margin:0;padding:0 14px;--kb:clamp(126px,(var(--r) - 390px)/5,176px);transform:translateY(calc(100% - 100px));transition:transform .18s ease-out;z-index:35}
+#tafel #hand:not(.t-laag):hover,#tafel #hand.hoog,#tafel #hand:focus-within{transform:translateY(calc(100% - var(--kb)*1.68))}
 #tafel #hand:has([aria-pressed=true]){transform:translateY(4px)}
 /* moet je iets op het bord aantikken, dan zakt de hand zodat hij geen gebied bedekt; hij komt dan ook niet omhoog */
 #tafel #hand.t-laag{transform:translateY(calc(100% - 40px))}
-#tafel #hand.als-kaarten button[data-c]{flex:none;width:126px;max-width:none;min-width:0;touch-action:none;cursor:grab}
+#tafel #hand.als-kaarten button[data-c]{flex:0 1 var(--kb);width:auto;max-width:none;min-width:0;touch-action:none;cursor:grab;transform-origin:50% 100%}
+/* meer dan vijf kaarten schuiven over elkaar, ze worden niet kleiner. De kaart die je aanwijst wordt nog iets groter (Q, 27-12 20:33) */
+#tafel #hand.als-kaarten{max-width:calc(var(--kb)*5 + 48px)}#tafel #hand .hk,#tafel #hand.als-kaarten small{width:var(--kb)}
+#tafel #hand.als-kaarten button[data-c]:hover,#tafel #hand.als-kaarten button[data-c]:focus-visible{scale:1.14;translate:0;z-index:4}#tafel #hand.als-kaarten button[data-c]{transition:transform .18s ease-out,translate .18s ease-out,scale .18s ease-out}
 #tafel #hand:not(.t-mag) button[data-c]{filter:brightness(.72);cursor:pointer}#tafel #hand:not(.t-mag):hover button[data-c]{filter:none}
 #tafel #hand.als-kaarten small{color:#fff!important;font-size:14px;text-shadow:0 1px 0 #18121e,0 0 4px #18121e;padding-bottom:4px}
 #tafel #hand button.t-weg{opacity:.25}

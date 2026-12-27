@@ -1,6 +1,6 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:1,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
- loop:10,loopUpgrade:15,leegPerLoop:1,gevechtLoop:6,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",2,null,"Pak 1 kaart uit je aflegstapel.","Pak 1 kaart uit je aflegstapel of uit je deck. Dit kost je geen mana meer."],
@@ -9,9 +9,9 @@ const KAART=[null,
 ["Het Oordeel",0,null,"Leg een oordeel in een gebied. Na de beurt van de eigenaar gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond, en gaat alleen 1 vesting kapot. De vesting van de hoofdstad gaat nooit kapot.","Je krijgt 1 mana voor elk leger dat sterft, behalve voor je eigen legers."],
 ["De Wending",0,null,"Plaats 2 legers in een gebied naar keuze en leg daar een pijl naar een buurgebied. De pijl blijft de hele ronde liggen en elk oordeel schuift die kant op. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers in plaats van 2, en de pijl mag ook 2 gebieden ver wijzen. Een oordeel springt daar dan in één keer heen."],
 ["De Bouwmeester",0,2,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
-["Het Beloofde Land",0,null,"Bouw een stad en verplaats daarna met 10 beweging. Leg je hem af in een gevecht, dan krijg je ook 10 beweging.","Je krijgt 15 beweging in plaats van 10, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
+["Het Beloofde Land",0,null,"Bouw een stad en verplaats daarna met 6 beweging. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Je krijgt 10 beweging in plaats van 6, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
 ["De Geliefden",0,3,"Kies een andere speler. Die trekt 1 kaart. Je mag er een belofte voor vragen, maar geen mana.","Zelf een kaart trekken is gratis.","Trek zelf ook 1 kaart."],
-["De Opmars",0,null,"Plaats 3 legers en verplaats met 10 beweging. Leg je hem af in een gevecht, dan krijg je ook 10 beweging.","Je krijgt 15 beweging in plaats van 10, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
+["De Opmars",0,null,"Plaats 3 legers en verplaats met 6 beweging. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Je krijgt 10 beweging in plaats van 6, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
 ["De Heer",0,null,"Val aan. Je raakt dit hele gevecht op 4, 5 en 6. Win je, dan mag je voor 1 mana één keer doorvallen naar een gebied naast het veroverde. Een leeg gebied overnemen telt ook als winst. Je mag hem ook spelen in een gevecht dat al loopt, als aanvaller of als verdediger: dan raak je de rest van dat gevecht op 4, 5 en 6.","Doorvallen is gratis en mag 2 keer."],
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij die je hebt.","Plaats eerst 3 legers op één van je boerderijen, en daarna 1 leger op elke boerderij die je hebt."]];
 const NR=[0,3,10,1,8,2,11,4,9,5,7,6,7]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
@@ -85,10 +85,11 @@ const aanvallers=(S,p)=>van(S,p).filter(f=>S.a[f]>1&&doelen(S,p,f).length);
 // Is een gebied vol, dan mag je er ook bouwen, maar dan vernietig je een stad die er al staat
 const bouwbaar=(S,p)=>van(S,p).filter(f=>plekken(S,f));
 const vol=(S,f)=>S.c[f].length>=plekken(S,f);
+// Bewegen gaat per leger: 1 beweging is 1 leger, zo ver als het wil door aaneengesloten eigen gebied (Q, 27-12 20:49). Grenzen tellen niet.
 const lopers=(S,p,v)=>{ // zetten die nu mogen: {van:{naar:max}}
  const u={};const blijf=v.strijd&&v.uit!==undefined?0:1; // de verdediger mag een gevecht helemaal verlaten
  for(const f of van(S,p)){if(S.a[f]<=blijf||v.naar===f||v.uit!==undefined&&v.uit!==f)continue;const d=bereik(S,p,f,v.door);
-  for(const n in d){if(v.naar!==undefined&&+n!==v.naar||S.o[n]!==p&&(v.nieuw||0)>=REGELS.leegPerLoop)continue;const m=Math.min(S.a[f]-blijf,Math.floor(v.over/d[n]));if(m>0)(u[f]=u[f]||{})[n]=m}}return u};
+  for(const n in d){if(v.naar!==undefined&&+n!==v.naar||S.o[n]!==p&&(v.nieuw||0)>=REGELS.leegPerLoop)continue;const m=Math.min(S.a[f]-blijf,v.over);if(m>0)(u[f]=u[f]||{})[n]=m}}return u};
 // ver: hoeveel gebieden ver de pijl mag wijzen (2 met de upgrade van De Wending; Q, 27-12)
 const pijlen=(S,f,ver=1)=>(ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))].filter(n=>n!==f):T[f].n).filter(n=>{const zien=new Set([f]);let x=n;while(x!==undefined&&x!==null){if(zien.has(x))return false;zien.add(x);x=S.pijl[x]}return true});
 const bouwplekken=(S,p)=>bouwbaar(S,p).reduce((n,f)=>n+plekken(S,f),0),vrijePlek=(S,p)=>bouwbaar(S,p).some(f=>!vol(S,f));
@@ -248,8 +249,8 @@ const ANTW={
   c.push(a.s);meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`);if(v.legers)S.a[a.f]+=v.legers},
  heer(S,v,a){const p=v.p;if(a.n===1)doe(S,{d:'aanval',p,heer:1,nr:1});else doe(S,{d:'aanval',p,nr:1},{d:'aanval',p,nr:2})},
  opzet(S,v,a){if(a.klaar){eis(!v.groepen.length,'nog groepen over');return}eis(v.vrij.includes(a.f)&&v.groepen.length,'opzet');S.a[a.f]+=v.groepen.shift();v.vrij=v.vrij.filter(f=>f!==a.f);S.vraag=v},
- loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');const d=bereik(S,v.p,a.van,v.door)[a.naar];
-  S.a[a.van]-=a.n;if(S.o[a.naar]!==v.p){v.nieuw=(v.nieuw||0)+1;neem(S,v.p,a.naar,a.n);meld(S,v.p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=a.n;v.over-=d*a.n;v.gedaan+=a.n;S.vraag=v},
+ loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');
+  S.a[a.van]-=a.n;if(S.o[a.naar]!==v.p){v.nieuw=(v.nieuw||0)+1;neem(S,v.p,a.naar,a.n);meld(S,v.p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=a.n;v.over-=a.n;v.gedaan+=a.n;S.vraag=v},
  aanval(S,v,a){if(!a.van&&a.van!==0){if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&a.n>0&&a.n<S.a[a.van]&&(v.alleen===undefined||a.van===v.alleen)&&S.mana[v.p]>=(v.prijs||0),'aanvallen');S.mana[v.p]-=v.prijs||0;
   if(leegVeld(S,a.naar)){S.a[a.van]-=a.n;neem(S,v.p,a.naar,a.n);meld(S,v.p,`neemt ${naam(a.naar)} over met ${a.n} ${a.n===1?'leger':'legers'}`);if(v.heer&&v.door>0)doe(S,{d:'door',p:v.p,f:a.naar,door:v.door,gratis:v.gratis});return}
   S.a[a.van]-=a.n;S.g={p:v.p,v:S.o[a.naar],van:a.van,naar:a.naar,n:a.n,heer:v.heer?1:0,door:v.door||0,gratis:v.gratis||0,worp:0,tel:[0,0]};meld(S,v.p,`valt ${naam(a.naar)} aan${S.g.v>=0?' van '+PN[S.g.v]:''} met ${a.n} ${a.n===1?'leger':'legers'}`);doe(S,{d:'weer'},{d:'worp'})},

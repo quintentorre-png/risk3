@@ -43,8 +43,7 @@ const ALLEEN = (() => {
     if (aan && !laag) {
       laag = document.createElement('div'); laag.id = 'half'; laag.innerHTML = '<div class="h-hoeken"></div><div class="h-strook"></div>'; document.body.appendChild(laag);
       laag.addEventListener('click', ev => { const z = ev.target.closest('.z-zegel'), p = ev.target.closest('.h-speler'); if (!z && !p) return;
-        const l = S.zs[z ? +z.dataset.i : 0], q = p && +p.dataset.p, open = z && +z.dataset.i < (S.open || 0);
-        dialoog(z ? `<p>${zegelInfo(open ? l : 'dicht' + z.dataset.i)}</p><div class="rij">${B('dicht', 'Sluit', 'go')}</div>` : `<h2>${PN[q]}</h2><p>${S.mana[q]} mana, ${S.hand[q].length} kaarten, ${van(S, q).length} gebieden en ${aantalZegels(S, q)} zegels.${S.pas[q] ? ' Heeft gepast.' : ''}</p>${$$('deals').hidden ? '' : $$('deals').innerHTML}<div class="rij">${B('dicht', 'Sluit', 'go')}</div>`); });
+        if (z) { const i = +z.dataset.i; UITLEG.tik('zegel', i < (S.open || 0) ? S.zs[i] : 'dicht' + i); } else UITLEG.tik('speler', +p.dataset.p); });
       /* een gebied op het grote bord aantikken is hetzelfde als het op het kaartje kiezen */
       $$('kaart').addEventListener('click', ev => { if (!half()) return; const g = ev.target.closest('[data-i]'); if (g && TELEFOON.kies(+g.dataset.i)) { ev.stopPropagation(); ev.preventDefault(); } }, true);
     }

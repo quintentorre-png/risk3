@@ -44,6 +44,7 @@ s=v(s,"if (a === 'tegenja' || a === 'neem') { D.fase = 'ja'; D.uit = null; retur
 s=v(s,"if (a === 'negeer') return sluit();","if (a === 'negeer') { if (bus.negeer) bus.negeer(D); return sluit(); }")
 s=v(s,"o = e.target.closest('[data-op]'); if (!a && !o","o = keus ? null : e.target.closest('[data-op]'); if (!a && !o")   # met een gekozen symbool legt een tik op de schaal het neer, ook als daar al iets ligt
 s=v(s,"if (p.kant && !e.target.closest('[data-op]')) {","if (p.kant) {")
+s=v(s,"${D.van !== undefined && !D.anders ? '' : la() + uitleg()}","${D.van !== undefined && !D.anders ? (bus.waar ? bus.waar(D) : '') : la() + uitleg()}")   # een kaartje met het gebied waar het over gaat (dealscherm.js)
 open(R+'src/deal/voorstel.js','w').write(KOP+s)
 
 # ---------------- weeg.css: alleen het dealscherm, alles binnen #deal

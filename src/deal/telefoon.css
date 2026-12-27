@@ -100,3 +100,5 @@ body.telefoon #dealbrieven{top:112px;translate:none;left:8px;grid-auto-flow:colu
 .dealtel #deal .la{grid-template-columns:repeat(5,1fr);padding:8px 3px 6px}
 .dealtel #deal .stuk small{font-size:13px;letter-spacing:-.02em;white-space:nowrap}
 #deal .mini .raakvlak{display:none}
+/* waar gaat het over? */
+#deal .dealwaar{display:grid;justify-items:center;pointer-events:none}#deal .dealwaar .land{position:static;border:3px solid #18121e;border-radius:12px;box-shadow:0 0 0 2px #e2b33c}#deal .dealwaar p{margin-top:-17px;z-index:1;background:#efe3c4;color:#18121e;border:3px solid #18121e;border-radius:9px;padding:2px 14px 4px;font:700 20px/1.1 "Grenze Gotisch",serif}#deal .dealwaar p::first-letter{text-transform:uppercase}

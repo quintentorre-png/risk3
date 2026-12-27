@@ -81,6 +81,14 @@ const verwerk=(S,v,ja,o)=>{const P=S.pol,p=v.van,q=v.naar;zegPol(S,{t:v.straf===
  // de kaart geven: De Geliefden spelen op q. Ligt de vraag van De Geliefden al open (je speelde hem zelf), dan is alleen het antwoord nog nodig
  if(v.geef.some(t=>t.k==='kaart')){if(!(S.vraag&&S.vraag.t==='bond'&&S.vraag.p===p))antwoord(S,{k:'effect',c:8,sterk:false});antwoord(S,{q});bondNa(S,p,q)}
  else{const t=v.geef.find(t=>t.k==='legers');if(t){antwoord(S,{k:'effect',c:5,sterk:false});antwoord(S,{f:t.f})}}};
+// Kan dit voorstel op dit moment worden uitgevoerd? Beloften (vrede, aanval, kaart later) kunnen altijd, ook buiten je beurt
+// (Q, 27-12 18:31 UTC). Een kaart of legers nu geven kan alleen als de gever zelf aan zet is en de kaart ervoor in zijn hand heeft.
+const magDeal=(S,v)=>{if(!S.pol||S.einde||S.fase!=='ronde'||v.van===v.naar||!(v.geef.length||v.vraag.length))return false;
+ const nu=S.vraag&&S.vraag.p===v.van&&!S.g?S.vraag.t:'',heeft=c=>nu==='beurt'&&S.hand[v.van].includes(c)&&kanEffect(S,v.van,c,false);
+ if(v.vraag.some(t=>t.k==='kaart'||t.k==='legers'))return false;
+ for(const t of v.geef){if(t.k==='kaart'&&nu!=='bond'&&!heeft(8))return false;if(t.k==='legers'&&!(heeft(5)&&S.o[t.f]===v.naar))return false}
+ if([...v.geef,...v.vraag].some(t=>t.k==='aanval'&&(t.q===v.van||t.q===v.naar)))return false;
+ return v.straf===undefined||S.o[v.straf]===v.naar};
 // Na elke zet: is er een belofte gebroken of gehouden?
 const verraad=(S,p,q,f)=>{const P=S.pol;for(const t of beloften(S,p,q))if(t.k==='vrede'&&inVrede(t,f)&&!t.d.uit){t.d.uit='breuk';t.d.door=p;P.breuk[p]++;for(let r=0;r<4;r++)if(r!==p)P.vert[r][p]*=r===q?.3:.65;P.wrok[q][p]+=1;zegPol(S,{t:'breuk',van:p,naar:q,f});meld(S,p,`breekt de vrede met ${PN[q]}`)}};
 // Iemand speelt De Geliefden op q: komt hij daarmee een belofte na, of breekt hij er een?

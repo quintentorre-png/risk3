@@ -8,21 +8,15 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 #tafel{position:absolute;left:0;top:0;height:900px;transform-origin:0 0;pointer-events:none;z-index:60;font:700 17px/1.25 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 #tafel>*{pointer-events:auto}
 
-/* ---------- de kelken in de hoeken ---------- */
+/* ---------- de spelers in de hoeken: een strookje in hun kleur met naam, mana en kaarten ---------- */
 #z-kelken{position:absolute;left:0;top:0;width:var(--r);height:900px;pointer-events:none!important}#z-kelken>*{pointer-events:auto}
-.z-speler{position:absolute;width:168px;display:flex;flex-direction:column;align-items:center}
-.z-speler.links{left:0}.z-speler.rechts{right:0}.z-speler.boven{top:10px}.z-speler.onder{bottom:8px}
-.z-kelk{position:relative;flex:none;pointer-events:none}.z-kelk img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 0 #18121e66)}
-.z-raam{position:absolute;left:36%;top:12.8%;width:28%;height:28%;border-radius:50%;overflow:hidden;background:#132a48}
-.z-raam i{position:absolute;left:0;right:0;bottom:0;background:url(../../assets/mana/water.webp) center/170%;border-top:2px solid #d6fff4;transition:height .4s}
-.z-kelk b{position:absolute;left:36%;top:12.8%;width:28%;height:28%;display:grid;place-items:center;font:700 1em/1 "Grenze Gotisch",serif;color:#fff;-webkit-text-stroke:.22em #18121e;paint-order:stroke fill}
-.z-naam{display:flex;align-items:center;gap:7px;white-space:nowrap;background:var(--k);color:var(--t);border:3px solid var(--r);border-radius:11px;padding:3px 10px 5px;font:700 24px/1 "Grenze Gotisch",serif;box-shadow:0 3px 0 #18121eaa;min-height:0;z-index:3;margin-top:-32px}
+.z-speler{position:absolute}.z-speler.links{left:8px}.z-speler.rechts{right:14px}.z-speler.boven{top:8px}.z-speler.onder{bottom:8px}
+.z-naam{display:flex;align-items:center;gap:11px;white-space:nowrap;background:var(--k);color:var(--t);border:2.5px solid #18121e;border-radius:6px;box-shadow:0 0 0 1.5px #efe3c4,0 3px 0 #18121eaa;padding:3px 10px 5px;font:700 23px/1 "Grenze Gotisch",serif;min-height:0;margin:0}
 .z-naam:not(:disabled):hover{background:var(--k);filter:brightness(1.12)}
-.z-naam small{font:800 13px/1 "Alegreya Sans",sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:.85;margin:3px 0 0 -2px}
-.z-naam span{display:flex;align-items:center;gap:3px;font:800 21px/1 "Alegreya Sans",sans-serif}.z-naam svg{width:16px;height:22px}
+.z-naam em{font-style:normal}.z-naam span{display:flex;align-items:center;gap:3px}.z-naam svg{width:16px;height:22px}.z-naam img{width:1.15em;height:1.15em}.z-naam b{font-weight:700}
+.z-speler.ik .z-naam{font-size:27px}
 .z-speler.nu .z-naam{box-shadow:0 0 0 4px #ffd23f,0 0 22px 7px #ffd23f99}
-.z-speler.nu .z-kelk::before{content:"";position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(#ffd23fcc,#ffd23f00 68%);animation:zgl 2.4s ease-in-out infinite alternate}@keyframes zgl{from{opacity:.5}to{opacity:1}}
-.z-speler.past .z-naam{background:#77727e;color:#2b2630;border-color:#18121e}.z-speler.past .z-kelk{filter:grayscale(1) brightness(.62)}
+.z-speler.past .z-naam{background:#77727e;color:#2b2630;filter:grayscale(1)}
 
 /* ---------- het perkament rechts: de ronde en de zes zegels ---------- */
 #z-perkament{position:absolute;top:4px;height:892px;right:-3px;width:calc(var(--k) + 3px)}
@@ -46,17 +40,23 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 #t-bericht>*{margin:0;padding:8px 14px;font-size:16px;line-height:1.25}#t-bericht #info b{display:block;font:700 22px/1.05 "Grenze Gotisch",serif}
 
 /* ---------- het vel met de vraag: rechts, over het papier ---------- */
-#tafel #paneel{position:absolute;right:5px;top:452px;translate:0 -50%;width:max(296px,calc(var(--k) - 10px));max-height:560px;overflow:auto;margin:0;padding:12px 14px;font-size:16px;line-height:1.25;z-index:40;scrollbar-width:thin}
+#tafel #paneel{position:absolute;right:5px;top:452px;translate:0 -50%;width:calc(var(--k) - 8px);box-sizing:border-box;max-height:740px;overflow:auto;margin:0;padding:11px 12px;font-size:16px;line-height:1.25;z-index:40;scrollbar-width:thin}
 #tafel #paneel h3{font-size:24px;margin:0 0 6px}#tafel #paneel p{margin:6px 0}#tafel #paneel .rij{gap:8px}#tafel #paneel button{min-height:40px;padding:3px 12px;font-size:16px}
 #tafel #paneel .nieuws{display:none}
-/* in je beurt zonder gekozen kaart blijven alleen de knoppen over: je kaarten en de gloed om je kelk zeggen de rest */
-#tafel #paneel[data-t="beurt"]{width:auto;top:auto;bottom:168px;right:calc(var(--k) + 12px);translate:none;padding:8px;background:none;border:0;box-shadow:none}
+/* het vel is smal: de twee kanten van een gevecht onder hun eigen getal, en kleinere tabs */
+#tafel #paneel .kracht{gap:5px}#tafel #paneel .kracht>div{flex-direction:column;justify-content:center;gap:2px;padding:4px 5px;font-size:15px;text-align:center;overflow-wrap:anywhere}#tafel #paneel .kracht>div:first-child{flex-direction:column-reverse}
+#tafel #paneel .worp>div{gap:4px}#tafel #paneel .worp i{width:31px;height:31px;border-width:2.5px}#tafel #paneel .worp small{white-space:nowrap;font-size:14px}
+#tafel #paneel .tabs{gap:4px}#tafel #paneel .tabs button{padding:2px;font-size:14px;gap:2px}#tafel #paneel .tabs .ic{width:20px;height:20px;flex:none}
+/* in je beurt zonder gekozen kaart blijven alleen de knoppen over: je kaarten en de gouden rand om je naam zeggen de rest */
+#tafel #paneel[data-t="beurt"]{width:auto;top:auto;bottom:62px;right:calc(var(--k) + 12px);translate:none;padding:8px;background:none;border:0;box-shadow:none}
 #tafel #paneel[data-t="beurt"]>:not(.rij){display:none}#tafel #paneel[data-t="beurt"] .rij{flex-direction:column;align-items:stretch;gap:6px;margin:0}
 
 /* ---------- je kaarten: laag over de onderrand, omhoog als je ze aanwijst ---------- */
 #tafel #hand.als-kaarten,#tafel #hand{position:absolute;left:var(--mid);bottom:0;translate:-50% 0;width:max-content;max-width:none;display:flex;flex-wrap:nowrap;gap:5px;justify-content:center;margin:0;padding:0 14px;transform:translateY(calc(100% - 70px));transition:transform .18s ease-out;z-index:35}
-#tafel #hand:hover,#tafel #hand.hoog,#tafel #hand:focus-within{transform:translateY(calc(100% - 205px))}
+#tafel #hand:not(.t-laag):hover,#tafel #hand.hoog,#tafel #hand:focus-within{transform:translateY(calc(100% - 205px))}
 #tafel #hand:has([aria-pressed=true]){transform:translateY(4px)}
+/* moet je iets op het bord aantikken, dan zakt de hand zodat hij geen gebied bedekt; hij komt dan ook niet omhoog */
+#tafel #hand.t-laag{transform:translateY(calc(100% - 40px))}
 #tafel #hand.als-kaarten button[data-c]{flex:none;width:126px;max-width:none;min-width:0;touch-action:none;cursor:grab}
 #tafel #hand:not(.t-mag) button[data-c]{filter:brightness(.72);cursor:pointer}#tafel #hand:not(.t-mag):hover button[data-c]{filter:none}
 #tafel #hand.als-kaarten small{color:#fff!important;font-size:14px;text-shadow:0 1px 0 #18121e,0 0 4px #18121e;padding-bottom:4px}

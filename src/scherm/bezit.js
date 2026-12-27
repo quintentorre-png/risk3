@@ -8,7 +8,7 @@ const BEZIT = (() => {
   const maak = o => {
     const d = document.createElement('canvas'); d.width = B; d.height = H;
     const x = d.getContext('2d', { willReadFrequently: true }); if (!x) return '';
-    paden = paden || WERELD_VELD.map(v => new Path2D(v.d));
+    paden = paden || WERELD_VELD.map(v => new Path2D(v.lijn || v.d));
     /* elk stuk land krijgt een nummer in de groene laag; de dunne rand dicht de kier tussen buren */
     x.scale(M, M); x.lineJoin = 'round'; x.lineWidth = 4;
     paden.forEach((p, f) => { const n = o[f] < 0 ? f + 10 : o[f] + 1; x.fillStyle = x.strokeStyle = `rgb(0,${n * 5},0)`; x.stroke(p); x.fill(p); });

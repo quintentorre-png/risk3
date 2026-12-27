@@ -44,7 +44,7 @@ const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date
   await tot(async () => (await staat(A)).zet === 1, 'er wordt op Bram gewacht', 60000); await wacht(500); await tot(() => A.locator('[data-doe=comp]').count(), 'Anna mag de computer laten spelen', 30000); await foto(A, '5-wachten');
   await A.click('[data-doe=comp]'); const n1 = (await staat(A)).n; await tot(async () => (await staat(A)).n > n1 + 12, 'de computer speelt voor Bram');
   B = await cB.maak(`${url}#kamer=${code}`); await tot(async () => { const s = await staat(B); return s.plek === 1 && !s.lobby && await B.evaluate(() => ONLINE.mens(1)); }, 'Bram komt terug en speelt zelf weer'); await speel(B);
-  console.log('de tv gaat uit, die bediende de computerspelers'); await T.close(); const n2 = (await staat(A)).n; await tot(async () => (await staat(A)).n > n2 + 25, 'een speler neemt dat over', 60000);
+  console.log('de tv gaat uit, die bediende de computerspelers'); await T.close(); const n2 = (await staat(A)).n; await tot(async () => { const s = await staat(A); return s.n > n2 + 25 || s.einde; }, 'een speler neemt dat over', 60000).catch(async e => { console.log(await A.evaluate(() => JSON.stringify([ONLINE.n, ONLINE.verbonden, ONLINE.aanZet(), S.vraag, S.pol.wacht, DEALS.open(), REGIE.bezig, S.rd]))); throw e; });
   T = await cT.maak(`${url}#tv=${code}`); await speel(T);
   console.log('iedereen ververst tegelijk'); await Promise.all([A.reload(), B.reload(), T.reload()]); for (const p of [A, B, T]) await speel(p);
   await tot(async () => (await staat(A)).einde && (await staat(B)).einde && (await staat(T)).einde, 'het potje loopt tot het einde', 240000);

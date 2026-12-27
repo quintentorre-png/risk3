@@ -29,7 +29,7 @@ const REGIE = (() => {
     /* gevecht */
     const og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
     if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van] }); klaar.add(ng.van); }
-    /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): boven zijn leger wordt ook de vier een rake steen */
+    /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): de speren sluiten de twee gebieden af */
     if (ng && ng.heer && (!zelfde || (og.heer || 0) !== ng.heer)) zeg('heer', { p: (ng.heer & ~(zelfde ? og.heer || 0 : 0)) & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
     if (ng && ng.st && !(zelfde && og.st)) {
       const bonus = [[], []];
@@ -166,7 +166,7 @@ const REGIE = (() => {
     [0, 1].forEach(w => {
       const l = g.st[w], kl = BORD.kleur(w ? g.v : g.p), m = Math.min(1, 5 / Math.max(5, l.length)), stap = 39 * m;
       l.forEach((d, i) => {
-        const raak = soort === 'klap' ? !!(g.raak && g.keus && g.keus[w] === i) : d >= REGELS.raak - (g.heer & (w ? 2 : 1) ? 1 : 0), uit = !!(g.genegeerd && g.genegeerd[w]);
+        const raak = soort === 'klap' ? !!(g.raak && g.keus && g.keus[w] === i) : d >= (g.vanaf ? g.vanaf[w] : REGELS.raak - (g.heer & (w ? 2 : 1) ? 1 : 0)), uit = !!(g.genegeerd && g.genegeerd[w]);
         const s = document.createElementNS('http://www.w3.org/2000/svg', 'g'); s.innerHTML = steenHtml(soort === 'klap' && !g.raak ? '?' : d, kl, raak && !uit, uit);
         groep.appendChild(s); gsap.set(s, { x: (i - (l.length - 1) / 2) * stap, y: w ? 22 : -22, scale: m, transformOrigin: '50% 50%' });
         lijst.push({ el: s, w, raak: raak && !uit, d });

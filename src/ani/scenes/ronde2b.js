@@ -1,18 +1,13 @@
-/* Meer keuzes van Q uit ronde 2: De Heer (de vier wordt raak), de laars die aftelt bij afleggen om te bewegen,
+/* Meer keuzes van Q uit ronde 2: De Heer (de speren), de laars die aftelt bij afleggen om te bewegen,
    en het begin van een potje. Het tekenwerk komt uit de schetsen (SCHETS). */
 (() => {
-  /* De Heer: het gevecht raakt vanaf nu op 4, 5 en 6 */
-  ANI.scene('heer', { titel: 'De Heer: vanaf nu is ook een vier raak', code: 'k-heer', versies: {
+  /* De Heer (schets heD): speren schieten uit de grond en sluiten de twee gebieden af */
+  ANI.scene('heer', { titel: 'De Heer: de speren sluiten het gevecht af', code: 'k-heer', versies: {
     A(e) {
-      /* de kaart raakt op 4, 5 en 6: drie stenen springen op boven het leger van wie hem speelt, en de vier wordt ook goud */
-      const tl = gsap.timeline(), o = REGIE.opstelling(e.van, e.naar), q = e.ctx && e.ctx.N.g && e.ctx.N.g.p !== e.p ? o.b : o.leger, kl = BORD.kleur(e.p);
-      const g = [4, 5, 6].map((d, i) => BORD.maak(`<g transform="scale(1.25)">${REGIE.steenHtml(d, kl, d > 4)}</g>`, q[0] + (i - 1) * 56, q[1] - 84)); if (g.some(x => !x)) return tl;
-      g.forEach((x, i) => { gsap.set(x, { opacity: 0 }); tl.fromTo(x, { opacity: 0, scale: .2, y: q[1] - 30, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, y: q[1] - 84, duration: .28, ease: 'back.out(2.4)' }, i * .1); });
-      tl.to(g[0], { scaleX: 0, duration: .13, ease: 'power2.in' }, .62)
-        .call(() => { g[0].firstChild.innerHTML = REGIE.steenHtml(4, kl, true); SC.klap([q[0] - 56, q[1] - 84], '#ffd84a', 62); })
-        .to(g[0], { scaleX: 1.25, scaleY: 1.25, duration: .16, ease: 'back.out(3)' }).to(g[0], { scaleX: 1, scaleY: 1, duration: .15 })
-        .to(g, { opacity: 0, y: '-=26', duration: .25, ease: 'power1.in' }, '+=.55').call(() => g.forEach(x => x.remove()));
-      return tl;
+      const a = WERELD_VELD[e.van].c, b = WERELD_VELD[e.naar].c, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2 + 20;
+      const rx = Math.abs(a[0] - b[0]) / 2 + 140, ry = Math.abs(a[1] - b[1]) / 2 + 105, ring = [];
+      for (let i = 0; i <= 60; i++) { const h = i / 60 * Math.PI * 2 - Math.PI / 2, q = 1 + .05 * Math.sin(h * 5); ring.push([cx + Math.cos(h) * rx * q, cy + Math.sin(h) * ry * q]); }
+      return SCHETSLAAG.speel('heD', 2.5, { p: e.p, vast: true, geenStuk: true, zet: { ring, ringY: cy } });
     } } });
 
   /* afleggen om te bewegen (schets aflB): de laars met het getal springt het bord op. Onderweg telt hij af (zie lopen in ronde2.js). */

@@ -55,7 +55,7 @@ const WERELD = (() => {
   const lagen = k => {
     if (k.querySelector('#w-dyn')) return;
     k.setAttribute('viewBox', typeof BORD !== 'undefined' ? BORD.vbTekst() : '0 0 1635 1090');
-    k.innerHTML = `<image href="assets/bord/kaart.webp" width="1635" height="1090"/><g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-dyn"></g>`;
+    k.innerHTML = `<image href="assets/bord/kaart.webp" width="1635" height="1090"/><image href="assets/mana/zeehoek.webp" x="1172" y="906" width="220" height="170"/><g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-dyn"></g>`;
   };
   const pijl = (a, b, kleur, rand, dik) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], s = [a[0] + u[0] * 34, a[1] + u[1] * 34], e = [b[0] - u[0] * 52, b[1] - u[1] * 52], lijn = `M${s}L${e}`, punt = `M${e[0] + u[0] * 22} ${e[1] + u[1] * 22}L${e[0] - u[1] * 17} ${e[1] + u[0] * 17}L${e[0] + u[1] * 17} ${e[1] - u[0] * 17}Z`;
     return `<path d="${lijn}" stroke="${rand}" stroke-width="${dik + 8}" stroke-linecap="round"/><path d="${lijn}" stroke="${kleur}" stroke-width="${dik}" stroke-linecap="round"/><path d="${punt}" fill="${kleur}" stroke="${rand}" stroke-width="4" stroke-linejoin="round"/>`; };
@@ -87,7 +87,7 @@ const WERELD = (() => {
     q += ding.sort((a, b) => a[0] - b[0]).map(d => d[1]).join('');
     /* de zegels van dit potje op hun cirkels rechts, met het stuk van de eigenaar in de nis van de toren ernaast; open zegels in de getekende vorm B (Q) */
     if (S.zs && S.open) S.zs.forEach((kz, i) => { const [x, y] = WERELD_LEVEN.zeg[i], open = i < S.open, h = open ? S.h[kz] : -1;
-      q += `<image href="${open && typeof SCHETSLAAG !== 'undefined' ? SCHETSLAAG.zegelUrl(kz) : `assets/zegel/${open ? ZEGEL[kz] : 'achter'}.webp`}" x="${x - 68}" y="${y - 68}" width="136" height="136" ${open ? '' : 'opacity=".8"'}/>`;
+      q += `<image href="${open && typeof SCHETSLAAG !== 'undefined' ? SCHETSLAAG.zegelUrl(kz) : `assets/zegel/${open ? ZEGEL[kz] : 'achter'}.webp`}" x="${x - 68}" y="${y - 68}" width="136" height="136" ${open ? `class="w-zegel${typeof ui !== 'undefined' && ui.zegel === kz ? ' gekozen' : ''}" data-k="${kz}" pointer-events="all" tabindex="0" role="button" aria-label="Zegel ${typeof ZK !== 'undefined' ? ZK[kz] : kz}"` : 'opacity=".8"'}/>`;
       if (h >= 0) q += `<g transform="translate(${x + 100} ${y + 17})">${leger(1, h, true)}</g>`; });
     /* het licht schuift mee (o-dagnacht): van ochtend in ronde 1 tot rood avondlicht in de laatste ronde (b-slot) */
     const licht = [null, null, ['#fff0c8', .12], ['#ffe2a8', .18], ['#ffd08a', .24], ['#ffb877', .3], ['#ff9a6a', .36], ['#d9584a', .5]][Math.min(7, S.rd || 0)];

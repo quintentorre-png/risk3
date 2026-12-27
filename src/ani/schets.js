@@ -12,7 +12,7 @@ let BASIS=new DOMMatrix,HAAK={},WIE='Blauw',WZ=['hoofdstad','holy','boer'],KOST=
 const W=1635,H=1090,INK='#18121e',BOT='#f4ead0',GOUD='#ffd23f',MANA='#7fe3ee',BLOED='#a3172a',NACHT='#0b1030',PI=Math.PI,TAU=PI*2;
 const KL=['#4d92dd','#e8455f','#a263e0','#f39a2c'],DK=['#1d3f70','#6e1730','#44216b','#7a4308'];
 let c=null;const B={};
-const BEELD='duif hart klok toren-donker toren-licht zeehoek kelkA kelkA-m kelkB kelkB-m kelkC kelkC-m water druppel van-aanval van-loop raam-aanval raam-loop lijst hand-zwaard hand-staf handen wiel kelk kaart hand zon maan wiek vesting boerderij schutterstoren leger0 leger1 leger2 leger3 legerb ruiter0 ruiter1 ruiter2 ruiter3 ruiterb opm-v opm-a k1-1 k2-1 k3-1 k4-1 k5-1 k6-1 k7-1 k8-1 k9-1 k10-1 k11-1 z-achter z-boerderijen z-gebieden z-holy z-hoofdstad z-rond z-steden z-tweede'.split(' ');
+const BEELD='kelkD kelkD-m raam-breed raam-roos perkament duif hart klok toren-donker toren-licht zeehoek kelkA kelkA-m kelkB kelkB-m kelkC kelkC-m water druppel van-aanval van-loop raam-aanval raam-loop lijst hand-zwaard hand-staf handen wiel kelk kaart hand zon maan wiek vesting boerderij schutterstoren leger0 leger1 leger2 leger3 legerb ruiter0 ruiter1 ruiter2 ruiter3 ruiterb opm-v opm-a k1-1 k2-1 k3-1 k4-1 k5-1 k6-1 k7-1 k8-1 k9-1 k10-1 k11-1 z-achter z-boerderijen z-gebieden z-holy z-hoofdstad z-rond z-steden z-tweede'.split(' ');
 const laadBeelden=meld=>{let n=0;return Promise.all(BEELD.map(k=>new Promise(r=>{const i=new Image;i.onload=i.onerror=()=>{B[k]=i;meld&&meld(++n/BEELD.length);r()};i.src='a/'+k+'.webp'})))};
 
 // ---------- tijd ----------
@@ -1231,33 +1231,35 @@ const bordN=(t,ex=[],hoek=true)=>{tekenBord();const z=pl('zeehoek');if(hoek&&z)c
 
 // ---------- mana ----------
 // waar de vloeistof zit in het beeld van 680 breed: [boven, onder, midden x]
-const KELK={kelkA:[70,292,340],kelkB:[90,274,340],kelkC:[128,290,340]};
+const KELK={kelkD:[90,274,340],kelkA:[70,292,340],kelkB:[90,274,340],kelkC:[128,290,340]};
 const hulpW=doekje(680,680);
 const vloeistof=(k,t,peil,ruw)=>{const m=pl(k+'-m'),w=pl('water');if(!m||!w)return null;const x=hulpW.getContext('2d'),[b,o]=KELK[k],y=mix(o+8,b+4,kl(peil)),h2=o-b+60;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,680,680);
  const golfje=q=>y+Math.sin(q*.028+t*3.1)*(3+ruw*15)+Math.sin(q*.061-t*4.3)*(2+ruw*8);x.save();x.beginPath();x.moveTo(140,700);for(let q=140;q<=540;q+=10)x.lineTo(q,golfje(q));x.lineTo(540,700);x.closePath();x.clip();
  const dx=Math.sin(t*.7)*22;x.drawImage(w,150+dx,b-30+Math.sin(t*.9)*10,380,Math.max(300,h2+60));const g=x.createLinearGradient(0,y,0,y+70);g.addColorStop(0,'rgba(210,255,250,.6)');g.addColorStop(1,'rgba(210,255,250,0)');x.fillStyle=g;x.fillRect(130,y-30,420,110);x.restore();
  x.lineJoin='round';for(const [l,kk] of [[13,INK],[5.5,'#e8fffb']]){x.beginPath();for(let q=140;q<=540;q+=10)q===140?x.moveTo(q,golfje(q)):x.lineTo(q,golfje(q));x.lineWidth=l;x.strokeStyle=kk;x.stroke()}
  x.globalCompositeOperation='destination-in';x.drawImage(m,0,0,680,m.height);return hulpW};
-const kelk=(k,t,x,y,b,peil,ruw,n,r=0)=>{const i=pl(k);if(!i)return;const s=b/680,hh=i.height,[bo,on]=KELK[k];met(()=>{c.translate(0,-hh/2);
-  gloed(0,(bo+on)/2,250,MANA,.2+ruw*.5);const v=vloeistof(k,t,peil,ruw);if(k==='kelkB')met(()=>cirkel(0,181,92,'#12263f',0));if(k!=='kelkB')c.drawImage(i,-340,0);if(v)c.drawImage(v,-340,0);if(k==='kelkB')c.drawImage(i,-340,0);
-  schrift(String(n),0,(bo+on)/2+(k==='kelkC'?10:14),k==='kelkA'?120:k==='kelkB'?104:84,{b:.2,k:'#fffbe8'})},x,y,s,r)};
+const kelk=(k,t,x,y,b,peil,ruw,n,r=0)=>{const i=pl(k);if(!i)return;const s=b/680,hh=i.height,[bo,on]=KELK[k];met(()=>{c.translate(0,-hh/2);if(k==='kelkD'&&!r)for(let j=0;j<2;j++){const u=golf(t,.35,j)*8,w=190+j*46;lijn2(`M${-w+u} ${628+j*20}q${w*.16}-11 ${w*.33} 0t${w*.33} 0t${w*.33} 0t${w*.33} 0t${w*.33} 0t${w*.33} 0`,j?'rgba(160,200,224,.55)':'rgba(190,222,240,.85)',4)}
+  gloed(0,(bo+on)/2,250,MANA,.2+ruw*.5);const v=vloeistof(k,t,peil,ruw);if('kelkB kelkD'.includes(k))met(()=>cirkel(0,181,92,'#12263f',0));if(!'kelkB kelkD'.includes(k))c.drawImage(i,-340,0);if(v)c.drawImage(v,-340,0);if('kelkB kelkD'.includes(k))c.drawImage(i,-340,0);
+  schrift(String(n),0,(bo+on)/2+(k==='kelkC'?10:14),k==='kelkA'?120:'kelkB kelkD'.includes(k)?104:84,{b:.2,k:'#fffbe8'})},x,y,s,r)};
 const mDrup=(x,y,s,a=1,r=0)=>{gloed(x,y,54*s,MANA,.6*a);prent('druppel',x,y,52*s,{a,r})};
-const KP={kelkA:[1279,964,212],kelkB:[1277,962,216],kelkC:[1279,962,218]};
+const KP={kelkD:[1279,966,206],kelkA:[1279,964,212],kelkB:[1277,962,216],kelkC:[1279,962,218]};
 // inkomen: drie druppels van de kelken op het bord, daarna een kaart die er twee kost
 const manaScene=k=>({d:8.4,f(t){const er=[1.5,1.85,2.2],V=.8,bet=[5,5.3],[kx,ky,kb]=KP[k],mond=ky-kb*.5+10;let n=3,pe=3,ruw=0;er.forEach(s=>{if(t>s+V){n++;ruw=Math.max(ruw,Math.exp(-(t-s-V)*2.6))}pe+=veer(P(t,s+V,s+V+.6))});bet.forEach(s=>{if(t>s){n--;ruw=Math.max(ruw,.8*Math.exp(-(t-s)*2.6))}pe-=uit(P(t,s,s+.45))});
  const z=io(P(t,.1,.9))*(1-io(P(t,3.5,4.3))),z1=sn(P(t,.1,.9)),pr=k==='kelkC'?ruw:0;
  // de hand van kelk B schenkt echt: hij kantelt naar de kaart toe
- const kan=k==='kelkB'?-.34*env(t,4.75,6,.3,.45):Math.sin(t*9)*ruw*.03;
- wereld(()=>{bordN(t);const bob=k==='kelkB'?golf(t,.22)*4-env(t,4.7,6.1,.3,.4)*22:0;
+ const kan='kelkB kelkD'.includes(k)?-.34*env(t,4.75,6,.3,.45):Math.sin(t*9)*ruw*.03;
+ wereld(()=>{bordN(t);const bob='kelkB kelkD'.includes(k)?golf(t,.22)*4-env(t,4.7,6.1,.3,.4)*22:0;
   if(k==='kelkC')for(let q=0;q<2;q++)for(let j=0;j<7;j++){const u=(t*1.4+j/7)%1,zz=q?1:-1;if(pr>.15)mDrup(kx+zz*(16+u*58),mond+26-Math.sin(u*PI)*70+u*46,.42*pr,1-u*.5)}
   kelk(k,t,kx,ky+bob,kb,pe/8,ruw,n,kan);
   er.forEach((s,i)=>{const [bx,by]=[BRON_[0],BRON_[1],BRON_[2]][i];gloed(bx,by-10,130*env(t,s-.6,s+.4,.35,.4)+.1,MANA,.8);const op=veer(P(t,s-.45,s)),u=P(t,s,s+V);if(t>s-.45&&u<1){const w=inn(u),x=mix(bx,kx,w),y=mix(by-44*op,mond+16,w)-Math.sin(w*PI)*95;for(let j=3;j>0;j--){const w2=inn(Math.max(0,u-j*.05));if(u>0)mDrup(mix(bx,kx,w2),mix(by-44,mond+16,w2)-Math.sin(w2*PI)*95,.7-j*.13,.5)}mDrup(x,y,1.05*op)}
    ring(kx,mond+40,uit(P(t,s+V,s+V+.45))*90,16,'#c8fffa',1-P(t,s+V,s+V+.45),.6);deel(t,s+V,9,j=>({x:kx+hz(j,i)*30,y:mond+22,vx:hz(j,2)*190,vy:-120-h(j,3)*150,g:760,l:.55,r:.2+h(j,5)*.22,s:r=>prent('druppel',0,0,60*r)}))});
   const op=uit(P(t,4.1,4.7)),weg=inn(P(t,6.9,7.6));if(op>0&&weg<1){const x=760,y=mix(1420,560,op)-weg*1200,ok=P(t,6.05,6.4);if(ok>0)gloed(x,y,460,MANA,.5*ok);kaart('k3-1',x,y,300,{r:golf(t,.3)*.012,glim:P(t,6.05,6.65)});
    [0,1].forEach(j=>{const px=x-46+j*92,py=y-312;cirkel(px+2,py+4,38,'rgba(8,6,16,.45)',0);cirkel(px,py,36,'#16243f',5);cirkel(px,py,30,null,3,'#d8a534');prent('druppel',px,py-2,44,{a:.25,f:'grayscale(1)'});const v=P(t,bet[j]+.78,bet[j]+1.05);if(v>0){mDrup(px,py-2,.92*veer(v));ring(px,py,uit(P(t,bet[j]+.78,bet[j]+1.2))*80,12,'#c8fffa',1-P(t,bet[j]+.78,bet[j]+1.2))}});
-   bet.forEach((s,j)=>{for(let q=0;q<(k==='kelkB'?9:4);q++){const u=P(t,s+q*.035,s+.78+q*.035);if(u<=0||u>=1)continue;const w=io(u);mDrup(mix(kx-(k==='kelkB'?66:0),x-46+j*92,w),mix(mond+22,y-314,w)-Math.sin(w*PI)*(k==='kelkB'?70:150),(q?.62-q*.05:1.05))}})}
+   bet.forEach((s,j)=>{for(let q=0;q<('kelkB kelkD'.includes(k)?9:4);q++){const u=P(t,s+q*.035,s+.78+q*.035);if(u<=0||u>=1)continue;const w=io(u);mDrup(mix(kx-('kelkB kelkD'.includes(k)?66:0),x-46+j*92,w),mix(mond+22,y-314,w)-Math.sin(w*PI)*('kelkB kelkD'.includes(k)?70:150),(q?.62-q*.05:1.05))}})}
  },[mix(W/2,1130,z),mix(H/2,790,z),1+.95*z]);
 }});
+const lijn2=(d,k,l)=>{c.strokeStyle=k;c.lineWidth=l;c.lineCap='round';c.stroke(new Path2D(d))};
+S.maH=manaScene('kelkD');
 S.maE=manaScene('kelkA');S.maF=manaScene('kelkB');S.maG=manaScene('kelkC');
 
 // ---------- kaarten slepen, drie keer anders ----------
@@ -1356,5 +1358,5 @@ const OFPAD=()=>{const p=OF.map(f=>LP(f)).sort((a,b)=>a[0]-b[0]);return p.length
 return {S,B,KL,DK,W,H,VELD,D,
  zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;if(o.doel!=null){DOEL=o.doel;O24=LP(DOEL)}if(o.ring){RINGV=o.ring;RINGY=o.ringY}if(o.volk)VOLK=o.volk;if(o.alles!=null)ALLES=o.alles;
   if(o.of&&o.of.length){OF=o.of;const p=OF.map(f=>LP(f));OFM=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];OST=Math.min(.42,1.5/Math.max(1,OF.length-1))}},
- h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag,zwaard,laarsI,langs,doemrand,dood,donkerVlek,rand,TAU,zwaardH,zwSchaduw,portret,vloei,VP,hz}};
+ h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag,zwaard,laarsI,langs,doemrand,dood,donkerVlek,rand,TAU,zwaardH,zwSchaduw,portret,vloei,VP,hz,kelk,mDrup}};
 })();

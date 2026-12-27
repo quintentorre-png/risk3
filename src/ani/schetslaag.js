@@ -10,6 +10,7 @@ const SCHETSLAAG = (() => {
   const STUK = [0, 1, 2, 3].map(p => beeld('leger' + p, `assets/stuk/leger${p}.webp`));
   [0, 1, 2, 3].forEach(p => beeld('ruiter' + p, `assets/stuk/ruiter${p}.webp`));
   beeld('legerb', 'assets/stuk/legerb.webp');
+  ['kelkD', 'kelkD-m', 'water', 'druppel', 'zeehoek'].forEach(n => beeld(n, `assets/mana/${n}.webp`));
 
   const donker = k => '#' + [1, 3, 5].map(i => Math.round(parseInt(k.substr(i, 2), 16) * .42).toString(16).padStart(2, '0')).join('');
   /* de schetsen kennen vier spelers met vaste kleuren: dat worden de kleuren van het spel. Scènes over één speler
@@ -32,10 +33,12 @@ const SCHETSLAAG = (() => {
     c.save(); c.translate(r.left + (r.width - W * s) / 2, r.top + (r.height - H * s) / 2); c.scale(s, s);
     c.beginPath(); c.rect(0, 0, W, H); c.clip();
     if (o.vast) { const v = BORD.vbTekst().split(' ').map(Number); c.scale(W / v[2], W / v[2]); c.translate(-v[0], -v[1]); }
-    wie(o.p); SCHETS.zet(Object.assign({ c, basis: c.getTransform(), haak: Object.assign(o.vast ? { vast: true } : { cam }, o.geenStuk ? { geenStuk: true } : null) }, o.zet));
+    if (!o.zelf) wie(o.p); SCHETS.zet(Object.assign({ c, basis: c.getTransform(), haak: Object.assign(o.vast ? { vast: true } : { cam }, o.geenStuk ? { geenStuk: true } : null) }, o.zet));
     try { sc.f(t); } catch (e) { if (!teken.fout) { teken.fout = true; console.error('schets', e); } }
     c.restore();
   };
+  /* opBord(f): teken met het gereedschap van de schetsen op het bord zoals het nu staat, ook ingezoomd (voor wat er altijd ligt, zoals de manapot) */
+  const opBord = f => teken({ f }, 0, { vast: true, geenStuk: true, p: null, zelf: true });
   /* speel(scène, duur, o): een tijdlijn die de schets van begin tot eind laat zien. Zonder duur: zo lang als de schets zelf. */
   const speel = (sc, duur, o = {}) => {
     if (typeof sc === 'string') sc = SC_[sc];
@@ -109,5 +112,5 @@ const SCHETSLAAG = (() => {
   /* het lettertype van de zegels moet er zijn voor het eerste zegel getekend wordt */
   if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Grenze Gotisch"').then(() => { for (const k in ZU) delete ZU[k]; if (typeof S !== 'undefined' && S) kleedZegels(S); }).catch(() => {});
 
-  return { speel, wie, kaarten, kaartDoek, zegelSleutel, zegelUrl, kleedZegels, zwaardSvg, h, W, H };
+  return { speel, opBord, wie, kaarten, kaartDoek, zegelSleutel, zegelUrl, kleedZegels, zwaardSvg, h, W, H };
 })();

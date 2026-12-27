@@ -1,0 +1,58 @@
+/* MANAPOT · de kelk rechtsonder op het bord laat zien hoeveel mana jij hebt (Q koos schets maH).
+   Hij ligt er altijd: het water beweegt zacht. Krijg je mana, dan vliegen er druppels in; geef je uit, dan schenkt hij.
+   De pot leest alleen de stand; hij verandert niets. Andere spelers houden het knipperen van hun vaandel. */
+const MANAPOT = (() => {
+  const h = SCHETS.h, KX = 1279, KY = 966, KB = 206, MOND = KY - KB * .5 + 10, VOL = 8;
+  const pot = { n: null, peil: 0, ruw: 0, kantel: 0 }, drup = [];
+  let laag = null, vast = 0, vorig = 0;
+  const ik = () => typeof scherm !== 'undefined' ? scherm : 0;
+  const teken = () => {
+    const k = BORD.kaart(); if (pot.n == null || !k || k.closest('[hidden]') || !k.getClientRects().length) return;
+    const nu = performance.now() / 1000, dt = Math.min(.1, nu - vorig); vorig = nu; pot.ruw *= Math.exp(-dt * 2.6);
+    SCHETSLAAG.opBord(() => {
+      h.kelk('kelkD', nu, KX, KY + h.golf(nu, .22) * 4, KB, Math.min(1, pot.peil / VOL), pot.ruw, pot.n, pot.kantel);
+      for (const d of drup) h.mDrup(d.x, d.y, d.s, d.a);
+    });
+  };
+  const kleed = S => {
+    if (!S || !S.mana || !ANI.aan()) { pot.n = null; if (laag) { ANI.weg(laag); laag = null; } return; }
+    if (!laag) laag = ANI.laag(teken);
+    if (vast && performance.now() < vast) return;
+    pot.n = pot.peil = S.mana[ik()];
+  };
+  /* voor een scène begint staat de pot nog op het oude getal */
+  const houd = (p, n) => { if (p !== ik()) return; pot.n = pot.peil = n; vast = performance.now() + 9000; };
+  const los = () => { vast = 0; };
+
+  ANI.scene('mana', { titel: 'Mana in de pot of eruit', versies: {
+    A(e) {
+      const tl = gsap.timeline();
+      if (e.p !== ik() || pot.n == null) {
+        const f = SC.fiche(e.p); if (!f) return tl;
+        if (e.d < 0) tl.fromTo(f, { filter: 'brightness(.6)' }, { filter: 'brightness(1)', duration: .4, clearProps: 'filter' });
+        else tl.fromTo(f, { scale: 1.07, filter: 'brightness(1.35)' }, { scale: 1, filter: 'brightness(1)', duration: .3, clearProps: 'scale,filter' });
+        return tl;
+      }
+      const n = Math.min(6, Math.abs(e.d)), per = Math.abs(e.d) / n, bron = (e.bron || []).map(f => BORD.plek(f));
+      for (let i = 0; i < n; i++) {
+        const d = { x: 0, y: 0, s: 1, a: 0, u: 0 }, start = i * .22;
+        if (e.d > 0) {
+          /* erbij: een druppel van je manaveld (of van boven) met een boog de pot in */
+          const b = bron.length ? bron[i % bron.length] : { x: KX - 60 + i * 24, y: 640 };
+          tl.call(() => drup.push(d), null, start)
+            .to(d, { u: 1, duration: .75, ease: 'power1.in', onUpdate() { d.x = b.x + (KX - b.x) * d.u; d.y = b.y - 30 + (MOND + 16 - b.y + 30) * d.u - Math.sin(d.u * Math.PI) * 95; d.a = Math.min(1, d.u * 6); } }, start)
+            .call(() => { drup.splice(drup.indexOf(d), 1); pot.n = Math.round(pot.n + per); pot.peil += per; pot.ruw = 1; }, null, start + .75);
+        } else {
+          /* eraf: de pot kantelt en schenkt een druppel uit, het bord op */
+          tl.call(() => { drup.push(d); pot.n = Math.round(pot.n - per); pot.peil -= per; pot.ruw = .8; }, null, start + .25)
+            .to(d, { u: 1, duration: .7, ease: 'power1.out', onUpdate() { d.x = KX - 66 - 230 * d.u; d.y = MOND + 22 - 150 * d.u - Math.sin(d.u * Math.PI) * 70; d.a = 1 - d.u * d.u; d.s = 1 - d.u * .4; } }, start + .25)
+            .call(() => drup.splice(drup.indexOf(d), 1), null, start + .95);
+        }
+      }
+      if (e.d < 0) tl.to(pot, { kantel: -.3, duration: .3, ease: 'power2.out' }, 0).to(pot, { kantel: 0, duration: .4, ease: 'power2.inOut' }, n * .22 + .6);
+      tl.call(los);
+      tl.eventCallback('onInterrupt', () => { drup.length = 0; pot.kantel = 0; los(); });
+      return tl;
+    } } });
+  return { kleed, houd, pot };
+})();

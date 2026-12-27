@@ -27,3 +27,13 @@ button.go{background:var(--sun);border-color:var(--inkt);color:var(--inkt)}
 /* het lab is gereedschap: de knop staat niet in het spel zelf (open het met #lab achter de link) */
 #labknop{display:none}
 dialog{background:var(--perk);color:var(--inkt);border:3px solid var(--inkt);border-radius:12px;--ink:#18121e;--soft:#5a4a30;--vak:#e2d2a6;--vak2:#e2d2a6;--line:#18121e}
+/* de zegels staan in de toren op het bord; de strook eronder is er alleen nog voor schermlezers */
+#zegels{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#kaart .w-zegel{cursor:pointer;outline:none}#kaart .w-zegel:hover,#kaart .w-zegel:focus-visible,#kaart .w-zegel.gekozen{filter:drop-shadow(0 0 7px #ffd23f) drop-shadow(0 0 2px #ffd23f)}
+/* het logboek is een blad dat het scherm vult, te openen vanuit het menu */
+#logblad{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:18px clamp(16px,8vw,140px);display:none;flex-direction:column;gap:10px}#logblad[open]{display:flex}
+#logblad .logkop{display:flex;justify-content:space-between;align-items:center}#logblad h2{font-family:"Grenze Gotisch",serif;font-size:34px;margin:0}
+#logblad #log{flex:1 1 auto!important;max-height:none;overflow-y:auto;font-size:17px;color:#18121e;margin:0}#logblad #log div{border-top:1px solid #c9ae7a;padding:5px 0}
+#logknop{display:block;margin:10px 0}
+@media(min-width:1180px) and (min-height:540px){#spel{grid-template-areas:"kop kop zij" "kaart kaart zij" "wie wie zij"}}
+dialog h3{color:#7a4a00!important}

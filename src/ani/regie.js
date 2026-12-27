@@ -97,7 +97,7 @@ const REGIE = (() => {
     /* pijlen, mana, zegels, upgrades */
     for (const f in N.pijl) if (O.pijl[f] !== N.pijl[f]) zeg('pijl', { van: +f, naar: N.pijl[f] });
     k = 0;
-    for (let p = 0; p < 4; p++) { const d = N.mana[p] - O.mana[p]; if (d) zeg('mana', { p, d, samen: k++ > 0 }); }
+    for (let p = 0; p < 4; p++) { const d = N.mana[p] - O.mana[p]; if (d) zeg('mana', { p, d, bron: d > 0 && typeof KELK !== 'undefined' ? KELK.filter(f => N.o[f] === p) : [], samen: k++ > 0 }); }
     for (let p = 0; p < 4; p++) for (const c of N.up[p]) if (!O.up[p].includes(c)) zeg('upgrade', { p, c });
     if (N.open > O.open) for (let i = O.open; i < N.open; i++) zeg('zegel-open', { k: N.zs[i], i });
     for (const z of N.zs || []) if (O.h && N.h[z] !== O.h[z]) zeg('zegel', { k: z, van: O.h[z], naar: N.h[z] });
@@ -195,6 +195,7 @@ const REGIE = (() => {
     if (typeof TERUGBLIK !== 'undefined' && S) TERUGBLIK.noteer(S);
     if (typeof SCHETSLAAG !== 'undefined' && S) SCHETSLAAG.kleedZegels(S);
     if (typeof VOLGORDE !== 'undefined' && S) VOLGORDE.kleed(S);
+    if (typeof MANAPOT !== 'undefined') MANAPOT.kleed(S);
     if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); if (typeof gsap !== 'undefined' && BORD.ingezoomd()) { BORD.camUit(0); BORD.spot(null, 0); } return; }
     BORD.leg(); syncPol(S);
     if (!S.g && !bezig && BORD.ingezoomd()) { BORD.camUit(); BORD.spot(null); }
@@ -239,6 +240,7 @@ const REGIE = (() => {
       if (e.t === 'oordeel-leg') WERELD.verberg('zwaard', e.f, true);
       if (e.t === 'oordeel-schuift') WERELD.verberg('zwaard', e.naar, true);
       if (e.t === 'verover' && e.strijd) dek(e.f, 0, O, N);
+      if (e.t === 'mana' && typeof MANAPOT !== 'undefined') MANAPOT.houd(e.p, N.mana[e.p] - e.d);
       if (e.t === 'bouw') WERELD.verberg('stad', e.f + '-' + e.plek, true);
       if (e.t === 'terug' && e.n0 != null) dek(e.van, e.n0, O, N);
     }

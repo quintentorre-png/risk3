@@ -10,7 +10,7 @@ class Lijn {
   verbind() {
     if (this.gestopt) return; clearTimeout(this.later); this.laatLos();
     let ws; try { ws = new WebSocket(`${ONLINE_LIJN.url}?apikey=${encodeURIComponent(ONLINE_LIJN.sleutel)}&vsn=1.0.0`); } catch { this.straks(); return; }
-    this.ws = ws; this.gehoord = Date.now();
+    this.ws = ws; this.gehoord = this.begon = Date.now();
     ws.onopen = () => { if (ws !== this.ws) return; this.joinRef = String(++this.ref);
       this.zend({ topic: this.topic, event: 'phx_join', ref: this.joinRef, join_ref: this.joinRef, payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '', enabled: false }, postgres_changes: [], private: false } } }); };
     ws.onmessage = e => {
@@ -26,7 +26,12 @@ class Lijn {
   laatLos() { const ws = this.ws; this.ws = null; if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(); } catch {} } }
   weg() { this.laatLos(); const was = this.binnen; this.binnen = false; if (this.gestopt) return; if (was) this.staat(false); this.straks(); }
   straks() { clearTimeout(this.later); this.later = setTimeout(() => this.verbind(), Math.min(5000, 400 * 2 ** this.poging++)); }
-  klop() { if (!this.ws || this.gestopt) return; if (Date.now() - this.gehoord > 11000) { this.weg(); return; } if (this.ws.readyState === 1) this.zend({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++this.ref) }); }
+  klop() {
+    if (!this.ws || this.gestopt) return;
+    /* niets meer gehoord, of de lijn leeft wel maar het antwoord op binnenkomen is kwijt: opnieuw beginnen */
+    if (Date.now() - this.gehoord > 11000 || !this.binnen && Date.now() - this.begon > 9000) { this.weg(); return; }
+    if (this.ws.readyState === 1) this.zend({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++this.ref) });
+  }
   /* scherm weer aan of internet terug: niet wachten tot de klok het merkt */
   wakker() {
     if (this.gestopt) return; if (!this.binnen) { this.poging = 0; this.verbind(); return; }

@@ -51,8 +51,14 @@ const ONLINE = (() => {
   const veilig = j => JSON.parse(j, (k, x) => typeof x === 'string' ? x.replace(/[<>"'&`]/g, '') : x);
   const schoon = n => String(n || '').replace(/[^\p{L}\p{N} .-]/gu, '').trim().slice(0, 14);
 
+  /* Was ik hier eerder in deze browser onder een ander nummer, en is dat nummer weg? Dan ben ik dat gewoon weer.
+     Zo raakt niemand zijn plek kwijt door snel te verversen, een tweede tabblad of een pagina die te vroeg dichtging. */
+  let mijnIds = [];
+  const wasIk = () => { if (tv || plek() >= 0) return false; const s = stoel.find(x => x.id && mijnIds.includes(x.id) && !(er.get(x.id) && Date.now() - er.get(x.id).t < WEG)); if (!s) return false;
+    id = s.id; opslag('tab', 'risk3-wie', id); bewaarKamer(); hier(); if (nu && !nu.e) { lobby = false; rij = []; toon({ ...nu, volgt: false }); } return true; };
+
   /* ---------- bewaren in de eigen browser ---------- */
-  const bewaarKamer = () => { if (!code) return; const k = opslag('thuis', 'risk3-kamers') || {}; k[code] = { id, tv, t: Date.now(), stoel, nu };
+  const bewaarKamer = () => { if (!code) return; const k = opslag('thuis', 'risk3-kamers') || {}; if (!mijnIds.includes(id)) mijnIds = [...mijnIds, id].slice(-8); k[code] = { id, mijn: mijnIds, tv, t: Date.now(), stoel, nu };
     for (const c of Object.keys(k).sort((a, b) => k[b].t - k[a].t).slice(3)) delete k[c]; opslag('thuis', 'risk3-kamers', k); };
 
   /* ---------- berichten ---------- */
@@ -69,6 +75,8 @@ const ONLINE = (() => {
     if (soort === 'wijs') { const p = aanZet(); if (p >= 0 && p !== null && stoel[p].id === m.id && typeof WIJS !== 'undefined') WIJS.hoor(m, p); return; }
     if (soort === 'bod') { if (typeof BOD !== 'undefined') BOD.hoor(m.b); return; }
     if (soort !== 'hier' || !m.id) return;
+    /* een laat berichtje van mezelf van voor het verversen telt niet: een echt tweede tabblad meldt zich elke 5 seconden opnieuw */
+    if (m.id === id && m.k !== klant && Date.now() - sinds < 4500) return;
     if (m.id === id && m.k !== klant) { /* zelfde speler in twee tabbladen: het nieuwste wordt een nieuwe speler */
       if (m.s < sinds || m.s === sinds && m.k < klant) { id = nummer(); opslag('tab', 'risk3-wie', id); er = new Map(); } hier(); if (m.id === id) return; }
     const nieuw = !er.has(m.id) || Date.now() - er.get(m.id).t > WEG;
@@ -110,7 +118,7 @@ const ONLINE = (() => {
 
   /* ---------- de klok: elke seconde kijken of er iets moet ---------- */
   const na = () => {
-    if (!aan) return; const p = plek();
+    if (!aan) return; if (geladen && wasIk()) return; const p = plek();
     /* nog geen potje: ga vanzelf op de eerste vrije plek zitten */
     if (!nu && bekend && !tv && p < 0 && naamIk() && geladen) { const q = stoel.findIndex(s => !s.id); if (q >= 0) { zit(q); return; } }
     if (S && !lobby && !tv && p < 0 && geladen) lobby = true;
@@ -138,7 +146,7 @@ const ONLINE = (() => {
   /* ---------- openen, beginnen, weggaan ---------- */
   const open = (c, alsTv, nieuw) => {
     const was = (opslag('thuis', 'risk3-kamers') || {})[c]; aan = true; tv = !!alsTv; code = c; bekend = !!nieuw; lobby = true; geladen = false;
-    id = opslag('tab', 'risk3-wie') || nummer(); const oudId = was && !was.tv && !tv ? was.id : '';
+    id = opslag('tab', 'risk3-wie') || nummer(); mijnIds = was && !was.tv && !tv ? was.mijn || [was.id] : [];
     if (was && !nieuw) { stoel = was.stoel; nu = was.nu; }
     history.replaceState(null, '', `${location.pathname}${location.search}#${tv ? 'tv' : 'kamer'}=${c}`);
     document.body.classList.add('online'); document.body.classList.toggle('tv', tv); namen();
@@ -146,7 +154,7 @@ const ONLINE = (() => {
     clearInterval(tikker); tikker = setInterval(tik_, 1000); teken_();
     /* even luisteren wie er al is. Was ik hier eerder in deze browser en zit er niemand op mijn plek, dan ben ik dat weer */
     const klaar = () => { if (geladen || !aan) return; if (!lijn.binnen && Date.now() - begin0 < 6000) { setTimeout(klaar, 400); return; }
-      geladen = true; if (was && nu) bekend = true; if (oudId && plek() < 0 && !(er.get(oudId) && Date.now() - er.get(oudId).t < WEG)) id = oudId; opslag('tab', 'risk3-wie', id); hier();
+      geladen = true; if (was && nu) bekend = true; wasIk(); opslag('tab', 'risk3-wie', id); hier();
       if (nu && (tv || plek() >= 0)) { lobby = false; if (!S) { rij = []; toon({ ...nu, volgt: false }); } } ikBenEr(); na(); teken_(); };
     const begin0 = Date.now(); setTimeout(klaar, nieuw ? 0 : 1300);
   };

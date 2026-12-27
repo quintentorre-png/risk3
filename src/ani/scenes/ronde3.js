@@ -7,7 +7,7 @@
   const ik = () => typeof scherm !== 'undefined' ? scherm : 0;
   const opTafel = () => typeof TAFEL !== 'undefined' && TAFEL.actief();
   /* op het speelscherm liggen de zegels op de papieren zijkanten: zeg de schetsen waar zegel i daar ligt, in bordmaten */
-  const zegelNaarBord = i => { const q = opTafel() && TAFEL.zegelPlek(i); if (!q || !SCHETS.ZR) return; const m = BORD.kaart().getScreenCTM().inverse(), b = new DOMPoint(q.x, q.y).matrixTransform(m); SCHETS.ZR[i][0] = b.x; SCHETS.ZR[i][1] = b.y; };
+  const zegelNaarBord = i => { const q = ONLINE.tv ? TV.zegelPlek(i) : opTafel() && TAFEL.zegelPlek(i); if (!q || !SCHETS.ZR) return; const m = BORD.kaart().getScreenCTM().inverse(), b = new DOMPoint(q.x, q.y).matrixTransform(m); SCHETS.ZR[i][0] = b.x; SCHETS.ZR[i][1] = b.y; };
 
   /* een stad bouwen: hij stampt uit de grond omhoog (Kolonisten); bij Het Beloofde Land daalt hij neer in een baan licht */
   ANI.scene('bouw', { titel: 'Een stad bouwen', code: 'k-bouwen', versies: {

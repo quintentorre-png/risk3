@@ -1,5 +1,5 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
-const REGELS={doorMana:1,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:2,negeerMana:2,basisMana:0,basisLegers:2,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
+const REGELS={doorMana:1,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
  loop:10,loopUpgrade:15,leegPerLoop:1,gevechtLoop:6,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
@@ -158,7 +158,11 @@ const STAP={
   if(S.rd>1)openZegel(S);
   doe(S,...(S.rd>1?S.orde.map(p=>({d:'inkomen',p,z:z[p]})):[]),{d:'trekken'},{d:'zet',i:0,k:1})},
  inkomen(S,{p,z}){if(!van(S,p).length){vraag(S,{t:'terug',p});doe(S,{d:'inkomen2',p,z});return}STAP.inkomen2(S,{p,z})},
- inkomen2(S,{p,z=0}){const m=manaPlus(S,p)+z*REGELS.zegelMana,l=legerPlus(S,p);S.mana[p]+=m;meld(S,p,`krijgt ${m?m+' mana en ':''}${l} legers`);doe(S,{d:'plaats',p,n:l,waarom:'inkomen'})},
+ inkomen2(S,{p,z=0}){const m=manaPlus(S,p)+z*REGELS.zegelMana;let l=0;S.mana[p]+=m;
+  /* Q 27-12 20:48 UTC: geen vaste legers meer per ronde. Elk boerderijleger komt vanzelf op zijn eigen boerderij te staan. */
+  for(const f of van(S,p)){const n=isBoer(S,f)+heeft(S,f,'boer');S.a[f]+=n;l+=n}
+  if(m||l)meld(S,p,`krijgt ${m?m+' mana':''}${m&&l?' en ':''}${l?`${l} ${l===1?'leger':'legers'} op ${l===1?'zijn boerderij':'zijn boerderijen'}`:''}`);
+  if(REGELS.basisLegers)doe(S,{d:'plaats',p,n:REGELS.basisLegers,waarom:'inkomen'})},
  trekken(S){for(const p of S.orde)trek(S,p,REGELS.kaarten)},
  zet(S,{i,k}){ // speler i in de volgorde, k-de keer rond
   if(i>3){if(k>1&&S.pas.every(x=>x)){doe(S,{d:'eindeRonde'});return}i=0;k++}

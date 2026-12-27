@@ -99,3 +99,5 @@ body.half>#info{position:fixed;pointer-events:none;left:8px;right:8px;bottom:8px
 body.half>#info b{display:block;font:700 24px/1.05 "Grenze Gotisch",serif}
 /* op zijn kant ligt de uitleg over de kaarten rechts (zelfde breedte als het vak in alleen.js) */
 @media(orientation:landscape){body.half>#info{left:auto;top:8px;bottom:auto;width:calc(min(42vw,max(250px,65vh)) - 16px);max-height:calc(100% - 16px);overflow:auto;box-sizing:border-box}}
+/* een gebiedsnaam in een tekst: ga erover of tik erop en het gebied licht op (src/scherm/veldnaam.js) */
+.veldnaam{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}

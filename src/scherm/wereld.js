@@ -42,7 +42,9 @@ const WERELD = (() => {
         uit += `<ellipse cx="${x.toFixed(1)}" cy="${(y + 5).toFixed(1)}" rx="${(w * .36).toFixed(1)}" ry="${(6 * m).toFixed(1)}" fill="#18121e" opacity=".3"/><image href="assets/stuk/${paard ? 'ruiter' : 'leger'}${k}.webp" x="${(x - w / 2).toFixed(1)}" y="${(y - h + 7).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
       });
     });
-    return uit + `<g transform="translate(${(Math.min(breed, 62) + 4).toFixed(1)} 2)"><circle r="14" fill="#18121e" stroke="${p < 0 ? '#b9b3bf' : KLEUR[p]}" stroke-width="3"/><text class="w-n" y="7.5" font-size="${n > 9 ? 18 : 21}" fill="#fff">${n}</text></g>`;
+    /* de stukken staan in een eigen groep (w-stukken): animaties bewegen die, nooit de buitenste groep, want daar staat de plek op het bord in.
+       Zo kan een leger niet meer van zijn plek raken en blijft het schildje met het getal stil en leesbaar. */
+    return `<g class="w-stukken">${uit}</g><g class="w-schild" transform="translate(${(Math.min(breed, 62) + 4).toFixed(1)} 2)"><circle r="14" fill="#18121e" stroke="${p < 0 ? '#b9b3bf' : KLEUR[p]}" stroke-width="3"/><text class="w-n" x="${n === 1 ? 1.1 : 0}" y="${n > 9 ? 5.3 : 6.2}" font-size="${n > 9 ? 18 : 21}" fill="#fff">${n}</text></g>`;
   };
   const stad = soort => `<image href="assets/stad/${STAD[soort] || 'vesting'}.webp" x="-44" y="-108" width="88" height="121.6"/>`;
   const zon = `<circle r="22" fill="#18121e" stroke="#ecc43e" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M0-26L4-38L-4-38Z" fill="#ecc43e"/>`).join('')}<circle cx="-7" cy="-4" r="3" fill="#ecc43e"/><circle cx="7" cy="-4" r="3" fill="#ecc43e"/><path d="M-8 9Q0 3 8 9" stroke="#ecc43e" stroke-width="2.5" fill="none"/>`;

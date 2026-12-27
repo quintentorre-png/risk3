@@ -33,7 +33,13 @@ const plekken=(S,f)=>hoofd(S,f)?0:SLOTS[T[f].t]; // een hoofdstad heeft geen bou
 const isBoer=(S,f)=>T[f].t==='F'&&!hoofd(S,f);
 const STAD={boer:['Boerderij','+1 leger per ronde'],vest:['Vesting','+1 steen bij verdedigen, een aanvaller raakt 1 hoger, en hij vangt een oordeel op'],toren:['Schutterstoren','+1 steen en je raakt 1 lager als je vanuit hier aanvalt']};
 const heeft=(S,f,s)=>{let n=hoofd(S,f)&&s==='vest'?1:0;for(const x of S.c[f])if(x===s)n++;return n}; // de hoofdstad is uit zichzelf een vesting
-const naam=i=>i===0?'de hoofdstad':({D:'woestijn ',M:'berg ',F:'boerderij ',W:'wormgat '}[T[i].t]||'veld ')+i;
+/* Hoe een gebied heet in een zin (Q 27-12 20:39 UTC: geen veldnummers, die zegt niemand iets). Soort plus provincie, zoals
+   "de berg van Zuid". Liggen er twee van die soort in de provincie, dan komt de windrichting erbij: "de westelijke heide van Noord". */
+const VELDNAAM=(()=>{const W={D:'de woestijn',M:'de berg',F:'de boerderij',W:'de mijn',2:'de heide',3:'het manaveld'};
+ return T.map((t,i)=>{if(i===0)return 'de hoofdstad';const c=COF[i],zelfde=CON[c].filter(f=>f!==i&&T[f].t===t.t),[lid,...rest]=W[t.t].split(' ');
+  if(!zelfde.length)return `${W[t.t]} van ${CN[c]}`;const o=T[zelfde[0]],dx=t.x-o.x,dy=t.y-o.y,kant=Math.abs(dx)>Math.abs(dy)?(dx<0?'westelijke':'oostelijke'):(dy<0?'noordelijke':'zuidelijke');
+  return `${lid} ${kant} ${rest.join(' ')} van ${CN[c]}`})})();
+const naam=i=>VELDNAAM[i];
 
 // Toeval uit de stand zelf, zodat een bewaard potje precies zo verdergaat
 const rnd=S=>{S.toeval=(S.toeval||0)+1;let t=S.zaad=(S.zaad+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
@@ -55,7 +61,7 @@ const zegel=(S,k)=>({
  heide:()=>['Heide',`Heb de meeste heidevelden, minstens ${REGELS.heideMin}. Heide is een veld met 2 bouwplekken en verder niets.`,REGELS.heideMin,p=>tel(S,p,HEIDE),HEIDE],
  ring:()=>['Rond de hoofdstad',`Heb de meeste gebieden die aan de hoofdstad grenzen, minstens ${REGELS.ringMin}.`,REGELS.ringMin,p=>tel(S,p,RING),RING]}[k]());
 const holy=(S,i)=>{const c=S.z.holy[i];return [`${i?'Tweede ':'De '}Heilige Grond: ${CN[c]}`,`Heb de meeste gebieden in ${CN[c]}, minstens ${REGELS.deelMin}.`,REGELS.deelMin,p=>tel(S,p,CON[c]),CON[c]]};
-const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdstad`,`Bezit de ${i?'derde':'tweede'} hoofdstad. Dat was boerderij ${f}: het is nu een hoofdstad zoals die in het midden, met muren, 1 mana per ronde en geen bouwplekken.`,1,p=>+(S.o[f]===p),[f]]};
+const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdstad`,`Bezit de ${i?'derde':'tweede'} hoofdstad. Dat was ${naam(f)}: het is nu een hoofdstad zoals die in het midden, met muren, 1 mana per ronde en geen bouwplekken.`,1,p=>+(S.o[f]===p),[f]]};
 const openZ=S=>S.zs.slice(0,S.open);
 const houder=(S,k)=>{const i=zegel(S,k),n=[0,1,2,3].map(i[3]),m=Math.max(...n),h=S.h[k];if(m<i[2])return -1;if(h>=0&&n[h]===m)return h;return n.filter(x=>x===m).length===1?n.indexOf(m):-1};
 const aantalZegels=(S,p)=>openZ(S).filter(k=>S.h[k]===p).length;
@@ -118,7 +124,7 @@ const kansNu=(S,g)=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),bonusV(S,g.n
 // Zegels schudden: hoofdstad plus vijf van de andere acht. De eerste Heilige Grond die opengaat heet altijd holy1, net zo bij de extra hoofdsteden
 const kiesZegels=S=>{const n={};S.zs=['kroon',...schud(S,CAT.slice(1)).slice(0,REGELS.zegels-1)].map(k=>{const m=/^(holy|hs)/.exec(k);return m?m[1]+(n[m[1]]=(n[m[1]]||0)+1):k});S.open=0;S.z={holy:[],hs:[]};S.h={};CAT.forEach(k=>S.h[k]=-1)};
 const openZegel=S=>{if(S.open>=S.zs.length)return;const k=S.zs[S.open];
- if(k.startsWith('holy'))S.z.holy.push(kies(S,[0,1,2,3,4,5].filter(c=>!S.z.holy.includes(c))));if(k.startsWith('hs')){const f=kies(S,HS.filter(f=>!S.z.hs.includes(f)));S.z.hs.push(f);if(S.c[f].length){S.c[f]=[];meld(S,-1,`De steden in boerderij ${f} maken plaats voor de nieuwe hoofdstad`)}}
+ if(k.startsWith('holy'))S.z.holy.push(kies(S,[0,1,2,3,4,5].filter(c=>!S.z.holy.includes(c))));if(k.startsWith('hs')){const f=kies(S,HS.filter(f=>!S.z.hs.includes(f)));S.z.hs.push(f);if(S.c[f].length){S.c[f]=[];meld(S,-1,`De steden in ${naam(f)} maken plaats voor de nieuwe hoofdstad`)}}
  S.open++;meld(S,-1,`Nieuw zegel open: ${zegel(S,k)[0]}`)};
 
 const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}={})=>{
@@ -128,7 +134,10 @@ const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}=
  kiesZegels(S);
  THUIS.forEach((l,p)=>l.forEach(f=>{S.o[f]=p;S.a[f]=REGELS.startMin}));S.a[0]=REGELS.barbarenHoofdstad;
  for(let p=0;p<4;p++){S.stapel[p]=schud(S,DECK);S.stijl[p]=CAT.map(()=>.75+rnd(S)*.6)}
- S.stuk=schud(S,[0,1,2,3]);S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
+ S.stuk=schud(S,[0,1,2,3]);
+ /* Q 27-12 20:39 UTC: het paar dat je trekt ligt nooit in het kwadrant van je vaste paar. STUK[p] ligt bij THUIS[p], dus niemand krijgt zijn eigen nummer.
+    Wie welk paar krijgt staat hier al vast, zodat ook de laatste altijd een geldig kaartje heeft; welk dicht kaartje je aantikt maakt niet uit. */
+ do{S.lot=schud(S,[0,1,2,3])}while(S.lot.some((k,p)=>k===p));S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
  S.vrijStuk=[0,1,2,3];
  meld(S,S.start,'begint: de hoogste worp');
  doe(S,...[...mens,...S.ord0.filter(p=>!mens.includes(p))].map(p=>({d:'kaartje',p})),{d:'zegelsKlaar'},...S.ord0.map(p=>({d:'opzet',p})),{d:'ronde'});
@@ -209,7 +218,7 @@ const eis=(x,t)=>{if(!x)throw Error('Mag niet: '+t)};
 const zetPijl=(S,f,n)=>{S.pijl[f]=n;for(const b of S.bom)if(b.f===f)glij(S,b)};
 const glij=(S,b)=>{let n=0;while(S.pijl[b.f]!==undefined&&n++<33){b.f=S.pijl[b.f];b.t=S.beurt}if(n)meld(S,-1,`Het oordeel schuift door naar ${naam(b.f)}`)};
 const ANTW={
- kaartje(S,v,a){const i=S.vrijStuk.includes(a.i)?a.i:S.vrijStuk[0];S.vrijStuk=S.vrijStuk.filter(x=>x!==i);S.toeval++;for(const f of STUK[S.stuk[i]]){S.o[f]=v.p;S.a[f]=REGELS.startMin}meld(S,v.p,`trekt veld ${STUK[S.stuk[i]].join(' en boerderij ')}`)},
+ kaartje(S,v,a){const i=S.vrijStuk.includes(a.i)?a.i:S.vrijStuk[0];S.vrijStuk=S.vrijStuk.filter(x=>x!==i);if(S.lot){const j=S.stuk.indexOf(S.lot[v.p]);[S.stuk[i],S.stuk[j]]=[S.stuk[j],S.stuk[i]]}S.toeval++;for(const f of STUK[S.stuk[i]]){S.o[f]=v.p;S.a[f]=REGELS.startMin}meld(S,v.p,`trekt ${STUK[S.stuk[i]].map(naam).join(' en ')}`)},
  plaats(S,v,a){if(a.klaar){eis(!v.over,'nog legers over');return}eis(S.o[a.f]===v.p,'plaatsen');const n=Math.min(a.n||1,v.over);S.a[a.f]+=n;v.over-=n;v.gezet[a.f]=(v.gezet[a.f]||0)+n;S.vraag=v},
  terug(S,v,a){const l=terugPlek(S);eis(l.includes(a.f),'terugkomen');neem(S,v.p,a.f,REGELS.terugLegers);meld(S,v.p,`komt terug in ${naam(a.f)}`)},
  beurt(S,v,a){const p=v.p;

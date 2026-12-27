@@ -14,12 +14,13 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
     await wacht(500); return p;
   };
   const info = p => p.evaluate(() => { const i = document.getElementById('info'), r = i.getBoundingClientRect(); return i.hidden || !r.width ? '' : i.textContent; }), donker = p => p.evaluate(() => !!document.getElementById('w-uitleg'));
+  const heet = async (p, f) => (await info(p)).toLowerCase().startsWith((await p.evaluate(f => naam(f), f)).toLowerCase());
   const veld = (p, f) => p.evaluate(f => { const q = WERELD_VELD[f].c, m = document.getElementById('kaart').getScreenCTM(), d = new DOMPoint(q[0], q[1]).matrixTransform(m); return [d.x, d.y]; }, f), zeg = (p, i) => p.evaluate(i => { const r = document.getElementById('w-zegel-' + i).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, i);
   const foto = async (p, n) => { if (beeld) await p.screenshot({ path: `${beeld}/${n}.jpg`, type: 'jpeg', quality: 85 }); };
 
   console.log('muis'); let p = await open(1440, 810);
-  await p.mouse.move(...await veld(p, 19)); await wacht(120); eis(!await info(p), 'niets als de muis er maar even is'); await wacht(500); eis(/19/.test(await info(p)), 'stilstaan toont het gebied'); await foto(p, 'gebied');
-  await p.mouse.move(...await veld(p, 14)); await wacht(300); eis(/14/.test(await info(p)), 'het volgende gebied komt meteen');
+  await p.mouse.move(...await veld(p, 19)); await wacht(120); eis(!await info(p), 'niets als de muis er maar even is'); await wacht(500); eis((await heet(p, 19)), 'stilstaan toont het gebied'); await foto(p, 'gebied');
+  await p.mouse.move(...await veld(p, 14)); await wacht(300); eis((await heet(p, 14)), 'het volgende gebied komt meteen');
   await p.mouse.move(5, 400); await wacht(60); eis(!await info(p), 'muis weg is uitleg weg');
   await p.mouse.move(...await zeg(p, 1)); await wacht(600); eis(await info(p) && await donker(p), 'een zegel aanwijzen licht het bord op');
   await p.mouse.move(5, 400); await wacht(60); eis(!await info(p) && !await donker(p), 'muis weg en alles is weer gewoon');
@@ -33,7 +34,7 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
 
   for (const [naam, w, h] of [['telefoon rechtop', 390, 844], ['telefoon op zijn kant', 844, 390]]) {
     console.log(naam); p = await open(w, h, true); eis(await p.evaluate(() => document.body.classList.contains('half')), 'bord en kaarten op één scherm');
-    await p.touchscreen.tap(...await veld(p, 19)); await wacht(250); eis(/19/.test(await info(p)), 'tikken toont het gebied'); await foto(p, naam + ' gebied');
+    await p.touchscreen.tap(...await veld(p, 19)); await wacht(250); eis((await heet(p, 19)), 'tikken toont het gebied'); await foto(p, naam + ' gebied');
     await p.touchscreen.tap(...await veld(p, 19)); await wacht(250); eis(!await info(p), 'nog een tik haalt het weg'); await wacht(700);
     await p.touchscreen.tap(...await zeg(p, 1)); await wacht(250); eis(await info(p) && await donker(p), 'een zegel licht het bord op'); await foto(p, naam + ' zegel');
     eis(await p.evaluate(() => { const r = document.getElementById('info').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }), 'de uitleg past op het scherm');

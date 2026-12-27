@@ -32,7 +32,7 @@ const SCHETSLAAG = (() => {
     c.save(); c.translate(r.left + (r.width - W * s) / 2, r.top + (r.height - H * s) / 2); c.scale(s, s);
     c.beginPath(); c.rect(0, 0, W, H); c.clip();
     if (o.vast) { const v = BORD.vbTekst().split(' ').map(Number); c.scale(W / v[2], W / v[2]); c.translate(-v[0], -v[1]); }
-    wie(o.p); SCHETS.zet(Object.assign({ c, basis: c.getTransform(), haak: o.vast ? {} : { cam } }, o.zet));
+    wie(o.p); SCHETS.zet(Object.assign({ c, basis: c.getTransform(), haak: Object.assign(o.vast ? { vast: true } : { cam }, o.geenStuk ? { geenStuk: true } : null) }, o.zet));
     try { sc.f(t); } catch (e) { if (!teken.fout) { teken.fout = true; console.error('schets', e); } }
     c.restore();
   };
@@ -91,6 +91,12 @@ const SCHETSLAAG = (() => {
     SCHETS.zet({ c: x, basis: new DOMMatrix(), haak: {} }); h.met(() => h.zegelB(z, 64), 70, 68);
     return ZU[z] = d.toDataURL('image/png');
   };
+  /* het zwaard van het oordeel, als los beeld voor op het bord: het hangt met de punt omlaag aan een touw */
+  let zwUrl = '';
+  const zwaardSvg = (s = .42) => {
+    if (!zwUrl) { const d = document.createElement('canvas'); d.width = 170; d.height = 430; const x = d.getContext('2d'); x.translate(85, 126); SCHETS.zet({ c: x, basis: new DOMMatrix(), haak: {} }); h.zwaard(1, 0, 0); zwUrl = d.toDataURL('image/png'); }
+    return `<g class="w-zwaard"><path d="M0-1400V${-118 * s}" stroke="#18121e" stroke-width="5" fill="none"/><path d="M0-1400V${-118 * s}" stroke="#b8935a" stroke-width="2.6" fill="none" stroke-dasharray="5 3"/><image href="${zwUrl}" x="${-85 * s}" y="${-126 * s}" width="${170 * s}" height="${430 * s}"/></g>`;
+  };
   /* de strook: elk open zegel krijgt het getekende zegel, met een rand in de kleur van de eigenaar */
   const kleedZegels = S => {
     if (!S || !S.h) return;
@@ -103,5 +109,5 @@ const SCHETSLAAG = (() => {
   /* het lettertype van de zegels moet er zijn voor het eerste zegel getekend wordt */
   if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Grenze Gotisch"').then(() => { for (const k in ZU) delete ZU[k]; if (typeof S !== 'undefined' && S) kleedZegels(S); }).catch(() => {});
 
-  return { speel, wie, kaarten, kaartDoek, zegelSleutel, zegelUrl, kleedZegels, h, W, H };
+  return { speel, wie, kaarten, kaartDoek, zegelSleutel, zegelUrl, kleedZegels, zwaardSvg, h, W, H };
 })();

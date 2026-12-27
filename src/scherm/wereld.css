@@ -31,3 +31,8 @@
 
 /* telefoon: de kop past op één of twee regels, het lab is er alleen op een groot scherm */
 @media(max-width:820px){#kop{flex-wrap:wrap;gap:6px}#kop h1{flex:0 0 auto}#kop span{flex:1 1 auto}#kop button{min-height:36px;padding:3px 10px;font-size:14px}#labknop{display:none}}
+
+/* het zwaard van het oordeel wiegt zacht aan zijn touw, net als de rest van het levende bord */
+#kaart .w-zwaard{transform-box:fill-box;transform-origin:50% 0;animation:w-zwaard 3.6s ease-in-out infinite alternate}
+@keyframes w-zwaard{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+@media(prefers-reduced-motion:reduce){#kaart .w-zwaard{animation:none}}

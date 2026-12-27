@@ -41,6 +41,7 @@ const LAB = (() => {
     beurt: O => { const O2 = kopie(O); O2.vraag = { t: 'beurt', p: 3 }; return [O2, kopie(O)]; },
     einde: O => { const N = kopie(O); N.einde = { p: 2, hoe: 'zegels' }; return N; },
     negeer: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); N.g.raak[1] = 0; N.g.genegeerd = [false, true]; return [O2, N, { t: 'negeer', p: 0, w: 0 }, { c: 5 }]; },
+    heer: O => { const N = VOORBEELD.aanval(O), O2 = kopie(N); N.g.heer = 1; return [O2, N]; },
     oogst: O => { const N = kopie(O), l = O.o.flatMap((q, f) => q === 0 && (T[f].t === 'F' || O.c[f].includes('boer')) ? [f] : []); (l.length ? l : eigen(O, 0).slice(0, 2)).forEach(f => N.a[f]++); return [O, N, { t: 'beurt', p: 0 }, { c: 11, k: 'effect' }]; },
     pas: O => { const N = kopie(O); N.pas[2] = true; return N; },
     bijna: O => { const O2 = kopie(O), N = kopie(O); openZ(N).slice(0, 3).forEach(k => { N.h[k] = 1; O2.h[k] = -1; }); return [O2, N]; },
@@ -50,7 +51,7 @@ const LAB = (() => {
     verraad: O => { const N = kopie(O), f = eigen(O, 0)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'breuk', van: 2, naar: 0, f }); return N; },
     mis: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); O2.g.raak = N.g.raak = [0, 0]; N.g.dood = [0, 0]; return [O2, N]; },
   };
-  const LOS = { magniet: () => ({ p: 0, c: 4, kost: 2 }) };
+  const LOS = { magniet: () => ({ p: 0, c: 4, kost: 2 }), start: () => ({ S }), laars: () => ({ p: 0, n: 10 }) };
   let basis = null;
   const speel = naam => {
     REGIE.stop();

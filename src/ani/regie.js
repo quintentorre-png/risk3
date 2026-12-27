@@ -14,6 +14,7 @@ const REGIE = (() => {
     const ev = [], klaar = new Set(), zeg = (t, o) => ev.push(Object.assign({ t }, o));
     a = a || {};
     if (v.t === 'beurt' && a.c && a.k !== 'pas') zeg('kaart', { p: v.p, c: a.c, hoe: a.k, sterk: !!a.sterk });
+    if (v.t === 'beurt' && a.c && a.k === 'loop' && N.vraag && N.vraag.t === 'loop') zeg('laars', { p: v.p, n: N.vraag.over });
     /* De Oogst: de legers die erbij komen horen bij één scène over alle boerderijen, niet bij losse plaatsingen */
     if (v.t === 'beurt' && a.c && a.k === 'effect' && soortKaart(a.c) === 11) {
       const velden = []; for (let f = 0; f < 33; f++) if (N.o[f] === v.p && O.o[f] === v.p && N.a[f] > O.a[f]) velden.push(f);
@@ -25,6 +26,8 @@ const REGIE = (() => {
     /* gevecht */
     const og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
     if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van] }); klaar.add(ng.van); }
+    /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): de speren sluiten de twee gebieden af */
+    if (ng && ng.heer && (!zelfde || (og.heer || 0) !== ng.heer)) zeg('heer', { p: (ng.heer & ~(zelfde ? og.heer || 0 : 0)) & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
     if (ng && ng.st && !(zelfde && og.st)) {
       const bonus = [[], []];
       if (T[ng.van].t === 'D') bonus[0].push({ f: ng.van, wat: 'woestijn' });
@@ -53,7 +56,9 @@ const REGIE = (() => {
     /* ook: een leeg gebied 'aanvallen' is er gewoon in lopen, zonder gevecht */
     if ((v.t === 'loop' || v.t === 'aanval' && !og && !ng) && a.van != null && a.naar != null && N.a[a.naar] !== O.a[a.naar]) {
       const n = O.a[a.van] - N.a[a.van];
-      zeg('loop', { p: v.p, van: a.van, naar: a.naar, n, van0: O.a[a.van], naar0: O.a[a.naar], leeg: O.o[a.naar] !== N.o[a.naar] });
+      /* liep je met een afgelegde kaart, dan telt de laars af: over0 en over1 zijn de beweging ervoor en erna */
+      const telt = v.t === 'loop' && !v.strijd && v.over != null;
+      zeg('loop', { p: v.p, van: a.van, naar: a.naar, n, van0: O.a[a.van], naar0: O.a[a.naar], leeg: O.o[a.naar] !== N.o[a.naar], over0: telt ? v.over : null, over1: telt && N.vraag && N.vraag.t === 'loop' && N.vraag.p === v.p ? N.vraag.over : 0 });
       klaar.add(a.van); klaar.add(a.naar);
       if (O.o[a.naar] !== N.o[a.naar]) zeg('verover', { f: a.naar, uit: a.van, van: O.o[a.naar], naar: N.o[a.naar], n: N.a[a.naar], strijd: false, samen: true });
     }
@@ -230,6 +235,8 @@ const REGIE = (() => {
       if (e.t === 'aanval') dek(e.van, e.van0, O, N);
       if (e.t === 'doden') dek(e.naar, e.nV0, O, N);
       if (e.t === 'oordeel-valt') dek(e.f, e.n0, O, N);
+      if (e.t === 'oordeel-leg') WERELD.verberg('zwaard', e.f, true);
+      if (e.t === 'oordeel-schuift') WERELD.verberg('zwaard', e.naar, true);
       if (e.t === 'verover' && e.strijd) dek(e.f, 0, O, N);
       if (e.t === 'bouw') WERELD.verberg('stad', e.f + '-' + e.plek, true);
       if (e.t === 'terug' && e.n0 != null) dek(e.van, e.n0, O, N);

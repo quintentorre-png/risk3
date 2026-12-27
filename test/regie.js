@@ -2,9 +2,9 @@
 // bepalen. Controleert dat dat nooit vastloopt en dat elke gebeurtenis een scène heeft.
 const fs = require('fs'), d = __dirname + '/../src/', N = +process.argv[2] || 8;
 const lees = f => fs.readFileSync(d + f, 'utf8');
-const scenes = new Set([...['gevecht', 'legers', 'bouw', 'oordeel', 'beurt', 'deals', 'ronde2'].map(f => lees('ani/scenes/' + f + '.js')).join('\n').matchAll(/ANI\.scene\('([^']+)'/g)].map(m => m[1]));
+const scenes = new Set([...['gevecht', 'legers', 'bouw', 'oordeel', 'beurt', 'deals', 'ronde2', 'ronde2b'].map(f => lees('ani/scenes/' + f + '.js')).join('\n').matchAll(/ANI\.scene\('([^']+)'/g)].map(m => m[1]));
 new Function('N', 'scenes', ['regels/kaart.js', 'regels/engine.js', 'bots/brein.js', 'bots/ai.js', 'bots/politiek.js'].map(lees).join('\n') + `
-const PC=['#1','#2','#3','#4'],BORD={},ANI={inst:{aan:false}};
+const PC=['#1','#2','#3','#4'],BORD={},ANI={inst:{aan:false}},WERELD={verberg(){}};
 ${lees('ani/regie.js')}
 const teller={};let stappen=0;
 for(let i=0;i<N;i++){const S=nieuwePol(nieuwSpel({mens:[],zaad:i*7919+13}));let n=0;

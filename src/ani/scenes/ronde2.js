@@ -64,7 +64,7 @@
   const RIJ = [[0, 0], [36, 20], [-34, 14]];
   ANI.scene('loop', { titel: 'Legers lopen', code: 'l-lopen', versies: {
     A(e) {
-      const { P, env, mars, boog, inMond, mondLicht, stuk, stofring } = SCHETSLAAG.h;
+      const { P, io, mix, env, mars, boog, langs, inMond, mondLicht, stuk, stofring } = SCHETSLAAG.h;
       const tl = gsap.timeline(), a = BORD.plek(e.van), b = BORD.plek(e.naar), eind = e.ctx.N.a[e.naar], p = e.p;
       tl.call(() => e.ctx.tel(e.van, e.van0 - e.n));
       let sc, aan, zet = {};
@@ -83,6 +83,8 @@
         sc = { d: aan + .3, f(t) {
           if (paard) mars(p, pad, t, .12, Tm, paard, { ruiter: true, gang: 3.9 });
           if (voet) mars(p, pad, t, .12 + na, Tm, voet, { vaan: !paard, spoor: !paard });
+          /* liep je met een afgelegde kaart, dan gaat de laars met de voorste mee en telt af */
+          if (e.over0 != null && ANI.laarsje) { const u = io(P(t, .12, .12 + Tm)), [x, y] = langs(pad, u); ANI.laarsje(x, y - 140, .62, Math.round(mix(e.over0, e.over1, u)), Math.exp(-((u * 6) % 1) * 4) * (u > 0 && u < 1 ? 1 : 0)); }
         } };
       }
       tl.add(SCHETSLAAG.speel(sc, sc.d, { vast: true, zet }), 0);

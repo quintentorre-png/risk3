@@ -44,9 +44,10 @@ const WERELD = (() => {
   const stad = soort => `<image href="assets/stad/${STAD[soort] || 'vesting'}.webp" x="-44" y="-108" width="88" height="121.6"/>`;
   const zon = `<circle r="22" fill="#18121e" stroke="#ecc43e" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M0-26L4-38L-4-38Z" fill="#ecc43e"/>`).join('')}<circle cx="-7" cy="-4" r="3" fill="#ecc43e"/><circle cx="7" cy="-4" r="3" fill="#ecc43e"/><path d="M-8 9Q0 3 8 9" stroke="#ecc43e" stroke-width="2.5" fill="none"/>`;
   const bomPlek = f => { const [x, y] = legerPlek(f); return [x - 46, y - 78]; };
+  const zwaardPlek = f => { const [x, y] = legerPlek(f); return [x, y - 200]; };
 
   /* animaties mogen een leger of een stad even uit beeld houden tot ze hem zelf hebben laten zien */
-  const weg = { leger: new Set(), stad: new Set() };
+  const weg = { leger: new Set(), stad: new Set(), zwaard: new Set() };
   const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; };
   const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; } weg[s].clear(); } };
 
@@ -79,7 +80,8 @@ const WERELD = (() => {
       S.c[i].forEach((c, j) => { const p = V[i].sl[j]; if (p) ding.push([p[1], `<g id="w-stad-${i}-${j}" transform="translate(${p[0]} ${p[1] + 14})" ${weg.stad.has(i + '-' + j) ? 'style="display:none"' : ''}>${stad(c)}</g>`]); });
       const [x, y] = legerPlek(i);
       if (S.a[i]) ding.push([y, `<g id="w-leger-${i}" transform="translate(${x} ${y})" ${weg.leger.has(String(i)) ? 'style="display:none"' : ''}>${leger(S.a[i], S.o[i])}</g>`]);
-      if (S.bom.some(b => b.f === i)) { const b = bomPlek(i); ding.push([y + 1, `<g transform="translate(${b[0]} ${b[1]})">${zon}</g>`]); }
+      /* het oordeel hangt als zwaard aan een touw boven het gebied (Q, ronde 2) en valt pas als het zover is */
+      if (S.bom.some(b => b.f === i)) { const zw = typeof SCHETSLAAG !== 'undefined', b = zw ? zwaardPlek(i) : bomPlek(i); ding.push([zw ? 5000 + y : y + 1, `<g id="w-zwaard-${i}" transform="translate(${b[0]} ${b[1]})" ${weg.zwaard.has(String(i)) ? 'style="display:none"' : ''}>${zw ? SCHETSLAAG.zwaardSvg() : zon}</g>`]); }
     });
     for (const f of S.z.hs) { const [x, y] = legerPlek(f); ding.push([y - 1, `<g transform="translate(${x - 44} ${y - 30}) scale(1.3)">${kroon(0, 0, 1, '#ecc43e')}</g>`]); }
     q += ding.sort((a, b) => a[0] - b[0]).map(d => d[1]).join('');
@@ -99,5 +101,5 @@ const WERELD = (() => {
     new MutationObserver(zet).observe(b, { childList: true }); zet();
   });
 
-  return { aan: true, plekken, teken, leger, stad, zon, bomPlek, legerPlek, verberg, toonAlles, KLEUR };
+  return { aan: true, plekken, teken, leger, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR };
 })();

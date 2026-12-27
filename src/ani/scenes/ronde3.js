@@ -54,16 +54,15 @@
     A(e) {
       const tl = gsap.timeline(); if (e.i == null || e.i < 0) return tl;
       if (opTafel()) {
-        /* op het speelscherm verhuist het zegel zelf: het springt van het papier van de oude eigenaar naar dat van de nieuwe en landt met een stempel */
-        const z = document.getElementById('w-zegel-' + e.i), van = TAFEL.zegelSprong(e.i); if (!z) return tl;
-        const r = z.getBoundingClientRect(), s = TAFEL.schaal() || 1, dx = van ? (van.left + van.width / 2 - r.left - r.width / 2) / s : 0, dy = van ? (van.top + van.height / 2 - r.top - r.height / 2) / s : -40;
+        /* op het speelscherm blijft het zegel op het perkament liggen: het stuk van de nieuwe eigenaar valt op de plek ernaast en landt met een stempel */
+        const z = document.getElementById('w-zegel-' + e.i), st = document.querySelector(`.z-eig[data-i="${e.i}"]`); if (!z || !st) return tl;
         const f = SC.fiche(e.naar);
-        tl.set(z, { zIndex: 50, position: 'relative' })
-          .fromTo(z, { x: dx, y: dy, scale: 1 }, { x: dx, y: dy - 26, scale: 1.7, rotation: -14, duration: .28, ease: 'power2.out' })
-          .to(z, { x: 0, y: -30, duration: .55, ease: 'power2.inOut' })
-          .to(z, { y: 0, scale: 1, rotation: 0, duration: .22, ease: 'power3.in' })
-          .call(() => { ANI.schud(z.closest('.z-kant') || z, 5, 260); if (typeof GELUID !== 'undefined') GELUID.speel('stempel'); })
-          .set(z, { clearProps: 'all' });
+        tl.call(() => WERELD.verberg('zstuk', e.i, false))
+          .fromTo(z, { scale: 1 }, { scale: 1.25, rotation: -8, duration: .22, ease: 'power2.out' })
+          .fromTo(st, { y: -70, scale: 2.1, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .34, ease: 'power3.in' }, '<')
+          .call(() => { ANI.schud(st.closest('.z-rij') || st, 5, 260); if (typeof GELUID !== 'undefined') GELUID.speel('stempel'); })
+          .to(z, { scale: 1, rotation: 0, duration: .3, ease: 'back.out(3)' })
+          .set([z, st], { clearProps: 'all' });
         if (f && e.naar >= 0) tl.fromTo(f, { scale: 1.12 }, { scale: 1, duration: .4, ease: 'back.out(3)', clearProps: 'scale' }, '-=.05');
         tl.call(() => WERELD.verberg('zstuk', e.i, false));
         return tl;

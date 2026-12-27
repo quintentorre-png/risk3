@@ -1,5 +1,5 @@
 /* TAFEL · het speelscherm zonder scrollen (Q, 27-12 16:45 UTC: "de kaart is alles wat je ziet").
-   Het bord vult het hele venster. Links en rechts ligt een papieren zijkant (ZIJ) met de spelers, je eigen kaarten liggen
+   Het bord vult het hele venster. In elke hoek staat de kelk van een speler, rechts ligt het perkament met de zegels (ZIJ), je eigen kaarten liggen
    laag over de onderrand en komen omhoog als je ze aanwijst, en de vraag van dit moment staat op een vel rechts.
    Dit bestand verplaatst alleen wat het scherm al tekent en zet er de zijkanten bij. De knoppen doen wat ze altijd deden.
    Slepen (Q koos slD): sleep een kaart naar het raam. Links = aanvallen, midden = spelen, rechts = bewegen.
@@ -7,14 +7,14 @@
 const TAFEL = (() => {
   const B = document.body, $$ = i => document.getElementById(i);
   const actief = () => B.classList.contains('tafel') && !B.classList.contains('tv') && !B.classList.contains('telefoon');
-  const thuis = {}, plek = {}, sprong = {};
-  let laag = null, links, rechts, pijl, ramen, knoppen, dealknop, maat = '', schaal = 1, sleep = null, sleepKlaar = 0;
+  const plek = {};
+  let laag = null, kelken, perk, ramen, knoppen, dealknop, maat = '', schaal = 1, sleep = null, sleepKlaar = 0;
   const maak = (tag, id, ouder) => { const e = document.createElement(tag); e.id = id; ouder.appendChild(e); return e; };
 
   const bouw = () => {
     if (laag) return;
     laag = maak('div', 'tafel', $$('spel'));
-    links = maak('div', 'z-links', laag); rechts = maak('div', 'z-rechts', laag); pijl = maak('div', 'z-pijl', laag);
+    kelken = maak('div', 'z-kelken', laag); perk = maak('div', 'z-perkament', laag);
     const bericht = maak('div', 't-bericht', laag); bericht.append($$('let'), $$('info'));
     knoppen = maak('div', 't-knoppen', laag);
     dealknop = maak('button', 't-deals', knoppen); dealknop.type = 'button'; dealknop.textContent = 'Afspraken'; dealknop.hidden = true;
@@ -49,7 +49,7 @@ const TAFEL = (() => {
     schaal = s0;
     if (sl === maat) return; maat = sl;
     laag.style.width = b + 'px'; laag.style.transform = `translate(0,${top}px) scale(${s0})`;
-    laag.style.setProperty('--k', m.k + 'px');
+    laag.style.setProperty('--k', m.k + 'px'); laag.style.setProperty('--mid', m.mid + 'px'); laag.style.setProperty('--r', m.r + 'px');
     const e = m.s * s0;
     if (typeof BORD !== 'undefined' && BORD.thuis) BORD.thuis(m.vb.x, m.vb.y - top / e, innerWidth / e, innerHeight / e);
   };
@@ -58,15 +58,13 @@ const TAFEL = (() => {
     if (!actief() || typeof S === 'undefined' || !S) return;
     bouw(); pas();
     const v = S.vraag, ik = S.mens && mens(scherm) ? scherm : -1, wacht = typeof POL !== 'undefined' && POL && S.pol && S.pol.wacht;
-    const oud = {}; laag.querySelectorAll('.z-zegel').forEach(z => { const r = z.getBoundingClientRect(); if (r.width) oud[z.dataset.i] = { r, ouder: z.closest('.z-speler, .z-vrij') }; });
-    ZIJ.teken(links, S, { kant: 'links', ik, zegel: ui.zegel }); ZIJ.teken(rechts, S, { kant: 'rechts', ik, zegel: ui.zegel }); ZIJ.pijl(pijl, S);
-    /* waar elk zegel nu ligt, en waar het lag als het net van plek is gewisseld (voor de animaties) */
-    laag.querySelectorAll('.z-zegel').forEach(z => { const i = z.dataset.i, r = z.getBoundingClientRect(), wie = z.closest('.z-speler'), sl = wie ? wie.dataset.p : 'vrij'; if (!r.width) return;
-      if (thuis[i] !== undefined && thuis[i] !== sl && oud[i]) sprong[i] = oud[i].r; thuis[i] = sl; plek[i] = r; });
+        ZIJ.kelken(kelken, S, { ik }); ZIJ.perkament(perk, S, { zegel: ui.zegel });
+    /* waar elk zegel nu ligt (voor de animaties) */
+    laag.querySelectorAll('.z-zegel').forEach(z => { const r = z.getBoundingClientRect(); if (r.width) plek[z.dataset.i] = r; });
     /* knoppen die anderen in de kop zetten (geluid, volledig scherm) horen nu op het papier */
     for (const k of [...document.querySelectorAll('#kop button')]) knoppen.insertBefore(k, dealknop);
     dealknop.hidden = $$('deals').hidden || !$$('deals').innerHTML;
-    /* het vel met de vraag: alleen als er iets te kiezen of te weten valt. Speelt de computer, dan zie je dat aan de pijl en op het bord. */
+    /* het vel met de vraag: alleen als er iets te kiezen of te weten valt. Speelt de computer, dan zie je dat aan de gloed om zijn kelk en op het bord. */
     const p = $$('paneel');
     p.hidden = !S.einde && !wacht && (!v || !mens(v.p));
     p.dataset.t = !v || S.einde ? 'einde' : v.t + (ui.praat || wacht ? '-praat' : ui.kaart ? '-kaart' : ui.pas ? '-pas' : '');
@@ -110,6 +108,5 @@ const TAFEL = (() => {
   if (typeof S !== 'undefined' && S && S.vraag !== undefined) try { teken(); } catch (e) { console.error(e); }
   /* voor de animaties: het midden van zegel i op het scherm, en de plek waar het lag voor het van eigenaar wisselde (eenmalig) */
   const zegelPlek = i => plek[i] ? { x: plek[i].left + plek[i].width / 2, y: plek[i].top + plek[i].height / 2, b: plek[i].width } : null;
-  const zegelSprong = i => { const r = sprong[i]; delete sprong[i]; return r || null; };
-  return { teken: tekenTafel, actief, zegelPlek, zegelSprong, schaal: () => schaal };
+  return { teken: tekenTafel, actief, zegelPlek, schaal: () => schaal };
 })();

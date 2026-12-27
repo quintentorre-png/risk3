@@ -7,12 +7,34 @@ const BORD = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   let fx = null;
   const kaart = () => document.getElementById('kaart');
+  /* de camera: kaart en laag kijken door hetzelfde venster (viewBox). Inzoomen is dat venster kleiner maken. */
+  const BREED = 1635, HOOG = 1090, vb = { x: 0, y: 0, w: BREED, h: HOOG };
+  let camTw = null, camSleutel = '', spotEl = null;
+  const vbTekst = () => `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`;
+  const zetVb = () => { const t = vbTekst(), k = kaart(); if (k) k.setAttribute('viewBox', t); if (fx) fx.setAttribute('viewBox', t); };
+  const cam = (x, y, z = 1, duur = .7) => {
+    const w = BREED / z, h = HOOG / z, nx = Math.max(0, Math.min(BREED - w, x - w / 2)), ny = Math.max(0, Math.min(HOOG - h, y - h / 2)), sl = [nx, ny, w].map(Math.round).join();
+    if (sl === camSleutel) return gsap.timeline();
+    camSleutel = sl; if (camTw) camTw.kill();
+    if (!duur || !ANI.aan()) { Object.assign(vb, { x: nx, y: ny, w, h }); zetVb(); return gsap.timeline(); }
+    return camTw = gsap.to(vb, { x: nx, y: ny, w, h, duration: duur, ease: 'power2.inOut', onUpdate: zetVb });
+  };
+  const camUit = (duur = .6) => cam(BREED / 2, HOOG / 2, 1, duur);
+  const ingezoomd = () => vb.w < BREED - 1;
+  /* de schijnwerper: alles wordt donker behalve deze gebieden */
+  const spot = (velden, duur = .35) => {
+    if (spotEl) { const e = spotEl; spotEl = null; gsap.to(e, { opacity: 0, duration: duur, onComplete: () => e.remove() }); }
+    if (!velden || !laag()) return;
+    spotEl = document.createElementNS(NS, 'path'); spotEl.setAttribute('d', `M-200-200H${BREED + 200}V${HOOG + 200}H-200Z` + velden.map(f => vorm(f)).join(''));
+    spotEl.setAttribute('fill-rule', 'evenodd'); spotEl.setAttribute('fill', '#0a0f1c'); fx.insertBefore(spotEl, fx.firstChild);
+    gsap.fromTo(spotEl, { opacity: 0 }, { opacity: .5, duration: duur });
+  };
   /* de laag ligt precies over de kaart: zelfde viewBox, zelfde plek op het scherm */
   const laag = () => {
     const k = kaart(); if (!k) return null;
     if (!fx || !fx.isConnected) {
       fx = document.createElementNS(NS, 'svg'); fx.id = 'kaart-fx'; fx.setAttribute('aria-hidden', 'true');
-      fx.setAttribute('viewBox', k.getAttribute('viewBox'));
+      fx.setAttribute('viewBox', vbTekst());
       (document.fullscreenElement || document.body).appendChild(fx);
     }
     leg(); return fx;
@@ -40,7 +62,7 @@ const BORD = (() => {
     if (x != null) gsap.set(g, { x, y });
     return g;
   };
-  const ruim = () => { if (fx) fx.replaceChildren(); };
+  const ruim = () => { if (fx) fx.replaceChildren(); spotEl = null; };
 
   /* een leger met zijn aantal, precies zoals het spel het tekent (p = de speler, -1 = barbaren) */
   const fiche = (n, p) => WERELD.leger(n, p);
@@ -48,5 +70,5 @@ const BORD = (() => {
   const soldaat = p => WERELD.leger(1, p, true);
   const vorm = f => T[f].d;
 
-  return { laag, leg, plek, midden, scherm, schaal, kleur, maak, ruim, fiche, soldaat, vorm, kaart };
+  return { cam, camUit, ingezoomd, spot, vbTekst, laag, leg, plek, midden, scherm, schaal, kleur, maak, ruim, fiche, soldaat, vorm, kaart };
 })();

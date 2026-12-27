@@ -34,12 +34,13 @@ const LAB = (() => {
     pijl: O => { const N = kopie(O), f = eigen(O, 0)[0]; N.pijl[f] = T[f].n[0]; return N; },
     mana: O => { const N = kopie(O); N.mana[0] += 4; N.mana[2] += 1; return N; },
     upgrade: O => { const N = kopie(O), c = [5, 9, 7, 3].find(c => !O.up[0].includes(c)) || 6; N.up[0] = [...O.up[0], c]; return N; },
-    kaart: O => [O, kopie(O), { t: 'beurt', p: 1 + (Math.random() * 3 | 0) }, { c: 1 + (Math.random() * 11 | 0), k: 'effect' }],
+    kaart: O => [O, kopie(O), { t: 'beurt', p: Math.random() * 4 | 0 }, { c: 1 + (Math.random() * 11 | 0), k: 'effect' }],
     zegel: O => { const N = kopie(O), k = O.zs[0]; N.h[k] = (O.h[k] + 2) % 4; return N; },
     'zegel-open': O => { const N = kopie(O), O2 = kopie(O); O2.open = N.open - 1; return [O2, N]; },
     ronde: O => { const N = kopie(O); N.rd = O.rd + 1; return N; },
     beurt: O => { const O2 = kopie(O); O2.vraag = { t: 'beurt', p: 3 }; return [O2, kopie(O)]; },
     einde: O => { const N = kopie(O); N.einde = { p: 2, hoe: 'zegels' }; return N; },
+    negeer: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); N.g.raak[1] = 0; N.g.genegeerd = [false, true]; return [O2, N, { t: 'negeer', p: 0, w: 0 }, { c: 5 }]; },
     mis: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); O2.g.raak = N.g.raak = [0, 0]; N.g.dood = [0, 0]; return [O2, N]; },
   };
   let basis = null;
@@ -50,6 +51,8 @@ const LAB = (() => {
     /* het bord laat eerst de oude stand zien, dan de nieuwe met de animatie, en gaat daarna terug */
     const N2 = kopie(N); delete N2.einde;
     S = N2; teken();
+    /* een scène midden in een gevecht: de camera staat dan al ingezoomd, net als in het spel */
+    if (O.g) { const o = REGIE.opstelling(O.g.van, O.g.naar); BORD.cam(o.m[0], o.m[1], 2.1, 0); BORD.spot([O.g.van, O.g.naar], 0); }
     return REGIE.speel(O, N, v, a).then(() => new Promise(k => setTimeout(k, 900))).then(() => { S = kopie(basis); teken(); });
   };
   const start = () => {

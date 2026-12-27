@@ -67,5 +67,60 @@ const SC = (() => {
   const fiche = p => document.querySelector(`#wie [data-p="${p}"]`);
   const letters = t => [...t].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
 
-  return { NS, sch, sc, sprong, schot, inslag, zweef, rand, vlak, wegMet, el, middenVan, fiche, letters, domLaag };
+  /* ---------- getekende onderdelen met een inktlijn, zoals in de schetsen die Q koos (ontwerp/animaties) ---------- */
+  const INK = '#18121e', LN = `stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"`;
+  const ster = (R, n = 8, q = .42) => Array.from({ length: n * 2 }, (_, k) => { const a = k * Math.PI / n - Math.PI / 2, r = k % 2 ? R * q : R; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ');
+  /* de klap: een gele ster die openspat en weer weg is */
+  const klap = (plek, kleur = '#ffd84a', R = 44) => {
+    const g = BORD.maak(`<polygon points="${ster(R, 9, .5)}" fill="${kleur}" ${LN} stroke-width="4"/><polygon points="${ster(R * .5, 9, .5)}" fill="#fff"/>`, plek[0], plek[1]); if (!g) return;
+    gsap.timeline().fromTo(g, { scale: .2, rotation: 0, transformOrigin: '50% 50%' }, { scale: 1.15, rotation: 12, duration: .17, ease: 'power2.out' }).to(g, { scale: 1, rotation: 16, opacity: 0, duration: .25 }).call(() => g.remove());
+  };
+  /* stofwolkjes met een lijntje erom */
+  const wolkjes = (plek, n = 6, kleur = '#f0e4c4', k = 1) => {
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * (1 + i / (n - 1 || 1)), g = BORD.maak(`<circle r="${(7 + i % 3 * 3) * k}" fill="${kleur}" ${LN} stroke-width="${2 * k}"/>`, plek[0], plek[1]); if (!g) return;
+      gsap.fromTo(g, { scale: .3, transformOrigin: '50% 50%' }, { x: plek[0] + Math.cos(a) * 46 * k, y: plek[1] + Math.sin(a) * 22 * k, scale: 1.2, opacity: 0, duration: .65, ease: 'power1.out', onComplete: () => g.remove() });
+    }
+  };
+  /* een vlag in de kleur van een speler; de voet staat op de plek */
+  const vlag = (p, plek, s = 1) => {
+    const g = BORD.maak(`<g transform="scale(${s})"><path d="M0 0V-62" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M0 0V-62" stroke="#f0e4c4" stroke-width="3.5" stroke-linecap="round"/><path class="wap" d="M2-60q14-8 26 0t24 0v26q-12 8-24 0t-26 0z" fill="${BORD.kleur(p)}" ${LN} stroke-width="3.5"/></g>`, plek[0], plek[1]);
+    if (g) gsap.to(g.querySelector('.wap'), { skewY: 7, duration: .28, yoyo: true, repeat: -1, ease: 'sine.inOut', transformOrigin: '0% 50%' });
+    return g;
+  };
+  /* een pijl van a naar b die groeit; ligt in de bovenste laag, dus boven de grenzen */
+  const pijl = (a, b, kleur) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, e = [b[0] - ux * 26, b[1] - uy * 26], mx = (a[0] + e[0]) / 2 - uy * L * .12, my = (a[1] + e[1]) / 2 + ux * L * .12 - 18;
+    const d = `M${a[0]} ${a[1]}Q${mx} ${my} ${e[0]} ${e[1]}`, hk = Math.atan2(e[1] - my, e[0] - mx) * 180 / Math.PI;
+    const g = BORD.maak(`<path class="pl" d="${d}" fill="none" stroke="${INK}" stroke-width="21" stroke-linecap="round"/><path class="pl" d="${d}" fill="none" stroke="${kleur}" stroke-width="12" stroke-linecap="round"/><g class="punt" transform="translate(${e[0]} ${e[1]}) rotate(${hk})"><path d="M-6-24L34 0L-6 24Z" fill="${kleur}" ${LN} stroke-width="5"/></g>`);
+    const tl = gsap.timeline(); if (!g) return tl;
+    tl.fromTo(g.querySelectorAll('.pl'), { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: .32, ease: 'power2.in' })
+      .fromTo(g.querySelector('.punt').firstChild, { scale: 0, transformOrigin: '0% 50%' }, { scale: 1, duration: .16, ease: 'back.out(3)' }, .26);
+    tl.g = g; return tl;
+  };
+  /* een stuk dat omvalt, grijs wordt en in een stofwolkje verdwijnt */
+  const val = (p, plek, kant = 1) => {
+    const g = BORD.maak(BORD.soldaat(p), plek[0], plek[1]); if (!g) return;
+    gsap.timeline().to(g, { rotation: 88 * kant, y: plek[1] + 10, duration: .22, ease: 'power2.in', transformOrigin: '50% 90%' })
+      .to(g, { filter: 'grayscale(1) brightness(.8)', duration: .12 }, .1)
+      .call(() => wolkjes([plek[0], plek[1] + 8], 5, '#f0e4c4', .8))
+      .to(g, { opacity: 0, duration: .22 }, '+=.12').call(() => g.remove());
+  };
+
+  /* ---------- de kaart zoals in de animatielijst: perkament, plaat, naam en Romeins nummer; de rug is donkerblauw met goud ---------- */
+  const PLAAT = { 'De Opmars': 'opmars', 'De Oogst': 'oogst', 'De Heer': 'heer', 'Kolonisten': 'kolonisten', 'Het Oordeel': 'bom' };
+  const romeins = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || String(n);
+  const kaartSvg = (c, o = {}) => {
+    const kop = `<svg class="ani-k" viewBox="-78 -130 156 262" xmlns="http://www.w3.org/2000/svg"><rect x="-72" y="-121" width="144" height="246" rx="9" fill="${INK}" opacity=".55"/>`;
+    if (o.rug) return kop + `<rect x="-72" y="-124" width="144" height="247" rx="9" fill="#16243f" ${LN} stroke-width="3"/><rect x="-64" y="-116" width="128" height="231" rx="5" fill="none" stroke="#e2b33c" stroke-width="2"/><image href="assets/zegel/achter.webp" x="-56" y="-56" width="112" height="112"/></svg>`;
+    const naam = KAART[c][0], pl = PLAAT[naam], nr = romeins(NR[c]);
+    const beeld = pl ? `<image href="assets/kaart/${pl}.webp" x="-63" y="-115" width="126" height="166" preserveAspectRatio="xMidYMid slice"/>`
+      : `<rect x="-63" y="-115" width="126" height="166" fill="#2a2338"/><text y="-12" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="64" fill="#e2b33c">${nr}</text>`;
+    return kop + `<rect x="-72" y="-124" width="144" height="247" rx="9" fill="${o.goud ? '#f4d98c' : '#efe3c4'}" ${LN} stroke-width="3"/>${beeld}<rect x="-63" y="-115" width="126" height="166" fill="none" ${LN} stroke-width="2.5"/>`
+      + `<text y="${o.onder ? 76 : 82}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="${naam.length > 13 ? 18 : 22}" fill="${INK}">${naam}</text>`
+      + (o.onder ? `<text y="95" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-weight="700" font-size="11" fill="#5a4a30">${o.onder}</text>` : '')
+      + `<text y="${o.onder ? 114 : 107}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-size="16" fill="${INK}">${nr}</text></svg>`;
+  };
+
+  return { INK, LN, ster, klap, wolkjes, vlag, pijl, val, kaartSvg, NS, sch, sc, sprong, schot, inslag, zweef, rand, vlak, wegMet, el, middenVan, fiche, letters, domLaag };
 })();

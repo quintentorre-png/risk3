@@ -19,13 +19,23 @@ const REGIE = (() => {
     /* gevecht */
     const og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
     if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van] }); klaar.add(ng.van); }
-    if (ng && ng.st && !(zelfde && og.st)) zeg('worp', { g: JSON.parse(JSON.stringify(ng)), soort: N.gevechtsoort });
+    if (ng && ng.st && !(zelfde && og.st)) {
+      const bonus = [[], []];
+      if (T[ng.van].t === 'D') bonus[0].push({ f: ng.van, wat: 'woestijn' });
+      if (heeft(N, ng.van, 'toren')) bonus[0].push({ f: ng.van, wat: 'schutterstoren' });
+      if (ng.heer & 1) bonus[0].push({ f: ng.van, wat: 'De Heer' });
+      if (T[ng.naar].t === 'M') bonus[1].push({ f: ng.naar, wat: 'berg' });
+      if (heeft(N, ng.naar, 'vest') || ng.naar === 0) bonus[1].push({ f: ng.naar, wat: 'vesting' });
+      if (ng.heer & 2) bonus[1].push({ f: ng.naar, wat: 'De Heer' });
+      zeg('worp', { g: JSON.parse(JSON.stringify(ng)), soort: N.gevechtsoort, bonus, nA: zelfde ? og.n : ng.n, nV: O.a[ng.naar] });
+    }
     if (zelfde && !(v.t === 'vecht' && (a.k === 'weg' || a.k === 'stop'))) {
       const dA = og.n - ng.n, dV = O.a[ng.naar] - N.a[ng.naar];
       if (dA > 0 || dV > 0) { zeg('doden', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, dA, dV, nA: ng.n, nV: N.a[ng.naar], nA0: og.n, nV0: O.a[ng.naar] }); klaar.add(ng.naar); }
       else if (og.st && ng.dood && !og.dood) zeg('mis', { van: ng.van, naar: ng.naar });
     }
     if (zelfde && v.t === 'vecht' && a.k === 'weg') { zeg('terug', { p: og.p, van: og.van, naar: og.naar, n: og.n - ng.n, blijft: ng.n, n0: O.a[og.van] }); klaar.add(og.van); }
+    if (v.t === 'negeer' && a.c && ng) zeg('negeer', { p: v.p, w: v.w, c: a.c, van: ng.van, naar: ng.naar });
     if (og && !ng) {
       const f = og.naar; klaar.add(f); klaar.add(og.van);
       if (N.o[f] !== O.o[f]) zeg('verover', { f, uit: og.van, van: O.o[f], naar: N.o[f], n: N.a[f], strijd: true });
@@ -119,7 +129,8 @@ const REGIE = (() => {
     let n = [-u[1], u[0]]; if (m[0] * n[0] + m[1] * n[1] > 0) n = [-n[0], -n[1]];
     return { a, b, u, n, leger, m, stenen: [m[0] + n[0] * 78, m[1] + n[1] * 78] };
   };
-  const steenHtml = (d, kleur, raak, uit) => `<g opacity="${uit ? .35 : 1}"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="${raak ? '#f4bd3a' : '#fff'}" stroke="${kleur}" stroke-width="4"/><text y="8" font-size="23" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-weight="800" fill="#10282c">${d}</text></g>`;
+  const SC_STER = Array.from({ length: 20 }, (_, k) => { const a = k * Math.PI / 10 - Math.PI / 2, r = k % 2 ? 20 : 29; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ');
+  const steenHtml = (d, kleur, raak, uit) => `<g opacity="${uit ? .35 : 1}">${raak ? `<polygon class="st-ster" points="${SC_STER}" fill="#ffd84a" stroke="#18121e" stroke-width="2.5" stroke-linejoin="round"/>` : ''}<rect x="-17" y="-17" width="34" height="34" rx="8" fill="${raak ? '#f4bd3a' : '#fff'}" stroke="${kleur}" stroke-width="4"/><text y="8" font-size="23" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-weight="800" fill="#10282c">${d}</text></g>`;
   /* de stenen van deze worp: twee rijen, boven de aanvaller en onder de verdediger */
   const legStenen = (g, soort) => {
     const o = opstelling(g.van, g.naar), groep = BORD.maak('', o.stenen[0], o.stenen[1]), lijst = [];
@@ -138,8 +149,9 @@ const REGIE = (() => {
   const worpSleutel = g => g && g.st ? JSON.stringify([g.van, g.naar, g.st, g.raak, g.genegeerd, g.keus]) : '';
   const legerHtml = (n, p) => BORD.fiche(n, p);
   const sync = S => {
-    if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); return; }
+    if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); if (typeof gsap !== 'undefined' && BORD.ingezoomd()) { BORD.camUit(0); BORD.spot(null, 0); } return; }
     BORD.leg();
+    if (!S.g && !bezig && BORD.ingezoomd()) { BORD.camUit(); BORD.spot(null); }
     const g = S.g, sl = g ? `${g.van}>${g.naar}:${g.n}` : '';
     if (sl !== strijd.sleutel && !bezig) {
       if (strijd.g) strijd.g.remove(); strijd.g = null; strijd.sleutel = sl;

@@ -3,46 +3,49 @@
   const K = ANI.KL;
   const px = (el, o) => gsap.set(el, Object.assign({ position: 'fixed', left: 0, top: 0, xPercent: -50, yPercent: -50 }, o));
 
-  /* kaart: de kaart komt uit de hoek van de speler, staat even groot midden op het bord en duikt erin */
+  /* kaart: komt uit de hoek van de speler, staat even groot midden op het bord en duikt erin */
   ANI.scene('kaart', { titel: 'Een kaart spelen', code: 'k-spelen', versies: {
     A(e) {
-      const tl = gsap.timeline(), k = KAART[e.c], van = SC.middenVan(SC.fiche(e.p)), m = SC.middenVan(BORD.kaart());
+      const tl = gsap.timeline(), van = SC.middenVan(SC.fiche(e.p)), m = SC.middenVan(BORD.kaart());
       const onder = e.hoe === 'aanval' ? 'afgelegd voor een aanval' : e.hoe === 'loop' ? 'afgelegd om te bewegen' : (e.sterk ? 'met extra mana' : '');
-      const d = SC.el(`<div class="ani-kaart" style="--c:${PC[e.p]}"><b>${NR[e.c]}</b><h3>${k[0]}</h3>${onder ? `<small>${onder}</small>` : ''}</div>`);
-      const eigen = typeof mens === 'function' && mens(e.p), hou = eigen ? .35 : .75;
+      const eigen = typeof mens === 'function' && mens(e.p), voor = SC.kaartSvg(e.c, { onder });
+      const d = SC.el(eigen ? voor : SC.kaartSvg(e.c, { rug: true }), 'ani-kaart2');
+      const duik = e.hoe === 'effect' ? { scale: .1, opacity: 0, rotation: 8, duration: .2, ease: 'power2.in' } : { y: m.y + 90, opacity: 0, rotation: 10, duration: .2, ease: 'power2.in' };
       px(d, { x: van.x, y: van.y, scale: .25, opacity: 0, rotation: -14 });
-      tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .38, ease: 'back.out(1.4)' })
-        .call(() => { ANI.burst(m.x, m.y, 14, [PC[e.p], '#fff'], 5, { soort: 'gloed', s: 7, life: .6 }); })
-        .to(d, { scale: e.hoe === 'effect' ? 1.06 : 1, duration: hou, ease: 'sine.inOut' })
-        .to(d, e.hoe === 'effect' ? { scale: .1, opacity: 0, rotation: 8, duration: .26, ease: 'power2.in' } : { y: m.y + 90, opacity: 0, rotation: 10, duration: .28, ease: 'power2.in' })
-        .call(() => d.remove());
+      if (eigen) { /* je eigen kaart: net wat sneller (Q) */
+        tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .28, ease: 'back.out(1.5)' })
+          .call(() => ANI.burst(m.x, m.y, 12, [PC[e.p], '#fff'], 5, { soort: 'gloed', s: 7, life: .5 }))
+          .to(d, { scale: 1.05, duration: .22, ease: 'sine.inOut' }).to(d, duik).call(() => d.remove());
+      } else { /* een tegenstander (k-tegen): met de rug naar je toe, draait midden op het bord om; sneller en met een klap (Q) */
+        tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .3, ease: 'power3.out' })
+          .to(d, { scaleX: 0, y: m.y - 14, duration: .1, ease: 'power2.in' }, '+=.12')
+          .call(() => { d.innerHTML = voor; })
+          .to(d, { scaleX: 1.22, scaleY: 1.22, y: m.y, duration: .1, ease: 'power2.out' })
+          .call(() => { ANI.burst(m.x, m.y, 18, [PC[e.p], '#fff', '#ffd84a'], 7, { soort: 'gloed', s: 8, life: .55 }); ANI.schud(BORD.kaart(), 4, 180); ANI.flits(.18, PC[e.p]); })
+          .to(d, { scaleX: 1, scaleY: 1, duration: .16, ease: 'back.out(3)' })
+          .to(d, { scale: 1.03, duration: .5, ease: 'sine.inOut' }).to(d, duik).call(() => d.remove());
+      }
       return tl;
     } } });
 
-  /* mana: druppels licht vliegen naar je teller, die bij elke druppel opspringt */
-  ANI.scene('mana', { titel: 'Mana erbij of eraf', code: 'k-kelk', versies: {
+  /* mana: alleen de teller van de speler springt even op. De druppels uit de kelk wees Q af; hoe mana eruitziet kiest Q nog. */
+  ANI.scene('mana', { titel: 'Mana erbij of eraf', versies: {
     A(e) {
       const tl = gsap.timeline(), f = SC.fiche(e.p); if (!f) return tl;
-      const doel = SC.middenVan(f), m = SC.middenVan(BORD.kaart()), n = Math.min(Math.abs(e.d), 7);
-      if (e.d < 0) { tl.fromTo(f, { filter: 'brightness(.6)' }, { filter: 'brightness(1)', duration: .4, clearProps: 'filter' }); return tl; }
-      for (let i = 0; i < n; i++) {
-        const p = { t: 0 }, a = { x: m.x + ANI.rnd(-60, 60), y: m.y + ANI.rnd(-40, 40) }, bocht = ANI.rnd(-90, 90); let l = null;
-        tl.call(() => { l = ANI.laag(() => { const x = ANI.lerp(a.x, doel.x, p.t) + Math.sin(p.t * Math.PI) * bocht, y = ANI.lerp(a.y, doel.y, p.t) - Math.sin(p.t * Math.PI) * 50; ANI.gloed(x, y, 20, K.mana[0], .9); ANI.gloed(x, y, 8, '#fff', 1); }); }, null, i * .06)
-          .to(p, { t: 1, duration: .45, ease: 'power2.in' }, i * .06)
-          .call(() => { ANI.weg(l); ANI.burst(doel.x, doel.y, 4, K.mana, 2.5, { soort: 'gloed', s: 5, life: .35 }); gsap.fromTo(f, { scale: 1.07 }, { scale: 1, duration: .2, clearProps: 'scale' }); }, null, i * .06 + .45);
-      }
+      if (e.d < 0) tl.fromTo(f, { filter: 'brightness(.6)' }, { filter: 'brightness(1)', duration: .4, clearProps: 'filter' });
+      else tl.fromTo(f, { scale: 1.07, filter: 'brightness(1.35)' }, { scale: 1, filter: 'brightness(1)', duration: .3, clearProps: 'scale,filter' });
       return tl;
     } } });
 
   ANI.scene('upgrade', { titel: 'Een kaart krijgt zijn upgrade', code: 'k-upgrade', versies: {
     A(e) {
       const tl = gsap.timeline(), m = SC.middenVan(BORD.kaart()), k = KAART[e.c], o = { t: 0, d: 0 };
-      const d = SC.el(`<div class="ani-kaart" style="--c:${PC[e.p]}"><b>${NR[e.c]}</b><h3>${k[0]}</h3><small>upgrade</small></div>`); let l = null;
+      const d = SC.el(SC.kaartSvg(e.c, { onder: 'upgrade' }), 'ani-kaart2'); let l = null;
       px(d, { x: m.x, y: m.y, scale: .6, opacity: 0 });
       tl.to(d, { scale: 1, opacity: 1, duration: .25, ease: 'back.out(2)' })
         .to(d, { rotation: 3, duration: .05, yoyo: true, repeat: 5 })
         .call(() => { l = ANI.laag(dt => { o.d += dt; ANI.stralen(m.x, m.y, 260, o.t * .8, '#ffe7a0', o.d * .8); }); })
-        .to(d, { rotationY: 90, duration: .16, ease: 'power2.in' }).call(() => d.firstChild.classList.add('goud'))
+        .to(d, { rotationY: 90, duration: .16, ease: 'power2.in' }).call(() => { d.innerHTML = SC.kaartSvg(e.c, { goud: true, onder: 'upgrade' }); })
         .to(d, { rotationY: 0, duration: .22, ease: 'back.out(2)' }).to(o, { t: 1, duration: .25 }, '<')
         .call(() => ANI.burst(m.x, m.y, 26, K.goud, 7, { soort: 'vonk', g: .08, s: 3 }))
         .to(d, { scale: 1.08, duration: .5, ease: 'sine.inOut' })

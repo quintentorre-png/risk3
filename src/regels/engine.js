@@ -1,5 +1,5 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
-const REGELS={doorMana:1,doorUpgrade:2,rondes:7,vanafRonde:6,winZegels:3,zegelMana:1,negeerMana:2,basisMana:0,basisLegers:2,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
+const REGELS={doorMana:1,doorUpgrade:2,rondes:7,vanafRonde:6,winZegels:3,zegelMana:2,negeerMana:2,basisMana:0,basisLegers:2,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
  loop:10,loopUpgrade:15,leegPerLoop:1,gevechtLoop:6,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,

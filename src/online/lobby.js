@@ -12,7 +12,7 @@
 
   /* ---------- schermen ---------- */
   const qr = t => { try { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }); } catch { return ''; } };
-  const naamVeld = () => `<label class="oveld">Je naam<input id="o-naam" maxlength="14" autocomplete="given-name" value="${ONLINE.naamIk()}"></label>`;
+  const naamVeld = () => `<label class="oveld">Je naam<input id="o-naam" maxlength="10" autocomplete="given-name" value="${ONLINE.naamIk()}"></label>`;
   const kiesScherm = () => `<div class="okaart"><h1>Samen online</h1>${naamVeld()}
     <div class="rij">${K('nieuw', 'Nieuw potje', 'go')}</div>
     <label class="oveld">Of vul de code van een vriend in<input id="o-code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>

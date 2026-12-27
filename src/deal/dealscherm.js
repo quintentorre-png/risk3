@@ -56,7 +56,7 @@ const DEALS = (() => {
   const hang = () => {
     if (!el) { el = document.createElement('div'); el.id = 'deal'; WV.nr = 2; WV.hang(el, bus); el.addEventListener('click', e => { e.stopPropagation(); WV.klik(e); }); /* stop: de lobby luistert op het hele document naar dezelfde data-doe */ }
     if (tel() && !telVak) { telVak = document.createElement('div'); telVak.id = 'dealtel'; telVak.className = 'dealtel'; document.body.append(telVak); }
-    const ouder = tel() ? telVak : document.getElementById('tafel'); if (el.parentNode !== ouder) ouder.append(el); maat();
+    const ouder = tel() ? telVak : document.getElementById('tafel'); if (ouder && el.parentNode !== ouder) ouder.append(el); maat();
   };
   addEventListener('resize', maat);
   /* begin(d): open het dealscherm. d = waar het mee begint (leeg = zelf iets maken). Geeft false als het hier niet kan. */
@@ -79,6 +79,8 @@ const DEALS = (() => {
     if (begin({ van: b.van, mij: tok(b.geef, 900), hem: tok(b.vraag, 950), straf: b.straf, met: b.met, lang: b.tot > S.rd })) { brief = b.id; brieven(); } });
   BOD.bij(brieven);
   /* na elke tekenbeurt van het scherm: de stand kan veranderd zijn terwijl je aan het wegen bent */
-  const na = () => { if (typeof S === 'undefined' || !S) { vakje.hidden = true; return; } if (open()) { if (!kan()) WV.sluit(); else { const n = S.beurt + '/' + (S.vraag ? S.vraag.t + S.vraag.p : ''); if (n !== stand) { stand = n; WR.schoon(); if (!el.classList.contains('sleept')) WV.teken(); } } } brieven(); };
+  const na = () => { if (typeof S === 'undefined' || !S) { vakje.hidden = true; return; } if (open()) { hang();   // na verversen of wisselen van scherm kan de tafel opnieuw gemaakt zijn: dan hoort het venster weer aan de nieuwe
+      const w = S.pol && S.pol.wacht, weg = WV.D.bond && WV.D.fase === 'maak' && !(S.vraag && S.vraag.t === 'bond') || binnen && WV.D.fase === 'maak' && !(w && JSON.stringify(w.nu) === JSON.stringify(binnen));   // elders al beantwoord of vervallen
+      if (weg) binnen = null; if (weg || !kan()) WV.sluit(); else { const n = S.beurt + '/' + (S.vraag ? S.vraag.t + S.vraag.p : ''); if (n !== stand) { stand = n; WR.schoon(); if (!el.classList.contains('sleept')) WV.teken(); } } } brieven(); };
   return { kan, open, houdt: () => open() && !ONLINE.aan, begin, bond, aanbod, na, brieven };
 })();

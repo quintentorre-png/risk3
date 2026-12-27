@@ -32,6 +32,7 @@ const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date
   await A.click('#dealbrieven button', { force: true }); await past(A, 'het voorstel van Bram'); await foto(A, 'gelezen');
   await A.click('#deal [data-doe=anders]'); await A.click('#deal [data-la=later]'); await A.click('#deal .schaal[data-kant=mij]'); await foto(A, 'tegen'); await A.click('#deal [data-doe=stuur1]');
   await tot(() => B.evaluate(() => !document.getElementById('dealbrieven').hidden), 'Bram krijgt het tegenvoorstel'); await foto(B, 'brief'); await B.tap('#dealbrieven button', { force: true }); await past(B, 'het tegenvoorstel'); await foto(B, 'tegenvoorstel');
+  eis(await B.evaluate(() => WV.D.mij.map(t => t.k).join() + '/' + WV.D.hem.map(t => t.k).join()) === 'later/vrede,later', 'met op elke schaal wat Anna erop legde');
   eis(await A.evaluate(() => !S.pol.praat.some(m => m.t === 'deal' && m.ja && m.van + m.naar === 1)), 'zolang niemand ja zegt is er niets afgesproken');
   await tik('#deal [data-doe=neem]'); await foto(B, 'afgesproken'); await past(B, 'afgesproken');
   await tot(() => A.evaluate(n => ONLINE.n > n && S.pol.bod.length > 0, n0), 'Anna voert de afspraak uit'); await tik('#deal [data-doe=klaar]');

@@ -49,7 +49,7 @@ const ONLINE = (() => {
   const uit = async s => { if (s[0] === 'j') return s.slice(1); const b = Uint8Array.from(atob(s.slice(1)), c => c.charCodeAt(0)); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); };
   /* tekst van een ander komt op het scherm: haal alles weg waar je een pagina mee kunt veranderen */
   const veilig = j => JSON.parse(j, (k, x) => typeof x === 'string' ? x.replace(/[<>"'&`]/g, '') : x);
-  const schoon = n => String(n || '').replace(/[^\p{L}\p{N} .-]/gu, '').trim().slice(0, 14);
+  const schoon = n => String(n || '').replace(/[^\p{L}\p{N} .-]/gu, '').trim().slice(0, 10);
 
   /* Was ik hier eerder in deze browser onder een ander nummer, en is dat nummer weg? Dan ben ik dat gewoon weer.
      Zo raakt niemand zijn plek kwijt door snel te verversen, een tweede tabblad of een pagina die te vroeg dichtging. */

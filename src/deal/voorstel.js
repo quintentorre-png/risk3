@@ -90,7 +90,7 @@ const WV = (() => {
     mis('Deze leg je op een kelk.'); };
 
   /* ---------- versturen en antwoorden ---------- */
-  const stuur = q => { if (D.van === undefined) { if (nr === 2) { D.naar = q; D.kijk = q; } } const v = WR.voorstel(D, q), mag = bus.magSturen && bus.magSturen(v, D); if (mag) return mis(mag); if (bus.stuurEcht && bus.stuurEcht(v, D)) return;
+  const stuur = q => { if (D.van === undefined) { if (nr === 2) { D.naar = q; D.kijk = q; } } const v = WR.voorstel(D, q), mag = bus.magSturen && bus.magSturen(v, D); if (mag) return mis(mag); const echt = bus.stuurEcht && bus.stuurEcht(v, D); if (typeof echt === 'string') return mis(echt); if (echt) return;
     const o = WR.antwoordVan(D, q); D.fase = 'denkt'; keus = null; bericht = ''; teken();
     clearTimeout(klok); klok = setTimeout(() => { if (!open || D.fase !== 'denkt') return; D.uit = o; if (o.ja) D.fase = 'ja'; else if (o.tegen) { D.fase = 'tegen'; const t = o.tegen.geef[o.tegen.geef.length - 1]; WR.leg(D, WR.idVan(t), 'hem', { ...(t.f === undefined ? {} : { f: t.f }), ...(t.q === undefined ? {} : { q: t.q }), erbij: 1 }); D.laatste = D.hem[D.hem.length - 1].nr; } else D.fase = 'nee'; if (bus.uitslag) bus.uitslag(v, o, D); teken(); }, 1100); };
   const doe = a => {

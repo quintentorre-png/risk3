@@ -5,8 +5,8 @@ const bouwIn=(L,a)=>{if(!a.klaar)L.c[a.f]=[...L.c[a.f].filter((_,i)=>i!==a.weg),
 const PER=18,AANTAL=3+4*PER+24,X=new Float64Array(AANTAL),BUUR=T.map(t=>t.n),ISD=T.map(t=>+(t.t==='D')),ISM=T.map((t,i)=>+(t.t==='M')+(i===0)),ISF=T.map(t=>+(t.t==='F'));
 // kans dat a aanvallers van v verdedigers winnen, uit een tabel
 const TAB={};const kansP=(tab,sys,a,v,ba,bv)=>{if(a>24)a=24;if(v>24)v=24;if(ba>7)ba=7;if(bv>7)bv=7;const i=((a*25+v)*8+ba)*8+bv;let k=tab[i];if(k<0)k=tab[i]=kans(sys,a,v,BONA[ba],BONV[bv])[0];return k};
-// code voor die tabel: het aantal schutterstorens (een woestijn telt als één) of vestingen, met 4 erbij voor de steen van een berg. BONA en BONV maken er de bonus van bonusA en bonusV van
-const BONA=[0,11,22,33,44],BONV=[0,101,202,303,1,102,203,304],codeA=n=>BA[n],codeV=f=>f?BV[f]-ISM[f]+4*ISM[f]:1;
+// code voor die tabel: het aantal schutterstorens (een woestijn telt als één) of vestingen (een berg en de hoofdstad tellen als één). BONA en BONV maken er de bonus van bonusA en bonusV van
+const BONA=[0,11,22,33,44],BONV=[0,101,202,303,404],codeA=n=>BA[n],codeV=f=>BV[f];
 const O=new Int8Array(33),A=new Int16Array(33),BA=new Int8Array(33),BV=new Int8Array(33),CN_=new Int8Array(33),BN=new Int8Array(33),G_=new Float64Array(33),BEST=new Float64Array(132),ALLES=T.map((_,i)=>i),N_=[0,0,0,0];
 const PQ=Array.from({length:4},()=>new Float64Array(PER));
 // vrede die iemand beloofde maakt zijn legers minder dreigend, zover je hem vertrouwt

@@ -20,6 +20,8 @@ const STAAN = (() => {
   /* de legerstukken, uitgesneden figuren in een mantel (tools/mantels.py): eerst een los poppetje, dan een paard. Dit is de ene plek met hun maten.
      w en h = het beeld in bordeenheden, voet = de onderkant van de voet als deel van h, half = halve breedte van wat je ziet, rand = halve breedte van het houten voetje */
   const STUK = [{ w: 66, h: 90, voet: .892, half: 22, rand: 11 }, { w: 101, h: 105.6, voet: .892, half: 34, rand: 13 }];
+  /* zoveel losse legers zijn samen een paard (Q, 28-12 17:36 UTC: vijf, was vier). Bord, gevecht, animaties en telefoon rekenen hiermee */
+  const PAARD = 5;
   /* een poppetje op schaal 1: halve breedte en diepte van de voet, halve breedte en hoogte van wat je ziet */
   const POP = { rx: 16, ry: 6, w: 20, h: 76 };
   const hoeken = [], hoek = f => { if (hoeken[f]) return hoeken[f]; const g = V[f].d.match(/-?[\d.]+/g).map(Number), p = []; for (let i = 0; i < g.length; i += 2) p.push([g[i], g[i + 1]]); return hoeken[f] = p; };
@@ -87,5 +89,5 @@ const STAAN = (() => {
   /* staat het leger van gebied f (met stukken l) achter gebouw g langs? */
   const achter = (f, l, g) => { const [x, y] = V[f].t === 'Hoofdstad' ? [0, 1e9] : anker(f), P = y < g.z ? rij(l, f) : null; return !!P && P.some(q => q.y + y < g.y && raakt(g, q.x + x, q.y + y) > .01); };
 
-  return { STUK, GEBOUW, anker, rij, achter };
+  return { STUK, POP, PAARD, GEBOUW, anker, rij, achter, raakt };
 })();

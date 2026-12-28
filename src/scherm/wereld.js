@@ -24,14 +24,14 @@ const WERELD = (() => {
   };
 
   /* ---------- stukken ---------- */
-  /* een leger: één poppetje per leger, en elke vier poppetjes worden samen één paard (Q, 27-12).
+  /* een leger: één poppetje per leger, en elke vijf poppetjes worden samen één paard (Q, 28-12; STAAN.PAARD).
      De paarden staan achteraan, de losse poppetjes vooraan; het schildje geeft het precieze aantal. */
   /* een getal precies in het midden van een rondje. De letter zet cijfers niet midden op hun plek (een 1 heeft rechts veel lucht),
      dus reken met de inkt: LV en RV zijn de lucht links en rechts van elk cijfer 0 tot 9, in duizendsten van de lettergrootte */
   const LV = [31, 0, 31, 16, 16, 16, 16, 0, 31, 16], RV = [33, 85, 17, 23, 26, 22, 17, 24, 33, 16];
   const getal = (n, g) => { const t = String(n), dx = (RV[t.at(-1)] - LV[t[0]]) / 2000 * g; return `<text class="w-n" x="${dx.toFixed(2)}" y="${(.3 * g).toFixed(2)}" font-size="${g}" fill="#fff" text-anchor="middle">${t}</text>`; };
   /* welke stukken er bij n legers horen (1 = paard, 0 = los), en waar ze staan: rijen van hooguit vier, en bij veel stukken worden ze iets kleiner */
-  const stuks = n => [...Array(Math.floor(n / 4)).fill(1), ...Array(n % 4).fill(0)];
+  const stuks = n => [...Array(Math.floor(n / STAAN.PAARD)).fill(1), ...Array(n % STAAN.PAARD).fill(0)];
   /* in een gebied (f) zoekt STAAN de plekken, van achter naar voor; zonder gebied is het een losse groep in rijen */
   const rij = (l, f) => {
     const P = f === undefined ? null : STAAN.rij(l, f); if (P) return P;
@@ -51,11 +51,15 @@ const WERELD = (() => {
     return `<g class="w-stukken">${P.map(q => `<g class="w-stuk" data-r="${q.ruiter}" transform="translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) scale(${q.m})">${stuk(q.ruiter, p)}</g>`).join('')}</g><g class="w-schild" transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)})">${schild(n, p)}</g>`;
   };
   const stad = soort => `<image href="assets/stad/${STAD[soort] || 'vesting'}.webp" x="-44" y="-108" width="88" height="121.6"/>`;
+  /* de wieken van hoeve g, op dezelfde stand als de wieken die op het bord draaien */
+  const wieken = g => { const af = WERELD_LEVEN.wiek.map(w => Math.hypot(w[0] - g.x, w[1] - g.y)), k = af.indexOf(Math.min(...af)); if (!(af[k] < 90)) return '';
+    const e = document.querySelectorAll('#w-molens .wiek')[k], a = e && e.getAnimations()[0];
+    return molen(WERELD_LEVEN.wiek[k], k).replace(/animation-delay:-[\d.]+s/, `animation-delay:-${(k * 5 + (a ? a.currentTime / 1000 : 0)).toFixed(2)}s`); };
   /* een gebouw van het bord zelf nog eens los getekend, voor een leger dat erachter langs staat. De wieken draaien verder waar ze op het bord zijn */
   const gebouw = (g, stil) => {
     if (g.soort === 'stad') { const c = S.c[g.f][g.j]; return c ? `<g transform="translate(${g.x} ${V[g.f].sl[g.j][1] + 14})">${stad(c)}</g>` : ''; }
     /* een ander bord: elk gebouw is een stukje van de laag met alles wat omhoog steekt */
-    if (WB) { const x = g.x - g.w - 8, y = g.y - g.h - 8, b = 2 * g.w + 16, h = g.h + g.ry + 14; return `<svg x="${x}" y="${y}" width="${b}" height="${h}" viewBox="${x} ${y} ${b} ${h}"><image href="${WB.hoog}" width="${BB}" height="${BH}"/></svg>`; }
+    if (WB) { const x = g.x - g.w - 8, y = g.y - g.h - 8, b = 2 * g.w + 16, h = g.h + g.ry + 14; return `<svg x="${x}" y="${y}" width="${b}" height="${h}" viewBox="${x} ${y} ${b} ${h}"><image href="${WB.hoog}" width="${BB}" height="${BH}"/></svg>${g.soort === 'hoeve' && !stil ? wieken(g) : ''}`; }
     if (g.soort === 'kelk') { const [x, y] = WERELD_LEVEN.kelk[g.j]; return `<image href="assets/bord/kelk.webp" x="${x - 60}" y="${y - 122}" width="120" height="150"/>${stil ? '' : kelkglans([x, y], g.j)}`; }
     if (g.soort !== 'hoeve') return '';
     const x = g.x - 60, y = g.y - 74, k = WERELD_LEVEN.wiek.findIndex(w => Math.hypot(w[0] - g.x, w[1] - g.y) < 90), e = document.querySelectorAll('#w-molens .wiek')[k], a = e && e.getAnimations()[0];
@@ -151,5 +155,5 @@ const WERELD = (() => {
     UREN.zet(k, S.rd);
   };
 
-  return { ...(WB && WB.opening ? { opening: WB.opening } : {}), HOOG, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, eigenKelk: !WB /* alleen Kruisvuur heeft die kelk */, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
+  return { ...(WB && WB.opening ? { opening: WB.opening } : {}), HOOG, gebouw, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, eigenKelk: !WB /* alleen Kruisvuur heeft die kelk */, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
 })();

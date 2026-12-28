@@ -1,5 +1,5 @@
 /* RUST · wat legers doen als er niets gebeurt (Q koos deze zeven op 28-12; een rondje lopen en glans wilde Q niet)
-   Om de drie à vier tellen doet één leger iets, de rest staat stil. Elke beweging is een functie van de tijd u en geeft per stuk
+   Om de twee à drie tellen (Q, 28-12 21:04 UTC: anderhalf keer zo vaak) doet één leger iets, de rest staat stil. Elke beweging is een functie van de tijd u en geeft per stuk
    een houding (zie LEGER.pas). Wordt het bord tussendoor opnieuw getekend, dan gaat de beweging gewoon verder op de nieuwe
    tekening. Alleen de stukken bewegen, nooit de groep eromheen: daar staat de plek op het bord in. */
 const RUST = (() => {
@@ -43,7 +43,7 @@ const RUST = (() => {
     const [mx, my] = BORD.plek(veld), w = kies(naam === 'ruil' ? wie.filter(i => OMWEG.pad([mx + P[i].x, my + P[i].y], [mx + P[i + 1].x, my + P[i + 1].y]).recht) : wie); if (w === undefined) return null; return speel([veld], m.d, (u, i) => m.f(u, i, w, P));
   };
   const beurt = () => {
-    gsap.delayedCall(3 + Math.random() * 1.5, beurt); if (!mag()) return;
+    gsap.delayedCall(2 + Math.random(), beurt); if (!mag()) return;
     const velden = S.a.flatMap((n, f) => n > 0 && f !== laatst && !WERELD.isWeg('leger', f) ? [f] : []); if (!velden.length) return;
     if (Math.random() < .3 && [...velden].sort(() => Math.random() - .5).some(POPPEN.rust)) return; /* iets met karakter: slapen, een praatje, trillen */
     const f = kies(velden), namen = [...Object.keys(DOE), 'loer'].sort(() => Math.random() - .5); laatst = f;

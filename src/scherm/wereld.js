@@ -89,7 +89,7 @@ const WERELD = (() => {
   const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f2a3a8', '#fffdf6', '#77707f'];
   WERELD_LEVEN.zeg = [128, 296, 464, 632, 800, 968].map(y => [1477, y]);
   /* het getal van een leger ligt in een eigen laag boven alle legers en gebouwen, zodat er nooit iets voor staat. Het neemt alles over van het leger zelf: de plek, het aantal en of het er is */
-  const getalBij = f => { const e = document.getElementById('w-leger-' + f), g = document.getElementById('w-getal-' + f), s = e && e.querySelector('.w-schild'); if (!g || !s) return; g.innerHTML = s.outerHTML; g.style.display = e.style.display; };
+  const getalBij = f => { const e = document.getElementById('w-leger-' + f), g = document.getElementById('w-getal-' + f), s = e && e.querySelector('.w-schild'); if (!g || !e) return; g.innerHTML = s ? s.outerHTML : ''; /* iedereen op pad: geen getal */ g.style.display = e.style.display; };
   const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; if (soort === 'leger') getalBij(sleutel); if (soort === 'zwaard') { const s = document.getElementById('w-zwaardschaduw-' + sleutel); if (s) s.style.display = aan ? 'none' : ''; } };
   const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; if (s === 'leger') getalBij(k); } weg[s].clear(); } for (const k of [...stadHoud.keys()]) stadPas(...k.split('-'), null); const r = document.getElementById('w-arendrand'); if (r) r.style.display = ''; };
 

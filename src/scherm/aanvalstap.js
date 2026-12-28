@@ -17,7 +17,7 @@ const AANVALSTAP = (() => {
   const loop = (L, n, van) => L.voeg(WERELD.stuks(n).map((ruiter, i, l) => ({ ruiter, van: van[i % van.length] })), 'loop', true);
   const klaarThuis = () => { if (!thuis) return; thuis.L.weg(); if (thuis.klok) thuis.klok.kill(); thuis = null; };
   /* het gebied zelf toont wie er blijft */
-  const blijft = () => { const e = nu && groep(nu.van), n = nu && S.a[nu.van] - nu.n; if (e && e.dataset.blijft !== String(n)) { e.innerHTML = WERELD.leger(n, nu.p, false, nu.van); e.dataset.blijft = n; WERELD.getalBij(nu.van); } };
+  const blijft = () => { const e = nu && groep(nu.van), n = nu && S.a[nu.van] - nu.n; if (e && e.dataset.blijft !== String(n)) { e.innerHTML = n ? WERELD.leger(n, nu.p, false, nu.van) : ''; e.dataset.blijft = n; WERELD.getalBij(nu.van); } };
   const terug = () => {
     const { L, van, p, n } = nu, P = plekken(L); nu = null; L.weg(); klaarThuis(); const e = groep(van); if (!e || S.a[van] < n || S.o[van] !== p) return;
     const [x, y] = WERELD.legerPlek(van), H = LEGER.maak(S.a[van] - n, p, x, y, van); if (!H) return; loop(H, n, P); thuis = { L: H, van }; e.style.display = 'none'; WERELD.getalBij(van);

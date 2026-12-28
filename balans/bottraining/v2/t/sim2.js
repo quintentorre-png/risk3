@@ -15,7 +15,7 @@ function tellers(S,k){switch(k){case 'kroon':return BORDDATA.hoofdsteden>1?[BORD
  case 'land':{const n=[0,0,0,0];for(let f=0;f<NV;f++)if(S.o[f]>=0)n[S.o[f]]++;return [REGELS.landMin,n]}
  case 'holy1':return [REGELS.deelMin,telAl(S,CON[S.z.holy[0]])];case 'holy2':return [REGELS.deelMin,telAl(S,CON[S.z.holy[1]])];
  case 'hs1':return [1,een(S.o[S.z.hs[0]])];case 'hs2':return [1,een(S.o[S.z.hs[1]])];
- case 'graan':return [REGELS.deelMin,telAl(S,BOER)];case 'arend':return [1,een(S.o[S.z.arend])];case 'heide':return [REGELS.heideMin,telAl(S,HEIDE)];case 'ring':return [REGELS.ringMin,telAl(S,RING)]}throw Error(k)}
+ case 'graan':return [REGELS.deelMin,telAl(S,BOER)];case 'arend':return [1,een(S.o[S.z.arend])];case 'mana':return [REGELS.manaMin,telAl(S,DRIE)];case 'heide':return [REGELS.heideMin,telAl(S,HEIDE)];case 'ring':return [REGELS.ringMin,telAl(S,RING)]}throw Error(k)}
 `}
 
 rep("const kanEffect=(S,p,c,sterk)=>{","const kanEffect=(S,p,c,sterk)=>{if(S.ban&&S.ban[p]&&S.ban[p].includes(c))return false;");

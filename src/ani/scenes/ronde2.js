@@ -36,38 +36,42 @@
       return SCHETSLAAG.speel('wiA', 10.5, { p: e.p, zet: { wz, wp: z.length ? z.map(k => zegelPlaats(N.zs.indexOf(k))) : null } });
     } } });
 
-  /* lopen (schets wanA, mars): de stukken marcheren met een vaandel over een boog naar het andere gebied en laten voetstappen achter.
-     Tussen twee mijnen (schets tuA): ze lopen met een fakkel de ene mijn in en komen de andere uit. */
-  const mond = f => { const n = WERELD_VELD[f].nat; return [n[0] - 1, n[1] - 2]; };
-  const RIJ = [[0, 0], [36, 20], [-34, 14]];
+  /* lopen (schets wanA): elk stuk loopt van zijn eigen plek naar zijn eigen plek bij de buren, om gebouwen heen (LEGER, OMWEG).
+     Tussen twee mijnen lopen ze achter elkaar gewoon de ene mijn in en de andere uit, zonder fakkels (Q, 28-12 17:44 UTC). */
+  const mond = f => { const n = WERELD_VELD[f].nat; return [n[0] - 1, n[1] + 2]; };
+  /* een stuk op een weg W zetten: u van 0 tot 1, waggelend, met n stappen */
+  const stapper = (g, ruiter, W, n) => u => { const [x, y] = W.op(u), s = u * n, b = u < 1 ? Math.abs(Math.sin(s * Math.PI)) : 0; g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); LEGER.pas(g.firstElementChild, { z: b * (ruiter ? 7 : 4), r: (Math.floor(s) % 2 ? 1 : -1) * (ruiter ? .13 : .19) * b }, ruiter); };
+  /* door de mijn: heen lopen, de gang in, even weg, en bij de andere mijn naar buiten. Daarna neemt LEGER het over */
+  const doorMijn = (tl, e) => {
+    const p = e.p, G = LEGER.GANG, A = mond(e.van), B = mond(e.naar), voorA = OMWEG.opzij([A[0], A[1] + 30]), voorB = OMWEG.opzij([B[0], B[1] + 30]), st = WERELD.stuks(e.n), k = st.length, na = Math.min(.28, 1.4 / k) / G;
+    const heen = Math.max(.4, Math.min(1, Math.hypot(BORD.plek(e.van)[0] - voorA[0], BORD.plek(e.van)[1] - voorA[1]) / 230)) / G, gang = .24 / G, weg = .3; let wie = [];
+    const maak = (r, x, y) => { const g = BORD.maak(`<g>${WERELD.stuk(r, p)}</g>`, 0, 0); if (!g) return null; e.ctx.tmp(g); g.setAttribute('transform', `translate(${x} ${y})`); return g; };
+    /* de gang in of uit: kleiner en weg in het donker */
+    const inGang = (g, van, naar, uit) => { const o = { u: 0 }; return [o, { u: 1, duration: gang, ease: 'none', onUpdate: () => { const u = o.u, d = uit ? u : 1 - u, x = van[0] + (naar[0] - van[0]) * u, y = van[1] + (naar[1] - van[1]) * u; if (g()) { g().setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(.62 + .38 * d).toFixed(3)})`); g().style.opacity = Math.min(1, d * 1.8); } } }]; };
+    const lopers = st.map(() => ({}));
+    tl.call(() => { wie = e.ctx.neem(e.van, e.n); wie.forEach((w, i) => { const q = lopers[i]; if (!q) return; q.w = w; q.g = maak(w.ruiter, w.van[0], w.van[1]); if (q.g) q.stap = stapper(q.g, w.ruiter, OMWEG.pad(w.van, voorA), Math.max(3, Math.round(heen * G * 7))); }); }, null, 0);
+    lopers.forEach((q, i) => {
+      const t0 = i * na, o = { u: 0 }, t1 = t0 + heen, t2 = t1 + gang + weg, t3 = t2 + gang;
+      tl.to(o, { u: 1, duration: heen, ease: 'sine.in', onUpdate: () => q.stap && q.stap(o.u) }, t0);
+      tl.to(...inGang(() => q.g, voorA, A, false), t1).call(() => { if (q.g) q.g.remove(); q.g = q.w && maak(q.w.ruiter, B[0], B[1]); if (q.g) q.g.style.opacity = 0; }, null, t2);
+      tl.to(...inGang(() => q.g, B, voorB, true), t2 + .01).call(() => { if (q.g) q.g.remove(); if (q.w) e.ctx.erbij(e.naar, [{ ruiter: q.w.ruiter, van: voorB }], 'loop'); }, null, t3 + .02);
+    });
+    return (k - 1) * na + heen + gang * 2 + weg + .1;
+  };
   ANI.scene('loop', { titel: 'Legers lopen', code: 'l-lopen', versies: {
     A(e) {
-      const { P, io, mix, env, boog, langs, inMond, mondLicht, stuk, stofring } = SCHETSLAAG.h;
-      const tl = gsap.timeline(), a = BORD.plek(e.van), b = BORD.plek(e.naar), eind = e.ctx.N.a[e.naar], p = e.p;
-      /* wie vertrekt loopt van zijn eigen plek naar zijn eigen plek bij de buren (LEGER); door een tunnel tekent de schets ze */
-      const tunnel = T[e.van].t === 'W' && T[e.naar].t === 'W';
-      tl.call(() => { const wie = e.ctx.neem(e.van, e.n); if (!tunnel) e.ctx.erbij(e.naar, wie, 'loop'); });
-      let sc, aan, zet = {};
-      if (tunnel) {
-        const k = Math.min(3, Math.max(1, e.n)), A = RIJ.map(([x, y]) => [a[0] + x, a[1] + y]), Z = RIJ.map(([x, y]) => [b[0] + x, b[1] + y]);
-        zet = { mond: [mond(e.van), mond(e.naar)] }; aan = 1.1 + (k - 1) * .3 + 1;
-        sc = { d: aan + .3, f(t) {
-          mondLicht(0, env(t, 0, 1.2 + k * .3, .3, .4), t); mondLicht(1, env(t, .9, aan + .2, .3, .3), t);
-          for (let i = k - 1; i >= 0; i--) { const s = .1 + i * .3, u = P(t, s, s + 1); u <= 0 ? stuk(p, ...A[i]) : inMond(p, i, u, A[i], 0, t); }
-          for (let i = 0; i < k; i++) { const s = 1.1 + i * .3, u = P(t, s, s + 1); if (t > s) u < 1 ? inMond(p, i, 1 - u, Z[i], 1, t) : stuk(p, ...Z[i]); stofring(t, s + 1, ...Z[i], 7, 110, '#cdb894', 8); }
-        } };
-      } else {
-        const af = Math.hypot(b[0] - a[0], b[1] - a[1]), Tm = Math.max(.75, Math.min(1.35, af / 230)), pad = boog(a, b, .12), k = WERELD.stuks(e.n).length;
-        aan = Tm + (k - 1) * Math.min(.15, .7 / k);
-        sc = { d: aan + .1, f(t) {
-          /* liep je met een afgelegde kaart, dan gaat de laars met de voorste mee en telt af */
-          if (e.opmars) { const [x, y] = langs(pad, io(P(t, 0, Tm))); HUISSC.vlag(x + 30, y - 6, t, .95 * Math.min(1, t * 6, (aan + .1 - t) * 8)); }
-          else if (e.over0 != null && ANI.laarsje) { const u = io(P(t, 0, Tm)), [x, y] = langs(pad, u); ANI.laarsje(x, y - 140, .62, Math.round(mix(e.over0, e.over1, u)), Math.exp(-((u * 6) % 1) * 4) * (u > 0 && u < 1 ? 1 : 0)); }
-        } };
-      }
-      tl.add(SCHETSLAAG.speel(sc, sc.d, { vast: true, zet }), 0);
-      if (tunnel) tl.call(() => e.ctx.tel(e.naar, eind, 'land'), null, aan);
-      return tl;
+      const { P, io, mix } = SCHETSLAAG.h;
+      const tl = gsap.timeline(), a = BORD.plek(e.van), b = BORD.plek(e.naar), eind = e.ctx.N.a[e.naar];
+      if (T[e.van].t === 'W' && T[e.naar].t === 'W') { const aan = doorMijn(tl, e), af = Math.max(.75, Math.min(1.6, Math.hypot(b[0] - mond(e.naar)[0], b[1] - mond(e.naar)[1] - 30) / 230)) / LEGER.GANG; return tl.call(() => e.ctx.tel(e.naar, eind, 'land'), null, aan + af + .1); }
+      tl.call(() => { e.ctx.erbij(e.naar, e.ctx.neem(e.van, e.n), 'loop'); });
+      /* liep je met een kaart, dan gaan de vaan of de laars mee met de voorste, over dezelfde weg om de gebouwen heen */
+      const W = OMWEG.pad(a, b), k = WERELD.stuks(e.n).length, Tm = Math.max(.75, Math.min(1.6, W.lang / 230)) / LEGER.GANG, aan = Tm + (k - 1) * Math.min(.15, .7 / k) / LEGER.GANG;
+      const sc = { d: aan + .1, f(t) {
+        const u = io(P(t, 0, Tm)), [x, y] = W.op(u);
+        if (e.opmars) HUISSC.vlag(x + 30, y - 6, t, .95 * Math.min(1, t * 6, (aan + .1 - t) * 8));
+        else if (e.over0 != null && ANI.laarsje) ANI.laarsje(x, y - 140, .62, Math.round(mix(e.over0, e.over1, u)), Math.exp(-((u * 6) % 1) * 4) * (u > 0 && u < 1 ? 1 : 0));
+      } };
+      return tl.add(SCHETSLAAG.speel(sc, sc.d, { vast: true }), 0);
     } } });
 
   /* mag niet (schets kaA): de kaart gaat in de ketting met een slot waar de prijs op staat, en de kelken op het bord lichten op.

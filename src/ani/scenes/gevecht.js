@@ -6,7 +6,7 @@
   const kort = (p, v) => typeof mens === 'function' && typeof S !== 'undefined' && S && S.mens.length > 0 && !balk(p, v) && !mens(p) && !(v >= 0 && mens(v));
 
   /* aanval, de stormloop (Q 28-12): iedereen rent tegelijk, knalt tegen de verdediger en valt terug tot vlak voor de grens. Daar blijft het aanvalsleger staan */
-  const STORM = .72;
+  const STORM = .72 / LEGER.GANG, TERUG = .36 / LEGER.GANG;
   const storm = (e, o) => {
     const wie = e.ctx.neem(e.van, e.n), L = e.ctx.zetLeger(e.van, e.naar, e.p, e.n); if (!L) return; L.volg = true;
     const D = LEGER.D, botst = [o.b[0] - o.u[0] * 52, o.b[1] - o.u[1] * 52];
@@ -14,7 +14,7 @@
       const van = (wie[i] || { van: o.a }).van, A = [van[0] - o.leger[0] - q.s.x, van[1] - o.leger[1] - q.s.y], B = [botst[0] - o.leger[0] - q.s.x * .55, botst[1] - o.leger[1] - q.s.y * .5], GX = o.leger[0] + q.s.x, GY = o.leger[1] + q.s.y, W = L.route(q, [GX + A[0], GY + A[1]], OMWEG.opzij([GX + B[0], GY + B[1]])), w = i * Math.min(.05, .2 / L.st.length), u = { t: 0 }, v = { t: 0 }, kijk = q.ruiter && B[0] < A[0] - 20 ? -1 : 1, hop = Math.max(3, Math.round(W.lang / 45)); [B[0], B[1]] = [W.op(1)[0] - GX, W.op(1)[1] - GY]; let stof = 0;
       Object.assign(q.s, { dx: A[0], dy: A[1] });
       tw(u, { t: 1, duration: D(STORM - w), delay: D(w), ease: 'power2.in', onUpdate: () => { const t = u.t, b = t < 1 ? Math.abs(Math.sin(t * hop * Math.PI)) : 0; const [x, y] = W.op(t); Object.assign(q.s, { dx: x - GX, dy: y - GY, z: b * 8, r: Math.sign(o.u[0] || 1) * .16 * Math.min(1, t * 6), sx: kijk }); if (Math.floor(t * hop) > stof && L.st.length < 7) { stof++; L.stof([L.abs(q)[0], L.abs(q)[1] + 4], 2, .4); } } });
-      L.straks(D(STORM + .02), () => { q.dekt = null; }); L.straks(D(STORM + .02), () => tw(v, { t: 1, duration: D(.36), ease: 'power2.out', onUpdate: () => { const t = v.t, h = Math.sin(t * Math.PI); Object.assign(q.s, { dx: B[0] * (1 - t), dy: B[1] * (1 - t), z: h * 26, r: -Math.sign(o.u[0] || 1) * .2 * h, sx: t > .95 ? 1 : kijk }); }, onComplete: () => { Object.assign(q.s, { dx: 0, dy: 0, z: 0, r: 0, sx: 1 }); L.geland(q); } }));
+      L.straks(D(STORM + .02), () => { q.dekt = null; }); L.straks(D(STORM + .02), () => tw(v, { t: 1, duration: D(TERUG), ease: 'power2.out', onUpdate: () => { const t = v.t, h = Math.sin(t * Math.PI); Object.assign(q.s, { dx: B[0] * (1 - t), dy: B[1] * (1 - t), z: h * 26, r: -Math.sign(o.u[0] || 1) * .2 * h, sx: t > .95 ? 1 : kijk }); }, onComplete: () => { Object.assign(q.s, { dx: 0, dy: 0, z: 0, r: 0, sx: 1 }); L.geland(q); } }));
     });
     L.straks(D(STORM), () => { const P = SC.sch([o.b[0] - o.u[0] * 26, o.b[1] - o.u[1] * 26 - 10]); ANI.stof(P.x, P.y, 12, null, 5 * SC.sc()); SC.klap([o.b[0] - o.u[0] * 28, o.b[1] - o.u[1] * 28 - 22], '#ffd84a', 30); ANI.schud(BORD.kaart(), kort(e.p, e.v) ? 2 : 6, 260); LEGER.schrik(document.getElementById('w-leger-' + e.naar), o.u); });
   };
@@ -24,10 +24,10 @@
       /* een heel gevecht (g-heel): de kaart zoomt in op de grens en de rest wordt donker. Niet bij een gevecht tussen anderen (g-kort). */
       if (balk(e.p, e.v)) { /* het doel licht even op, en dan springen beide legers van het bord naar voren (SLAGVELD) */
         const r = SC.rand(e.naar, '#ff7a4d', 16); if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .12, yoyo: true, repeat: 1, onComplete: () => SC.wegMet(r) }, 0);
-        return tl.call(() => { BORD.spot([e.van, e.naar]); e.ctx.neem(e.van, e.n); e.ctx.zetLeger(e.van, e.naar, e.p, e.n); SLAGVELD.begin(e); }, null, .22).to({}, { duration: .95 }, .22);
+        return tl.call(() => { BORD.spot([e.van, e.naar]); e.ctx.neem(e.van, e.n); e.ctx.zetLeger(e.van, e.naar, e.p, e.n); SLAGVELD.begin(e); }, null, .22).to({}, { duration: 1.17 }, .22);
       }
       if (!kort(e.p, e.v)) { tl.add(BORD.cam(o.m[0], o.m[1], 2.1, .6), 0).call(() => BORD.spot([e.van, e.naar]), null, .1); }
-      tl.call(() => storm(e, o), null, 0).to({}, { duration: STORM + .4 }, 0);
+      tl.call(() => storm(e, o), null, 0).to({}, { duration: STORM + TERUG + .04 }, 0);
       /* het doel licht rood op: hier gaat het om */
       const r = SC.rand(e.naar, '#ff7a4d', 16); if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .15, yoyo: true, repeat: 3, onComplete: () => SC.wegMet(r) }, .25);
       /* de pijl naar het doel groeit erbovenop: pijl is altijd de bovenste laag (Q) */
@@ -144,15 +144,15 @@
         const t0 = tl.duration();
         const o = e.ctx.opstelling(e.uit, e.f);
         /* de laatste verdedigers vallen om, en dan stapt het aanvalsleger zelf de grens over tot precies op zijn nieuwe plek */
-        const w = t0 + (e.ctx.O.a[e.f] > 0 ? .5 : 0);
+        const w = t0 + (e.ctx.O.a[e.f] > 0 ? .5 : 0), NEEM = .5 / LEGER.GANG;
         tl.call(() => e.ctx.tel(e.f, 0, 'dood'), null, t0).call(() => {
           const L = e.ctx.strijd.l, D = LEGER.D; if (!L) return;
           /* elk stuk loopt naar zijn eigen plek in het nieuwe gebied, om gebouwen heen */
           const P = WERELD.rij(WERELD.stuks(e.n), e.f).slice(), los = [P.filter(p => !p.ruiter), P.filter(p => p.ruiter)];
           L.elk((q, i, tw) => { const p = los[q.ruiter].shift(); if (!p) return; const u = { t: 0 }, m = q.s.m, G = [o.leger[0], o.leger[1]], W = L.route(q, [G[0] + q.s.x, G[1] + q.s.y], [b[0] + p.x, b[1] + p.y]);
-            tw(u, { t: 1, duration: D(.5), ease: 'sine.inOut', onUpdate: () => { const h = u.t < 1 ? Math.abs(Math.sin(u.t * 4 * Math.PI)) : 0, [x, y] = W.op(u.t); Object.assign(q.s, { x: x - G[0], y: y - G[1], m: m + (p.m - m) * u.t, z: h * 5, r: (Math.floor(u.t * 4) % 2 ? .15 : -.15) * h }); } }); });
-          const sch = WERELD.schildPlek(P); gsap.to(L.schild, { x: b[0] + sch[0] - o.leger[0], y: b[1] + sch[1] - o.leger[1], duration: D(.5), ease: 'sine.inOut' });
-        }, null, w).call(() => { e.ctx.zetLeger(e.uit, e.f, 0, 0); e.ctx.tel(e.f, e.n, 'stil'); land(); }, null, w + .54);
+            tw(u, { t: 1, duration: D(NEEM), ease: 'sine.inOut', onUpdate: () => { const h = u.t < 1 ? Math.abs(Math.sin(u.t * 4 * Math.PI)) : 0, [x, y] = W.op(u.t); Object.assign(q.s, { x: x - G[0], y: y - G[1], m: m + (p.m - m) * u.t, z: h * 5, r: (Math.floor(u.t * 4) % 2 ? .15 : -.15) * h }); } }); });
+          const sch = WERELD.schildPlek(P); gsap.to(L.schild, { x: b[0] + sch[0] - o.leger[0], y: b[1] + sch[1] - o.leger[1], duration: D(NEEM), ease: 'sine.inOut' });
+        }, null, w).call(() => { e.ctx.zetLeger(e.uit, e.f, 0, 0); e.ctx.tel(e.f, e.n, 'stil'); land(); }, null, w + NEEM + .04);
       } else tl.call(land, null, e.samen ? .4 : 0);
       /* de vlag ploft neer en is de bovenste laag (Q); daarna is het bord weer gewoon het bord */
       if (e.strijd && e.naar >= 0) tl.call(() => {

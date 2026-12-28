@@ -50,7 +50,7 @@ const SLAGVELD = (() => {
     return tl.to({}, { duration: 1.05 }).add(uit(f));
   };
   /* de legers gaan terug naar het bord: f = op welk gebied elke kant landt */
-  const uit = f => { const tl = gsap.timeline(); if (el.hidden || TONEEL.stil()) return tl; return tl.call(() => { TONEEL.terug(f); gsap.to([...el.querySelectorAll('.sv-kant,.sv-mid,.sv-nr')], { opacity: 0, duration: .2 }); gsap.to($$('.sv-sluier'), { opacity: 0, duration: .45 }); }).to({}, { duration: .5 }); };
+  const uit = f => { const tl = gsap.timeline(); if (el.hidden || TONEEL.stil()) return tl; return tl.call(() => { TONEEL.terug(f); gsap.to([...el.querySelectorAll('.sv-kant,.sv-mid,.sv-nr')], { opacity: 0, duration: .2 }); gsap.to($$('.sv-sluier'), { opacity: 0, duration: .45 }); }).to({}, { duration: .46 / LEGER.GANG + .05 }); };
 
   /* ---------- kiezen ---------- */
   const tegel = (k, beeld, t, sub = '', kl = '') => `<button type="button" class="sv-tegel ${kl}" data-k="${k}"><img src="${beeld}" alt="">${HUIS.woord(t)}${sub ? `<small>${sub}</small>` : ''}</button>`;

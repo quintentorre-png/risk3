@@ -32,7 +32,7 @@ const TONEEL = (() => {
     const over = [...q.st], st = doel.map(r => { const i = over.findIndex(s => s.ruiter === r); return i < 0 ? null : over.splice(i, 1)[0]; }); let uit = over[0];
     over.forEach(s => stofje(s.x, s.y, 1.2));
     q.st = st.map(s => s); doel.forEach((r, i) => { const P = plek(w, i, doel.length); let s = q.st[i];
-      if (s) { if (rust) Object.assign(s, P); else if (Math.abs(s.x - P.x) + Math.abs(s.y - P.y) > 1) tw(s, { x: P.x, y: P.y, duration: D(.3), delay: D(klap ? .12 : 0), ease: 'power2.inOut', overwrite: 'auto' }); return; }
+      if (s) { if (rust) Object.assign(s, P); else if (Math.abs(s.x - P.x) + Math.abs(s.y - P.y) > 1) tw(s, { x: P.x, y: P.y, duration: D(.3 / LEGER.GANG), delay: D(klap ? .12 : 0), ease: 'power2.inOut', overwrite: 'auto' }); return; }
       s = q.st[i] = nieuw(w, r); Object.assign(s, P); if (rust || eerst) return;
       if (uit) { Object.assign(s, { x: uit.x, y: uit.y }); tw(s, { x: P.x, y: P.y, duration: D(.32), ease: 'power2.out' }); tw(s, { z: 40 * L.stuk, duration: D(.16), yoyo: true, repeat: 1, ease: 'power1.out' }); }
       else { s.z = 420 * L.stuk; tw(s, { z: 0, duration: D(.3), delay: D(i * .04), ease: 'power2.in', onComplete: () => { stofje(s.x, s.y); plof(s); } }); } });
@@ -47,10 +47,10 @@ const TONEEL = (() => {
   /* de twee legers springen van hun eigen plek op het bord naar voren */
   const op = (van, naar) => { if (stil()) return; const bord = BORD.kaart() && !BORD.kaart().closest('[hidden]') && innerWidth && BORD.kaart().getBoundingClientRect().width > 0;
     kant.forEach((q, w) => { const B = bord ? naarU(w ? naar : van) : [q.k * 900, L.grond], m = bord ? BORD.schaal() * OPBORD / (VORM[0][4] * U) / L.stuk : 1; q.st.forEach((s, i) => { const P = { x: s.x, y: s.y }, o = { t: 0 }, h = 150 * L.stuk; Object.assign(s, { x: B[0], y: B[1], m, a: 0 });
-      tw(o, { t: 1, duration: D(.52), delay: D(.05 * i), ease: 'power1.inOut', onStart: () => { s.a = 1; }, onUpdate: () => { const t = o.t; s.x = B[0] + (P.x - B[0]) * t; s.y = B[1] + (P.y - B[1]) * t; s.m = m + (1 - m) * t; s.z = Math.sin(t * Math.PI) * h; s.r = Math.sin(t * Math.PI) * -q.k * 9; }, onComplete: () => { stofje(s.x, s.y); plof(s); } }); }); }); };
+      tw(o, { t: 1, duration: D(.52 / LEGER.GANG), delay: D(.05 * i), ease: 'power1.inOut', onStart: () => { s.a = 1; }, onUpdate: () => { const t = o.t; s.x = B[0] + (P.x - B[0]) * t; s.y = B[1] + (P.y - B[1]) * t; s.m = m + (1 - m) * t; s.z = Math.sin(t * Math.PI) * h; s.r = Math.sin(t * Math.PI) * -q.k * 9; }, onComplete: () => { stofje(s.x, s.y); plof(s); } }); }); }); };
   /* en na afloop weer terug: wie er nog staat landt op gebied f[w] */
   const terug = f => { if (stil()) return; stenen = []; kant.forEach((q, w) => { if (!q || f[w] == null) return; const B = naarU(f[w]), m = BORD.schaal() * OPBORD / (VORM[0][4] * U) / L.stuk; q.st.forEach((s, i) => { gsap.killTweensOf(s); const A = { x: s.x, y: s.y }, o = { t: 0 }; Object.assign(s, { sx: 1, sy: 1, r: 0 });
-      tw(o, { t: 1, duration: D(.46), delay: D(.03 * i), ease: 'power1.inOut', onUpdate: () => { const t = o.t; s.x = A.x + (B[0] - A.x) * t; s.y = A.y + (B[1] - A.y) * t; s.m = 1 + (m - 1) * t; s.z = Math.sin(t * Math.PI) * 130 * L.stuk; }, onComplete: () => { s.a = 0; } }); }); }); };
+      tw(o, { t: 1, duration: D(.46 / LEGER.GANG), delay: D(.03 * i), ease: 'power1.inOut', onUpdate: () => { const t = o.t; s.x = A.x + (B[0] - A.x) * t; s.y = A.y + (B[1] - A.y) * t; s.m = 1 + (m - 1) * t; s.z = Math.sin(t * Math.PI) * 130 * L.stuk; }, onComplete: () => { s.a = 0; } }); }); }); };
   const juich = w => { const q = kant[w]; if (q && !stil()) q.st.forEach((s, i) => { tw(s, { z: 62 * L.stuk, duration: D(.17), delay: D(.05 * i), yoyo: true, repeat: 3, ease: 'power2.out', onComplete: () => plof(s) }); }); };
   const tekenStuk = s => {
     if (s.a <= 0) return; const i = haal(s.p, s.ruiter), V = VORM[s.ruiter], q = kant[s.w], m = s.m * L.stuk, h = V[4] * m, k = h / V[1], X = s.x + (s.om ? 0 : q.dx * -q.k), hoog = s.z;

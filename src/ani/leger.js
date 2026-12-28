@@ -9,7 +9,8 @@
    Een animatie verandert nooit de stand: dit is alleen wat je ziet. */
 const LEGER = (() => {
   const levend = new Set(); let snel = 1;
-  const D = s => s / snel, nu = () => gsap.globalTimeline.time();
+  /* GANG: alles wat een leger loopt, gaat 0,7 keer zo snel als eerst (Q, 28-12 17:44 UTC). Overal waar troepen over het bord gaan telt dit mee */
+  const GANG = .7, D = s => s / snel, nu = () => gsap.globalTimeline.time();
   /* De stukken zijn stijf karton op een houten voetje (Q koos de mantels op 28-12). Karton veert en rekt niet. Het waggelt op de rand van zijn voet,
      het draait plat om zijn as (sx van 1 naar -1) en het klapt achterover op tafel (sy naar PLAT). */
   const PLAT = .3;
@@ -46,10 +47,10 @@ const LEGER = (() => {
     /* van zijn plek naar plek p schuiven, om een gebouw heen als dat in de weg staat */
     const stop = q => { gsap.killTweensOf(q.s); if (q.om) { q.om.kill(); q.om = null; } q.dekt = null; };
     const schuif = (q, p, duur, na) => {
-      const [x, y] = G(), W = OMWEG.pad([x + q.s.x, y + q.s.y], [x + p.x, y + p.y]), v = { duration: D(duur), delay: D(na), ease: 'power2.inOut' }; if (q.om) { q.om.kill(); q.om = null; q.dekt = null; }
+      const [x, y] = G(), W = OMWEG.pad([x + q.s.x, y + q.s.y], [x + p.x, y + p.y]), v = { duration: D(duur / GANG), delay: D(na), ease: 'power2.inOut' }; if (q.om) { q.om.kill(); q.om = null; q.dekt = null; }
       if (W.recht) return tween(q.s, { x: p.x, y: p.y, m: p.m, ...v, overwrite: 'auto' });
       gsap.killTweensOf(q.s, 'x,y,m'); const o = { u: 0 }, m0 = q.s.m; dek(q, W.achter);
-      q.om = tween(o, { u: 1, ...v, duration: D(Math.max(duur, Math.min(.8, W.lang / 260))), onUpdate: () => { const [a, b] = W.op(o.u); q.s.x = a - x; q.s.y = b - y; q.s.m = m0 + (p.m - m0) * o.u; }, onComplete: () => { q.om = q.dekt = null; } });
+      q.om = tween(o, { u: 1, ...v, duration: D(Math.max(duur, Math.min(.8, W.lang / 260)) / GANG), onUpdate: () => { const [a, b] = W.op(o.u); q.s.x = a - x; q.s.y = b - y; q.s.m = m0 + (p.m - m0) * o.u; }, onComplete: () => { q.om = q.dekt = null; } });
     };
     /* iedereen naar zijn plek in de rij; paarden staan vooraan in de lijst */
     const schik = (duur = .3, na = 0) => {
@@ -61,7 +62,7 @@ const LEGER = (() => {
       L.st.forEach((q, i) => { q.plek = P[i]; vak.appendChild(q.el); if (q.loopt) return; const v = { x: P[i].x, y: P[i].y, m: P[i].m };
         if (f === undefined) { const [x, y] = G(); q.vast = OMWEG.achter([x + P[i].x, y + P[i].y]); /* het aanvalsleger kan achter een gebouw staan */ }
         if (!duur) Object.assign(q.s, v); else schuif(q, v, duur, na); });
-      if (!duur) Object.assign(L.schild, { x: sx, y: sy }); else tween(L.schild, { x: sx, y: sy, duration: D(duur), delay: D(na), ease: 'power2.inOut', overwrite: 'auto' });
+      if (!duur) Object.assign(L.schild, { x: sx, y: sy }); else tween(L.schild, { x: sx, y: sy, duration: D(duur / GANG), delay: D(na), ease: 'power2.inOut', overwrite: 'auto' });
     };
     const abs = q => [gsap.getProperty(g, 'x') + q.s.x + q.s.dx, gsap.getProperty(g, 'y') + q.s.y + q.s.dy];
     /* vijf losse stukken worden een paard */
@@ -81,7 +82,7 @@ const LEGER = (() => {
     L.voeg = (lijst, hoe) => {
       if (!lijst.length) return; const leeg = !L.st.length, ps = lijst.map(l => { const q = nieuw(l.ruiter, { a: 0 }); q.loopt = true; q.van = l.van; q.telt = l.ruiter ? STAAN.PAARD : 1; return q; });
       L.st.push(...ps); L.doel += ps.reduce((a, q) => a + q.telt, 0); schik(leeg ? 0 : .3);
-      const stap = Math.min(hoe === 'loop' ? .15 : .16, .7 / ps.length); let eind = 0;
+      const stap = hoe === 'loop' ? Math.min(.15, .7 / ps.length) / GANG : Math.min(.16, .7 / ps.length); let eind = 0;
       ps.forEach((q, i) => {
         const P = q.plek; Object.assign(q.s, { x: P.x, y: P.y, m: P.m });
         if (hoe === 'val') {
@@ -90,7 +91,7 @@ const LEGER = (() => {
           straks(D(t0 + .32), () => { geland(q, q.telt); tween(q.s, { z: 7, duration: D(.09), yoyo: true, repeat: 1, ease: 'power1.out' }); });
         } else if (hoe === 'loop') {
           /* in de pas: waggelend van de ene rand van de voet op de andere, langs een boog, van waar het stuk stond tot zijn eigen plek */
-          const [gx, gy] = G(), A = [q.van[0] - gx, q.van[1] - gy], W = OMWEG.pad(q.van, [gx + P.x, gy + P.y]), af = W.lang, X = P.x, Y = P.y, T = Math.max(.75, Math.min(1.6, af / 230)), n = Math.max(4, Math.round(af / 30)), t0 = i * stap, o = { u: 0 };
+          const [gx, gy] = G(), A = [q.van[0] - gx, q.van[1] - gy], W = OMWEG.pad(q.van, [gx + P.x, gy + P.y]), af = W.lang, X = P.x, Y = P.y, T = Math.max(.75, Math.min(1.6, af / 230)) / GANG, n = Math.max(4, Math.round(af / 30)), t0 = i * stap, o = { u: 0 };
           eind = Math.max(eind, t0 + T); Object.assign(q.s, { x: A[0], y: A[1], a: 1, m: 1 }); const kijk = P.x < A[0] - 20 ? -1 : 1 /* naar links draait hij zich om, en bij aankomst weer terug */; let vorig = 0;
           dek(q, W.achter); tween(o, { u: 1, duration: D(T), delay: D(t0), ease: 'sine.inOut', onUpdate: () => {
             const u = o.u, Z = q.plek, [wx, wy] = W.op(u), s = u * n, b = u < 1 ? Math.abs(Math.sin(s * Math.PI)) : 0, voet = Math.floor(s);
@@ -160,6 +161,6 @@ const LEGER = (() => {
     const klaar = u <= 0 || u >= SPRONG, h = klaar ? null : { z: hoog(u), ...inveer(u - .32, .5) };
     if (L) L.st.forEach(q => { q.s.z = h ? h.z : 0; }); else { const e = document.getElementById('w-leger-' + f); if (e) e.querySelectorAll('.w-stuk').forEach(s => pas(s, h, s.dataset.r === '1')); }
   };
-  return { maak, pas, inveer, PLAT, schrik, spring, SPRONG, D, tempo: s => { snel = s || 1; }, /* hoe lang er nog iets beweegt; net onder nul kan er in dit beeld nog iets landen */
+  return { maak, pas, inveer, PLAT, schrik, spring, SPRONG, D, GANG, tempo: s => { snel = s || 1; }, /* hoe lang er nog iets beweegt; net onder nul kan er in dit beeld nog iets landen */
     rest: () => { let r = -9; levend.forEach(L => { r = Math.max(r, L.tot - nu()); }); return r; } };
 })();

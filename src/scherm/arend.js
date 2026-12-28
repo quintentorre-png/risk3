@@ -5,7 +5,7 @@ const AREND = (() => {
   const KLEUR = '#b5501b', B = 103, H = B * 340 / 321, VB = 130 /* 1,2 keer zo groot (Q, 28-12 19:10 UTC) */, VH = VB * 372 / 316;
   /* waar hij staat: op de grond, waar hij het leger van zijn gebied (klein of groot) en de legers van de buren het minst bedekt */
   const plekken = {}, kaders = {};
-  const kader = f => kaders[f] || (kaders[f] = [1, 3, 7].flatMap(n => { const [x, y] = WERELD.legerPlek(f), l = WERELD.stuks(n), P = WERELD.rij(l, f), [sx, sy] = WERELD.schildPlek(P);
+  const kader = f => kaders[f] || (kaders[f] = [1, 3, 7].flatMap(n => { const [x, y] = WERELD.legerPlek(f), l = WERELD.stuks(n), P = WERELD.rij(l, f, true), [sx, sy] = WERELD.schildPlek(P);
     return [...P.map(q => { const { h } = STAAN.STUK[q.ruiter], w = STAAN.STUK[q.ruiter].half * q.m; return [x + q.x - w, y + q.y - h * .86 * q.m, x + q.x + w, y + q.y]; }), [x + sx - 14, y + sy - 14, x + sx + 14, y + sy + 14, 4]]; }));
   const plek = f => { if (plekken[f]) return plekken[f];
     const [lx, ly] = WERELD.legerPlek(f), half = B * .44, buurt = T.flatMap((_, i) => { const [x, y] = WERELD.legerPlek(i); return Math.hypot(x - lx, y - ly) < 330 ? kader(i) : []; });

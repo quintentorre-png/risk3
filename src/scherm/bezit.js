@@ -8,7 +8,8 @@ const BEZIT = (() => {
   const VERF = ['#3f76ab', '#a32e40', '#d9a62e', '#2a2430', '#3f8a52'];
   /* zwart heeft een lichte rand nodig, de andere kleuren een donkere */
   const om = p => p === 3 ? '#f3e6c4' : '#18121e';
-  let sleutel = '', url = '', paden = null, omtrek = null;
+  const WAAS = [.42, .4, .5, .42, .34];
+  let sleutel = '', laatst = null, url = '', paden = null, omtrek = null;
 
   /* het land van één speler als vlak; de kleine rand dicht de kier tussen twee eigen gebieden, het land van een ander gaat voor */
   const vlak = (x, o, p) => {
@@ -50,10 +51,13 @@ const BEZIT = (() => {
     if (omtrek !== WERELD_VELD) { omtrek = WERELD_VELD; paden = WERELD_VELD.map(v => new Path2D(v.lijn || v.d)); }
     x.scale(M, M); x.lineJoin = 'round'; x.lineWidth = 4;
     const lijn = (pad, k, w) => `<path d="${pad}" fill="none" stroke="${k}" stroke-width="${w}" stroke-linejoin="round"/>`;
-    const g = [4, 0, 1, 2, 3].filter(p => o.includes(p)).map(p => kringen(diep(vlak(x, o, p)), DIEP).map(glad).map(q => lijn(q, om(p), 10.4) + lijn(q, VERF[p], 6.8) /* 0,8 keer zo dik als eerst (Q, 28-12 15:31) */).join('')).join('');
+    /* land in de kleur van de eigenaar: een vlakke waas onder de grenslijnen (BORDKEUS); over het rustige land mag hij iets lichter */
+    const waas = BORDKEUS.aan('kleur') ? [0, 1, 2, 3, 4].filter(p => o.includes(p)).map(p => `<path d="${WERELD_VELD.map((v, f) => o[f] === p ? v.d : '').join('')}" fill="${VERF[p]}" opacity="${WAAS[p] * (BORDKEUS.aan('land') ? .92 : 1.15)}"/>`).join('') : '';
+    const g = waas + [4, 0, 1, 2, 3].filter(p => o.includes(p)).map(p => kringen(diep(vlak(x, o, p)), DIEP).map(glad).map(q => lijn(q, om(p), 10.4) + lijn(q, VERF[p], 6.8) /* 0,8 keer zo dik als eerst (Q, 28-12 15:31) */).join('')).join('');
     return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${BB}" height="${BH}" viewBox="0 0 ${BB} ${BH}">${g}</svg>`); };
 
   /* het beeld voor deze verdeling van het land, als adres voor een <image> op het bord. Een gebied zonder eigenaar waar legers staan is van de barbaren. */
-  const beeld = o0 => { const o = o0.map((p, f) => p < 0 && typeof S !== 'undefined' && S && S.a && S.a[f] > 0 ? 4 : p), s = o.join(); if (s !== sleutel) { sleutel = s; try { url = maak(o); } catch (e) { url = ''; } } return url; };
-  return { MAAT: `width="${BB}" height="${BH}"`, beeld, VERF };
+  const beeld = o0 => { laatst = o0; const o = o0.map((p, f) => p < 0 && typeof S !== 'undefined' && S && S.a && S.a[f] > 0 ? 4 : p), s = o.join() + BORDKEUS.aan('kleur') + BORDKEUS.aan('land'); if (s !== sleutel) { sleutel = s; try { url = maak(o); } catch (e) { url = ''; } } return url; };
+  const opnieuw = () => laatst ? beeld(laatst) : ''; /* hetzelfde land, met de schakelaars van nu */
+  return { opnieuw, MAAT: `width="${BB}" height="${BH}"`, beeld, VERF };
 })();

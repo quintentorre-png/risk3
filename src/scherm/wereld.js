@@ -28,11 +28,15 @@ const WERELD = (() => {
   /* een getal precies in het midden van een rondje. De letter zet cijfers niet midden op hun plek (een 1 heeft rechts veel lucht),
      dus reken met de inkt: LV en RV zijn de lucht links en rechts van elk cijfer 0 tot 9, in duizendsten van de lettergrootte */
   const LV = [31, 0, 31, 16, 16, 16, 16, 0, 31, 16], RV = [33, 85, 17, 23, 26, 22, 17, 24, 33, 16];
-  const getal = (n, g) => { const t = String(n), dx = (RV[t.at(-1)] - LV[t[0]]) / 2000 * g; return `<text class="w-n" x="${dx.toFixed(2)}" y="${(.3 * g).toFixed(2)}" font-size="${g}" fill="#fff" text-anchor="middle">${t}</text>`; };
+  const getal = (n, g, inkt = '#fff') => { const t = String(n), dx = (RV[t.at(-1)] - LV[t[0]]) / 2000 * g; return `<text class="w-n" x="${dx.toFixed(2)}" y="${(.3 * g).toFixed(2)}" font-size="${g}" fill="${inkt}" text-anchor="middle">${t}</text>`; };
   /* welke stukken er bij n legers horen (1 = paard, 0 = los), en waar ze staan: rijen van hooguit vier, en bij veel stukken worden ze iets kleiner */
   const stuks = n => [...Array(Math.floor(n / STAAN.PAARD)).fill(1), ...Array(n % STAAN.PAARD).fill(0)];
-  /* in een gebied (f) zoekt STAAN de plekken, van achter naar voor; zonder gebied is het een losse groep in rijen */
-  const rij = (l, f) => {
+  /* welke stukken je van een leger ziet dat stilstaat: allemaal, of met de schakelaar "Eén poppetje per leger" (BORDKEUS) alleen de voorste */
+  const een = () => BORDKEUS.aan('een'), zicht = n => een() ? n > 0 ? [n >= STAAN.PAARD ? 1 : 0] : [] : stuks(n), GROOT = 1.25;
+  /* in een gebied (f) zoekt STAAN de plekken, van achter naar voor; zonder gebied is het een losse groep in rijen.
+     Met één poppetje per leger staat iedereen op dezelfde plek en tekent LEGER alleen de voorste; heel = toch de hele groep (de terugblik) */
+  const rij = (l, f, heel) => {
+    if (een() && !heel && l.length) { const r = Math.max(...l), P = f === undefined ? null : STAAN.rij([r], f, GROOT), q = P ? P[0] : { x: 0, y: 0, m: GROOT }, uit = l.map(ruiter => ({ ruiter, m: q.m, x: q.x, y: q.y })); if (P) uit.schild = P.schild; return uit; }
     const P = f === undefined ? null : STAAN.rij(l, f); if (P) return P;
     const m = l.length > 12 ? .62 : l.length > 8 ? .72 : l.length > 4 ? .84 : 1, rijen = Math.ceil(l.length / 4);
     return l.map((ruiter, k) => { const r = k >> 2, breed = Math.min(4, l.length - r * 4); return { ruiter, m, x: ((k & 3) - (breed - 1) / 2) * 42 * m + (r % 2 ? 12 * m : 0), y: (r - rijen + 1) * 26 * m }; });
@@ -40,14 +44,15 @@ const WERELD = (() => {
   /* één stuk met zijn voet op 0,0. De buitenste groep (w-stuk) heeft de plek in de rij, daarbinnen bewegen animaties (LEGER.pas) */
   const stuk = (ruiter, p) => { const { w, h, voet } = STAAN.STUK[ruiter ? 1 : 0];
     return `<g><ellipse cx="2" cy="1.5" rx="${(w * .3).toFixed(1)}" ry="6" fill="#18121e" opacity=".34"/><image href="assets/stuk/${ruiter ? 'ruiter' : 'leger'}${p < 0 ? 'b' : p}.webp" x="${-w / 2}" y="${(2 - h * voet).toFixed(1)}" width="${w}" height="${h}"/></g>`; };
-  const schildPlek = P => P.schild || [Math.min(84, P.reduce((b, q) => Math.max(b, Math.abs(q.x) + (STAAN.STUK[q.ruiter].half + 6) * q.m), 0)) + 6, 2];
-  const schild = (n, p) => `<circle r="14" fill="#18121e" stroke="${p < 0 ? '#b9b3bf' : BEZIT.VERF[p]}" stroke-width="3"/>${getal(n, n > 9 ? 18 : 21)}`;
+  const schildPlek = P => P.schild || [Math.min(84, P.reduce((b, q) => Math.max(b, Math.abs(q.x) + (STAAN.STUK[q.ruiter].half + 6) * q.m), 0)) + 14, -2];
+  /* het grote getal, in de kleur van de speler (Q, 28-12 22:12: "die zijn gewoon beter zo"); STAAN.BORDJE houdt er ruimte voor vrij */
+  const schild = (n, p) => { const k = p < 0 ? 4 : p, b = n > 9 ? 27 : 21; return `<rect x="${-b - 3}" y="-24" width="${b * 2 + 6}" height="48" rx="24" fill="#18121e"/><rect x="${-b}" y="-21" width="${b * 2}" height="42" rx="21" fill="${BEZIT.VERF[k]}" stroke="#f4ead0" stroke-width="3"/>${getal(n, 33, k === 2 ? '#18121e' : '#fff')}`; };
   const leger = (n, p, klein, f) => {
     if (klein) return `<image href="assets/stuk/leger${p < 0 ? 'b' : p}.webp" x="-22" y="-51" width="44" height="60"/>`;
     /* de stukken staan in een eigen groep (w-stukken), los van het schildje met het getal, en hun plek op het bord staat op de groep eromheen.
        Animaties bewegen alleen binnen een stuk: zo kan een leger niet van zijn plek raken en blijft het getal stil en leesbaar. */
-    const P = rij(stuks(n), f), [sx, sy] = schildPlek(P);
-    return `<g class="w-stukken">${P.map(q => `<g class="w-stuk" data-r="${q.ruiter}" transform="translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) scale(${q.m})">${stuk(q.ruiter, p)}</g>`).join('')}</g><g class="w-schild" transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)})">${schild(n, p)}</g>`;
+    const P = rij(zicht(n), f), [sx, sy] = schildPlek(P);
+    return `<g class="w-stukken" data-n="${n}" data-p="${p}">${P.map(q => `<g class="w-stuk" data-r="${q.ruiter}" transform="translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) scale(${q.m})">${stuk(q.ruiter, p)}</g>`).join('')}</g><g class="w-schild" transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)})">${schild(n, p)}</g>`;
   };
   const stad = soort => `<image href="assets/stad/${STAD[soort] || 'vesting'}.webp" x="${-STAAN.STAD.x}" y="${-STAAN.STAD.y}" width="${STAAN.STAD.b}" height="${STAAN.STAD.h}"/>`;
   /* Een stad die net gebouwd wordt of instort beweegt op zijn eigen plek tussen de legers, niet in een laag erboven (Q, 28-12 19:08 UTC).
@@ -72,8 +77,8 @@ const WERELD = (() => {
     const x = g.x - 60, y = g.y - 74, k = WERELD_LEVEN.wiek.findIndex(w => Math.hypot(w[0] - g.x, w[1] - g.y) < 90), e = document.querySelectorAll('#w-molens .wiek')[k], a = e && e.getAnimations()[0];
     return `<svg x="${x}" y="${y}" width="120" height="91" viewBox="${x} ${y} 120 91"><image href="assets/bord/hoog.webp" width="1400" height="1090"/></svg>` + (stil || k < 0 ? '' : molen(WERELD_LEVEN.wiek[k], k).replace(/animation-delay:-[\d.]+s/, `animation-delay:-${(k * 5 + (a ? a.currentTime / 1000 : 0)).toFixed(2)}s`)); };
   /* de gebouwen van het bord die voor een leger langs moeten, met hun plek in de volgorde; en alles wat voor het leger van één gebied staat */
-  const ervoor = stil => STAAN.GEBOUW.filter(g => g.soort !== 'stad' && S.a.some((n, f) => n > 0 && STAAN.achter(f, stuks(n), g))).map(g => [g.z, `<g class="w-voor" data-land="${g.f}">${gebouw(g, stil)}</g>`]);
-  const voor = (f, n) => STAAN.GEBOUW.filter(g => STAAN.achter(f, stuks(n), g)).sort((a, b) => a.z - b.z).map(g => gebouw(g)).join('');
+  const ervoor = stil => STAAN.GEBOUW.filter(g => g.soort !== 'stad' && S.a.some((n, f) => n > 0 && STAAN.achter(f, zicht(n), g, een() ? GROOT : 0))).map(g => [g.z, `<g class="w-voor" data-land="${g.f}">${gebouw(g, stil)}</g>`]);
+  const voor = (f, n) => STAAN.GEBOUW.filter(g => STAAN.achter(f, zicht(n), g, een() ? GROOT : 0)).sort((a, b) => a.z - b.z).map(g => gebouw(g)).join('');
   const zon = `<circle r="22" fill="#18121e" stroke="#ecc43e" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M0-26L4-38L-4-38Z" fill="#ecc43e"/>`).join('')}<circle cx="-7" cy="-4" r="3" fill="#ecc43e"/><circle cx="7" cy="-4" r="3" fill="#ecc43e"/><path d="M-8 9Q0 3 8 9" stroke="#ecc43e" stroke-width="2.5" fill="none"/>`;
   const bomPlek = f => { const [x, y] = legerPlek(f); return [x - 46, y - 78]; };
   const zwaardPlek = f => { const [x, y] = legerPlek(f); return [x, y - 286]; }; /* waar de ring hangt; de punt hangt 196 lager, vlak boven de hoofden */
@@ -94,15 +99,15 @@ const WERELD = (() => {
   /* het water in de grote kelk stroomt: zes beeldjes in één bewegend beeld, zonder rook (Q, 28-12) */
   const KELKLOOP = !matchMedia('(prefers-reduced-motion:reduce)').matches ? '<image href="assets/bord/kelkloop.webp" x="610.6" y="385.5" width="132" height="137.1"/>' : '';
   /* alles wat omhoog steekt (bergtoppen, stad, hoeven, kelken, mijnen) ligt nog eens boven de grenslijn, zodat die er achterlangs loopt (Q, 28-12 13:43 UTC) */
-  const HOOG = WB ? `<image class="w-hoog" href="${WB.hoog}" width="${BB}" height="${BH}" pointer-events="none"/>` : '<image class="w-hoog" href="assets/bord/hoog.webp" width="1400" height="1090" pointer-events="none"/>';
+  const hoogLaag = () => WB ? `<image class="w-hoog" href="${WB.hoog}" width="${BB}" height="${BH}" pointer-events="none"/>` : '<image class="w-hoog" href="assets/bord/hoog.webp" width="1400" height="1090" pointer-events="none"/>';
   const lagen = k => {
     if (k.querySelector('#w-dyn') && k.dataset.tafel === String(opTafel())) return;
     k.dataset.tafel = opTafel();
     k.setAttribute('viewBox', typeof BORD !== 'undefined' ? BORD.vbTekst() : VB0);
     /* op het speelscherm (TAFEL) ligt het eiland in een wijde zee en staan de zegels op de papieren zijkanten; anders het bord met het perkament */
-    const bord = WB ? `${bordBeeld()}<image id="w-bezit" width="${BB}" height="${BH}" pointer-events="none"/>${HOOG}` : opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>' + HOOG
-      : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>' + HOOG + '<image href="assets/mana/zeehoek.webp" x="1172" y="906" width="220" height="170"/><g id="w-rol"><rect x="1348" y="30" width="40" height="1030" fill="url(#w-rolsch)"/><rect x="1388" y="44" width="228" height="1004" fill="#2a1c18"/><image href="assets/bord/perkament.webp" x="1378" y="20" width="246" height="1050" preserveAspectRatio="none"/></g><defs><linearGradient id="w-rolsch"><stop offset="0" stop-color="#0c0818" stop-opacity="0"/><stop offset="1" stop-color="#0c0818" stop-opacity=".55"/></linearGradient></defs>';
-    k.innerHTML = `${bord}<g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}${vlammen(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-vlak"></g><g id="w-dyn"></g><g class="leven" id="w-wolken" clip-path="url(#kader)" pointer-events="none">${NEVEL.laag(WERELD_LEVEN)}</g>${VOGELS.laag()}${UREN.laag()}<clipPath id="w-stadknip"><rect x="-200" y="-400" width="400" height="410"/></clipPath>`; /* de wolken, de sneeuw en de rook drijven altijd vóór de legers langs (Q, 28-12 14:56); de volgorde ligt hier vast, voor elk bord */
+    const bord = WB ? `${bordBeeld()}<image id="w-bezit" width="${BB}" height="${BH}" pointer-events="none"/>${hoogLaag()}` : opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>' + hoogLaag()
+      : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>' + hoogLaag() + '<image href="assets/mana/zeehoek.webp" x="1172" y="906" width="220" height="170"/><g id="w-rol"><rect x="1348" y="30" width="40" height="1030" fill="url(#w-rolsch)"/><rect x="1388" y="44" width="228" height="1004" fill="#2a1c18"/><image href="assets/bord/perkament.webp" x="1378" y="20" width="246" height="1050" preserveAspectRatio="none"/></g><defs><linearGradient id="w-rolsch"><stop offset="0" stop-color="#0c0818" stop-opacity="0"/><stop offset="1" stop-color="#0c0818" stop-opacity=".55"/></linearGradient></defs>';
+    k.innerHTML = `${bord}<g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}${vlammen(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-vlak"></g><g id="w-dyn"></g>${VOGELS.laag()}${UREN.laag()}<clipPath id="w-stadknip"><rect x="-200" y="-400" width="400" height="410"/></clipPath>`;
   };
   const pijl = (a, b, kleur, rand, dik) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], s = [a[0] + u[0] * 34, a[1] + u[1] * 34], e = [b[0] - u[0] * 52, b[1] - u[1] * 52], lijn = `M${s}L${e}`, punt = `M${e[0] + u[0] * 22} ${e[1] + u[1] * 22}L${e[0] - u[1] * 17} ${e[1] + u[0] * 17}L${e[0] + u[1] * 17} ${e[1] - u[0] * 17}Z`;
     return `<path d="${lijn}" stroke="${rand}" stroke-width="${dik + 8}" stroke-linecap="round"/><path d="${lijn}" stroke="${kleur}" stroke-width="${dik}" stroke-linecap="round"/><path d="${punt}" fill="${kleur}" stroke="${rand}" stroke-width="4" stroke-linejoin="round"/>`; };
@@ -147,7 +152,7 @@ const WERELD = (() => {
       ding.push([Math.min(y + 30, legerPlek(f)[1] - 1), `<g id="w-hoofd-${f}" pointer-events="none"><ellipse cx="${x}" cy="${y + 44}" rx="84" ry="20" fill="#18121e" opacity=".42"/><g transform="translate(${x} ${y - 6}) scale(${m}) translate(-674 -512)"><g clip-path="url(#w-hsknip)">${bordBeeld()}</g><path d="${V[0].lijn || T[0].d}" fill="none" stroke="#18121e" stroke-width="7" stroke-linejoin="round"/></g></g>`]); }
     /* de adelaar van het zegel Eagle's Flight staat als een leger in zijn gebied (arend.js) */
     if (S.z.arend != null) { const [z, h] = AREND.opBord(S.z.arend); ding.push([z, `<g id="w-arend-${S.z.arend}" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${h}</g>`]); }
-    ding.push(...ervoor(), ...DIEREN.dingen());
+    ding.push(...ervoor(), ...DIEREN.dingen().map(([, h]) => [-1, h])); /* dieren staan altijd achter alles, zodat er nooit een voor een leger of zijn getal staat */
     q += ding.sort((a, b) => a[0] - b[0]).map(d => d[1]).join('');
     /* het perkament rechts (Q koos het perkament, niet de toren): per ronde een kring. Een zegel dat open is ligt erop,
        de plek ernaast heeft de kleur van de eigenaar met zijn stuk erin. Het cijfer van deze ronde is rood. */
@@ -165,5 +170,14 @@ const WERELD = (() => {
     if (typeof AANVALSTAP !== 'undefined') AANVALSTAP.teken();
   };
 
-  return { ...(WB && WB.opening ? { opening: WB.opening } : {}), HOOG, bordBeeld, gebouw, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, eigenKelk: !WB /* alleen Kruisvuur heeft die kelk */, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, stadPas, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
+  /* er is een schakelaar omgezet (BORDKEUS): het bord dat er nu ligt krijgt meteen zijn nieuwe kleren, ook midden in een animatie. De aantallen blijven wat ze op het bord waren */
+  const herkleed = () => {
+    const k = document.getElementById('kaart'); if (!k || !k.querySelector('#w-dyn')) return;
+    if (WB) k.querySelectorAll(':scope>image,:scope>#w-tvzee>image').forEach(i => { if (i.id !== 'w-bezit') i.setAttribute('href', i.classList.contains('w-hoog') ? WB.hoog : WB.kaal); });
+    k.querySelector('#w-bezit').setAttribute('href', BEZIT.opnieuw());
+    k.querySelectorAll('#w-dyn [id^="w-leger-"]').forEach(e => { const s = e.querySelector('.w-stukken'); if (s) e.innerHTML = leger(+s.dataset.n, +s.dataset.p, false, +e.dataset.land); });
+    LEGER.herschik(); if (typeof S !== 'undefined' && S && !REGIE.bezig) { TIL.af(true); TEKEN(); }
+  };
+
+  return { ...(WB && WB.opening ? { opening: WB.opening } : {}), get HOOG() { return hoogLaag(); }, herkleed, zicht, bordBeeld, gebouw, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, eigenKelk: !WB /* alleen Kruisvuur heeft die kelk */, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, stadPas, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
 })();

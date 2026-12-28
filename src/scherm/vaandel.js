@@ -42,6 +42,7 @@ const VAANDEL = (() => {
   };
   const teken = beweeg => {
     const aan = loopt() && wie >= 0; if (aan && komt >= 0) return; /* het nieuwe doek is onderweg: de plek blijft zo lang leeg */
+    BEURTBORD.zet(aan ? wie : -1, aan ? daarna(wie) : -1, jij, beweeg);
     document.querySelectorAll('.vaandelplek').forEach(e => { if (aan) vul(e, beweeg); else { e.innerHTML = ''; delete e.dataset.sl; } });
   };
   /* de beurt gaat naar p. Volgen de beurten elkaar heel snel op (overslaan, kaartjes trekken), dan wisselt het doek zonder beweging */
@@ -55,6 +56,7 @@ const VAANDEL = (() => {
   /* val(p): het nieuwe doek valt groot aan twee touwen voor het bord, hangt even stil en vliegt naar zijn vaste plek. Geeft een tijdlijn terug */
   const val = p => {
     const tl = gsap.timeline(); if (!loopt() || ANI.RM) return tl.call(() => naar(p, true), null, 0);
+    if (BEURTBORD.aan()) return tl.call(() => naar(p), null, 0).to({}, { duration: .3 }); /* op het speelscherm geen doek maar bordjes naast de ronde */
     let e = null;
     /* pas meten als de scène begint: het scherm kan intussen anders zijn */
     tl.call(() => {

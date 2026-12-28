@@ -114,3 +114,10 @@ body.kaartrand.kr-smal:not(.telefoon) #seinknop{left:calc(var(--krx) - 580px*var
 #tafel.kr.smal #deal .la{zoom:1.42}#tafel.kr.smal #deal .stuk small{font-size:17px}#tafel.kr.smal #deal .uitleg{display:none}#tafel.kr.smal #deal .midden{translate:0 -76px}
 #tafel.kr.smal #deal .acties{min-height:76px;gap:20px}#tafel.kr.smal #deal .acties .kn{font-size:30px;padding:16px 28px 18px}#tafel.kr.smal #deal .acties span{font-size:28px;max-width:760px}#tafel.kr.smal #deal .onder small{font-size:26px}
 #tafel.kr.smal>#dealidee{zoom:1.28;top:168px;left:18px}#tafel.kr.smal #deal .onder{translate:0 -72px}#tafel.kr.smal #deal .duur button{font-size:24px;padding:16px 18px}
+
+/* wie er aan de beurt is (beurtbord.js): links van het rondebord, en rechts kleiner wie daarna komt. De portretten van de anderen zijn grijs */
+.kr-beurt{position:absolute;top:0;z-index:36;display:flex;align-items:center;gap:10px;border:3.5px solid var(--inkt);border-top:0;border-radius:0 0 14px 14px;padding:15px 16px 6px 9px;white-space:nowrap;pointer-events:none!important}.kr-beurt[hidden]{display:none}
+.kr-beurt b{font:400 27px/1 Kaartletter,Caudex,serif!important;padding-top:.16em}.kr-beurt span{width:42px;height:42px;background-size:cover;background-position:50% 12%;border:2px solid var(--inkt)}
+#kr-wie{right:calc(50% + var(--tb,200px) + 7px)}#kr-dan{left:calc(50% + var(--tb,200px) + 7px);padding:15px 12px 5px}#kr-dan b{font-size:19px!important}
+.smal #kr-wie b{font-size:42px!important}.smal #kr-wie span{width:58px;height:58px}.smal #kr-dan b{font-size:31px!important}
+#tafel.kr #kr-spelers:has(.z-speler.nu) .z-speler:not(.nu) .z-naam i{filter:grayscale(1) brightness(.88)}

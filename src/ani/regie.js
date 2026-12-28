@@ -9,6 +9,11 @@ const REGIE = (() => {
   const ids = l => new Set(l.map(b => b.id));
   const veldKleur = (S, f) => S.o[f] >= 0 ? PC[S.o[f]] : T[f].t === 'C' ? '#f4d98c' : '#d3dedb';
 
+  /* het begin van een ronde gaat in stukken na elkaar: 0 de laatste zet, 1 de klok, 2 het zegel, 3 de mana, 4 de legers, 5 de rest */
+  const RANG = { ronde: 1, 'zegel-open': 2, plaats: 4, zegel: 5, bijna: 5, beurt: 5, einde: 5 }, rang = e => e.t === 'mana' && e.d > 0 ? 3 : RANG[e.t] || 0;
+  /* zo veel sneller speelt een stuk dan, zodat het samen kort blijft; en zo ver na elkaar beginnen de scènes binnen een stuk */
+  const VLOT = { ronde: 1.7, mana: 1.3 }, TRAP = { 3: .05, 4: .04 };
+
   /* ---------- verschil: wat is er gebeurd tussen O (oud) en N (nu)? v = de vraag, a = het antwoord ---------- */
   const verschil = (O, N, v, a) => {
     const ev = [], klaar = new Set(), zeg = (t, o) => ev.push(Object.assign({ t }, o));
@@ -120,10 +125,11 @@ const REGIE = (() => {
         else if (m.t === 'breuk') zeg('verraad', { van: m.van, naar: m.naar, f: m.f === undefined ? null : m.f });
       }
     }
-    /* de volgorde van een nieuwe ronde (Q): eerst de klok en het zegel, dan alle mana, dan pas de legers */
-    const rang = e => e.t === 'ronde' ? 0 : e.t === 'zegel-open' ? 1 : e.t === 'mana' && e.d > 0 ? 2 : 3;
-    if (ev.some(e => e.t === 'ronde') || (ev.some(e => e.t === 'mana' && e.d > 0) && ev.some(e => e.t === 'plaats') && !ev.some(e => e.t === 'kaart' || e.t === 'verover')))
+    /* de volgorde van een nieuwe ronde (Q): eerst wat er van de laatste zet nog moest gebeuren, dan de klok en het zegel, dan alle mana, dan pas de legers */
+    if (ev.some(e => e.t === 'ronde') || (ev.some(e => e.t === 'mana' && e.d > 0) && ev.some(e => e.t === 'plaats') && !ev.some(e => e.t === 'kaart' || e.t === 'verover'))) {
       ev.map((e, i) => [e, i]).sort((a, b) => rang(a[0]) - rang(b[0]) || a[1] - b[1]).forEach((x, i) => { ev[i] = x[0]; });
+      ev.forEach(e => { e.begin = rang(e); });
+    }
     return ev;
   };
 
@@ -261,10 +267,14 @@ const REGIE = (() => {
       if (e.t === 'bouw') WERELD.verberg('stad', e.f + '-' + e.plek, true);
       if (e.t === 'terug' && e.n0 != null) dek(e.van, e.n0, O, N);
     }
+    let stuk = -1, vanaf = 0, hoeveel = 0;
     for (const e of ev) {
       const s = ANI.maak(e.t, Object.assign({ ctx }, e)); if (!s) continue;
       /* de aankondiging van de beurt komt pas als al het andere klaar is, anders valt het doek voor de klok of een kaart */
-      tl.add(s, e.t === 'beurt' ? tl.duration() : e.samen ? '<0.08' : '>');
+      if (e.begin && VLOT[e.t]) s.timeScale(VLOT[e.t]);
+      if (e.begin !== undefined && e.begin !== stuk) { stuk = e.begin; vanaf = tl.duration(); hoeveel = 0; tl.add(s, vanaf); }
+      else if (TRAP[e.begin]) tl.add(s, vanaf + Math.min(.4, ++hoeveel * TRAP[e.begin]));
+      else tl.add(s, e.t === 'beurt' ? tl.duration() : e.samen ? '<0.08' : '>');
       if (e.t === 'kaart') extra = s.duration() / 2;   // de kaart kreeg twee keer zoveel tijd; de rest van de rij gaat daar niet sneller door
       if (s.houd && !(opties && opties.door)) wacht = { van: s.startTime(), tot: s.startTime() + s.houd, hint: s.hint, zelf: s.zelf };
       if (typeof GELUID !== 'undefined') tl.call(GELUID.speel, [e.t, e], s.startTime());
@@ -275,7 +285,7 @@ const REGIE = (() => {
     /* de snelheid die de speler in het menu koos telt mee, en zetten van een computerspeler gaan iets vlotter */
     /* een scène die `lang` heet (het einde, een nieuw zegel) krijgt de tijd die hij nodig heeft */
     const lang = ev.some(e => ANI.scenes[e.t] && ANI.scenes[e.t].lang);
-    const ts = lang ? 1 : Math.max(1, (duur - extra) / 4.5) * Math.min(2.4, Math.max(.7, (opties && opties.snel) || 1));
+    const begin = ev.some(e => e.begin === 1), ts = lang ? 1 : Math.max(1, (duur - extra) / (begin ? 6 : 4.5)) * Math.min(2.4, Math.max(.7, (opties && opties.snel) || 1));
     tl.timeScale(ts); LEGER.tempo(ts);
     const nr = ++beurtNr;
     return new Promise(res => {
@@ -290,7 +300,7 @@ const REGIE = (() => {
       const los = () => { wacht = null; clearTimeout(vanzelf); if (dek0) { dek0.remove(); dek0 = null; removeEventListener('keydown', opToets, true); } };
       const weg = e => { if (!wacht || af) return; const t = wacht.tot; los(); zetGrens(); if (tl.time() < t) tl.time(t, false); tl.play();
         const onder = e && e.clientX != null && document.elementFromPoint(e.clientX, e.clientY), knop = onder && onder.closest('#k-vlug,[data-doe="vlug"],#menu'); if (knop) knop.click(); };
-      const zetGrens = () => { clearTimeout(grens); grens = setTimeout(klaar, lang ? duur * 1000 + 1500 : 6500 + extra * 2000 / ts); };
+      const zetGrens = () => { clearTimeout(grens); grens = setTimeout(klaar, lang ? duur * 1000 + 1500 : Math.max(6500, begin ? duur * 1000 / ts + 1500 : 0) + extra * 2000 / ts); };
       if (wacht) {
         tl.call(() => { if (!wacht || dek0) return; dek0 = SC.el('', ''); dek0.id = 'ani-dek'; dek0.addEventListener('click', weg); addEventListener('keydown', opToets, true); }, null, wacht.van);
         tl.call(() => { if (!wacht) return; tl.pause(); clearTimeout(grens);

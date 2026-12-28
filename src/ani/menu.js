@@ -11,7 +11,7 @@ const MENU = (() => {
     b.classList.toggle('sterk', !mens); b.insertAdjacentHTML('beforeend', `<span class="mk-oud">${kaart(p, !mens)}</span>`); const oud = b.querySelector('.mk-oud');
     gsap.timeline().to(b, { scaleX: 0, duration: .15, ease: 'power2.in' }).call(() => { oud.remove(); b.classList.toggle('sterk', mens); }).to(b, { scaleX: 1, duration: .24, ease: 'back.out(2)', clearProps: 'transform' });
   };
-  const rug = () => `<span class="mk-rug0">${SC.kaartSvg(0, { rug: true })}</span>`;
+  const rug = p => `<span class="mk-rug0">${SC.kaartSvg(0, { rug: true, p })}</span>`;
   const startplaat = mag => { const s = document.getElementById('start'), tekst = mag ? 'Begin het spel' : 'Kies wie je bent'; s.setAttribute('aria-label', tekst); s.innerHTML = HUIS.woord(tekst); };
   const kleed = () => {
     const w = wie(); if (!w || bezig || typeof gsap === 'undefined') return;
@@ -23,7 +23,7 @@ const MENU = (() => {
       b.setAttribute('aria-label', `${KLEURNAAM[p]}: ${mens ? 'mens' : 'computer'}`);
       b.insertAdjacentHTML('afterbegin', kaart(p, mens)); b.classList.toggle('sterk', mens);
       if (eerst && ANI.aan() && !ANI.RM) { /* delen en omdraaien */
-        b.insertAdjacentHTML('beforeend', rug()); const r = b.querySelector('.mk-rug0'), voor = b.querySelectorAll('.mk,.mk-naam'); gsap.set(voor, { visibility: 'hidden' });
+        b.insertAdjacentHTML('beforeend', rug(p)); const r = b.querySelector('.mk-rug0'), voor = b.querySelectorAll('.mk,.mk-naam'); gsap.set(voor, { visibility: 'hidden' });
         gsap.timeline({ delay: .25 + p * .13 })
           .fromTo(b, { x: 420 - p * 60, y: -260, rotation: 40, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .45, ease: 'power3.out', clearProps: 'transform,opacity' })
           .to(b, { scaleX: 0, duration: .13, ease: 'power2.in' }, '+=.15')

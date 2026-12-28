@@ -12,6 +12,7 @@ const SCHETSLAAG = (() => {
   beeld('legerb', 'assets/stuk/legerb.webp');
   ['kelkD', 'kelkD-m', 'water', 'druppel', 'zeehoek'].forEach(n => beeld(n, `assets/mana/${n}.webp`));
   ['vesting', 'boerderij', 'schutterstoren'].forEach(n => beeld(n, `assets/stad/${n}.webp`)); ['hart', 'klok'].forEach(n => beeld(n, `assets/schets/${n}.webp`));
+  [0, 1, 2, 3].forEach(p => beeld('rug' + p, `assets/kaart/rug/${p}.webp`)); /* elke speler een eigen rug (Q 28-12 13:56) */
   /* de rug van een kaart, voor kaarten die getrokken worden */
   { const d = B.rug = document.createElement('canvas'); d.width = 280; d.height = 480; const x = d.getContext('2d'); x.fillStyle = '#16243f'; x.fillRect(0, 0, 280, 480); x.strokeStyle = '#18121e'; x.lineWidth = 10; x.strokeRect(5, 5, 270, 470); x.strokeStyle = '#e2b33c'; x.lineWidth = 4; x.strokeRect(20, 20, 240, 440); x.translate(140, 240); x.rotate(Math.PI / 4); x.strokeRect(-46, -46, 92, 92); x.fillStyle = '#e2b33c'; x.fillRect(-16, -16, 32, 32); }
 

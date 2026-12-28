@@ -23,6 +23,7 @@ const LABSCHERMEN = (() => {
     sein: ['Seinen als iemand bijna wint', L => { toon(L.basis(), N => { openZ(N).slice(0, 3).forEach(k => { N.h[k] = 1; }); }); SEINEN.open(); }],
     manakeus: ['Mana bijbetalen: twee kaarten', L => { toon(L.basis(), N => { N.mana[0] = 9; }); const c = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].sort(() => Math.random() - .5).find(c => { if (!KAART[c]) return false; if (!S.hand[0].includes(c)) S.hand[0].push(c); return MANAKEUS.wil(c); }); if (c) MANAKEUS.speel(c); }],
     kaartkeus: ['Een kaart kiezen (De Magiër)', L => toon(L.basis(), N => { N.vraag = { t: 'kiesKaart', p: 0, wat: 'sterk', n: 1 }; })],
+    speelkaart: ['Een speelkaart van dichtbij: de tekening leeft', L => { toon(L.basis()); KAARTBLAD.open(); const l = document.querySelectorAll('#kaartblad [data-c]'); l[Math.random() * l.length | 0].click(); }],
     rust: ['Legers in rust: alles wat ze uit zichzelf doen', async L => {
       toon(L.basis()); const velden = S.a.flatMap((n, f) => n > 1 ? [f] : []);
       for (const n of RUST.namen) { velden.sort(() => Math.random() - .5).some(f => RUST.doe(n, f)); await wacht(1800); }

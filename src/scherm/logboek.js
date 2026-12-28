@@ -6,12 +6,12 @@ const LOGBOEK = (() => {
   blad.innerHTML = '<div class="lb-vel"><h2></h2><ol></ol><div class="lb-knoppen"></div></div>'; log.hidden = true; blad.appendChild(log); document.body.appendChild(blad);
   const $$ = s => blad.querySelector(s), ROMEINS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   /* hoe ver je van boven in de kaart kijkt voor het mooiste stuk, per kaartnummer, in procenten */
-  const HOOG = { 1: 30, 2: 28, 3: 40, 4: 22, 5: 16, 6: 14, 7: 16, 8: 66, 9: 30, 10: 16, 11: 27 };
+  const HOOG = { 1: 12, 2: 28, 3: 11, 4: 19, 5: 28, 6: 14, 7: 22, 8: 14, 9: 36, 10: 15, 11: 12 };
   const kaartIn = t => { const m = /^(?:speelt|legt) (De [A-Z][a-z]+(?: Kelk)?|Het [A-Z][a-zé]+(?: Land)?)/.exec(t); return m ? KAART.findIndex(k => k && k[0] === m[1]) : -1; };
   const beeld = rij => {
     const c = kaartIn(rij.t[0]), t = rij.t.join(' '), img = p => `<i class="lb-los" style="background-image:url(${p})"></i>`;
     if (c > 0) return `<i style="background-image:url(${SC.heelPad(c, false)});background-position:50% ${HOOG[NR[c]]}%"></i>`;
-    if (/oordeel/i.test(t)) return `<i style="background-image:url(${SC.heelPad(KAART.findIndex(k => k && k[0] === 'Het Oordeel'), false)});background-position:50% 66%"></i>`;
+    if (/oordeel/i.test(t)) return `<i style="background-image:url(${SC.heelPad(KAART.findIndex(k => k && k[0] === 'Het Oordeel'), false)});background-position:50% ${HOOG[8]}%"></i>`;
     if (/adelaar/.test(t)) return img(SCHETSLAAG.zegelUrl('arend'));
     if (/zegel/.test(t)) { const k = S.zs.find(k => t.includes(zegel(S, k)[0])); return img(k === undefined ? 'assets/zegel/achter.webp' : SCHETSLAAG.zegelUrl(k)); }
     if (/deal|belofte|kaart/.test(t)) return img('assets/huis/m4.webp').replace('lb-los', 'lb-menu');

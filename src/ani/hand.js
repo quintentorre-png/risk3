@@ -32,7 +32,7 @@ const HAND = (() => {
           .to(k, { scaleX: 1, duration: .14, ease: 'back.out(2)', clearProps: 'transform' });
       });
     }
-    vorige = nu; bezig = false;
+    vorige = nu; bezig = false; KAARTLEEF.laad(nu.split(',').map(Number));
   };
   /* een kaart kantelt met je vinger mee en vangt licht */
   const kantel = e => {
@@ -41,10 +41,17 @@ const HAND = (() => {
     b.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg'); b.style.setProperty('--ry', (x * 20).toFixed(1) + 'deg');
     b.style.setProperty('--lx', ((x + .5) * 100).toFixed(0) + '%'); b.style.setProperty('--ly', ((y + .5) * 100).toFixed(0) + '%');
   };
+  /* de kaart die je optilt gaat leven; de andere blijven stil, dat scheelt werk */
+  const slaap = behalve => { const h = hand(); if (h) for (const l of h.querySelectorAll('.lk')) if (!behalve || !behalve.contains(l)) l.remove(); };
+  const leef = e => {
+    const b = e.target.closest && e.target.closest('#hand button[data-c]'), k = b && b.querySelector('.hk'); if (!k || k.querySelector('.lk') || k.querySelector('image[href*="/rug/"]')) return;
+    slaap(); k.querySelector('.ani-k').insertAdjacentHTML('afterend', KAARTLEEF.laag(+b.dataset.c, b.classList.contains('st'), true));
+  };
   if (typeof addEventListener === 'function') addEventListener('load', () => {
     const h = hand(); if (!h) return;
     new MutationObserver(kleed).observe(h, { childList: true });
     h.addEventListener('pointermove', kantel, { passive: true });
+    h.addEventListener('pointerover', leef, { passive: true }); h.addEventListener('focusin', leef); h.addEventListener('pointerleave', () => slaap());
     kleed();
   });
   return { kleed };

@@ -1,0 +1,14 @@
+/* SPEELKAARTEN · het bewegende venster over een kaart (KAARTLEEF in speelkaarten.js). Alles in delen van de kaart, dus elke maat klopt */
+.lk-kaart{position:relative;display:block}
+.lk{position:absolute;inset:0;pointer-events:none;line-height:1;color:#efe3cf}
+/* SC.kaartSvg heeft een rand om de kaart: viewBox 156 bij 262, de kaart 144 bij 247 */
+.lk.op-svg{inset:2.29% 3.846% 3.436%}
+.lk canvas{position:absolute;left:5.476%;top:3.194%;width:89.048%;transition:opacity .25s}.lk canvas.rand{inset:0;width:100%;height:100%}
+/* tot de tekeningen er zijn zie je het stilstaande beeld eronder */
+.lk canvas:not([data-gezien]){opacity:0}
+.lk .nr{position:absolute;top:4.3%;left:0;right:0;height:5.87%;display:flex;justify-content:center}
+.lk .nr .hw{height:100%;width:auto;max-width:none;stroke:#18121e;stroke-width:.17;paint-order:stroke;stroke-linejoin:round}
+.lk.sterk{color:#16202c}.lk.sterk .nr .hw{stroke:#eef4f4}
+.lk b{position:absolute;inset:0;background:0 0/100% 100%;clip-path:inset(2.7% 5% 89.2% 81%)}
+/* de lichtvlek op een opgetilde kaart (hand.js) is zachter zodra de tekening zelf leeft */
+#hand.als-kaarten button[data-c]:hover .hk .lk~i{opacity:.28}

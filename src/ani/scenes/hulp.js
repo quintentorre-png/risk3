@@ -109,7 +109,7 @@ const SC = (() => {
   const PLAAT = { 'De Geliefden': 'geliefden', 'De Wending': 'wending', 'De Bouwmeester': 'kolonisten', 'Het Beloofde Land': 'land', 'De Opmars': 'opmars', 'De Oogst': 'oogst', 'De Heer': 'heer', 'Het Oordeel': 'bom', 'De Volle Kelk': 'kelk', 'De Magiër': 'magier', 'De Herinnering': 'herinnering' };
   const romeins = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || String(n);
   /* HEEL: de kaarten zijn hele beelden uit assets/kaart/heel/ (nummer-0 gewoon, nummer-1 de upgradekant; De Magiër heeft er geen).
-     Voorlopig tot Q ze goedkeurt: nieuwe versie = de bestanden vervangen; HEEL op false geeft de oude getekende kaart terug. */
+     Q keurde ze goed op 28-12. Ze worden gemaakt met tools/kaart-stil.cjs; HEEL op false geeft de oude getekende kaart terug. */
   const HEEL = true, heelPad = (c, up) => `assets/kaart/heel/${NR[c]}-${up && NR[c] !== 10 ? 1 : 0}.webp`;
   const rugPad = p => `assets/kaart/rug/${p ?? (typeof scherm === 'undefined' ? 0 : scherm)}.webp`;
   const kaartSvg = (c, o = {}) => {

@@ -31,7 +31,7 @@ const KAARTBLAD = (() => {
     const tab = (w, t, k) => `<button type="button" data-w="${w}" aria-pressed="${vak === w && !groot}"><b>${k}</b>${t}</button>`;
     blad.innerHTML = `<div class="kb-kop"><h2>Mijn kaarten</h2><button type="button" class="go" data-w="dicht">Sluiten</button></div>
       <div class="kb-tabs">${tab('alle', 'Alle', DECK.length)}${Object.keys(PLEK).map(w => tab(w, PLEK[w], n[w])).join('')}</div>`
-      + (groot ? `<div class="kb-groot"><div class="kb-paar"><figure>${beeld(groot, false)}<figcaption>Gewoon</figcaption></figure>${KAART[groot][4] ? `<figure>${beeld(groot, true)}<figcaption>Upgrade</figcaption></figure>` : ''}</div>
+      + (groot ? `<div class="kb-groot"><div class="kb-paar"><figure>${KAARTLEEF.kaart(groot, false)}<figcaption>Gewoon</figcaption></figure>${KAART[groot][4] ? `<figure>${KAARTLEEF.kaart(groot, true)}<figcaption>Upgrade</figcaption></figure>` : ''}</div>
           <div class="kb-tekst">${kaartVak(groot)}<p>Deze kaart ligt nu ${{ hand: 'in je hand', stapel: 'in je trekstapel', af: 'op je aflegstapel' }[waar(groot)]}${plus(S, scherm, groot) ? ' en is geüpgraded' : ''}.</p><button type="button" data-w="terug">Terug</button></div></div>`
         : l.length ? `<div class="kb-rooster">${l.map(kaart).join('')}</div>` : `<p class="kb-leeg">${LEEG[vak]}</p>`);
     pas(); if (was) (blad.querySelector(`[data-w="${was}"],[data-c="${was}"]`) || blad.querySelector('[data-w=dicht]')).focus({ preventScroll: true });

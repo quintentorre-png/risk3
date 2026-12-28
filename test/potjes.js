@@ -4,6 +4,8 @@ const N=+process.argv[2]||40,soort=process.argv[3]||'dobbel';
 /* het oude bord: BORD=kruisvuur node test/potjes.js 12 */
 new Function('N','systeem','process',[process.env.BORD==='kruisvuur'?'regels/kaart.js':'regels/kaart-slang.js','regels/engine.js','bots/brein.js','bots/ai.js','bots/politiek.js','bots/vooruit.js'].map(f=>fs.readFileSync(d+'../src/'+f,'utf8')).join('\n')+`
 const cnt={},plek=[0,0,0,0],kl=[0,0,0,0],zg={},ks={},gb={};let t0=Date.now(),max=0,st=0,laat=0,leger=[],uit=0,bw={},gz={},gelijk=0,rest=0,tp=[0,0,0,0],leid=0,leidn=0,oud=0;
+/* niemand begint in een hoofdstad (Q, 28-12 17:38), en iedereen begint met evenveel landen */
+for(let z=0;z<500;z++){const S=nieuwSpel({mens:[],soort:systeem,zaad:z*37+1}),n=van(S,0).length;S.o.forEach((o,f)=>{if(o>=0&&hoofd(S,f))throw Error('begint in een hoofdstad: '+naam(f))});if([1,2,3].some(p=>van(S,p).length!==n))throw Error('ongelijk begin')}
 for(let i=0;i<N;i++){let S=nieuwePol(nieuwSpel({mens:[],soort:systeem,zaad:i*7919+(+process.argv[4]||13),sterkte:+process.argv[5]||1})),n=0,vr=0;
  while(!S.einde){const v=S.vraag;if(v.t==='beurt'&&S.fase==='ronde'&&S.pol.klaar!==S.beurt){const w=politiek(S,v.p)[1];if(w){const o=oordeel(S,w),x=!o.ja&&o.tegen&&eigen(S,o.tegen)>.002?o.tegen:w,ja=o.ja||x!==w;const n=(x.straf===undefined?'deal':'dreig')+(ja?' ja':' nee');ks[n]=(ks[n]||0)+1;verwerk(S,x,ja,o);continue}}const t=Date.now(),a=bedenk(S);max=Math.max(max,Date.now()-t);if(v.t==='beurt'){const k=a.k==='effect'?KAART[a.c][0]+(a.sterk?'+':''):a.k;ks[k]=(ks[k]||0)+1}
   if(v.t==='weer')ks[a.c?'Heer verdedigt':'Heer bewaard']=(ks[a.c?'Heer verdedigt':'Heer bewaard']||0)+1;if(v.t==='zien')gb[S.g.worp]=(gb[S.g.worp]||0)+1;

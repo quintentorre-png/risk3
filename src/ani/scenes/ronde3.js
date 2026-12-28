@@ -29,7 +29,7 @@
 
   /* De Geliefden: het hart sluit zich en de kaarten gaan naar jullie toe; trek je zelf niet, dan blijft jouw helft leeg */
   ANI.scene('geliefden', { titel: 'De Geliefden: wie er een kaart trekt', versies: {
-    A(e) { return SCHETSLAAG.speel(e.beide ? 'geB' : 'geE', null, { p: e.p, p2: e.q, vast: true }); } } });
+    A(e) { /* rustig: een schets van 3 tellen in 5,4 (Q, 28-12 19:36 UTC: "dit gaat te snel") */ return SCHETSLAAG.speel(e.beide ? 'geB' : 'geE', 5.4, { p: e.p, p2: e.q, vast: true }); } } });
 
   /* De Herinnering: je kijkt met de kaart als lamp je aflegstapel langs, en de gekozen kaart komt terug */
   ANI.scene('herinnering', { titel: 'De Herinnering: een kaart terugpakken', versies: {

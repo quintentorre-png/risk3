@@ -47,7 +47,11 @@
 #hand.als-kaarten small{display:block;font-size:12px;line-height:1.15;font-weight:700;color:#cfe7e4!important;margin-top:3px}
 
 /* het perkament van een deal */
-.ani-deal{width:min(300px,60vw);line-height:0;filter:drop-shadow(0 12px 18px #000a)}.ani-rol{display:block;width:100%;height:auto;overflow:visible}
+.ani-melding{position:fixed;translate:-50% 0;width:max-content;max-width:min(86vw,calc(var(--h)*1.1));pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.me-beeld{height:calc(var(--h)*.15);margin-bottom:calc(var(--h)*-.014);position:relative;z-index:1}.me-beeld img{height:100%;width:auto;display:block}
+.me-kaart{display:flex;align-items:center;gap:calc(var(--h)*.012);background:#ece0c4;color:#18121e;border-radius:calc(var(--h)*.012);padding:calc(var(--h)*.01) calc(var(--h)*.026);box-shadow:0 3px 9px #0009;text-align:center}
+.me-kaart>span{display:block;flex:none}.me-kaart .o-stuk{display:block;width:auto;height:max(38px,calc(var(--h)*.08))}
+.me-kaart b{display:block;font:800 max(16px,calc(var(--h)*.032))/1.2 "Alegreya Sans",sans-serif}.me-kaart p{margin:0;font:600 max(14px,calc(var(--h)*.025))/1.25 "Alegreya Sans",sans-serif}
 
 /* terugblik na afloop */
 .ani-terugblik{position:fixed;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 30px/1 "Grenze Gotisch",serif;color:#fff;text-shadow:0 2px 0 #18121e,0 0 14px #000;pointer-events:none}

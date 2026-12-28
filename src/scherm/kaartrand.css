@@ -75,7 +75,7 @@ body.kaartrand:not(.tv):not(.telefoon) #spel:not([hidden]){background:#17121f}
 #legerblad.rand .lb-verder{height:96px;background:#cfc2a0;border:4px solid #18121e;border-radius:12px;color:#18121e}#legerblad.rand .lb-verder i{background:#e3b440}#legerblad.rand .lb-verder b{font:400 46px/1 Kaartletter,serif;text-shadow:none;padding-top:10px}#legerblad.rand .lb-verder span{font:700 42px/1 Caudex,serif;text-shadow:none}
 
 /* het sein ligt boven Deal, zolang het kan */
-body.kaartrand:not(.telefoon) #seinknop{left:calc(var(--krx) - 520px*var(--kr));top:calc(var(--kry) - 246px*var(--kr));width:84px;transform:scale(var(--kr));transform-origin:0 0}body.kaartrand #seinknop img{width:84px;height:84px;animation:none}body.kaartrand #seinknop b{font-size:24px}
+body.kaartrand:not(.telefoon) #seinknop{left:calc(var(--krx) - 520px*var(--kr));top:calc(var(--kry) - 262px*var(--kr));width:80px;transform:scale(var(--kr));transform-origin:0 0}
 body.kaartrand:has(#tafel.taak) #seinknop{display:none}
 
 /* ================= telefoon op zijn kant: tafel van 1948 breed, alles op vingermaat ================= */
@@ -100,7 +100,7 @@ body.kr-smal #legerblad.rand{gap:7px;padding:11px 12px;border-radius:16px}body.k
 body.kr-smal #legerblad.rand .lb-knop,body.kr-smal #legerblad.rand .lb-knop.goud{flex:1 1 0;min-height:82px;font-size:27px;padding:6px 4px 2px}body.kr-smal #legerblad.rand .lb-knop small{font-size:20px}
 body.kr-smal #legerblad.rand .lb-bouw{grid-template-columns:repeat(3,1fr);gap:7px}body.kr-smal #legerblad.rand .lb-bouw button{display:block;text-align:center;padding:4px 2px 6px;font-size:0}body.kr-smal #legerblad.rand .lb-bouw img{width:100%;height:104px}body.kr-smal #legerblad.rand .lb-bouw b{font-size:18px;margin:0}
 body.kr-smal #legerblad.rand .lb-legers button{height:min(76px,calc(600px/var(--b)))}
-body.kaartrand.kr-smal:not(.telefoon) #seinknop{left:calc(var(--krx) - 580px*var(--kr));top:calc(var(--kry) - 370px*var(--kr));width:130px}body.kr-smal #seinknop img{width:130px;height:130px}body.kr-smal #seinknop b{font-size:38px}
+body.kaartrand.kr-smal:not(.telefoon) #seinknop{left:calc(var(--krx) - 580px*var(--kr));top:calc(var(--kry) - 370px*var(--kr));width:130px}body.kr-smal #seinknop{font-size:25px}
 /* is een zegel nog onderweg, dan is zijn schijf er ook nog niet; en onder het dealscherm ligt geen tweede vraag */
 #tafel.kr .z-rij:has(.z-zegel[style*="display: none"]) .z-eig,#tafel.kr .z-rij:has(.z-zegel[style*="visibility"]) .z-eig{visibility:hidden}
 #tafel.kr:has(#deal.open) #paneel{display:none}

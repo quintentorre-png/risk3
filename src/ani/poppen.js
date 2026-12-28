@@ -73,7 +73,7 @@ const POPPEN = (() => {
   const gebeurt = (ev, N) => {
     if (stil()) return;
     for (const e of ev) {
-      if (e.t === 'deal' || e.t === 'verraad') { const l = samen(e.van, e.naar, e.f); if (l) straks(e.t === 'deal' ? 'buigen' : 'ruzie', e.t === 'deal' ? l.slice(0, 2) : [l[1], l[0]]); }
+      if ((e.t === 'deal' || e.t === 'verraad') && dealVanMij(e)) { const l = samen(e.van, e.naar, e.f); if (l) straks(e.t === 'deal' ? 'buigen' : 'ruzie', e.t === 'deal' ? l.slice(0, 2) : [l[1], l[0]]); }
       if (e.t === 'loop' && e.van !== e.naar && N.a[e.van] > 0 && N.a[e.van] <= 2 && T[e.van].n.includes(e.naar) && gsap.globalTimeline.time() - uitgezwaaid > 25) { uitgezwaaid = gsap.globalTimeline.time(); straks('afscheid', [e.van, e.naar], 6); }
       if (e.t === 'aanval' && e.naar !== 0 && e.v >= 0 && (N.c[e.naar] || []).includes('vest')) klim(e.naar);
     }

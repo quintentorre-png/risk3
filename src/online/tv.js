@@ -15,8 +15,7 @@ const TV = (() => {
   const zegelPlek = i => { const e = perk.querySelector(`.z-zegel[data-i="${i}"]`), r = e && e.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, b: r.width } : null; };
   /* wat er nu gebeurt, groot genoeg voor de bank: een gevecht of een voorstel dat op tafel ligt */
   const gebeurt = () => { const bel = h => `<div class="tv-bel" style="left:${RX}px">${h}</div>`, w = S.pol && S.pol.wacht && S.pol.wacht.nu;
-    if (w) { const l = x => (x || []).map(tegel).join(''), eind = w.ja === undefined ? '' : `<span class="ja ${w.ja ? '' : 'nee'}">${w.ja ? '✓' : '✕'}</span>`; if (!w.geef) return bel(`<div class="tv-sein">${zinnen(w)}</div>`);
-      return bel(`<div class="tv-deal">${OBEELD.stuk(w.van)}<div>${w.straf === undefined ? l(w.geef) || '<span class="tg leeg">niets</span>' : `<span class="tg">${ic('dreig')}<b>${kort(w.straf)}</b></span>`}</div><em>⇅</em><div>${l(w.vraag) || '<span class="tg leeg">niets</span>'}</div>${OBEELD.stuk(w.naar)}${eind}</div>`); }
+    if (w) return w.geef ? '' /* wat er in een deal staat, zien alleen de twee zelf (Q, 28-12 19:36) */ : bel(`<div class="tv-sein">${zinnen(w)}</div>`);
     if (S.g && !SLAGVELD.open) { const g = S.g, x = OBEELD.worp(g); return bel(`<div class="tv-kamp">${[[g.p, g.n], [g.v, S.a[g.naar]]].map(([p, n], i) => `<div>${OBEELD.stuk(p)}<b>${n}</b>${x ? OBEELD.stenen(x.st[i], p, x.vanaf[i]) : ''}</div>`).join('')}</div>`); }
     return ''; };
   const eind = () => { const p = S.einde.p; return `<div class="tv-einde" style="${OBEELD.vak(p)}">${OBEELD.stuk(p, 'ruiter')}<h1>${PN[p]} wint!</h1><p>${aantalZegels(S, p)} zegels na ronde ${S.rd}</p></div>`; };

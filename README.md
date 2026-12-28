@@ -37,6 +37,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/kaartkeus.js` | Een kaart kiezen: De Magiër en De Herinnering. |
 | `src/scherm/manakeus.js`, `manakeus.css` | Mana bijbetalen (`MANAKEUS`): je kaart valt uiteen in twee kaarten, zonder en met mana. Voor De Bouwmeester, De Geliefden, De Herinnering en doorvallen met De Heer. Test: `node test/manakeus.js`. |
 | `src/scherm/slagveld.js` | Het gevecht (`SLAGVELD`): de balk onder het bord met de aantallen, de stenen en de knoppen. De scènes in `gevecht.js` roepen hem aan. Een gevecht waar niemand op dit scherm bij hoort, krijgt geen balk. |
+| `src/scherm/legerblad.js` | Alles wat je op het bord doet (`LEGERBLAD`): zetten, bouwen, verplaatsen, een aanval kiezen, een oordeel of pijl leggen. Per vraag één regel in `wat`. Het ligt over het perkament, onder het bord op een telefoon, en krijgt een eigen kaartje als het bord op de tv staat. `TIJD` is hoe lang de verder-knop wacht. |
 | `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter een schermvullend blad met grote knoppen. Een nieuwe knop is een regel in `tegels()`. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |

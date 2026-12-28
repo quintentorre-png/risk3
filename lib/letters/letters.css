@@ -5,3 +5,5 @@
 @font-face{font-family:"Alegreya Sans";font-weight:800;font-display:swap;src:url(alegreya-sans-latin-800-normal.woff2) format("woff2")}
 @font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(grenze-gotisch-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+/* overgetrokken van de namen op de Rider-Waite-kaarten van 1909: A C-P R-W en de punt, verder niets */
+@font-face{font-family:Kaartletter;font-display:block;src:url(kaartletter.woff2) format("woff2")}

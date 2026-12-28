@@ -2,23 +2,33 @@
    De knoppen zijn gelegde kaarten op velours (Q, 28-12: goed). Een nieuwe knop is een regel in tegels(). Hij doet iets wat elders al bestaat; het blad verandert de stand niet. */
 const MENUBLAD = (() => {
   const $$ = i => document.getElementById(i), blad = document.createElement('dialog'); blad.id = 'menublad'; blad.setAttribute('aria-label', 'Menu'); document.body.appendChild(blad);
-  let lijst = [];
+  let lijst = [], vanBegin = false;
   const dicht = () => blad.open && blad.close();
   const heeftVol = () => document.fullscreenEnabled || document.webkitFullscreenEnabled;
 
   /* elke kaart: [beeld, woord op de naamband, wat hij doet, kan het nu, hoe het nu staat, naam voor de schermlezer] */
+  const instel = () => {
+    const snel = TEMPO.findIndex(t => t[1] === tempo), aan = !/uit/i.test($$('geluid').textContent);
+    return {
+      geluid: ['geluid', 'GELUID', () => { $$('geluid').click(); teken(); }, true, aan ? 'aan' : 'uit'],
+      vol: heeftVol() && ['vol', opVol() ? 'KLEINER' : 'VOL SCHERM', () => { dicht(); volKnop(); }, true, '', opVol() ? 'Verklein' : 'Volledig scherm'],
+      tempo: [['rustig', 'tempo', 'snel'][snel] || 'tempo', 'TEMPO', () => { tempo = TEMPO[(snel + 1) % TEMPO.length][1]; if (S) bewaar(); teken(); if (S) verder(); }, true, (TEMPO[snel] || TEMPO[1])[0].toLowerCase()],
+      regels: ['regels', 'REGELS', () => { dicht(); spelregels(); }, true, '', 'Spelregels'],
+    };
+  };
   const tegels = () => {
-    const speelt = scherm >= 0 && mens(scherm), snel = TEMPO.findIndex(t => t[1] === tempo), aan = !/uit/i.test($$('geluid').textContent), l = [
+    /* vanaf het beginscherm (de kaart Opties) is er nog geen potje: dan liggen er alleen de instellingen */
+    if (vanBegin) { const alles = instel(); return [alles.geluid, alles.tempo, alles.regels, ...alles.vol ? [alles.vol] : []]; }
+    const speelt = scherm >= 0 && mens(scherm), zelf = instel(), l = [
       ['deal', 'DEAL', () => { dicht(); DEALS.begin(); }, typeof DEALS !== 'undefined' && DEALS.kan() && !DEALS.open(), '', 'Deal of dreig'],
       ['zegels', 'ZEGELS', zegels, S.zs && S.open > 0],
       ['kaarten', 'KAARTEN', () => { dicht(); KAARTBLAD.open(); }, speelt && KAARTBLAD.mag(), '', 'Al je kaarten'],
       ['terugblik', 'TERUGBLIK', () => { dicht(); LOGBOEK.open(); }, true, '', 'Wat er gebeurde'],
-      ['geluid', 'GELUID', () => { $$('geluid').click(); teken(); }, true, aan ? 'aan' : 'uit'],
+      zelf.geluid,
     ];
-    if (heeftVol()) l.push(['vol', opVol() ? 'KLEINER' : 'VOL SCHERM', () => { dicht(); volKnop(); }, true, '', opVol() ? 'Verklein' : 'Volledig scherm']);
+    if (zelf.vol) l.push(zelf.vol);
     if (!$$('deals').hidden && $$('deals').innerHTML) l.push(['afspraken', 'AFSPRAKEN', () => { dicht(); dialoog(`<h2>Afspraken</h2>${$$('deals').innerHTML}<div class="rij" style="margin-top:14px">${B('dicht', 'Sluit', 'go')}</div>`); }, true]);
-    l.push([['rustig', 'tempo', 'snel'][snel] || 'tempo', 'TEMPO', () => { tempo = TEMPO[(snel + 1) % TEMPO.length][1]; bewaar(); teken(); verder(); }, true, (TEMPO[snel] || TEMPO[1])[0].toLowerCase()]);
-    l.push(['regels', 'REGELS', () => { dicht(); spelregels(); }, true, '', 'Spelregels']);
+    l.push(zelf.tempo, zelf.regels);
     if (ONLINE.aan) l.push(['kamer', 'KAMER', () => { dicht(); MENUBLAD.kamer(); }, true, ONLINE.code]);
     else l.push(['stoppen', 'STOPPEN', () => { dicht(); stopPotje(); }, true, '', 'Stop dit potje']);
     return l;
@@ -48,14 +58,15 @@ const MENUBLAD = (() => {
     for (let k = 1; k <= n; k++) { const rij = Math.ceil(n / k), w = Math.min(400, (b - gat * (k - 1)) / k), hh = Math.min(330, (h - gat * (rij - 1)) / rij), maat = Math.min(w, hh * 1.1); if (maat > best[0] + 1) best = [maat, k, w, hh]; }
     const [maat, k, w, hh] = best; Object.assign(r.style, { gridTemplateColumns: `repeat(${k},${Math.floor(Math.min(w, hh * 1.6))}px)`, gridAutoRows: `${Math.floor(hh)}px`, gap: gat + 'px' }); r.style.setProperty('--m', maat + 'px');
   };
-  const open = () => {
-    if (typeof S === 'undefined' || !S || blad.open) return; blad.showModal(); teken(); blad.querySelector('.m-dicht').focus({ preventScroll: true });
+  const leg = () => {
+    if (blad.open) return; blad.setAttribute('aria-label', vanBegin ? 'Opties' : 'Menu'); blad.showModal(); teken(); blad.querySelector('.m-dicht').focus({ preventScroll: true });
     if (!ANI.RM) gsap.fromTo(blad.querySelectorAll('.m-kaart'), { y: innerHeight * .7, rotation: i => i % 2 ? 40 : -40 }, { y: 0, rotation: 0, duration: .45, stagger: .045, ease: 'power3.out', clearProps: 'transform' });
   };
+  const open = () => { if (typeof S === 'undefined' || !S) return; vanBegin = false; leg(); }, opties = () => { vanBegin = true; leg(); };
   blad.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (e.target === blad || e.target.classList.contains('m-rooster')) dicht(); return; } if (b.dataset.m === 'dicht') dicht(); else lijst[+b.dataset.m][2](); });
   addEventListener('resize', () => blad.open && pas());
   $$('menu').addEventListener('click', open);
   /* de tekeningen komen alvast binnen zodra het spel er staat, zodat het menu meteen compleet is */
   addEventListener('load', () => setTimeout(() => KIJKDOOS.laad(Object.keys(KIJKDOOS.dozen).filter(n => n.startsWith('menu-') && !/afspraken|kamer/.test(n))), 4000));
-  return { open, dicht, kamer() {} };
+  return { open, opties, dicht, kamer() {} };
 })();

@@ -11,7 +11,7 @@ const STAAN = (() => {
   /* een gebouw: voet (midden x, y en halve maten rx, ry), wat je ervan ziet (links en rechts w, omhoog h) en z = zijn plek in de volgorde */
   /* een bord met eigen voeten (WERELD_LEVEN.voet: soort, land, x, y, rx, ry) gebruikt die; Kruisvuur leidt ze af uit de soort van het land */
   const MAAT = { hoeve: [88, 72] /* het erf met huis, schuur en bomen */, kelk: [24, 88], mijn: [34, 52], steen: [15, 28] };
-  const VOET = (WERELD_LEVEN.voet || []).map(([soort, f, x, y, rx, ry], j) => ({ soort, f, j, x, y, rx, ry, w: MAAT[soort][0], h: MAAT[soort][1], z: y + 2, ...(soort === 'mijn' ? { dicht: true } : {}) }));
+  const VOET = (WERELD_LEVEN.voet || []).map(([soort, f, x, y, rx, ry], j) => ({ soort, f, j, x, y, rx, ry, w: MAAT[soort][0], h: MAAT[soort][1], z: y + 2, ...(soort === 'mijn' ? { dicht: true } : soort === 'hoeve' ? { huis: 38 /* halve breedte van het huis midden op het erf */ } : {}) }));
   const GEBOUW = WERELD_LEVEN.voet ? [...V.flatMap((v, f) => (v.sl || []).map(([x, y], j) => ({ soort: 'stad', f, j, x, y: y - 2, rx: STAD.rx, ry: STAD.ry, w: STAD.half, h: STAD.zicht, z: y }))), ...VOET] : [
     ...V.flatMap((v, f) => (v.sl || []).map(([x, y], j) => ({ soort: 'stad', f, j, x, y: y - 2, rx: STAD.rx, ry: STAD.ry, w: STAD.half, h: STAD.zicht, z: y }))),
     ...V.flatMap((v, f) => v.t === 'Boerderij' ? [{ soort: 'hoeve', f, x: nat(f)[0] + 4, y: nat(f)[1] + 6, rx: 55, ry: 15, w: 52, h: 66, z: nat(f)[1] + 8 }] : []),

@@ -19,7 +19,7 @@
 
   /* ac-schuur · er dommelt er een tegen de schuur, tot de ander hem wakker maakt */
   D.slapen = { rust: q => q.stuks >= 2 && q.stuks <= 4 && hoeve(q.f) && [q.f], speel: async ({ f, A, ik, pauze, doe, to }) => {
-    const h = hoeve(f), k = A[0] > h.x ? 1 : -1, l = [...ik].sort((p, q) => Math.abs(p.o.x - h.x) - Math.abs(q.o.x - h.x)), [a, b] = l, x = h.x + k * (h.rx + 8), y = h.y + 7;
+    const h = hoeve(f), k = A[0] > h.x ? 1 : -1, l = [...ik].sort((p, q) => Math.abs(p.o.x - h.x) - Math.abs(q.o.x - h.x)), [a, b] = l, x = h.x + k * ((h.huis || h.rx) + 8), y = h.y + (h.huis ? 12 : 7);
     await doe(Promise.all([a.loop(x, y, 0, -k), b.loop(x + k * 34, y + 8, .2, -k)])); a.kijk(k); await pauze(280); a.naar({ r: -.3 * k }, .6); await pauze(700); const z = to(a.o, { r: -.35 * k, duration: 1, yoyo: true, repeat: -1, ease: 'sine.inOut' });
     b.knik(.9, -.1 * k); await pauze(5200); b.hop(12, 0, 2); await pauze(800); b.naar({ x: b.o.x - k * 9 }, .3); await pauze(320); z.kill(); a.naar({ r: 0 }, .13); a.hop(26); await pauze(420); a.kijk(-k); a.kijk(k, .4); await pauze(1100); await doe(Promise.all([a.thuisloop(), b.thuisloop(.15)])); a.kijk(1); b.kijk(1); await pauze(280);
   } };

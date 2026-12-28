@@ -36,15 +36,15 @@ const WERELD = (() => {
   const rij = (l, f) => {
     const P = f === undefined ? null : STAAN.rij(l, f); if (P) return P;
     const m = l.length > 12 ? .62 : l.length > 8 ? .72 : l.length > 4 ? .84 : 1, rijen = Math.ceil(l.length / 4);
-    return l.map((ruiter, k) => { const r = k >> 2, breed = Math.min(4, l.length - r * 4); return { ruiter, m, x: ((k & 3) - (breed - 1) / 2) * 33 * m + (r % 2 ? 10 * m : 0), y: (r - rijen + 1) * 18 * m }; });
+    return l.map((ruiter, k) => { const r = k >> 2, breed = Math.min(4, l.length - r * 4); return { ruiter, m, x: ((k & 3) - (breed - 1) / 2) * 42 * m + (r % 2 ? 12 * m : 0), y: (r - rijen + 1) * 26 * m }; });
   };
   /* één stuk met zijn voet op 0,0. De buitenste groep (w-stuk) heeft de plek in de rij, daarbinnen bewegen animaties (LEGER.pas) */
-  const stuk = (ruiter, p) => { const [w, h, voet] = ruiter ? [76, 79, 164 / 184] : [48, 65, 141 / 158];
-    return `<g><ellipse cx="2" cy="1.5" rx="${(w * .36).toFixed(1)}" ry="6" fill="#18121e" opacity=".34"/><image href="assets/stuk/${ruiter ? 'ruiter' : 'leger'}${p < 0 ? 'b' : p}.webp" x="${-w / 2}" y="${(3 - h * voet).toFixed(1)}" width="${w}" height="${h}"/></g>`; };
-  const schildPlek = P => P.schild || [Math.min(84, P.reduce((b, q) => Math.max(b, Math.abs(q.x) + (q.ruiter ? 38 : 24) * q.m), 0)) + 6, 2];
+  const stuk = (ruiter, p) => { const { w, h, voet } = STAAN.STUK[ruiter ? 1 : 0];
+    return `<g><ellipse cx="2" cy="1.5" rx="${(w * .3).toFixed(1)}" ry="6" fill="#18121e" opacity=".34"/><image href="assets/stuk/${ruiter ? 'ruiter' : 'leger'}${p < 0 ? 'b' : p}.webp" x="${-w / 2}" y="${(2 - h * voet).toFixed(1)}" width="${w}" height="${h}"/></g>`; };
+  const schildPlek = P => P.schild || [Math.min(84, P.reduce((b, q) => Math.max(b, Math.abs(q.x) + (STAAN.STUK[q.ruiter].half + 6) * q.m), 0)) + 6, 2];
   const schild = (n, p) => `<circle r="14" fill="#18121e" stroke="${p < 0 ? '#b9b3bf' : BEZIT.VERF[p]}" stroke-width="3"/>${getal(n, n > 9 ? 18 : 21)}`;
   const leger = (n, p, klein, f) => {
-    if (klein) return `<image href="assets/stuk/leger${p < 0 ? 'b' : p}.webp" x="-19" y="-44" width="38" height="52"/>`;
+    if (klein) return `<image href="assets/stuk/leger${p < 0 ? 'b' : p}.webp" x="-22" y="-51" width="44" height="60"/>`;
     /* de stukken staan in een eigen groep (w-stukken), los van het schildje met het getal, en hun plek op het bord staat op de groep eromheen.
        Animaties bewegen alleen binnen een stuk: zo kan een leger niet van zijn plek raken en blijft het getal stil en leesbaar. */
     const P = rij(stuks(n), f), [sx, sy] = schildPlek(P);

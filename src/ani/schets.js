@@ -85,12 +85,12 @@ const stofring=(t,t0,x,y,n=12,kr=170,k=BOT,r=11)=>deel(t,t0,n,i=>{const a=i/n*TA
 const vonken=(t,t0,x,y,n=30,kr=500,ks=['#fff1c0','#ffd36b','#ff7a2b'],g=500)=>deel(t,t0,n,i=>{const a=h(i)*TAU,v=kr*(.25+h(i,1));return{x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-kr*.2,g,r:2+h(i,2)*3,l:.3+h(i,3)*.7,s:'vonk',k:ks[i%ks.length]}});
 
 // ---------- stukken en steden ----------
-const stuk=(p,x,y,{ruiter=false,s=1.3,r=0,a=1,sx=1,sy=1,sch=1,f=''}={})=>{if(HAAK.geenStuk)return;const b=ruiter?66:44;if(sch>0){c.save();c.globalAlpha*=.38*a*sch;c.fillStyle=INK;c.beginPath();c.ellipse(x+3*s,y+3*s,b*.42*s,8*s,0,0,TAU);c.fill();c.restore()}prent((ruiter?'ruiter':'leger')+p,x,y+6*s,b*s,{r,a,sx,sy,ay:1,f})};
+const stuk=(p,x,y,{ruiter=false,s=1.3,r=0,a=1,sx=1,sy=1,sch=1,f=''}={})=>{if(HAAK.geenStuk)return;const b=ruiter?80:52;if(sch>0){c.save();c.globalAlpha*=.38*a*sch;c.fillStyle=INK;c.beginPath();c.ellipse(x+3*s,y+3*s,b*.42*s,8*s,0,0,TAU);c.fill();c.restore()}prent((ruiter?'ruiter':'leger')+p,x,y+6*s,b*s,{r,a,sx,sy,ay:1,f})};
 const HOEK=[[0,0],[42,10],[-42,12],[17,36],[-23,38],[58,40]];
 const groep=(p,x,y,n,o={})=>{for(let i=0;i<n;i++)stuk(p,x+HOEK[i][0],y+HOEK[i][1],typeof o==='function'?o(i):o)};
 const stad=(k,x,y,b=88,o={})=>HAAK.geenStuk?0:prent(k,x,y,b,{ay:.89,...o});
-// een stuk dat van a naar b hopt; q = 0..1
-const hop=(p,x1,y1,x2,y2,q,n=3,o={})=>{const f=q*n%1,b=q<=0||q>=1?0:Math.sin(f*PI),l=q>0&&q<1?(Math.floor(q*n)%2?1:-1)*.09*b:0;const x=mix(x1,x2,q),y=mix(y1,y2,q);c.save();c.globalAlpha*=.3;c.fillStyle=INK;c.beginPath();c.ellipse(x+4,y+4,20*(1-b*.35),7*(1-b*.35),0,0,TAU);c.fill();c.restore();stuk(p,x,y-b*(o.hoog||24),{...o,sch:0,r:l+(x2>x1?.05:-.05)*(b>0?1:0),sy:1+b*.05-(b<.12&&q>0&&q<1?.1:0),sx:1-b*.03});return[x,y,b]};
+// een stuk dat van a naar b waggelt, stijf karton op zijn voet; q = 0..1
+const hop=(p,x1,y1,x2,y2,q,n=3,o={})=>{const f=q*n%1,b=q<=0||q>=1?0:Math.sin(f*PI),l=q>0&&q<1?(Math.floor(q*n)%2?1:-1)*.17*b:0;const x=mix(x1,x2,q),y=mix(y1,y2,q);c.save();c.globalAlpha*=.3;c.fillStyle=INK;c.beginPath();c.ellipse(x+4,y+4,20*(1-b*.35),7*(1-b*.35),0,0,TAU);c.fill();c.restore();stuk(p,x,y-b*(o.hoog||14),{...o,sch:0,r:l});return[x,y,b]};
 const langs=(pts,q)=>{let L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const d=kl(q)*L.at(-1);let i=1;while(i<L.length-1&&L[i]<d)i++;const u=(d-L[i-1])/(L[i]-L[i-1]||1);return[mix(pts[i-1][0],pts[i][0],u),mix(pts[i-1][1],pts[i][1],u),Math.atan2(pts[i][1]-pts[i-1][1],pts[i][0]-pts[i-1][0])]};
 const bocht=(pts,n=14)=>{const o=[];for(let i=0;i<pts.length-1;i++){const p=[pts[i-1]||pts[i],pts[i],pts[i+1],pts[i+2]||pts[i+1]];for(let k=0;k<n;k++){const t=k/n;o.push([0,1].map(a=>.5*(2*p[1][a]+(p[2][a]-p[0][a])*t+(2*p[0][a]-5*p[1][a]+4*p[2][a]-p[3][a])*t*t+(3*p[1][a]-p[0][a]-3*p[2][a]+p[3][a])*t**3)))}}o.push(pts.at(-1));return o};
 const vlag=(p,x,y,t,s=1,q=1)=>met(()=>{lijn('M0 0V-74','#f0e4c4',4);const g=i=>golf(t,1.3,-i*.9)*4*(i/4),X=i=>3+i*13*q,p1=[0,1,2,3,4].map(i=>[X(i),-72+g(i)]),p2=[4,3,2,1,0].map(i=>[X(i),-40+g(i)]);inkt(veelh([...p1,...p2]),KL[p],4);cirkel(0,-77,5,GOUD,3)},x,y,s);

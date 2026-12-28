@@ -1,6 +1,6 @@
 /* TONEEL · wat er beweegt in een groot gevecht: de stukken, de stenen, de klappen en het stof (Q, 28-12 13:31 UTC: "korrelig", moet mooi zijn op
    een groot scherm). Eén doorzichtig doek over het echte bord. Alles behalve de stukken is lijnwerk dat hier getekend wordt, dus het is op elk
-   scherm scherp; de stukken komen uit assets/gevecht/ (tools/stukken_inkt.py) en zijn groot genoeg voor een 4K-tv.
+   scherm scherp; de stukken komen uit assets/gevecht/ (tools/mantels.py) en zijn groot genoeg voor een 4K-tv.
    Maten in u (zie groot.css), met (0,0) midden op het scherm, of op een staand scherm midden boven het vak onder het bord.
    Dit bestand weet niets van de regels: slagveld.js zegt wat er moet gebeuren. */
 const TONEEL = (() => {
@@ -19,11 +19,11 @@ const TONEEL = (() => {
   /* ---------- de stukken ---------- */
   const beeld = {}, haal = (p, r) => { const n = (r ? 'ruiter' : 'leger') + (p < 0 ? 'b' : p); if (!beeld[n]) { const i = beeld[n] = new Image(); i.onload = () => { vuil = true; }; i.src = `assets/gevecht/${n}.webp`; } return beeld[n]; };
   /* [breed, hoog, waar het midden van de voet zit (x, y), hoe hoog in u, halve breedte van de voet in u] */
-  const VORM = [[320, 520, 157, 446, 190, 48], [512, 626, 228, 544, 244, 84]];
+  const VORM = [[440, 599, 220, 534, 208, 46], [574, 601, 287, 536, 244, 74]], OPBORD = STAAN.STUK[0].h /* zo hoog is een los stuk op het bord */;
   const plek = (w, i, n) => { const q = kant[w], rijen = n > 6 ? 3 : n > 2 ? 2 : 1, kol = Math.floor(i / rijen), r = i % rijen, st = Math.min(L.stap, L.breed / Math.max(1, Math.ceil(n / rijen) - 1)); return { x: q.k * (L.voor + kol * st + r * st * .45), y: L.grond + (rijen < 2 ? .4 : rijen > 2 ? r * .8 - .4 : r) * L.diep }; };
   const tw = (o, v) => { const u = v.onUpdate; return gsap.to(o, Object.assign(v, { onUpdate: () => { vuil = true; u && u(); } })); };
   const nieuw = (w, ruiter) => ({ w, p: kant[w].p, ruiter: ruiter ? 1 : 0, x: 0, y: 0, z: 0, r: 0, m: 1, a: 1, sx: 1, sy: 1 });
-  const plof = q => { q.sy = .84; q.sx = 1.1; tw(q, { sy: 1, sx: 1, duration: D(.34), ease: 'elastic.out(1.1,.45)' }); };
+  const plof = q => { /* stijf karton: het waggelt na op zijn voet */ q.sx = q.sy = 1; q.r = 7; tw(q, { r: 0, duration: D(.5), ease: 'elastic.out(1.1,.35)' }); };
   /* n legers bij kant w; de voorste staan het dichtst bij de vijand. klap: er viel er een. Zonder klap ploffen nieuwe stukken neer */
   const stel = (w, n, klap) => {
     const q = kant[w], doel = WERELD.stuks(n).slice(0, 9).map(r => r ? 1 : 0), rust = stil(), eerst = !q.st.length; vuil = true;
@@ -37,19 +37,19 @@ const TONEEL = (() => {
       if (uit) { Object.assign(s, { x: uit.x, y: uit.y }); tw(s, { x: P.x, y: P.y, duration: D(.32), ease: 'power2.out' }); tw(s, { z: 40 * L.stuk, duration: D(.16), yoyo: true, repeat: 1, ease: 'power1.out' }); }
       else { s.z = 420 * L.stuk; tw(s, { z: 0, duration: D(.3), delay: D(i * .04), ease: 'power2.in', onComplete: () => { stofje(s.x, s.y); plof(s); } }); } });
   };
-  /* omver: weggeslagen, stuiteren, blijven liggen en verdwijnen */
+  /* omver: weggeslagen, draait in de lucht om als een kaart, stuiteren, blijven liggen en verdwijnen */
   const val = (s, k) => {
-    dood.push(s); gsap.killTweensOf(s); const m = L.stuk, d = rnd(120, 200) * m; s.wit = 1; s.om = 1;
+    dood.push(s); gsap.killTweensOf(s); const m = L.stuk, d = rnd(120, 200) * m; s.wit = 1; s.om = 1; tw(s, { sx: -1, duration: D(.22), yoyo: true, repeat: 1, ease: 'sine.inOut' });
     tw(s, { wit: 0, duration: D(.16) }); tw(s, { x: s.x + k * d, duration: D(.62), ease: 'power2.out' }); tw(s, { y: s.y + rnd(20, 60) * m, duration: D(.5) }); tw(s, { r: k * 94, duration: D(.44), ease: 'power1.in' });
     tw(s, { z: 105 * m, duration: D(.2), ease: 'power2.out', onComplete: () => tw(s, { z: 0, duration: D(.24), ease: 'power2.in', onComplete: () => { stofje(s.x + k * 40 * m, s.y, 1.1); tw(s, { z: 20 * m, duration: D(.09), yoyo: true, repeat: 1, ease: 'power1.out' }); tw(s, { r: k * 88, duration: D(.18) }); } }) });
     tw(s, { a: 0, duration: D(.22), delay: D(.86), onComplete: () => { dood = dood.filter(q => q !== s); vuil = true; } });
   };
   /* de twee legers springen van hun eigen plek op het bord naar voren */
   const op = (van, naar) => { if (stil()) return; const bord = BORD.kaart() && !BORD.kaart().closest('[hidden]') && innerWidth && BORD.kaart().getBoundingClientRect().width > 0;
-    kant.forEach((q, w) => { const B = bord ? naarU(w ? naar : van) : [q.k * 900, L.grond], m = bord ? BORD.schaal() * 52 / (190 * U) / L.stuk : 1; q.st.forEach((s, i) => { const P = { x: s.x, y: s.y }, o = { t: 0 }, h = 150 * L.stuk; Object.assign(s, { x: B[0], y: B[1], m, a: 0 });
+    kant.forEach((q, w) => { const B = bord ? naarU(w ? naar : van) : [q.k * 900, L.grond], m = bord ? BORD.schaal() * OPBORD / (VORM[0][4] * U) / L.stuk : 1; q.st.forEach((s, i) => { const P = { x: s.x, y: s.y }, o = { t: 0 }, h = 150 * L.stuk; Object.assign(s, { x: B[0], y: B[1], m, a: 0 });
       tw(o, { t: 1, duration: D(.52), delay: D(.05 * i), ease: 'power1.inOut', onStart: () => { s.a = 1; }, onUpdate: () => { const t = o.t; s.x = B[0] + (P.x - B[0]) * t; s.y = B[1] + (P.y - B[1]) * t; s.m = m + (1 - m) * t; s.z = Math.sin(t * Math.PI) * h; s.r = Math.sin(t * Math.PI) * -q.k * 9; }, onComplete: () => { stofje(s.x, s.y); plof(s); } }); }); }); };
   /* en na afloop weer terug: wie er nog staat landt op gebied f[w] */
-  const terug = f => { if (stil()) return; stenen = []; kant.forEach((q, w) => { if (!q || f[w] == null) return; const B = naarU(f[w]), m = BORD.schaal() * 52 / (190 * U) / L.stuk; q.st.forEach((s, i) => { gsap.killTweensOf(s); const A = { x: s.x, y: s.y }, o = { t: 0 }; Object.assign(s, { sx: 1, sy: 1, r: 0 });
+  const terug = f => { if (stil()) return; stenen = []; kant.forEach((q, w) => { if (!q || f[w] == null) return; const B = naarU(f[w]), m = BORD.schaal() * OPBORD / (VORM[0][4] * U) / L.stuk; q.st.forEach((s, i) => { gsap.killTweensOf(s); const A = { x: s.x, y: s.y }, o = { t: 0 }; Object.assign(s, { sx: 1, sy: 1, r: 0 });
       tw(o, { t: 1, duration: D(.46), delay: D(.03 * i), ease: 'power1.inOut', onUpdate: () => { const t = o.t; s.x = A.x + (B[0] - A.x) * t; s.y = A.y + (B[1] - A.y) * t; s.m = 1 + (m - 1) * t; s.z = Math.sin(t * Math.PI) * 130 * L.stuk; }, onComplete: () => { s.a = 0; } }); }); }); };
   const juich = w => { const q = kant[w]; if (q && !stil()) q.st.forEach((s, i) => { tw(s, { z: 62 * L.stuk, duration: D(.17), delay: D(.05 * i), yoyo: true, repeat: 3, ease: 'power2.out', onComplete: () => plof(s) }); }); };
   const tekenStuk = s => {

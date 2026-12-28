@@ -17,8 +17,11 @@ const STAAN = (() => {
     ...WERELD_LEVEN.mijn.map(([x, y]) => ({ soort: 'mijn', x, y: y + 1, rx: 38, ry: 11, w: 34, h: 52, z: y + 2, dicht: true /* zit in de rots: er is geen achter */ })),
     ...STEEN.map(([x, y]) => ({ soort: 'steen', x, y: y - 2, rx: 16, ry: 6, w: 15, h: 28, z: y })),
   ];
+  /* de legerstukken, uitgesneden figuren in een mantel (tools/mantels.py): eerst een los poppetje, dan een paard. Dit is de ene plek met hun maten.
+     w en h = het beeld in bordeenheden, voet = de onderkant van de voet als deel van h, half = halve breedte van wat je ziet, rand = halve breedte van het houten voetje */
+  const STUK = [{ w: 66, h: 90, voet: .892, half: 22, rand: 11 }, { w: 101, h: 105.6, voet: .892, half: 34, rand: 13 }];
   /* een poppetje op schaal 1: halve breedte en diepte van de voet, halve breedte en hoogte van wat je ziet */
-  const POP = { rx: 15, ry: 6, w: 17, h: 52 };
+  const POP = { rx: 16, ry: 6, w: 20, h: 76 };
   const hoeken = [], hoek = f => { if (hoeken[f]) return hoeken[f]; const g = V[f].d.match(/-?[\d.]+/g).map(Number), p = []; for (let i = 0; i < g.length; i += 2) p.push([g[i], g[i + 1]]); return hoeken[f] = p; };
   /* hoe diep een punt binnen het gebied ligt; buiten is -1 */
   const diep = (p, x, y) => { let in_ = false, d = 1e9;
@@ -40,18 +43,22 @@ const STAAN = (() => {
     }
     return uit; })());
 
+  /* hoe ver twee stukken uit elkaar staan, opzij en naar achter: twee losse, een los stuk en een paard (anders verdwijnt de ruiter erachter), twee paarden */
+  const AFST = [[39, 20], [48, 30], [60, 26]];
   /* n poppetjes rond (x, y): steeds de dichtstbijzijnde vrije plek. l = 1 voor een paard, 0 voor een los poppetje */
   const vul = (f, x, y, l, m) => {
-    const kan = plekken(f).filter(q => y > q.min && y < q.max).map(q => ({ q, k: Math.hypot((q.x - x) / 33, (q.y - y) / 15) + q.weg * 3 + q.dekt * .5 })).sort((a, b) => a.k - b.k), uit = []; let som = 0;
+    const kan = plekken(f).filter(q => y > q.min && y < q.max && inbeeld(q.x, STUK[l[0]].half * m)).map(q => ({ q, k: Math.hypot((q.x - x) / 33, (q.y - y) / 15) + q.weg * 3 + q.dekt * .5 + (bedekt(q.x, q.y) ? 4 : 0) })).sort((a, b) => a.k - b.k), uit = []; let som = 0;
     for (const r of l) {
-      const v = kan.find(({ q }) => uit.every(o => ((q.x - o.x) / ((r + o.ruiter ? 39 : 31) * m)) ** 2 + ((q.y - o.y) / (17 * m)) ** 2 >= 1)); if (!v) return null;
+      const v = kan.find(({ q }) => uit.every(o => ((q.x - o.x) / (AFST[r + o.ruiter][0] * m)) ** 2 + ((q.y - o.y) / (AFST[r + o.ruiter][1] * m)) ** 2 >= 1)); if (!v) return null;
       uit.push({ ruiter: r, m, x: v.q.x, y: v.q.y }); som += v.k; }
     return { uit, som }; };
 
   /* de vaste plek van een leger: waar zes poppetjes samen het best passen, het liefst vlak bij het midden van het gebied */
   const los = (v, x, y) => v.uit.map(q => ({ ...q, x: q.x - x, y: q.y - y }));
   /* het speelscherm kan zeggen waar een leger in beeld blijft (WERELD_BORD.veilig); daarbuiten komt geen vaste plek */
-  const ZONE = typeof WERELD_BORD !== 'undefined' && WERELD_BORD.veilig, veilig = q => !ZONE || q.x >= ZONE.x[0] && q.x <= ZONE.x[1] && q.y >= ZONE.y[0] && q.y <= ZONE.y[1] && !ZONE.dicht.some(([a, b, c, d]) => q.x >= a && q.x <= c && q.y >= b && q.y <= d);
+  const ZONE = typeof WERELD_BORD !== 'undefined' && WERELD_BORD.veilig, bedekt = (x, y) => !!ZONE && ZONE.dicht.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d), veilig = q => !ZONE || q.x >= ZONE.x[0] && q.x <= ZONE.x[1] && q.y >= ZONE.y[0] && q.y <= ZONE.y[1] && !bedekt(q.x, q.y);
+  /* en geen enkel stuk van een leger, en ook het schildje niet, steekt over de rand van het beeld: r = hoe breed het is naar beide kanten */
+  const RAAM = typeof WERELD_BORD !== 'undefined' && WERELD_BORD.opening, inbeeld = (x, r) => !RAAM || x - r >= RAAM.x + 4 && x + r <= RAAM.x + RAAM.w - 4;
   const ankers = [], anker = f => ankers[f] || (ankers[f] = (() => {
     const [cx, cy] = V[f].c; let best = null;
     plekken(f).filter(veilig).forEach((q, i) => { if (i % 7 || q.weg > .2) return; const v = vul(f, q.x, q.y, [1, 0, 0, 0, 0, 0], .84), k = (v ? v.som : 0) + Math.hypot(q.x - cx, q.y - cy) / 28; if (!v || best && k >= best.k) return;
@@ -61,9 +68,9 @@ const STAAN = (() => {
 
   /* [hoe slecht, plek]: waar het schildje met het aantal komt: naast het leger, nooit achter een gebouw en liever niet eroverheen */
   const schild = (f, P, [ax, ay]) => {
-    const x0 = Math.min(...P.map(q => q.x - (q.ruiter ? 30 : 17) * q.m)), x1 = Math.max(...P.map(q => q.x + (q.ruiter ? 30 : 17) * q.m)), y1 = Math.max(...P.map(q => q.y)), kan = [];
+    const x0 = Math.min(...P.map(q => q.x - STUK[q.ruiter].half * q.m)), x1 = Math.max(...P.map(q => q.x + STUK[q.ruiter].half * q.m)), y1 = Math.max(...P.map(q => q.y)), kan = [];
     for (const [x, y, k] of [[x1 + 9, y1 + 2, 0], [x1 + 9, y1 - 16, .1], [x0 - 9, y1 + 2, .2], [x0 - 9, y1 - 16, .3], [(x0 + x1) / 2, y1 + 17, .3], [x1 - 6, y1 + 15, .25], [x0 + 6, y1 + 15, .35], [x1 + 5, y1 - 34, .5], [x0 - 5, y1 - 34, .6], [x1 - 14, y1 - 2, .9], [x0 + 14, y1 - 2, 1], [(x0 + x1) / 2, y1 - 3, 1.1], [x0 - 4, y1 - 52, 1], [x1 + 4, y1 - 52, 1], [(x0 + x1) / 2, y1 - 50, 1.3]]) {
-      let n = k; for (const g of GEBOUW) { const voor = ay < g.z, r = raakt(voor && g.soort === 'hoeve' ? { ...g, w: 72, h: 90 } /* met de wieken erbij */ : g, x + ax, y + ay + 14, 14, 28); n += r * (voor ? 16 : .8); } const d = diep(hoek(f), x + ax, y + ay); n += d < 0 ? 4 : d < 14 ? .5 : 0 /* altijd in het eigen gebied, anders weet je niet van wie het getal is */; kan.push([n, [x, y]]); }
+      let n = k; for (const g of GEBOUW) { const voor = ay < g.z, r = raakt(voor && g.soort === 'hoeve' ? { ...g, w: 72, h: 90 } /* met de wieken erbij */ : g, x + ax, y + ay + 14, 14, 28); n += r * (voor ? 16 : .8); } const d = diep(hoek(f), x + ax, y + ay); n += d < 0 ? 4 : d < 14 ? .5 : 0 /* altijd in het eigen gebied, anders weet je niet van wie het getal is */; if (!inbeeld(x + ax, 17) || bedekt(x + ax, y + ay)) n += 6; kan.push([n, [x, y]]); }
     return kan.sort((a, b) => a[0] - b[0])[0]; };
 
   /* de opstelling van een leger in gebied f: per stuk zijn plek naast het anker, van achter naar voor, en P.schild = het schildje */
@@ -80,5 +87,5 @@ const STAAN = (() => {
   /* staat het leger van gebied f (met stukken l) achter gebouw g langs? */
   const achter = (f, l, g) => { const [x, y] = V[f].t === 'Hoofdstad' ? [0, 1e9] : anker(f), P = y < g.z ? rij(l, f) : null; return !!P && P.some(q => q.y + y < g.y && raakt(g, q.x + x, q.y + y) > .01); };
 
-  return { GEBOUW, anker, rij, achter };
+  return { STUK, GEBOUW, anker, rij, achter };
 })();

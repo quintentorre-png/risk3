@@ -4,7 +4,8 @@
    tekening. Alleen de stukken bewegen, nooit de groep eromheen: daar staat de plek op het bord in. */
 const RUST = (() => {
   const kl = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a))), io = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, uit = t => 1 - (1 - t) ** 3, bult = t => Math.sin(t * Math.PI);
-  const stuit = gsap.parseEase('bounce.out'), veer = gsap.parseEase('back.out(1.7)');
+  const stuit = gsap.parseEase('bounce.out');
+  /* de stukken zijn stijf karton: ze waggelen, draaien plat om en klappen achterover, ze rekken niet (zie LEGER) */
   /* f(u, i, w, P): u = tijd, i = welk stuk, w = het stuk dat het doet, P = alle plekken in de rij */
   const DOE = {
     wiebel: { d: 1.1, f: (u, i, w) => i === w ? { r: Math.sin(u * 17) * .2 * Math.exp(-u * 3.2) * kl(u, 0, .05) } : null },
@@ -14,7 +15,7 @@ const RUST = (() => {
     ruil: { d: 1.2, wie: P => P.flatMap((q, i) => P[i + 1] && !q.ruiter && !P[i + 1].ruiter && P[i + 1].y === q.y ? [i] : []), f: (u, i, w, P) => { if (i !== w && i !== w + 1) return null; const q = io(kl(u, 0, .5)), d = (P[w + 1].x - P[w].x) / P[w].m;
       /* de twee zijn gelijk, dus op het eind staan ze zonder dat je het ziet weer op hun eigen plek */
       if (u > .5) return LEGER.inveer(u - .5, i === w + 1 ? .8 : 0); return i === w ? { dx: d * q, z: 40 * bult(q) } : { dx: -d * q, z: 3 * Math.abs(Math.sin(q * Math.PI * 2)) }; } },
-    val: { d: 2.6, wie: P => P.length > 1 && !P[0].ruiter ? [0] : [], f: (u, i, w) => i === w ? { r: -1.45 * (u < 1.7 ? stuit(kl(u, .1, .55)) : 1 - veer(kl(u, 1.7, 2.05))), z: 10 * bult(kl(u, 1.7, 2.05)), ...LEGER.inveer(u - 2.05, .5) } : i === w + 1 ? { r: -.14 * bult(kl(u, 1.45, 1.75)), z: 4 * bult(kl(u, 1.45, 1.75)) } : null },
+    val: { d: 2.6, wie: P => P.length > 1 && !P[0].ruiter ? [0] : [], f: (u, i, w) => i === w ? { sy: 1 - (1 - LEGER.PLAT) * (u < 1.7 ? stuit(kl(u, .1, .6)) : 1 - uit(kl(u, 1.7, 2.05))), z: 6 * bult(kl(u, 1.7, 2.05)), ...LEGER.inveer(u - 2.05, .5) } : i === w + 1 ? { r: -.14 * bult(kl(u, 1.45, 1.75)), z: 4 * bult(kl(u, 1.45, 1.75)) } : null },
   };
   /* loeren: twee vijanden aan weerszijden van een grens stappen naar elkaar toe, wiebelen dreigend en gaan terug */
   const LOER = 3, loer = (u, i, k, r) => { const s = k * .5, a = uit(kl(u, s, s + .3)) - io(kl(u, 2.1 + k * .2, 2.6 + k * .2)); return { dx: r[0] * 14 * a, dy: r[1] * 14 * a, z: (k ? 9 : 5) * bult(kl(u, s + i * .04, s + .3 + i * .04)), r: .11 * a * Math.sin(kl(u, .9 + i * .1 + k * .3, 1.5 + i * .1 + k * .3) * Math.PI * 4) }; };

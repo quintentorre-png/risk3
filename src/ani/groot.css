@@ -1,7 +1,7 @@
 /* GROTE AANKONDIGINGEN (scenes/groot.js en het begin in scenes/begin.js). --w en --h zijn de maten van het bord op het scherm */
 .gr{position:fixed;overflow:hidden;pointer-events:none}.gr-vlak{position:absolute;inset:0;background:var(--k)}
 .gr-sil{display:block;flex:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;transform-origin:50% 92%}
-.gr-w{color:#18121e;line-height:1;white-space:nowrap}.gr-w svg,.gr-w .hl{display:block}
+.gr-w{color:#18121e;line-height:1;white-space:nowrap}.gr-w b{display:block;font:400 1em/1 Kaartletter,Caudex,serif;padding-top:.14em}
 .gr>.gr-w{position:absolute;left:0;right:0;display:grid;justify-content:center;font-size:min(calc(var(--h)*.15),calc(var(--w)*.075))}.gr>.gr-w.onder{bottom:5%}.gr>.gr-w.boven{top:6%}
 .gr.uit>.gr-w.boven{top:8%;font-size:calc(var(--w)*.062)}
 .gr-rij{position:absolute;left:0;right:0;bottom:-2%;height:56%;display:flex;justify-content:center;align-items:flex-end}.gr-rij .gr-sil{height:100%;margin:0 -1%}.gr-rij .held{height:112%}

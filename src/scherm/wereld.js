@@ -38,7 +38,7 @@ const WERELD = (() => {
   const stuk = (ruiter, p) => { const [w, h, voet] = ruiter ? [76, 79, 164 / 184] : [48, 65, 141 / 158];
     return `<g><ellipse cx="2" cy="1.5" rx="${(w * .36).toFixed(1)}" ry="6" fill="#18121e" opacity=".34"/><image href="assets/stuk/${ruiter ? 'ruiter' : 'leger'}${p < 0 ? 'b' : p}.webp" x="${-w / 2}" y="${(3 - h * voet).toFixed(1)}" width="${w}" height="${h}"/></g>`; };
   const schildX = P => Math.min(84, P.reduce((b, q) => Math.max(b, Math.abs(q.x) + (q.ruiter ? 38 : 24) * q.m), 0)) + 6;
-  const schild = (n, p) => `<circle r="14" fill="#18121e" stroke="${p < 0 ? '#b9b3bf' : KLEUR[p]}" stroke-width="3"/>${getal(n, n > 9 ? 18 : 21)}`;
+  const schild = (n, p) => `<circle r="14" fill="#18121e" stroke="${p < 0 ? '#b9b3bf' : BEZIT.VERF[p]}" stroke-width="3"/>${getal(n, n > 9 ? 18 : 21)}`;
   const leger = (n, p, klein) => {
     if (klein) return `<image href="assets/stuk/leger${p < 0 ? 'b' : p}.webp" x="-19" y="-44" width="38" height="52"/>`;
     /* de stukken staan in een eigen groep (w-stukken), los van het schildje met het getal, en hun plek op het bord staat op de groep eromheen.

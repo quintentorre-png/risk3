@@ -92,7 +92,7 @@ const TAFEL = (() => {
       s.b.classList.add('t-weg'); ramen.classList.add('aan'); $$('hand').classList.add('hoog');
     }
     s.geest.style.left = e.clientX + 'px'; s.geest.style.top = e.clientY + 'px';
-    const z = raak(e); ramen.dataset.raak = z; s.geest.classList.toggle('raak', z >= 0);
+    const z = raak(e); ramen.dataset.raak = z;
   };
   const laat = e => {
     const s = sleep; if (!s || e.pointerId !== s.id) return; sleep = null;

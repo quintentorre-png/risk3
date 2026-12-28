@@ -14,7 +14,7 @@ const HAND = (() => {
     bezig = true;
     for (const b of knoppen) {
       const c = +b.dataset.c, goud = b.classList.contains('st');
-      b.insertAdjacentHTML('afterbegin', `<span class="hk">${SC.kaartSvg(c, { goud })}${KAARTLEEF.laag(c, goud, true)}<i></i></span>`);
+      b.insertAdjacentHTML('afterbegin', `<span class="hk">${SC.kaartSvg(c, { goud })}${KAARTLEEF.laag(c, goud, true)}<i></i><span class="hk-tekst" aria-hidden="true"><img src="${SC.heelPad(c, goud)}" alt="" loading="lazy"><img class="hk-klein" src="${SC.symPad(c, goud)}" alt="" loading="lazy"></span></span>`); /* hk-tekst: til je een kaart op (aanwijzen of aantikken), dan zie je de tekstkaart met de pictogramkaart klein erbij (Q, 28-12 19:18) */
       b.setAttribute('aria-label', b.textContent.trim());
     }
     h.classList.add('als-kaarten');

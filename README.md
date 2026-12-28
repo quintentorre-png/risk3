@@ -75,9 +75,10 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/kies.js`, `til.js` | Wat je kunt aantikken: licht perkament over het gebied, of het gebied komt omhoog (neerzetten en aanvallen). |
 | `src/scherm/vechtvak.js` | Aanvallen (`VECHTVAK`): waar het vel ligt, 1,5 keer zo groot naast het gevecht, en waar de camera heen gaat (`camera()`, gevraagd door `REGIE.sync`). `BORD.straks(p)` zegt waar een punt ligt als de camera is aangekomen. |
 | `src/scherm/vogels.js` | Af en toe vliegt er een kartonnen vogel over (hooguit een tegelijk). |
-| `src/scherm/dieren.js` | De 17 dieren op het bord. Ze houden het spel nooit op. |
+| `src/scherm/dieren.js` | De vijf dieren op het bord, op plekken waar nooit een leger of getal staat. Ze houden het spel nooit op. |
 | `src/scherm/symbool.js` | Alle symbolen (SYM): elk plaatje komt uit `assets/sym/`, gemaakt met `tools/symbolen.py`. Nergens anders losse tekentjes gebruiken. |
 | `src/scherm/samenopzet.js`, `src/ani/scenes/opzetval.js` | Na de opzet vallen de legers van de anderen tegelijk op het bord. |
+| `src/ani/scenes/laatste.js` | De aankondiging van de laatste ronde (`LAATSTE`), in plaats van de kartonnen letters van de andere rondes. |
 | `src/ani/scenes/groot.js`, `src/ani/groot.css` | Grote aankondigingen over het hele scherm (`AANKONDIG`): de middelste hoofdstad is veroverd, een speler is verslagen, en de banier van het begin. Schaduwen van de legers in `assets/groot/`. |
 | `src/ani/scenes/geliefden.js`, `buig.js`, `bouw.js` | De Geliefden (twee groepen legers gooien elkaar een kaart toe), de buiging na de veroverde hoofdstad, en een stad die van boven op zijn plek valt. `LEGER.stukken(f)` geeft de echte stukken van een gebied, zodat ze los kunnen bewegen. |
 | `kr-lak` in `src/scherm/kaartrand.js` | Het lakzegel met PAS op het portret van wie gepast heeft. |
@@ -115,6 +116,7 @@ Een nieuwe animatie: voeg in `scenes/` een `ANI.scene('naam', { titel, code, ver
 - `lijn.js` is de verbinding en herstelt zichzelf. `kamer.js` (ONLINE) regelt plekken en de stand, `lobby.js` en `online.css` wat je ervan ziet.
 - Er is geen server die het spel kent. Wie een keuze maakt, stuurt daarna de **hele nieuwe stand** met een volgnummer; de hoogste geldt. Elke 5 seconden zegt iedereen welk nummer hij heeft, en wie achterloopt krijgt de laatste stand opnieuw. Verschillen in versie of een gemist bericht kunnen het potje dus niet uit elkaar laten lopen. Elke browser bewaart de stand ook zelf.
 - Eén scherm bedient de computerspelers (eerst de tv) en een ander neemt het over als dat wegvalt.
+- Later aanschuiven: `aanschuif.js` (AANSCHUIF). Wie de link of code opent terwijl het potje loopt, neemt een computerspeler over, met alles wat die heeft. Wie wegviel houdt zijn plek een minuut (`ONLINE.vrij`). `ONLINE.vanHier` maakt van een potje dat je alleen speelt een kamer. Een server is niet nodig, want elke deelnemer heeft de hele stand; er moet wel minstens één speler of tv online zijn. `S.mens` loopt mee met wie er zit. Test: `node test/aanschuiven.js`.
 - Haken in het scherm: `mens`, `veel`, `bewaar(v, a)`, `verder`, `naarBegin` en `begin` in `scherm.js`, en `speelPraat` en `f.stuur` in `praat.js`. Verandert de stand, roep dan `bewaar()` aan, anders zien de anderen het niet.
 - De stand bevat ook andermans kaarten. Het scherm toont ze niet, maar wie handig is met een browser kan ze vinden. Voor vrienden is dat genoeg.
 - Testen: `node test/online.js` speelt met twee spelers en een tv in echte browsers, met een nagemaakte lijn (`test/lijn.js`) die berichtjes kwijtraakt en wegvalt. Nodig: `playwright` en `ws` (`PW=` en `WS=` wijzen de map aan). Hoort niet bij de gewone test.

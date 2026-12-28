@@ -56,12 +56,15 @@ const inPagina = () => {
       const plekVan = {}; let onrust = true, laatsteN = -1, sinds = Date.now();
       const doeIets = async () => {
         const s = kies(spelers); if (s.bezig) return; s.bezig = true; const duur = kies([1500, 5000, 9000, 16000]);
-        try { const wat = kies(['ververs', 'ververs', 'dicht', 'stil', 'slot', 'sluit', 'allen', 'tab', 'comp', 'snel', 'iedereen', 'lang']);
+        try { const wat = kies(['ververs', 'ververs', 'dicht', 'stil', 'slot', 'sluit', 'allen', 'tab', 'comp', 'snel', 'iedereen', 'lang', 'nieuw', 'nieuw']);
           if (wat === 'ververs') { zeg(`${s.naam} ververst`); await s.p.reload(); }
           else if (wat === 'dicht' || wat === 'stil') { zeg(`${s.naam}: lijn ${wat}, ${duur}`); await s.p.evaluate(x => zetLijn(x), wat); await wacht(duur); await s.p.evaluate(() => zetLijn('goed')); }
           else if (wat === 'slot') { zeg(`${s.naam}: scherm op slot, ${duur}`); const cdp = await s.c.newCDPSession(s.p); await cdp.send('Page.setWebLifecycleState', { state: 'frozen' }); await wacht(duur); await cdp.send('Page.setWebLifecycleState', { state: 'active' }); await cdp.detach(); await s.p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); }
           else if (wat === 'sluit') { zeg(`${s.naam} sluit de pagina, ${duur}`); s.dood = true; await s.p.close(); await wacht(duur); await s.open(s.link); }
           else if (wat === 'lang') { if (spelers.length < 2 || spelers.some(x => x.dood)) return; zeg(`${s.naam} is 35 seconden weg; de anderen mogen de computer laten spelen`); s.dood = true; await s.p.close(); await wacht(35000); await s.open(s.link); }
+          else if (wat === 'nieuw') { /* iemand schuift later aan en neemt een computerspeler over */
+            const mens = spelers.filter(x => x.soort !== 'tv').length; if (mens > 3 || spelers.some(x => x.komt)) return; const naam = ['Bram', 'Cato', 'Daan'][mens - 1], N = { naam, soort: kies(['tel', 'pc']), komt: true, bezig: true, link }; zeg(`${naam} schuift later aan`); const s2 = await maak(naam, N.soort); Object.assign(s2, N);
+            try { await s2.open(link); await s2.p.fill('#o-naam', naam); await s2.p.click('[data-doe=naam]'); const e = Date.now() + 40000; while (await s2.p.evaluate(() => ONLINE.plek() < 0 && !(S && S.einde))) { if (Date.now() > e) throw Error(`${naam} vindt geen plek`); if (!lijn.stand.dood && !onrust) break; await s2.p.evaluate(() => { const k = document.querySelector('.as-plekken button:not(:disabled)'); if (k) k.click(); }); await wacht(600); } } finally { s2.bezig = s2.komt = false; } }
           else if (wat === 'allen') { const d = Math.min(duur, 9000); zeg(`de lijn valt bij iedereen weg, ${d}`); lijn.stand.dood = true; lijn.verbreek(); await wacht(d); lijn.stand.dood = false; }
           else if (wat === 'tab') { if (s.soort === 'tv') return; zeg(`${s.naam} opent een tweede tabblad, ${duur}`); const q = await s.c.newPage(); await q.goto(s.link); await wacht(duur); await q.close(); }
           else if (wat === 'comp') { zeg(`${s.naam}: probeert of de computer een ander mag overnemen`); await s.p.evaluate(() => { const k = document.querySelector('[data-doe=comp]'); if (k) k.click(); }); }

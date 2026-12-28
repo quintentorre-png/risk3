@@ -23,6 +23,7 @@ const KAARTRAND = (() => {
     maak('kr-lijst'); spelers = maak('kr-spelers'); tablet = maak('kr-tablet');
     daden = maak('kr-daden', '<button type="button" class="kr-kaartje" id="kr-deal"><i></i><em>Deal.</em></button><button type="button" class="kr-kaartje" id="kr-pas"><i></i><em></em></button>');
     /* telefoon: veeg over de hand en de kaart onder je vinger is groot te zien; loslaten kiest hem, of laat hem liggen om te lezen als je niet aan de beurt bent */
+    HANDPLEK.bouw(l);
     const hand = $$('hand'); let veegt = null, eerst = null;
     const onder = e => document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('#hand button[data-c]')).find(Boolean);
     const groot = b => { if (veegt === b) return; if (veegt) veegt.classList.remove('kr-op'); veegt = b; b.classList.add('kr-op'); };
@@ -72,10 +73,10 @@ const KAARTRAND = (() => {
   const na = S => {
     const sm = smal(), l = [...$$('hand').querySelectorAll('button[data-c]')], n = l.length, m = (n - 1) / 2 || 1, b = sm ? 176 : 126, stap = n > 1 ? Math.min(((sm ? 500 : 384) - b) / (n - 1), sm ? 84 : 66) : 0;
     l.forEach((k, i) => { const u = n > 1 ? (i - (n - 1) / 2) / m : 0; k.style.cssText = `--x:${i * stap}px;--y:${u * u * 11}px;--d:${u * 4.5}deg`; });
-    if ($$('hand').dataset.mag) kijk = 0; toonKijk();
+    if ($$('hand').dataset.mag) kijk = 0; toonKijk(); const midden = HANDPLEK.na(S); /* op een laptop bepaalt HANDPLEK waar de kaarten liggen */
     const v = S.vraag, mijn = !!v && !S.einde && v.t === 'beurt' && v.p === scherm && mens(scherm) && !ui.praat && !(S.pol && S.pol.wacht) && !S.g, bezig = LEGERBLAD.mag(), i = l.findIndex(k => +k.dataset.c === ui.kaart);
     laag.classList.toggle('taak', bezig); laag.classList.toggle('kaart-op', i >= 0);
-    laag.style.setProperty('--px', (sm ? 1240 : 170 + i * stap + b / 2 + 126) + 'px');
+    if (!midden) laag.style.setProperty('--px', (sm ? 1240 : 170 + i * stap + b / 2 + 126) + 'px');
     const d = $$('kr-deal'), p = $$('kr-pas'), zeker = mijn && ui.pas === 1;
     d.disabled = !TAFEL.kanDeal(); p.hidden = !mijn; p.classList.toggle('zeker', zeker); p.lastChild.textContent = zeker ? 'Zeker.' : 'Pas.'; p.setAttribute('aria-label', zeker ? 'Tik nog eens om deze ronde te passen' : 'Pas deze ronde');
   };

@@ -14,7 +14,7 @@ const HAND = (() => {
     bezig = true;
     for (const b of knoppen) {
       const c = +b.dataset.c, goud = b.classList.contains('st');
-      b.insertAdjacentHTML('afterbegin', `<span class="hk">${SC.kaartSvg(c, { goud })}${KAARTLEEF.laag(c, goud, true)}<i></i><span class="hk-tekst" aria-hidden="true"><img src="${SC.heelPad(c, goud)}" alt="" loading="lazy"><img class="hk-klein" src="${SC.symPad(c, goud)}" alt="" loading="lazy"></span></span>`); /* hk-tekst: til je een kaart op (aanwijzen of aantikken), dan zie je de tekstkaart met de pictogramkaart klein erbij (Q, 28-12 19:18) */
+      b.insertAdjacentHTML('afterbegin', `<span class="hk">${SC.kaartSvg(c, { goud })}${KAARTLEEF.laag(c, goud, true)}<i></i><span class="hk-tekst" aria-hidden="true">${document.body.classList.contains('kaartrand') ? KAARTLEEF.kaart(c, goud) : `<img src="${SC.heelPad(c, goud)}" alt="" loading="lazy"><img class="hk-klein" src="${SC.symPad(c, goud)}" alt="" loading="lazy">`}</span></span>`); /* hk-tekst: til je een kaart op (aanwijzen of aantikken), dan zie je de tekstkaart met de pictogramkaart klein erbij (Q, 28-12 19:18) */
       b.setAttribute('aria-label', b.textContent.trim());
     }
     h.classList.add('als-kaarten');
@@ -23,15 +23,15 @@ const HAND = (() => {
     const erbij = alle.length - oud.length;
     const al = gegeven; gegeven = false;
     if (erbij >= 2 && !al && ANI.aan() && !ANI.RM) {
+      const draai = [], rij = [];
       alle.forEach((b, i) => {
-        const k = b.querySelector('.hk'), svg = k.querySelector('.ani-k'), voor = svg.outerHTML;
-        svg.outerHTML = SC.kaartSvg(0, { rug: true }); k.classList.add('dicht');
-        gsap.timeline({ delay: i * .09 })
-          .fromTo(b, { x: 260, y: 40, rotation: 25, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .38, ease: 'back.out(1.3)', clearProps: 'transform,opacity' })
-          .to(k, { scaleX: 0, duration: .12, ease: 'power2.in' })
-          .call(() => { const s = k.querySelector('.ani-k'); if (s) s.outerHTML = voor; k.classList.remove('dicht'); KIJKDOOS.wek(); if (typeof GELUID !== 'undefined') GELUID.speel('pas'); })
-          .to(k, { scaleX: 1, duration: .14, ease: 'back.out(2)', clearProps: 'transform' });
+        const k = b.querySelector('.hk'), tl = gsap.timeline({ delay: i * .09, paused: true });
+        k.insertAdjacentHTML('beforeend', KAARTDRAAI.rug(scherm)); k.dataset.rust = ''; b.style.opacity = 0; draai.push(k); rij.push(tl);
+        tl.fromTo(b, { x: 260, y: 40, rotation: 25, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .38, ease: 'back.out(1.3)', clearProps: 'transform,opacity' });
+        KAARTDRAAI.om(tl, k, .42, () => { if (typeof GELUID !== 'undefined') GELUID.speel('pas'); });
       });
+      /* pas uitdelen als elke kant klaarstaat; duurt dat te lang, dan liggen ze meteen open */
+      KAARTDRAAI.klaar(h, alle.map(b => +b.dataset.c), 5000).then(goed => rij.forEach((tl, i) => { if (goed) tl.play(); else { draai[i].querySelector('.kd-rug')?.remove(); delete draai[i].dataset.rust; alle[i].style.opacity = ''; } }));
     }
     vorige = nu; bezig = false; KAARTLEEF.laad(nu.split(',').map(Number));
   };

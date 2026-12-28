@@ -1,0 +1,28 @@
+/* HANDPLEK · je kaarten op een laptop (handplek.js zet per kaart --hx, --hy, --hd, --hs en --hz) en de knoppen boven Menu */
+#tafel.kr:not(.smal) #hand,#tafel.kr:not(.smal) #hand.als-kaarten{--kb:270px;left:0;top:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:12}
+#tafel.kr:not(.smal) #hand.als-kaarten button[data-c]{left:var(--hx,0);top:var(--hy,0);width:270px;height:458px;rotate:var(--hd,0deg)!important;scale:var(--hs,1)!important;translate:-50% -100%!important;transform-origin:50% 100%;z-index:var(--hz,1)!important;filter:none;transition:left .26s cubic-bezier(.3,.9,.3,1),top .26s cubic-bezier(.3,.9,.3,1),scale .2s cubic-bezier(.3,.9,.3,1),rotate .2s}
+#tafel.kr.hand-traag:not(.smal) #hand.als-kaarten button[data-c]{transition-duration:.6s}
+#tafel.kr.hand-midden:not(.smal) #hand{z-index:40}
+#tafel.kr.kaart-op #hand button:not([aria-pressed=true]):not(:hover) .hk,#tafel.kr #hand button[data-c] .hk{filter:none}#tafel.kr:not(.smal) #hand .hk .ani-k{filter:none}
+#tafel.kr:not(.smal) #hand .hk{translate:none!important;scale:none!important;rotate:none!important;transition:none}#tafel.kr #hand .hk>i{display:none}
+/* beeld of tekst: je ziet alleen wat je koos, ook als je een kaart aanwijst */
+body.kaartrand #hand .hk-tekst{display:none;inset:2.29% 3.846% 3.436%;opacity:1!important;transition:none}body.kaartrand #hand .hk-tekst .lk-kaart{position:absolute;inset:0}
+body.kaartrand.kaarttekst #hand .hk:not(.dicht) .hk-tekst{display:block}body.kaartrand.kaarttekst #hand .hk>.lk{display:none}
+
+#kr-knoppen{position:absolute;right:140px;bottom:92px;width:92px;z-index:9;display:grid;gap:8px;pointer-events:none!important}
+#tafel .kr-knop{position:relative;width:100%;height:74px;min-height:0;margin:0;padding:4px 0 0;display:grid;grid-template-rows:1fr auto;justify-items:center;background:var(--papier);color:var(--inkt);border:2.5px solid var(--inkt);border-radius:8px;box-shadow:none;cursor:pointer;pointer-events:auto}
+#tafel .kr-knop:hover{background:#fff8e4}#tafel .kr-knop em{font-size:19px;padding:3px 0 2px}
+.kr-beeld{display:flex;align-items:center;justify-content:center;gap:3px;height:44px}.kr-beeld img{height:44px;width:auto;display:block}
+#kr-tekst img{border-radius:2.5px;box-shadow:0 0 0 1.5px #18121e;filter:grayscale(1) brightness(.72);scale:.84;transition:scale .2s}#kr-tekst img.op{filter:none;scale:1.05}
+.kr-knop.uit .kr-beeld img{filter:grayscale(1) opacity(.45)}.kr-knop.uit::after{content:"";position:absolute;left:16px;right:16px;top:24px;height:5px;background:#a3172a;border:2px solid #18121e;border-radius:4px;rotate:-24deg}
+.kr.taak #kr-knoppen{visibility:hidden}
+/* een gekozen kaart staat in het midden, met de drie keuzes ernaast */
+#tafel.kr.hand-gekozen #paneel[data-t="beurt-kaart"]{bottom:60px}
+.kr.hand-midden #t-bericht,.kr.hand-gekozen #t-bericht{bottom:auto;top:64px;right:50%;translate:50%}
+body.kaartrand:not(.kr-smal):not(.telefoon) #seinknop{left:calc(var(--krx) - 442px*var(--kr))}
+
+/* telefoon op zijn kant */
+.smal #kr-knoppen{right:174px;bottom:124px;width:134px;gap:8px}#tafel.smal.kaart-op #kr-knoppen{visibility:hidden}#tafel.smal .kr-knop{height:88px;border-radius:11px}#tafel.smal .kr-knop em{font-size:27px}.smal .kr-beeld,.smal .kr-beeld img{height:48px}.smal .kr-knop.uit::after{top:26px}
+/* is er de knop Bord met alle schakelaars, dan zit beeld of tekst daar */
+#kr-knoppen:has(#kr-bord) #kr-tekst{display:none}
+#tafel.kr #hand button[aria-pressed=true],#tafel.kr #hand button[data-c]:focus{outline:0;box-shadow:none}#tafel.kr #hand button[aria-pressed=true] .ani-k{filter:none}

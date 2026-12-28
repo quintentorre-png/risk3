@@ -1,18 +1,28 @@
 /* Gevecht: aanval, worp, doden, mis, terug, verover, afgeslagen */
 (() => {
-  const K = ANI.KL, max = (n, m) => Math.min(n, m);
+  const K = ANI.KL;
   /* vechten twee anderen en raakt het jou niet, dan speelt het kort (g-kort) */
   const kort = (p, v) => typeof mens === 'function' && typeof S !== 'undefined' && S && S.mens.length > 0 && !mens(p) && !(v >= 0 && mens(v));
 
-  /* aanval: de legers stappen uit hun gebied naar de grens en vormen daar het aanvalsleger */
+  /* aanval, de stormloop (Q 28-12): iedereen rent tegelijk, knalt tegen de verdediger en valt terug tot vlak voor de grens. Daar blijft het aanvalsleger staan */
+  const STORM = .72;
+  const storm = (e, o) => {
+    const wie = e.ctx.neem(e.van, e.n), L = e.ctx.zetLeger(e.van, e.naar, e.p, e.n); if (!L) return; L.volg = true;
+    const D = LEGER.D, botst = [o.b[0] - o.u[0] * 52, o.b[1] - o.u[1] * 52];
+    L.elk((q, i, tw) => {
+      const van = (wie[i] || { van: o.a }).van, A = [van[0] - o.leger[0] - q.s.x, van[1] - o.leger[1] - q.s.y], B = [botst[0] - o.leger[0] - q.s.x * .55, botst[1] - o.leger[1] - q.s.y * .5], w = i * Math.min(.05, .2 / L.st.length), u = { t: 0 }, v = { t: 0 }, kijk = q.ruiter && B[0] < A[0] - 20 ? -1 : 1, hop = Math.max(3, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / 45)); let stof = 0;
+      Object.assign(q.s, { dx: A[0], dy: A[1] });
+      tw(u, { t: 1, duration: D(STORM - w), delay: D(w), ease: 'power2.in', onUpdate: () => { const t = u.t, b = t < 1 ? Math.abs(Math.sin(t * hop * Math.PI)) : 0; Object.assign(q.s, { dx: A[0] + (B[0] - A[0]) * t, dy: A[1] + (B[1] - A[1]) * t, z: b * 14, r: Math.sign(o.u[0] || 1) * .16 * Math.min(1, t * 6), sx: kijk }); if (Math.floor(t * hop) > stof && L.st.length < 7) { stof++; L.stof([L.abs(q)[0], L.abs(q)[1] + 4], 2, .4); } } });
+      L.straks(D(STORM + .02), () => tw(v, { t: 1, duration: D(.36), ease: 'power2.out', onUpdate: () => { const t = v.t, h = Math.sin(t * Math.PI); Object.assign(q.s, { dx: B[0] * (1 - t), dy: B[1] * (1 - t), z: h * 26, r: -Math.sign(o.u[0] || 1) * .2 * h, sx: t > .95 ? 1 : kijk }); }, onComplete: () => { Object.assign(q.s, { dx: 0, dy: 0, z: 0, r: 0, sx: 1 }); L.geland(q); } }));
+    });
+    L.straks(D(STORM), () => { const P = SC.sch([o.b[0] - o.u[0] * 26, o.b[1] - o.u[1] * 26 - 10]); ANI.stof(P.x, P.y, 12, null, 5 * SC.sc()); SC.klap([o.b[0] - o.u[0] * 28, o.b[1] - o.u[1] * 28 - 22], '#ffd84a', 30); ANI.schud(BORD.kaart(), kort(e.p, e.v) ? 2 : 6, 260); LEGER.schrik(document.getElementById('w-leger-' + e.naar), o.u); });
+  };
   ANI.scene('aanval', { titel: 'Aanval begint', code: 'g-aankondigen', versies: {
     A(e) {
-      const tl = gsap.timeline(), o = e.ctx.opstelling(e.van, e.naar), k = max(e.n, 6);
+      const tl = gsap.timeline(), o = e.ctx.opstelling(e.van, e.naar);
       /* een heel gevecht (g-heel): de kaart zoomt in op de grens en de rest wordt donker. Niet bij een gevecht tussen anderen (g-kort). */
       if (!kort(e.p, e.v)) { tl.add(BORD.cam(o.m[0], o.m[1], 2.1, .6), 0).call(() => BORD.spot([e.van, e.naar]), null, .1); }
-      tl.call(() => e.ctx.tel(e.van, e.van0 - e.n));
-      for (let i = 0; i < k; i++) tl.add(SC.sprong(BORD.soldaat(e.p), o.a, o.leger, { duur: .34, land: () => { const P = SC.sch(o.leger); ANI.stof(P.x, P.y + 8 * SC.sc(), 3, null, 2.5 * SC.sc()); } }), i * .07);
-      tl.call(() => { const g = e.ctx.zetLeger(e.van, e.naar, e.p, e.n); if (g) gsap.from(g, { scale: 1.5, duration: .3, ease: 'back.out(3)', transformOrigin: '50% 50%' }); }, null, .34);
+      tl.call(() => storm(e, o), null, 0).to({}, { duration: STORM + .4 }, 0);
       /* het doel licht rood op: hier gaat het om */
       const r = SC.rand(e.naar, '#ff7a4d', 16); if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .15, yoyo: true, repeat: 3, onComplete: () => SC.wegMet(r) }, .25);
       /* de pijl naar het doel groeit erbovenop: pijl is altijd de bovenste laag (Q) */
@@ -91,9 +101,9 @@
         const doel = w ? o.leger : o.b, kl = w ? [BORD.kleur(e.v), '#fff'] : [BORD.kleur(e.p), '#fff'], kracht = 1 + Math.min(i, 5) * .12;
         const bron = van(w), plek = [doel[0] + ((i * 37) % 50 - 25), doel[1] + ((i * 23) % 26 - 6)];
         const raak = () => {
-          SC.klap(plek, '#ffd84a', 34 * kracht); SC.val(w ? e.p : e.v, plek, w ? -1 : 1); ANI.schud(BORD.kaart(), (snel ? 1.5 : 3) + i * 1.2, 220);
-          if (w) { nA--; const g = e.ctx.zetLeger(e.van, e.naar, e.p, nA); if (g) gsap.from(g, { scale: 1.3, duration: .2, transformOrigin: '50% 50%' }); }
-          else { nV--; e.ctx.tel(e.naar, nV, '#c2281a'); }
+          SC.klap(plek, '#ffd84a', 34 * kracht); ANI.schud(BORD.kaart(), (snel ? 1.5 : 3) + i * 1.2, 220);
+          if (w) { nA--; e.ctx.slaLeger(nA); } /* wie geraakt is valt om, de rest sluit aan */
+          else { nV--; e.ctx.tel(e.naar, nV, 'dood'); }
           if (i === klappen.length - 1 && klappen.length > 1 && !snel) ANI.hitstop(70);
         };
         if (bron.s && !snel) { /* de rake steen vliegt zelf weg en slaat één stuk om */
@@ -116,14 +126,20 @@
     A(e) {
       const tl = gsap.timeline(), kl = BORD.kleur(e.naar), b = BORD.plek(e.f);
       const land = () => {
-        e.ctx.tel(e.f, e.n);
+        if (e.samen && !e.strijd) return; /* na het lopen: elk stuk landt zelf al */
         const P = SC.sch(b), s = SC.sc(), o = { t: 0 };
         ANI.stof(P.x, P.y + 14 * s, 8, null, 4 * s);
         if (e.strijd) { const l = ANI.laag(() => ANI.schokgolf(P.x, P.y, o.t * 150 * s, 10 * s, 1 - o.t, .6, kl)); gsap.to(o, { t: 1, duration: .6, ease: 'power2.out', onComplete: () => ANI.weg(l) }); ANI.schud(BORD.kaart(), 5, 260); }
       };
       if (e.strijd && e.uit != null) {
         const o = e.ctx.opstelling(e.uit, e.f);
-        tl.call(() => e.ctx.zetLeger(e.uit, e.f, 0, 0)).add(SC.sprong(e.ctx.legerHtml(e.n, e.naar), o.leger, b, { duur: .38, van: 1, hoog: 60, land }));
+        /* de laatste verdedigers vallen om, en dan stapt het aanvalsleger zelf de grens over tot precies op zijn nieuwe plek */
+        const w = e.ctx.O.a[e.f] > 0 ? .5 : 0;
+        tl.call(() => e.ctx.tel(e.f, 0, 'dood')).call(() => {
+          const L = e.ctx.strijd.l, D = LEGER.D; if (!L) return;
+          L.elk((q, i, tw) => { const u = { t: 0 }; tw(u, { t: 1, duration: D(.5), ease: 'sine.inOut', onUpdate: () => { const h = u.t < 1 ? Math.abs(Math.sin(u.t * 3 * Math.PI)) : 0; q.s.z = h * 13; q.s.r = (Math.floor(u.t * 3) % 2 ? .09 : -.09) * h; } }); });
+          gsap.to(L.g, { x: b[0], y: b[1], duration: D(.5), ease: 'sine.inOut' });
+        }, null, w).call(() => { e.ctx.zetLeger(e.uit, e.f, 0, 0); e.ctx.tel(e.f, e.n, 'stil'); land(); }, null, w + .54);
       } else tl.call(land, null, e.samen ? .4 : 0);
       /* de vlag ploft neer en is de bovenste laag (Q); daarna is het bord weer gewoon het bord */
       if (e.strijd && e.naar >= 0) tl.call(() => {
@@ -139,7 +155,7 @@
   ANI.scene('afgeslagen', { titel: 'Aanval afgeslagen', versies: {
     A(e) {
       const tl = gsap.timeline(), o = e.ctx.opstelling(e.uit, e.f);
-      tl.call(() => { e.ctx.zetLeger(e.uit, e.f, 0, 0); const P = SC.sch(o.leger); ANI.rook(P.x, P.y, 6, null, 16 * SC.sc()); e.ctx.tel(e.f, e.n); });
+      tl.call(() => { e.ctx.slaLeger(0); e.ctx.tel(e.f, e.n, 'dood'); }).call(() => e.ctx.zetLeger(e.uit, e.f, 0, 0), null, 1);
       const r = SC.rand(e.f, '#fff', 12); if (r) tl.fromTo(r, { opacity: 1 }, { opacity: 0, duration: .6, onComplete: () => SC.wegMet(r) }, 0);
       return tl;
     } } });
@@ -164,10 +180,8 @@
   /* terug: de aanvallers stappen terug naar waar ze vandaan kwamen */
   ANI.scene('terug', { titel: 'Terugtrekken', code: 'g-terug', versies: {
     A(e) {
-      const tl = gsap.timeline(), o = e.ctx.opstelling(e.van, e.naar), k = max(e.n, 5);
-      tl.call(() => { e.ctx.zetLeger(e.van, e.naar, e.p, e.blijft); SC.wolkjes(o.leger, 7, '#f0e4c4', 1); });
-      for (let i = 0; i < k; i++) tl.add(SC.sprong(BORD.soldaat(e.p), o.leger, o.a, { duur: .36 }), i * .07);
-      tl.call(() => { if (e.n0 != null) e.ctx.tel(e.van, e.n0 + e.n); });
-      return tl;
+      const tl = gsap.timeline();
+      tl.call(() => { const wie = e.ctx.slaLeger(e.blijft, 'weg'); e.ctx.erbij(e.van, wie, 'loop'); if (!e.blijft) e.ctx.zetLeger(e.van, e.naar, 0, 0); });
+      return tl.to({}, { duration: 1 });
     } } });
 })();

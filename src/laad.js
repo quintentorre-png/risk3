@@ -7,7 +7,7 @@
     'regels/kaart.js', 'regels/engine.js',
     'scherm/wereld-data.js', 'scherm/wereld-kelk.js', 'scherm/bezit.js', 'scherm/wereld-leven.js', 'scherm/wereld.js',
     'bots/brein.js', 'bots/ai.js', 'bots/politiek.js', 'bots/vooruit.js', 'bots/dealidee.js',
-    'ani/kern.js', 'ani/bord.js', 'ani/scenes/hulp.js', 'ani/geluid.js', 'ani/regie.js', 'ani/scenes/deals.js',
+    'ani/kern.js', 'ani/bord.js', 'ani/scenes/hulp.js', 'ani/leger.js', 'ani/geluid.js', 'ani/regie.js', 'ani/scenes/deals.js',
     'ani/scenes/gevecht.js', 'ani/scenes/legers.js', 'ani/scenes/bouw.js', 'ani/scenes/oordeel.js', 'ani/scenes/beurt.js', 'ani/schets.js', 'ani/schetslaag.js', 'ani/volgorde.js', 'ani/scenes/ronde2.js', 'ani/scenes/ronde2b.js', 'ani/scenes/ronde3.js', 'ani/manapot.js',
     'online/instelling.js', 'online/lijn.js', 'online/kamer.js', 'online/beeld.js', 'online/wijs.js', 'online/bod.js',
     'scherm/praat.js', 'scherm/veldnaam.js', 'scherm/uitlegkaart.js', 'scherm/uitleg.js', 'scherm/zegelopen.js', 'scherm/kaartkeus.js', 'scherm/scherm.js', 'scherm/zijkant.js', 'scherm/tafel.js', 'deal/regel.js', 'deal/teken.js', 'deal/voorstel.js', 'deal/dealscherm.js', 'deal/idee.js', 'scherm/toren.js', 'scherm/logboek.js', 'scherm/kaartblad.js', 'scherm/menublad.js', 'ani/hand.js', 'ani/rust.js', 'ani/menu.js', 'ani/terugblik.js', 'ani/lab.js',

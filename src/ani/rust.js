@@ -1,29 +1,50 @@
-/* RUST · stukken in rust (o-rust) en het samenspringen tot een ruiter (o-groot)
-   Af en toe verschuift er één leger, kijkt er één om of steigert een ruiter. Nooit allemaal
-   tegelijk, zodat het bord rustig blijft. Het is alleen beweging: de stand verandert niet. */
+/* RUST · wat legers doen als er niets gebeurt (Q koos deze zeven op 28-12; een rondje lopen en glans wilde Q niet)
+   Om de drie à vier tellen doet één leger iets, de rest staat stil. Elke beweging is een functie van de tijd u en geeft per stuk
+   een houding (zie LEGER.pas). Wordt het bord tussendoor opnieuw getekend, dan gaat de beweging gewoon verder op de nieuwe
+   tekening. Alleen de stukken bewegen, nooit de groep eromheen: daar staat de plek op het bord in. */
 const RUST = (() => {
-  /* alleen de stukken bewegen. De plek op het bord staat op de groep eromheen: haal je daar de transform weg, dan springt het leger naar de hoek van het bord */
-  const leger = f => document.querySelector(`#w-leger-${f} .w-stukken`);
+  const kl = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a))), io = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, uit = t => 1 - (1 - t) ** 3, bult = t => Math.sin(t * Math.PI);
+  const stuit = gsap.parseEase('bounce.out'), veer = gsap.parseEase('back.out(1.7)');
+  /* f(u, i, w, P): u = tijd, i = welk stuk, w = het stuk dat het doet, P = alle plekken in de rij */
+  const DOE = {
+    wiebel: { d: 1.1, f: (u, i, w) => i === w ? { r: Math.sin(u * 17) * .2 * Math.exp(-u * 3.2) * kl(u, 0, .05) } : null },
+    steiger: { d: 1.5, wie: P => P.flatMap((q, i) => q.ruiter ? [i] : []), f: (u, i, w) => i === w ? { r: -.42 * uit(kl(u, 0, .28)) * (1 - kl(u, .62, .82) ** 3), z: 7 * bult(kl(u, 0, .82)), ...LEGER.inveer(u - .82, .7) } : null },
+    omkijk: { d: 1.7, f: (u, i, w) => i === w ? { sx: Math.cos(Math.PI * (io(kl(u, 0, .22)) - io(kl(u, 1.35, 1.57)))), z: 4 * (bult(kl(u, 0, .22)) + bult(kl(u, 1.35, 1.57))) } : null },
+    golf: { d: 2, wie: P => P.length > 1 && P.length < 9 ? [0] : [], f: (u, i) => ({ z: 15 * bult(kl(u, i * .12, i * .12 + .3)), ...LEGER.inveer(u - i * .12 - .3, .6) }) },
+    ruil: { d: 1.2, wie: P => P.flatMap((q, i) => P[i + 1] && !q.ruiter && !P[i + 1].ruiter && P[i + 1].y === q.y ? [i] : []), f: (u, i, w, P) => { if (i !== w && i !== w + 1) return null; const q = io(kl(u, 0, .5)), d = (P[w + 1].x - P[w].x) / P[w].m;
+      /* de twee zijn gelijk, dus op het eind staan ze zonder dat je het ziet weer op hun eigen plek */
+      if (u > .5) return LEGER.inveer(u - .5, i === w + 1 ? .8 : 0); return i === w ? { dx: d * q, z: 40 * bult(q) } : { dx: -d * q, z: 3 * Math.abs(Math.sin(q * Math.PI * 2)) }; } },
+    val: { d: 2.6, wie: P => P.length > 1 && !P[0].ruiter ? [0] : [], f: (u, i, w) => i === w ? { r: -1.45 * (u < 1.7 ? stuit(kl(u, .1, .55)) : 1 - veer(kl(u, 1.7, 2.05))), z: 10 * bult(kl(u, 1.7, 2.05)), ...LEGER.inveer(u - 2.05, .5) } : i === w + 1 ? { r: -.14 * bult(kl(u, 1.45, 1.75)), z: 4 * bult(kl(u, 1.45, 1.75)) } : null },
+  };
+  /* loeren: twee vijanden aan weerszijden van een grens stappen naar elkaar toe, wiebelen dreigend en gaan terug */
+  const LOER = 3, loer = (u, i, k, r) => { const s = k * .5, a = uit(kl(u, s, s + .3)) - io(kl(u, 2.1 + k * .2, 2.6 + k * .2)); return { dx: r[0] * 14 * a, dy: r[1] * 14 * a, z: (k ? 9 : 5) * bult(kl(u, s + i * .04, s + .3 + i * .04)), r: .11 * a * Math.sin(kl(u, .9 + i * .1 + k * .3, 1.5 + i * .1 + k * .3) * Math.PI * 4) }; };
+
+  const stukken = f => { const e = document.getElementById('w-leger-' + f); return e ? [...e.querySelectorAll('.w-stuk')] : []; };
+  const mag = () => ANI.aan() && !ANI.RM && !(typeof REGIE !== 'undefined' && REGIE.bezig) && typeof S !== 'undefined' && S && !S.g && !S.einde && document.getElementById('w-dyn');
+  const kies = l => l[Math.random() * l.length | 0];
+  let laatst = -1;
+  /* speel een beweging op één of twee legers. Verandert het leger intussen, dan houdt hij op */
+  const speel = (velden, d, f) => {
+    const n = velden.map(v => S.a[v]), van = velden.map(v => S.o[v]), o = { u: 0 };
+    const t = gsap.to(o, { u: d, duration: d, ease: 'none', onUpdate: () => {
+      const goed = typeof S !== 'undefined' && S && velden.every((v, k) => S.a[v] === n[k] && S.o[v] === van[k] && !WERELD.isWeg('leger', v));
+      velden.forEach((v, k) => stukken(v).forEach((s, i) => LEGER.pas(s, goed ? f(o.u, i, k) : null, s.dataset.r === '1')));
+      if (!goed) t.kill();
+    }, onComplete: () => velden.forEach(v => stukken(v).forEach(s => LEGER.pas(s, null))) });
+    return t;
+  };
+  const doe = (naam, veld) => {
+    if (naam === 'loer') { const b = kies(T[veld].n.filter(b => S.a[b] > 0 && S.o[b] !== S.o[veld])); if (b === undefined) return null;
+      const p = BORD.plek(veld), q = BORD.plek(b), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, r = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; return speel([veld, b], LOER, (u, i, k) => loer(u, i, k, k ? [-r[0], -r[1]] : r)); }
+    const m = DOE[naam], P = WERELD.rij(WERELD.stuks(S.a[veld])), wie = m.wie ? m.wie(P) : P.map((_, i) => i); if (!wie.length) return null;
+    const w = kies(wie); return speel([veld], m.d, (u, i) => m.f(u, i, w, P));
+  };
   const beurt = () => {
-    gsap.delayedCall(5 + Math.random() * 5, beurt);
-    if (!ANI.aan() || ANI.RM || (typeof REGIE !== 'undefined' && REGIE.bezig) || typeof S === 'undefined' || !S || S.g) return;
-    const velden = S.a.flatMap((n, f) => n > 0 && leger(f) ? [f] : []); if (!velden.length) return;
-    const f = velden[Math.random() * velden.length | 0], el = leger(f), soort = Math.random();
-    const o = { transformOrigin: '50% 85%' };
-    if (S.a[f] >= 4 && soort < .4) gsap.timeline().to(el, { rotation: -9, y: '-=5', duration: .22, ease: 'power2.out', ...o }).to(el, { rotation: 0, y: '+=5', duration: .35, ease: 'bounce.out', clearProps: 'transform' }); /* de ruiter steigert */
-    else if (soort < .7) gsap.timeline().to(el, { scaleX: -1, duration: .16, ...o }).to(el, { scaleX: 1, duration: .16, delay: .8, clearProps: 'transform' }); /* kijkt om */
-    else gsap.timeline().to(el, { x: '+=5', duration: .25, ease: 'sine.inOut' }).to(el, { x: '-=5', duration: .3, ease: 'sine.inOut', delay: .5, clearProps: 'transform' }); /* verschuift */
+    gsap.delayedCall(3 + Math.random() * 1.5, beurt); if (!mag()) return;
+    const velden = S.a.flatMap((n, f) => n > 0 && f !== laatst && !WERELD.isWeg('leger', f) ? [f] : []); if (!velden.length) return;
+    const f = kies(velden), namen = [...Object.keys(DOE), 'loer'].sort(() => Math.random() - .5); laatst = f;
+    namen.some(n => doe(n, f));
   };
-  /* elke vier poppetjes springen samen tot één paard; valt het uit elkaar, dan andersom */
-  const groot = (O, N) => {
-    if (!ANI.aan() || typeof SC === 'undefined' || !O || !N) return;
-    N.a.forEach((n, f) => {
-      const was = Math.floor(O.a[f] / 4), is = Math.floor(n / 4); if (was === is || !n || !O.a[f]) return;
-      const el = leger(f); if (!el) return;
-      SC.wolkjes(BORD.plek(f), 5, '#f0e4c4', .8);
-      gsap.fromTo(el, { scale: is > was ? .6 : 1.3, transformOrigin: '50% 85%' }, { scale: 1, duration: .4, ease: 'back.out(3)', clearProps: 'transform' });
-    });
-  };
-  if (typeof addEventListener === 'function') addEventListener('load', () => { if (typeof gsap !== 'undefined') gsap.delayedCall(6, beurt); });
-  return { groot };
+  if (typeof addEventListener === 'function') addEventListener('load', () => gsap.delayedCall(4, beurt));
+  return { doe, namen: [...Object.keys(DOE), 'loer'] };
 })();

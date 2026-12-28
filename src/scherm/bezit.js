@@ -55,5 +55,5 @@ const BEZIT = (() => {
 
   /* het beeld voor deze verdeling van het land, als adres voor een <image> op het bord. Een gebied zonder eigenaar waar legers staan is van de barbaren. */
   const beeld = o0 => { const o = o0.map((p, f) => p < 0 && typeof S !== 'undefined' && S && S.a && S.a[f] > 0 ? 4 : p), s = o.join(); if (s !== sleutel) { sleutel = s; try { url = maak(o); } catch (e) { url = ''; } } return url; };
-  return { beeld, VERF };
+  return { MAAT: `width="${BB}" height="${BH}"`, beeld, VERF };
 })();

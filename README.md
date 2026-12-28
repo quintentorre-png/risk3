@@ -49,7 +49,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
 | `src/scherm/logboek.js`, `logboek.css` | De terugblik (`LOGBOEK`): wat er gebeurde in plaatjes, per bladzijde. Leest `S.log`; een nieuwe soort melding krijgt een plaatje in `beeld()`. |
 | `src/scherm/winnaar.js`, `winnaar.css` | De kaart De Wereld na afloop (`WINNAAR`), na de scène `einde`. |
-| `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter liggen de keuzes als kaarten op velours. Een nieuwe kaart is een regel in `tegels()`. |
+| `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter liggen de keuzes als echte tarotscènes op velours. Een nieuwe kaart is een regel in `tegels()` en een doos `menu-…` in `src/ani/kijkdoos.js`. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |
 | `lib/letters/` | De twee lettertypen, zelf meegeleverd (vrije licentie OFL). |

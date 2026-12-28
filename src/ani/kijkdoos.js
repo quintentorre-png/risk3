@@ -10,14 +10,26 @@
    Zonder WebGL of met "minder beweging" staat hij stil. */
 const KIJKDOOS = (() => {
   /* de kaart van elke speler (Q koos ze op 28-12): Ridder van Bekers, Keizer, Keizerin, Ridder van Zwaarden */
-  const speler = (p, plaat, sp, land = .42) => [
-    { b: 'p-' + plaat, m: 1, soort: 'lucht', diep: .08, x: .5, b2: 1.5, o: 1.09, sp },
-    { b: `p-${plaat}-land`, diep: land, x: .5, b2: 1.5, o: 1.09, sp },
-    { b: `v${p}-aanzet-rest`, m: 1, diep: .55, x: .5, b2: 1.08, o: 1.012 },
+  const lucht = (plaat, sp, land = 1, o = 1.09, b2 = 1.5) => [{ b: 'p-' + plaat, m: 1, soort: 'lucht', diep: .08, x: .5, b2, o, sp }, ...land ? [{ b: `p-${plaat}-land`, diep: .42, x: .5, b2, o, sp }] : []];
+  const speler = (p, plaat, sp) => [...lucht(plaat, sp),
+    { b: `v${p}-aanzet-rest`, m: p === 2, diep: .55, x: .5, b2: 1.08, o: 1.012 },
     { b: `v${p}-aanzet-fig`, m: 1, diep: 1, x: .5, b2: 1.09, o: 1.018, s: 1 }];
   const dozen = { speler0: speler(0, 'dag', 1), speler1: speler(1, 'rood', 0), speler2: speler(2, 'goud', 0), speler3: speler(3, 'storm', 1) };
-  /* maskers die er niet zijn (niets om te bewegen) */
-  const KAAL = new Set(['v0-aanzet-rest', 'v1-aanzet-rest', 'v3-aanzet-rest']);
+  /* de kaarten van het menu: naam, lucht, en dan per laag [rest | fig | voor, heeft een masker, breedte, onderkant] */
+  const menu = (n, achter, ...l) => { dozen['menu-' + n] = [...achter, ...l.map(([laag, m, b2 = 1.07, o = 1.02, x = .5]) => ({ b: `m-${n}-${laag}`, m, diep: { rest: .55, fig: 1, voor: 1.5 }[laag], x, b2, o, s: laag !== 'rest' }))]; };
+  menu('zegels', lucht('goud', 0, 0), ['rest', 1, 1.07, 1.09], ['fig', 1, 1.07, 1.09]);
+  menu('kaarten', lucht('hemel', 0, 0), ['rest', 1, 1.1, 1.05], ['fig', 1, 1.1, 1.05]);
+  menu('terugblik', lucht('dag', 0, 0), ['rest', 0, 1.07, 1.08], ['fig', 1, 1.07, 1.08], ['voor', 1, 1.09, 1.09]);
+  menu('geluid', lucht('hemel', 1, 0), ['fig', 1, 1.16, 1.2]);
+  menu('vol', lucht('dal', 0, 1), ['rest', 1, 1.07, 1.06], ['fig', 1, 1.07, 1.06]);
+  menu('tempo', lucht('rood', 1, 0), ['rest', 1, 1.09, 1.05], ['fig', 1, 1.09, 1.05]);
+  menu('rustig', lucht('dag', 1, 0), ['rest', 1, 1.07, 1.05], ['fig', 0, 1.07, 1.05], ['voor', 0, 1.09, 1.06]);
+  menu('snel', lucht('storm', 0, 0), ['rest', 0, 1.07, 1.05], ['fig', 0, 1.07, 1.05]);
+  menu('regels', lucht('hemel', 0, 0), ['rest', 0, 1.1, 1.05], ['fig', 1, 1.1, 1.05], ['voor', 0, 1.12, 1.06]);
+  menu('stoppen', lucht('nacht', 0), ['rest', 1, 1.07, 1.04], ['fig', 0, 1.07, 1.04]);
+  menu('afspraken', lucht('goud', 1), ['rest', 1, 1.07, 1.05], ['fig', 1, .98, 1.05]);
+  menu('kamer', lucht('dag', 0, 0), ['rest', 0, 1.07, 1.1]);
+  dozen['menu-deal'] = [...lucht('dag', 1), { b: 'v0-deal-rest', diep: .55, x: .5, b2: 1.07, o: 1.06 }, { b: 'v0-deal-fig', m: 1, diep: 1, x: .5, b2: 1.07, o: 1.06, s: 1 }];
 
   const HOEK = `#version 300 es
 layout(location=0) in vec2 a;uniform vec4 vak;uniform float sp;out vec2 uv;
@@ -52,7 +64,9 @@ k.rgb*=1.+q.r*.2*sin(z.x*17.-t*3.4+z.y*4.5+1.2);k.rgb=clamp(k.rgb,0.,k.a);k.rgb=
     if (!maakProg('lucht', LUCHT) || !maakProg('leef', LEEF)) { gaf = true; g = null; } return g;
   };
   const beeld = n => { if (!B[n]) { B[n] = new Image(); B[n].src = 'assets/doos/' + n; } return B[n]; }, klaar = i => i.complete && i.naturalWidth > 0;
-  const metMasker = l => l.m && !KAAL.has(l.b);
+  const metMasker = l => !!l.m;
+  /* laad: haal de beelden van een paar dozen alvast op */
+  const laad = namen => { for (const n of namen) for (const l of dozen[n]) { beeld(l.b + '.webp'); if (l.m) beeld(l.b + '-m.png'); } };
   const stof = (n, eenheid, doorzichtig) => {
     g.activeTexture(g.TEXTURE0 + eenheid); if (T[n]) return g.bindTexture(g.TEXTURE_2D, T[n]);
     g.bindTexture(g.TEXTURE_2D, T[n] = g.createTexture()); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, doorzichtig); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, beeld(n)); g.generateMipmap(g.TEXTURE_2D);
@@ -96,5 +110,5 @@ k.rgb*=1.+q.r*.2*sin(z.x*17.-t*3.4+z.y*4.5+1.2);k.rgb=clamp(k.rgb,0.,k.a);k.rgb=
   const wek = () => { if (!loopt) { loopt = true; requestAnimationFrame(ronde); } };
   /* voor: een andere plek op het pad, zodat vier dozen naast elkaar niet gelijk bewegen. neg: de sterke kant */
   const doek = (naam, voor = 0, neg = false) => { requestAnimationFrame(wek); return `<canvas data-doos="${naam}" data-voor="${voor}"${neg ? ' data-neg="1"' : ''}></canvas>`; };
-  return { doek, wek, dozen };
+  return { doek, wek, laad, dozen };
 })();

@@ -9,23 +9,23 @@ const MENUBLAD = (() => {
   /* elke kaart: [beeld, woord op de naamband, wat hij doet, kan het nu, hoe het nu staat, naam voor de schermlezer] */
   const tegels = () => {
     const speelt = scherm >= 0 && mens(scherm), snel = TEMPO.findIndex(t => t[1] === tempo), aan = !/uit/i.test($$('geluid').textContent), l = [
-      ['m4', 'DEAL', () => { dicht(); DEALS.begin(); }, typeof DEALS !== 'undefined' && DEALS.kan() && !DEALS.open(), '', 'Deal of dreig'],
-      ['mz', 'ZEGELS', zegels, S.zs && S.open > 0],
-      ['m0', 'KAARTEN', () => { dicht(); KAARTBLAD.open(); }, speelt && KAARTBLAD.mag(), '', 'Al je kaarten'],
-      ['m7', 'TERUGBLIK', () => { dicht(); LOGBOEK.open(); }, true, '', 'Wat er gebeurde'],
-      ['m8', 'GELUID', () => { $$('geluid').click(); teken(); }, true, aan ? 'aan' : 'uit'],
+      ['deal', 'DEAL', () => { dicht(); DEALS.begin(); }, typeof DEALS !== 'undefined' && DEALS.kan() && !DEALS.open(), '', 'Deal of dreig'],
+      ['zegels', 'ZEGELS', zegels, S.zs && S.open > 0],
+      ['kaarten', 'KAARTEN', () => { dicht(); KAARTBLAD.open(); }, speelt && KAARTBLAD.mag(), '', 'Al je kaarten'],
+      ['terugblik', 'TERUGBLIK', () => { dicht(); LOGBOEK.open(); }, true, '', 'Wat er gebeurde'],
+      ['geluid', 'GELUID', () => { $$('geluid').click(); teken(); }, true, aan ? 'aan' : 'uit'],
     ];
-    if (heeftVol()) l.push(['m11', opVol() ? 'KLEINER' : 'VOL SCHERM', () => { dicht(); volKnop(); }, true, '', opVol() ? 'Verklein' : 'Volledig scherm']);
-    if (!$$('deals').hidden && $$('deals').innerHTML) l.push(['m3', 'AFSPRAKEN', () => { dicht(); dialoog(`<h2>Afspraken</h2>${$$('deals').innerHTML}<div class="rij" style="margin-top:14px">${B('dicht', 'Sluit', 'go')}</div>`); }, true]);
-    l.push(['m1', 'TEMPO', () => { tempo = TEMPO[(snel + 1) % TEMPO.length][1]; bewaar(); teken(); verder(); }, true, (TEMPO[snel] || TEMPO[1])[0].toLowerCase()]);
-    l.push(['m10', 'REGELS', () => { dicht(); spelregels(); }, true, '', 'Spelregels']);
-    if (ONLINE.aan) l.push(['m5', 'KAMER', () => { dicht(); MENUBLAD.kamer(); }, true, ONLINE.code]);
-    else l.push(['m9', 'STOPPEN', () => { dicht(); stopPotje(); }, true, '', 'Stop dit potje']);
+    if (heeftVol()) l.push(['vol', opVol() ? 'KLEINER' : 'VOL SCHERM', () => { dicht(); volKnop(); }, true, '', opVol() ? 'Verklein' : 'Volledig scherm']);
+    if (!$$('deals').hidden && $$('deals').innerHTML) l.push(['afspraken', 'AFSPRAKEN', () => { dicht(); dialoog(`<h2>Afspraken</h2>${$$('deals').innerHTML}<div class="rij" style="margin-top:14px">${B('dicht', 'Sluit', 'go')}</div>`); }, true]);
+    l.push([['rustig', 'tempo', 'snel'][snel] || 'tempo', 'TEMPO', () => { tempo = TEMPO[(snel + 1) % TEMPO.length][1]; bewaar(); teken(); verder(); }, true, (TEMPO[snel] || TEMPO[1])[0].toLowerCase()]);
+    l.push(['regels', 'REGELS', () => { dicht(); spelregels(); }, true, '', 'Spelregels']);
+    if (ONLINE.aan) l.push(['kamer', 'KAMER', () => { dicht(); MENUBLAD.kamer(); }, true, ONLINE.code]);
+    else l.push(['stoppen', 'STOPPEN', () => { dicht(); stopPotje(); }, true, '', 'Stop dit potje']);
     return l;
   };
-  const kruis = '<button type="button" class="m-dicht" data-m="dicht" aria-label="Sluiten">✕</button>';
-  /* een gelegde kaart: het plaatje, met de naamband onderaan. Hij ligt nooit helemaal recht */
-  const gelegd = ([beeld, woord, , kan = true, stand, naam], i) => `<button type="button" class="m-kaart" data-m="${i}" aria-label="${naam || woord.toLowerCase()}${stand ? ': ' + stand : ''}" style="--d:${(Math.sin(i * 2.7 + 1) * 1.6).toFixed(2)}deg" ${kan ? '' : 'disabled'}><img src="assets/huis/${beeld}.webp" alt="" draggable="false">${stand ? `<em>${stand}</em>` : ''}<span class="naamband">${HUIS.woord(woord)}</span></button>`;
+  const kruis = '<button type="button" class="plaat m-dicht" data-m="dicht" aria-label="Sluiten">' + HUIS.woord('X') + '</button>';
+  /* een gelegde kaart: een echte tarotscène als kijkdoos (kijkdoos.js, 'menu-…'), met de naamband onderaan. Hij ligt nooit helemaal recht */
+  const gelegd = ([beeld, woord, , kan = true, stand, naam], i) => `<button type="button" class="m-kaart" data-m="${i}" aria-label="${naam || woord.toLowerCase()}${stand ? ': ' + stand : ''}" style="--d:${(Math.sin(i * 2.7 + 1) * 1.6).toFixed(2)}deg" ${kan ? '' : 'disabled'}><i class="m-plaat">${KIJKDOOS.doek('menu-' + beeld, i * 5)}</i>${stand ? `<em>${stand}</em>` : ''}<span class="naamband">${HUIS.woord(woord)}</span></button>`;
   const vak = (beeld, naam, i, kan = true) => `<button type="button" data-m="${i}" ${kan ? '' : 'disabled'}><img src="${beeld}" alt="" draggable="false"><b>${naam}</b></button>`;
   const zet = (h, soort = '') => { const f = blad.contains(document.activeElement) && document.activeElement.dataset.m; blad.innerHTML = `<div class="m-rooster ${soort}">${h}</div>${kruis}`; pas(); const k = f && blad.querySelector(`[data-m="${f}"]:not(:disabled)`); if (k) k.focus({ preventScroll: true }); };
 
@@ -55,5 +55,7 @@ const MENUBLAD = (() => {
   blad.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (e.target === blad || e.target.classList.contains('m-rooster')) dicht(); return; } if (b.dataset.m === 'dicht') dicht(); else lijst[+b.dataset.m][2](); });
   addEventListener('resize', () => blad.open && pas());
   $$('menu').addEventListener('click', open);
+  /* de tekeningen komen alvast binnen zodra het spel er staat, zodat het menu meteen compleet is */
+  addEventListener('load', () => setTimeout(() => KIJKDOOS.laad(Object.keys(KIJKDOOS.dozen).filter(n => n.startsWith('menu-') && !/afspraken|kamer/.test(n))), 4000));
   return { open, dicht, kamer() {} };
 })();

@@ -12,9 +12,9 @@ const LABSCHERMEN = (() => {
       const V = LAB.VOORBEELD, B = L.basis();
       await L.stap(B, V.aanval(B)); for (const n of ['worp', 'doden', 'verover']) { const [O, N] = V[n](L.basis()); await L.stap(O, N); }
     }],
-    aanvalkies: ['Kiezen wie je aanvalt: gebieden omhoog, camera erheen', async L => {
+    aanvalkies: ['Aanvallen: eerst je eigen leger, dan wie', async L => {
       toon(L.basis(), N => { N.g = null; N.vraag = { t: 'aanval', d: 'aanval', p: scherm, nr: 1, heer: 1 }; }); await wacht(1500);
-      const f = LEGERBLAD.kanAanval().find(f => S.a[f] > 0); if (f !== undefined) tik(f); await wacht(3500);
+      const van = LEGERBLAD.nuAanval().find(a => doelen(S, scherm, a).some(f => S.a[f] > 0)); if (van === undefined) return; tik(van); await wacht(1500); const f = LEGERBLAD.nuAanval().find(f => S.a[f] > 0); if (f !== undefined) tik(f); await wacht(3500);
     }],
     zegelrij: ['De eerste drie zegels gaan open, na de opzet', async L => { toon(L.basis(), N => { N.open = 3; N.rd = 0; N.vraag = { t: 'zegels', p: -1 }; N.hand = [[], [], [], []]; for (const k of N.zs) N.h[k] = -1; }); await wacht(400); await ZEGELOPEN.toonRij(); }],
     hand: ['Je hand wordt gedeeld', async L => { toon(L.basis(), N => { N.hand[0] = []; }); await wacht(300); toon(L.basis()); await wacht(1600); }],

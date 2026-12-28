@@ -1,6 +1,4 @@
-/* Komt uit het ontwerp van de weegschaal (voorstel 2, Q 27-12 19:01 UTC), en wordt sinds 28-12 gewoon hier aangepast.
-   WR.zetIk(p) zegt wie er aan het scherm zit. Het wegen zelf staat in src/bots/politiek.js. */
-/* REGEL · wat er op de weegschaal ligt, wat mag en wat de ander ervan vindt. Weet niets van het beeld.
+/* REGEL · wat er in een deal zit, wat mag en wat de ander ervan vindt. Weet niets van het beeld.
    De deal heet D. mij = wat ik krijg (de linker schaal), hem = wat de ander krijgt (de rechter schaal).
    D.straf = het gebied waar ik mee dreig, D.met = waarmee: 'oordeel' of 'aanval'. De vorm voor politiek.js komt uit voorstel(). */
 const WR = (() => {

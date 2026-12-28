@@ -108,7 +108,7 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'terug':{const l=terugPlek(S);let b=null;for(const f of l){const L=licht(S);L.o[f]=p;L.a[f]=REGELS.terugLegers;const x=waarde(L,p);if(!b||x>b.x)b={x,f}}return {f:b.f}}
  case 'beurt':{const b=beurtplan(S,p);S.plan=b.plan||{};return b.a}
  case 'aanval':{if(v.alleen!==undefined){const l=[],M=licht(S);M.mana[p]-=v.prijs||0;aanvalplan(M,p,1,.12,0,l);const k=l.filter(r=>r.a.van===v.alleen).sort((a,b)=>b.x-a.x)[0];return k&&k.x>waarde(S,p)?k.a:{}} // doorvallen met De Heer: alleen vanuit het veroverde gebied
-  const x=uit('aanval');if(x&&doelen(S,p,x.van).includes(x.naar)&&S.a[x.van]>x.n)return x;const b=aanvalplan(S,p,v.heer?1:0);return b&&b.x>waarde(S,p)?b.a:{}}
+  const x=uit('aanval');if(x&&doelen(S,p,x.van).includes(x.naar)&&S.a[x.van]>x.n)return x;const b=aanvalplan(S,p,v.heer?1:0),z=v.land?besteBouw(S,p):null;return b&&b.x>Math.max(waarde(S,p),z?z.x:-1e9)?b.a:{}} // v.land: aanvallen of bouwen, de beste van de twee
  case 'loop':{if(v.strijd&&v.uit!==undefined){const b=v.gedaan?null:vluchtStap(S,p,v);return b?b.a:{klaar:1}}
   if(v.strijd){const b=strijdStap(S,p,v);return b?b.a:{klaar:1}}
   const q=P.loop;if(q&&q.length){const s=q.shift();if((lopers(S,p,v)[s.van]?.[s.naar]||0)>=s.n)return s}delete P.loop;if(q)return {klaar:1};const [l]=looplan(S,p,v,1);return l[0]||{klaar:1}}

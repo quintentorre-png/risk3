@@ -9,7 +9,7 @@
 .oplekken{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.oplek{background:var(--c);color:var(--ct,#18121e);border:3px solid #18121e;border-radius:10px;padding:10px;display:grid;gap:4px;align-content:start}.oplek.ik{box-shadow:0 0 0 3px #ffd23f}.oplek.weg b{opacity:.55}
 .oplek b{font-size:21px;line-height:1.1;overflow-wrap:anywhere}.oplek small{font-size:15px}.oplek button{font-size:15px;padding:4px 6px;min-height:44px}
 .ofout{font-weight:800;color:#a3172a}.owacht{font-size:22px;font-weight:800}
-.onaam{background:var(--c);color:var(--ct,#18121e);border-radius:7px;padding:1px 8px;white-space:nowrap}.omenu{display:grid;gap:8px;margin:10px 0}.omenu p{line-height:1.9}
+.onaam{background:var(--c);color:var(--ct,#18121e);border-radius:7px;padding:1px 8px;white-space:nowrap}
 #obalk{position:fixed;left:50%;top:8px;translate:-50% 0;z-index:30;max-width:calc(100vw - 16px);width:max-content;background:#efe3c4;color:#18121e;border:3px solid #18121e;border-radius:10px;padding:7px 12px;font-weight:700;box-shadow:0 4px 0 #0c0912}#obalk button{margin-left:8px;min-height:44px}
 /* samen op afstand kan niemand de computer laten razen */
 body.online #k-vlug,body.online #vol0{display:none}

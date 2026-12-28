@@ -30,17 +30,18 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 .z-wie{display:grid;justify-items:center;gap:1px;width:calc(var(--k)*.2)}.z-wie em{font:700 19px/1 "Grenze Gotisch",serif;color:#4a3026;font-style:normal;height:19px}.z-rij.straks em{color:#a3172a}
 .z-eig{display:grid;place-items:center;width:min(46px,calc(var(--k)*.17));aspect-ratio:1;border-radius:50%;border:2.5px solid #5a3a29;background:#78543222;overflow:visible}.z-eig img{width:74%;translate:0 -12%;filter:drop-shadow(0 2px 0 #18121e88)}
 
-/* ---------- knoppen onder op het perkament ---------- */
-#t-knoppen{position:absolute;right:0;width:var(--k);bottom:calc(var(--k)*.29 + 8px);display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:0 20px;box-sizing:border-box;z-index:2}
-#t-knoppen button{min-height:32px;padding:1px 10px;font-size:14px;border:2.5px solid #18121e;border-radius:10px;background:#efe3c4;color:#18121e;box-shadow:0 3px 0 #18121e;margin:0}
+/* ---------- het woord Menu, groot op de onderste rol van het perkament (Q, 28-12 00:35 UTC) ---------- */
+#t-knoppen{position:absolute;right:20px;width:calc(var(--k) - 44px);bottom:14px;display:flex;flex-direction:column-reverse;gap:8px;z-index:2}
+#t-knoppen button{width:100%;min-height:44px;padding:2px 10px;font-size:18px;border:3px solid #18121e;border-radius:12px;background:#efe3c4;color:#18121e;box-shadow:0 3px 0 #18121e;margin:0}
 #t-knoppen button:hover{background:#fff6d8}
+#t-knoppen #menu{order:-1;height:84px;padding:0 0 10px;background:#18121e;color:#ffd23f;border:4px solid #ffd23f;border-radius:18px;font:700 60px/1 "Grenze Gotisch",serif}#t-knoppen #menu:hover,#t-knoppen #menu:focus-visible{background:#ffd23f;color:#18121e}
 
 /* ---------- wat je moet weten: boven in het midden ---------- */
 #t-bericht{position:absolute;left:var(--mid);top:10px;translate:-50% 0;width:min(560px,calc(var(--r) - 380px));display:grid;gap:8px;pointer-events:none}
 #t-bericht>*{margin:0;padding:8px 14px;font-size:16px;line-height:1.25}
 
 /* ---------- het vel met de vraag: rechts, over het papier ---------- */
-#tafel #paneel{position:absolute;right:5px;top:452px;translate:0 -50%;width:calc(var(--k) - 8px);box-sizing:border-box;max-height:740px;overflow:auto;margin:0;padding:11px 12px;font-size:16px;line-height:1.25;z-index:40;scrollbar-width:thin}
+#tafel #paneel{position:absolute;right:5px;top:452px;translate:0 -50%;width:calc(var(--k) - 8px);box-sizing:border-box;max-height:690px;overflow:auto;margin:0;padding:11px 12px;font-size:16px;line-height:1.25;z-index:40;scrollbar-width:thin}
 #tafel #paneel h3{font-size:24px;margin:0 0 6px}#tafel #paneel p{margin:6px 0}#tafel #paneel .rij{gap:8px}#tafel #paneel button{min-height:40px;padding:3px 12px;font-size:16px}
 #tafel #paneel .nieuws{display:none}
 /* het vel is smal: de twee kanten van een gevecht onder hun eigen getal, en kleinere tabs */
@@ -81,7 +82,7 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 .wie[style*="--c:#f4c20d"],.kracht>div[style*="--c:#f4c20d"],.st4 button[style*="--c:#f4c20d"],button.spk[style*="--c:#f4c20d"]{box-shadow:0 0 0 2px #18121e inset}
 #log b[style*="--c:#f4c20d"],#paneel b[style*="--c:#f4c20d"],dialog b[style*="--c:#f4c20d"]{color:#7d5c00}
 /* het dealvenster: alle tegels en de knop Stuur moeten zonder schuiven passen */
-#tafel #paneel:has(.tegels){max-height:740px;top:440px}
+#tafel #paneel:has(.tegels){max-height:690px;top:440px}
 #tafel #paneel .tegels{grid-template-columns:repeat(4,1fr);gap:5px}
 #tafel #paneel .tk{min-height:54px;padding:3px 1px;gap:0;line-height:1.05}#tafel #paneel .tk .ic{width:26px;height:26px}#tafel #paneel .tk small{font-size:12px}#tafel #paneel .tk i{top:4px;right:8px}
 #tafel #paneel:has(.tegels) h3{font-size:21px}#tafel #paneel:has(.tegels) h4{margin:0 0 -5px}#tafel #paneel:has(.tegels) .zin{margin:2px 0}

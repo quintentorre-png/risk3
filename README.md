@@ -68,7 +68,11 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/inkt.js`, `opzetvak.js` | De opzet: het bord is een inkttekening waarin alleen jouw landen kleur hebben, met een klein vak op een vrije plek waarop staat wat je neerzet. De stad is de vijfde keuze. |
 | `src/scherm/kies.js`, `til.js` | Wat je kunt aantikken: licht perkament over het gebied, of het gebied komt omhoog (neerzetten en aanvallen). |
 | `src/scherm/vechtvak.js` | Aanvallen (`VECHTVAK`): waar het vel ligt, 1,5 keer zo groot naast het gevecht, en waar de camera heen gaat (`camera()`, gevraagd door `REGIE.sync`). `BORD.straks(p)` zegt waar een punt ligt als de camera is aangekomen. |
-| `src/scherm/dieren.js` | De dieren op het bord (schapen, geiten, een haan). Ze houden het spel nooit op. |
+| `src/scherm/dieren.js` | De 17 dieren op het bord. Ze houden het spel nooit op. |
+| `src/scherm/symbool.js` | Alle symbolen (SYM): elk plaatje komt uit `assets/sym/`, gemaakt met `tools/symbolen.py`. Nergens anders losse tekentjes gebruiken. |
+| `src/scherm/samenopzet.js`, `src/ani/scenes/opzetval.js` | Na de opzet vallen de legers van de anderen tegelijk op het bord. |
+| `src/ani/scenes/herinnering.js` | De Herinnering: de lantaarn schijnt over je oude kaarten. |
+| `tools/kopletter.py` | Maakt Kopletter, de letter van de speelkaarten voor alle koppen en knoppen. |
 | `src/ani/melding.js` | Een klein bericht met een portret, voor deals van anderen. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |

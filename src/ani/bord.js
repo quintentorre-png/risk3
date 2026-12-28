@@ -8,9 +8,9 @@ const BORD = (() => {
   let fx = null;
   const kaart = () => document.getElementById('kaart');
   /* de camera: kaart en laag kijken door hetzelfde venster (viewBox). Inzoomen is dat venster kleiner maken. */
-  const BREED = 1635, HOOG = 1090, vb = { x: 0, y: 0, w: BREED, h: HOOG };
+  const WB = typeof WERELD_BORD !== 'undefined' ? WERELD_BORD : null, [BREED, HOOG] = WB ? WB.maat : [1635, 1090], OPEN = WB && WB.opening ? WB.opening : { x: 0, y: 0, w: BREED, h: HOOG }, vb = { ...OPEN };
   /* het thuisvenster: wat je ziet als er niet is ingezoomd. Gewoon het hele bord; het speelscherm (TAFEL) zet het zo dat het eiland het scherm vult. */
-  const TH = { x: 0, y: 0, w: BREED, h: HOOG };
+  const TH = { ...OPEN };
   const thuis = (x, y, w, h) => { if (TH.x === x && TH.y === y && TH.w === w && TH.h === h) return; /* anders stopt een camera die net vertrekt */ const was = vb.w >= TH.w - 1; Object.assign(TH, { x, y, w, h }); camSleutel = ''; if (was) { if (camTw) camTw.kill(); Object.assign(vb, TH); zetVb(); leg(); } };
   const thuisVb = () => Object.assign({}, TH);
   let camTw = null, camSleutel = '', spotEl = null;
@@ -19,7 +19,7 @@ const BORD = (() => {
   const cam = (x, y, z = 1, duur = .7) => {
     const w = TH.w / z, h = TH.h / z, anker = Array.isArray(duur) ? duur : null; if (anker) duur = 0;
     /* met een anker (de schetsen): het punt komt te liggen waar dat anker in het thuisvenster ligt; anders in het midden, binnen het thuisvenster */
-    const G = TH.w > BREED ? { x: Math.min(TH.x, -700), y: Math.min(TH.y, -205), w: 2800, h: 1500 } : TH;
+    const G = WB ? { x: Math.min(TH.x, 0), y: Math.min(TH.y, 0), w: BREED, h: HOOG } : TH.w > BREED ? { x: Math.min(TH.x, -700), y: Math.min(TH.y, -205), w: 2800, h: 1500 } : TH;
     const nx = anker ? x - (anker[0] - TH.x) / z : Math.max(G.x, Math.min(G.x + Math.max(G.w, TH.w) - w, x - w / 2)), ny = anker ? y - (anker[1] - TH.y) / z : Math.max(G.y, Math.min(G.y + Math.max(G.h, TH.h) - h, y - h / 2)), sl = [nx, ny, w].map(Math.round).join();
     if (sl === camSleutel) return gsap.timeline();
     camSleutel = sl; if (camTw) camTw.kill();

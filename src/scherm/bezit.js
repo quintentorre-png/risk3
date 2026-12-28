@@ -3,7 +3,7 @@
    Alles komt uit de omtrek van de gebieden, dus het werkt op elk bord. Het beeld wordt alleen opnieuw gemaakt als er iets van eigenaar wisselt.
    De andere voorstellen (pennenstreepjes, blokjes, perkament) staan in de projectmap grenslijnen. */
 const BEZIT = (() => {
-  const BB = 1635, BH = 1090, M = .5, B = Math.ceil(BB * M), H = Math.ceil(BH * M), DIEP = 9;
+  const [BB, BH] = typeof WERELD_BORD !== 'undefined' ? WERELD_BORD.maat : [1635, 1090], M = .5, B = Math.ceil(BB * M), H = Math.ceil(BH * M), DIEP = 9;
   /* drukinkt, gemeten aan het bord en de poppetjes: blauw, rood, geel, zwart en 4 = de barbaren. De schermkleuren (PC) vloeken op het bord */
   const VERF = ['#3f76ab', '#a32e40', '#d9a62e', '#2a2430', '#3f8a52'];
   /* zwart heeft een lichte rand nodig, de andere kleuren een donkere */

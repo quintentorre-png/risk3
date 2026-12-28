@@ -97,3 +97,6 @@ De animaties haken op vier plekken in `src/scherm/scherm.js`: `zeg` bewaart de o
 ## Een ander bord
 
 De regels weten niet welk bord er ligt. Een bord is één bestand in `src/regels/` met de landen (`T`) en wat bij dat bord hoort (`BORDDATA`: beginlanden, kaartjes, provincies, barbaren, zegels). `kaart.js` is Kruisvuur, `kaart-slang.js` is De slang (31 landen, vijf hoofdsteden), gemaakt met `python3 tools/bord_slang.py` uit de gegevens van het bordontwerp. Het spel in de browser speelt nog op Kruisvuur, tot de tekening van De slang er is. Testpotjes op De slang: `BORD=slang node test/potjes.js 12`.
+
+Het getekende bord De slang staat erin achter een schakelaar: zet `?bord=slang` achter de link. `src/laad.js` laadt dan `regels/kaart-slang.js` en `scherm/wereld-data-slang.js`. Dat laatste bestand en de beelden in `assets/bord/slang/` maakt `python3 tools/bord_slang_beeld.py` uit de map van de tekenaar; komt er een nieuwe tekening, draai het opnieuw. Wat bij een bord hoort (maat, beelden, opening van het scherm) staat in `WERELD_BORD`; zonder dat veld tekent alles Kruisvuur. Bestaat `WERELD.opening`, dan hoort het nieuwe speelscherm met de kaartrand erbij.
+

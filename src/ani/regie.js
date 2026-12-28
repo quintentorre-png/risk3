@@ -129,6 +129,7 @@ const REGIE = (() => {
       const veld = m => { const t = [...(m.geef || []), ...(m.vraag || [])].find(t => t && t.k === 'vrede' && t.f !== undefined); return t ? t.f : null; };
       for (const m of N.pol.praat) if (m.nr > laatst) {
         if (m.t === 'deal') zeg(m.ja ? 'deal' : 'deal-nee', { van: m.van, naar: m.naar, f: m.ja ? veld(m) : null, geef: m.geef, vraag: m.vraag });
+        else if (m.t === 'dreig' && m.ja) { if (dealVanMij(m)) zeg('deal', { van: m.van, naar: m.naar, f: null, geef: m.geef, vraag: m.vraag }); }   // hij ging overstag: dan is het gewoon een afspraak
         else if (m.t === 'dreig' && m.straf !== undefined) zeg('dreig', { van: m.van, naar: m.naar, f: m.straf });
         else if (m.t === 'breuk') zeg('verraad', { van: m.van, naar: m.naar, f: m.f === undefined ? null : m.f });
       }

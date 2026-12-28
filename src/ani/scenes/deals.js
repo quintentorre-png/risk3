@@ -1,6 +1,6 @@
 /* Deals en dreigen. Wat spelers onderling afspreken gaat alleen hen aan (Q, 28-12 19:36 UTC): van een deal tussen twee anderen zie je hooguit
    een kleine melding dat hij er is of niet doorging, nooit wat erin staat. Van een dreigement tussen anderen en van verraad zie je niets.
-   Zit je er zelf in, dan geven twee handen elkaar de hand. Geen van deze scènes houdt het spel op, behalve een dreigement aan jou.
+   Zit je er zelf in, dan buigen jullie twee poppetjes voor elkaar (geen hand met een wolkje meer: Q, 28-12 21:47 UTC). Geen van deze scènes houdt het spel op, behalve een dreigement aan jou.
    Wat blijft liggen (het schildje van een vrede, het zwaard van een dreigement) tekent REGIE.sync uit de stand. */
 (() => {
   const jij = p => p === scherm ? 'Jij' : PN[p];
@@ -11,8 +11,8 @@
   ANI.scene('deal', { titel: 'Deal: akkoord', code: 'd-ja', versies: {
     A(e) {
       if (!dealVanMij(e)) { MELDING.toon({ wie: [e.van, e.naar], tekst: `${jij(e.van)} en ${jij(e.naar)} hebben een deal`, tel: 2.6 }); return gsap.timeline(); }
-      const d = MELDING.toon({ tekst: 'Akkoord', onder: regel(e), beeld: '<img src="assets/hand/deal.webp" alt="">', tel: 3.6 });
-      if (d && !ANI.RM) gsap.to(d.querySelector('.me-beeld img'), { y: -7, duration: .16, yoyo: true, repeat: 5, delay: .4, ease: 'sine.inOut' });
+      const d = MELDING.toon({ tekst: 'Akkoord', onder: regel(e), beeld: `<i class="dl-ja">${[scherm, e.van === scherm ? e.naar : e.van].map(p => `<img src="assets/gevecht/leger${p}.webp" alt="">`).join('')}</i>`, tel: 3.6 });
+      if (d) d.querySelectorAll('.dl-ja img').forEach((i, n) => { const r = n ? -16 : 16; if (ANI.RM) gsap.set(i, { rotation: r }); else gsap.to(i, { keyframes: [{ rotation: r, duration: .45 }, { rotation: r, duration: .5 }, { rotation: r / 4, duration: .4 }], delay: .4, ease: 'sine.inOut' }); });
       return gsap.timeline();
     } } });
 

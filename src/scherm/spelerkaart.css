@@ -1,0 +1,17 @@
+/* SPELERKAART · het grote portret van een speler (spelerkaart.js). Alles is getekend op 380 bij 664; --u is de maat op het scherm. */
+#info.speler{z-index:81;width:calc(380px*var(--u,1));font:inherit;color:#18121e}
+.xs{position:relative;width:calc(380px*var(--u,1));height:calc(664px*var(--u,1));transform-origin:0 0}
+.xs-maat{position:absolute;left:0;top:0;width:380px;height:664px;transform:scale(var(--u,1));transform-origin:0 0;perspective:1800px}
+.xs .til{position:absolute;inset:0;transform-style:preserve-3d}.xs .kant{position:absolute;inset:0;border-radius:20px;border:4px solid #18121e;box-sizing:border-box;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 34px #000a}
+.xs .rug{transform:rotateY(180deg);overflow:hidden}.xs .rug img{width:100%;height:100%;object-fit:cover}.xs .voor{background:var(--k);padding:12px}
+.xs .vel{position:absolute;inset:12px;border:3.5px solid #18121e;border-radius:8px;background:var(--stippel);overflow:hidden}
+.xs .raam{overflow:hidden;position:absolute;left:0;right:0;top:0;height:362px}.xs .raam canvas{position:absolute;left:0;top:0;width:100%;height:560px}
+.xs .naamband{position:absolute;left:-3.5px;right:-3.5px;top:359px;padding:0 0 9px;width:auto;max-width:none;margin:0;height:74px;box-sizing:border-box;display:grid;place-items:center;font-size:52px;border-width:3.5px;white-space:nowrap}
+.xs .gepast{position:absolute;right:-3.5px;top:16px;padding:7px 14px 8px;background:#f1e7cf;border:3.5px solid #18121e;font:800 24px/1 "Alegreya Sans",sans-serif}
+.xs .rij{position:absolute;left:0;right:0;top:432px;bottom:0;display:grid;grid-template-columns:1fr 1.12fr 1.12fr 1fr;padding:0 4px;align-items:start;gap:0;color:#18121e}
+.xs .rij>div{position:relative;text-align:center}.xs .rij .ding{height:98px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%}
+.xs .rij .ding img,.xs .rij .ding svg{display:block;max-width:none}
+.xs .rij b{display:block;font:700 42px/1 Caudex,serif;margin-top:3px;font-variant-numeric:lining-nums tabular-nums}.xs .rij small{display:block;font:500 19px/1.05 "Alegreya Sans",sans-serif;white-space:nowrap}
+body.kr-smal .xs .rij small{font-size:20px;font-weight:700;line-height:.95;letter-spacing:-.03em}
+.xs .zeg{position:absolute;left:20px;top:316px;display:flex;gap:4px;translate:0 -50%}.xs .zeg img{width:82px;height:82px;display:block;filter:drop-shadow(0 3px 3px #000a)}
+.xs .sterk{position:absolute;height:300px;width:176px;border-radius:9px;box-shadow:0 6px 14px #000a}.xs.links .sterk{right:-72px}.xs.rechts .sterk{left:-72px}

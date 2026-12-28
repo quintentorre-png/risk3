@@ -57,14 +57,14 @@ const UITLEGKAART = (() => {
     return vel(zegelBeeld(SCHETSLAAG.zegelUrl(k)), z[0].replace(/:.*/, ''), h < 0 ? 'Nog van niemand' : `Nu van ${PN[h]}`, kleur(h), `<p class="u-zin">${zin}</p>${stand}`);
   };
 
-  /* ---------- een speler ---------- */
+  /* ---------- een speler, alleen op de oude telefoonindeling; anders is het SPELERKAART ---------- */
   const speler = p => {
     const l = van(S, p), n = aantalZegels(S, p), deals = document.body.classList.contains('half') && !$$('deals').hidden ? `<div class="deals">${$$('deals').innerHTML}</div>` : '';
     return vel(`<div class="beeld velours"><img class="stuk" src="assets/stuk/ruiter${p}.webp" alt=""></div>`, PN[p], S.pas[p] && S.rd ? 'Heeft gepast' : meer(l.reduce((x, f) => x + S.a[f], 0), 'leger', 'legers'), kleur(p), regels([
       [IC.zegel, meer(n, 'zegel', 'zegels')], [IC.gebied, meer(l.length, 'gebied', 'gebieden')], [IC.mana, `+${manaPlus(S, p)} mana per ronde`], [IC.boer, `+${meer(legerPlus(S, p), 'leger', 'legers')} per ronde`],
       ...(S.up[p].length ? [[IC.upgrade, S.up[p].map(c => KAART[c][0]).join(', ')]] : [])]) + deals);
   };
-  const html = d => d.soort === 'veld' ? veld(d.wat) : d.soort === 'speler' ? speler(d.wat) : zegelVel(d.wat);
+  const html = d => d.soort === 'veld' ? veld(d.wat) : d.soort === 'speler' ? (SPELERKAART.past() ? SPELERKAART.html(d.wat) : speler(d.wat)) : zegelVel(d.wat);
 
   /* ---------- waar hij ligt ---------- */
   const doel = d => {
@@ -78,6 +78,7 @@ const UITLEGKAART = (() => {
   const onderBalk = el => { const r = balk(); el.style.setProperty('--u', Math.max(.62, Math.min(innerHeight / 900, innerWidth / 1600) * 1.05).toFixed(3)); el.style.left = klem((r.left + r.right - el.offsetWidth) / 2, 8, innerWidth - el.offsetWidth - 8) + 'px'; el.style.top = r.bottom + 6 + 'px'; };
   const leg = (el, d) => {
     if (lig(d)) { onderBalk(el); return; }
+    if (d.soort === 'speler' && SPELERKAART.past()) { SPELERKAART.leg(el, d.wat); return; }
     const B = innerWidth, H = innerHeight, half = document.body.classList.contains('half'), maat = u => el.style.setProperty('--u', u.toFixed(3)), past = u => { maat(u); const h = el.offsetHeight; if (h > H - 16) maat(u * (H - 16) / h); };
     if (half) { /* telefoon: over de kaarten, zodat het bord vrij blijft. Op zijn kant is dat rechts, anders onderaan */
       const ligt = B > H, vak = ligt ? Math.min(B * .42, Math.max(250, H * .65)) : B; past(Math.min(1, (vak - 16) / 272));

@@ -1,0 +1,10 @@
+/* EERSTEHAND · je eerste vijf kaarten groot in het midden (eerstehand.js). --b is de breedte van een kaart, het bord blijft erachter zichtbaar. */
+#eerstehand{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*28px);background:#0d0a14a8;user-select:none;-webkit-user-select:none}
+#eerstehand .naamband{position:static;font-size:calc(var(--s)*52px);margin:0}
+.eh-rij{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gat);width:calc(var(--kol)*var(--b) + (var(--kol) - 1)*var(--gat) + 2px)}
+.eh-k{width:var(--b);aspect-ratio:420/720;position:relative;transition:scale .18s}.eh-k.op{z-index:3}
+.eh-k img{width:100%;height:100%;display:block;border-radius:6%/3.6%;box-shadow:0 8px 16px #000a}
+@media(hover:hover) and (pointer:fine){.eh-k:not(.op):hover{scale:1.07;z-index:2}}
+#eh-ok{min-height:48px;padding:calc(var(--s)*14px) calc(var(--s)*48px) calc(var(--s)*8px);background:#f1e7cf;color:#18121e;border:3px solid #18121e;border-radius:10px;font:400 max(24px,calc(var(--s)*40px))/1 Kaartletter,Caudex,serif;cursor:pointer}#eh-ok:hover{background:#e9c25c}
+/* zolang ze groot liggen, liggen ze nog niet in je hand */
+body.eerste-hand #hand button[data-c]{visibility:hidden}

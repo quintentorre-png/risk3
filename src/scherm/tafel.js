@@ -30,6 +30,7 @@ const TAFEL = (() => {
       else if (n) {
         /* in je eigen beurt begin je een deal door op de naam van een ander te tikken (Q, 18:07 UTC: het moet vanzelf duidelijk zijn) */
         const q = +n.dataset.p;
+        if (rand()) { UITLEG.tik('speler', q); return; } /* op een naam klikken toont zijn kaart; een deal begint bij het kaartje Deal */
         if (q !== scherm && deal(q)) return;
         const k = $$('wie').querySelector(`[data-p="${q}"]`); if (k) k.click();
       }

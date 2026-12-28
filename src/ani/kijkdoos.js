@@ -122,8 +122,10 @@ uit=som*sterk;}`;
   };
   /* de plek van een laag op de kaart, in delen van de kaart (x, y, breedte, hoogte) */
   const plek = (l, i, [ox, oy], ver, extra = 0) => { const s = 1 + l.diep * .02, b = l.b2 * s, h = b * i.naturalHeight / i.naturalWidth * ver; return [l.x - b / 2 - ox * l.diep * .036 + extra, l.o - h - oy * l.diep * .013 + extra * ver, b, h]; };
+  /* hoe groot het doek echt op het scherm staat: de tafel en een opgetilde kaart worden vergroot, en een te kleine tekening wordt dan wazig (Q, 28-12 21:32) */
+  const scherp = d => { const h = d.clientHeight, m = h ? d.getBoundingClientRect().height / h : 1; return Math.min(3, Math.min(2, devicePixelRatio || 1) * Math.max(1, Math.ceil(m * 4 - .2) / 4)); };
   const teken = (d, t) => {
-    const l = dozen[d.dataset.doos], s = Math.min(2, devicePixelRatio || 1), w = Math.round(d.clientWidth * s), h = Math.round(d.clientHeight * s);
+    const l = dozen[d.dataset.doos], s = scherp(d), w = Math.round(d.clientWidth * s), h = Math.round(d.clientHeight * s);
     if (!l || !w || !h || !l.every(x => x.licht || klaar(beeld(x.b + '.webp')) && (!metMasker(x) || klaar(beeld(x.b + '-m.png'))) && (!x.b3 || klaar(beeld(x.b3 + '.webp'))))) return false;
     if (d.width !== w || d.height !== h) { d.width = w; d.height = h; }
     const c = d.getContext('2d'), ver = w / h, o = kijk(d, t), neg = +d.dataset.neg || 0;

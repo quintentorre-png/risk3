@@ -36,18 +36,18 @@ const UITLEG = (() => {
     if (nu && !speelt()) nu = null;
     /* boven alles, los van de laag van de tafel: die bestaat niet als je alleen op een telefoon speelt */
     if (i.parentNode !== document.body) document.body.append(i);
-    i.hidden = !nu; i.classList.toggle('vast', !!(nu && nu.vast)); i.classList.toggle('muis', !!(nu && nu.muis)); i.classList.toggle('lig', !!nu && UITLEGKAART.lig(nu));
-    const h = nu ? UITLEGKAART.html(nu) + (nu.vast ? '<button type="button" class="go" id="u-terug">Terug naar het spel</button>' : '') : '';
+    i.hidden = !nu; i.classList.toggle('vast', !!(nu && nu.vast)); i.classList.toggle('muis', !!(nu && nu.muis)); i.classList.toggle('lig', !!nu && UITLEGKAART.lig(nu)); const portret = !!nu && nu.soort === 'speler' && SPELERKAART.past(); i.classList.toggle('speler', portret);
+    const h = nu ? UITLEGKAART.html(nu) + (nu.vast && !portret ? '<button type="button" class="go" id="u-terug">Terug naar het spel</button>' : '') : '';
     if (h !== inhoud) { inhoud = h; i.innerHTML = h; }
     if (nu) UITLEGKAART.leg(i, nu);
     licht();
   };
   /* het kaartje valt naast het gebied, zo kort dat je er nooit op wacht */
-  const val = () => { const k = $$('info').firstElementChild; if (k && ANI.aan()) gsap.from(k, { y: -14, rotation: -2, opacity: 0, duration: .16, ease: 'power2.out', clearProps: 'all' }); };
+  const val = () => { const k = $$('info').firstElementChild; if (nu.soort === 'speler' && SPELERKAART.past()) SPELERKAART.kom($$('info'), nu.wat); else if (k && ANI.aan()) gsap.from(k, { y: -14, rotation: -2, opacity: 0, duration: .16, ease: 'power2.out', clearProps: 'all' }); };
   /* hetzelfde licht zonder uitleg erbij, voor een zegel dat opengaat (zegelopen.js) */
   const belicht = k => { open = k; if ($$('kaart')) licht(); };
   const stop = () => { clearTimeout(wacht); clearTimeout(klok); klok = 0; straks = null; };
-  const toon = (d, vast) => { stop(); dichtst = 0; nu = { ...d, vast: !!vast }; mijd = ''; teken(); val(); };
+  const toon = (d, vast) => { const al = sleutel(d) === sleutel(nu); stop(); dichtst = 0; nu = { ...d, vast: !!vast }; mijd = ''; teken(); if (!al) val(); };
   const weg = () => { stop(); if (!nu) return; mijd = nu.muis ? '' : sleutel(nu); net = performance.now(); nu = null; teken(); };
 
   /* een klik of tik: een zegel of speler blijft staan, een gebied niet */
@@ -87,7 +87,7 @@ const UITLEG = (() => {
     weg();
   }, true);
   addEventListener('click', e => {
-    if (bij(e, '#u-terug')) { weg(); return; }
+    if (bij(e, '#u-terug') || bij(e, '#info.speler')) { weg(); return; }
     if (slik && performance.now() - slik < 700 && bij(e, '#kaart')) { e.stopPropagation(); e.preventDefault(); }
     slik = 0;
   }, true);

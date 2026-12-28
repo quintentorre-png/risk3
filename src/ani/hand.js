@@ -4,7 +4,7 @@
    (k-trekken) en laat een kaart met je vinger meekantelen en licht vangen (k-pakken).
    De tekening op elke kaart beweegt altijd (Q 28-12 14:56). Het verandert niets aan wat de knoppen doen. */
 const HAND = (() => {
-  let vorige = '', bezig = false;
+  let vorige = '', bezig = false, gegeven = false;
   const hand = () => document.getElementById('hand');
   const kleed = () => {
     const h = hand(); if (!h || bezig || typeof SC === 'undefined') return;
@@ -21,7 +21,8 @@ const HAND = (() => {
     /* nieuwe hand (meer dan één kaart erbij): ze schieten van de stapel binnen en draaien één voor één om */
     const oud = vorige ? vorige.split(',') : [], alle = [...h.querySelectorAll('button[data-c]')];
     const erbij = alle.length - oud.length;
-    if (erbij >= 2 && ANI.aan() && !ANI.RM) {
+    const al = gegeven; gegeven = false;
+    if (erbij >= 2 && !al && ANI.aan() && !ANI.RM) {
       alle.forEach((b, i) => {
         const k = b.querySelector('.hk'), svg = k.querySelector('.ani-k'), voor = svg.outerHTML;
         svg.outerHTML = SC.kaartSvg(0, { rug: true }); k.classList.add('dicht');
@@ -47,5 +48,6 @@ const HAND = (() => {
     h.addEventListener('pointermove', kantel, { passive: true });
     kleed();
   });
-  return { kleed };
+  /* direct: de volgende nieuwe hand ligt er meteen, omdat je hem net al groot zag (eerstehand.js) */
+  return { kleed, direct: () => { gegeven = true; } };
 })();

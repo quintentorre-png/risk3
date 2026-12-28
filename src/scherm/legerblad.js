@@ -6,7 +6,7 @@
 const LEGERBLAD = (() => {
   const TYPES = ['aanval', 'loop', 'plaats', 'opzet', 'bouw', 'oogst', 'plaats1', 'terug', 'bom', 'pijl'], TIJD = 15;
   const el = document.createElement('div'); el.id = 'legerblad'; el.hidden = true; document.body.appendChild(el);
-  let oud = '', veld, vorigVeld, klok = null, klokSleutel = '', knijp = null, wasTik = 0;
+  let oud = '', veld, vorigVeld, klok = null, klokSleutel = '', knijp = null, wasTik = 0, gekozen = null;   // gekozen: [gebied, aantal] dat je zelf aantikte; dat blijft staan voor de volgende keer lopen
   const telefoon = () => document.body.classList.contains('telefoon'), los = () => telefoon() && !document.body.classList.contains('half');   // los: het bord staat ergens anders
   const v_ = () => typeof S !== 'undefined' && S && !S.einde && S.vraag;
   const mag = () => { const v = v_(); return !!v && TYPES.includes(v.t) && mens(v.p) && v.p === scherm && !ONLINE.tv && !ui.praat && !(S.pol && S.pol.wacht); };
@@ -34,9 +34,10 @@ const LEGERBLAD = (() => {
       const l = sloop ? soorten : Object.keys(STAD).filter(s => !isVol || c[ui.weg] !== s);
       return { kop: sloop ? 'Vol. Wat breek je af?' : isVol ? `In plaats van ${{ boer: 'de boerderij', vest: 'de vesting', toren: 'de toren' }[c[ui.weg]]}` : 'Wat bouw je?', html: `<div class="lb-bouw">${l.map(s => `<button type="button" data-k="${sloop ? 'weg' : 'stad'}" data-s="${s}"><img src="assets/stad/${beeldStad[s]}.webp" alt=""><span><b>${STAD[s][0]}</b>${STAD[s][1]}</span></button>`).join('')}</div>`, knop: [knop('anders', 'Ander gebied')] }; },
     loop: v => { const l = lopers(S, v.p, v), kan = Object.keys(l).length, thuis = v.uit !== undefined ? 'Trek je legers terug' : 'Haal versterking'; if (ui.van !== undefined && !l[ui.van]) ui.van = undefined; if (v.uit !== undefined && ui.van === undefined && l[v.uit]) ui.van = v.uit;
-      const klaar = knop('klaar', 'Klaar', 'goud'), over = rij(v.p, v.over, 0) + tel(v.over, v.over === 1 ? 'mag nog lopen' : 'mogen nog lopen');
-      if (ui.van === undefined) return { kop: v.strijd ? thuis : 'Verplaats legers', zin: kan ? 'Tik op het gebied waar ze weggaan.' : 'Er kan niemand meer lopen.', html: over, knop: [klaar, ...terugKnop()] };
-      const max = Math.max(...Object.values(l[ui.van])); ui.max = max; ui.n = Math.max(1, Math.min(max, ui.n || max));
+      const klaar = knop('klaar', 'Klaar', 'goud'), over = (los() ? '' : rij(v.p, v.over, 0)) + tel(v.over, v.over === 1 ? 'mag nog lopen' : 'mogen nog lopen');
+      if (!kan) return { kop: v.over ? 'Niemand kan nog lopen' : 'Iedereen is er', html: '', knop: terugKnop(), verder: 1 };
+      if (ui.van === undefined) return { kop: v.strijd ? thuis : 'Verplaats legers', zin: 'Tik op het gebied waar ze weggaan.', html: over, knop: [klaar, ...terugKnop()] };
+      const max = Math.max(...Object.values(l[ui.van])); ui.max = max; ui.n = Math.max(1, Math.min(max, ui.n || (gekozen && gekozen[0] === ui.van ? gekozen[1] : max)));
       return { kop: v.strijd ? thuis : 'Wie gaan er?', zin: 'Tik aan hoeveel er gaan, en dan op het bord waarheen.', html: rij(v.p, S.a[ui.van], ui.n, max) + tel(ui.n, ui.n === 1 ? 'gaat' : 'gaan', S.a[ui.van] - ui.n, S.a[ui.van] - ui.n === 1 ? 'blijft' : 'blijven', v.over), knop: [...(v.uit === undefined && kan > 1 ? [knop('anders', 'Ander gebied')] : []), klaar, ...terugKnop()] }; },
     aanval: v => { const niet = v.nr === 2 || !kanTerug() ? [knop('niet', 'Niet aanvallen')] : [], extra = v.alleen !== undefined ? `Doorvallen met De Heer${v.prijs ? ` kost ${v.prijs} mana` : ' is gratis'}.` : v.heer ? 'Met De Heer raak je op 4, 5 en 6.' : '';
       if (ui.naar === undefined) return { kop: v.alleen !== undefined ? 'Val je door?' : v.nr === 2 ? 'Je tweede aanval' : 'Wie val je aan?', zin: `Tik op een gebied van een ander. ${extra}`, html: prent('deal/t-aanval'), knop: [...niet, ...terugKnop()] };
@@ -57,7 +58,7 @@ const LEGERBLAD = (() => {
     else if (k === 'kijk') { const l = [...opties()].sort((a, c) => T[a].c[0][0] - T[c].c[0][0]); veld = l[(l.indexOf(veld) + +b.dataset.d + l.length) % l.length]; teken(); } };
   const scherm_ = () => TEKEN();   // het hele scherm: het bord licht dan ook anders op
   /* tik op het derde leger: drie gaan er. Nog eens op het laatste dat gaat: dat blijft toch thuis. Je mag er ook overheen vegen */
-  const zetN = (n, veeg) => { if (!veeg && n === ui.n) n = Math.max(1, n - 1); if (n === ui.n) return; ui.n = n; teken(); };
+  const zetN = (n, veeg) => { if (!veeg && n === ui.n) n = Math.max(1, n - 1); if (n === ui.n) return; ui.n = n; gekozen = [ui.van, n]; teken(); };
   el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-n]'); if (!b) return; knijp = +b.dataset.n; zetN(knijp); wasTik = performance.now(); try { e.target.releasePointerCapture(e.pointerId); } catch {} });
   addEventListener('pointermove', e => { if (!knijp) return; const b = document.elementFromPoint(e.clientX, e.clientY), q = b && b.closest && b.closest('#legerblad [data-n]'); if (q && +q.dataset.n !== knijp) { knijp = +q.dataset.n; zetN(knijp, true); } }, { passive: true });
   addEventListener('pointerup', () => { knijp = null; }); addEventListener('pointercancel', () => { knijp = null; });
@@ -78,12 +79,13 @@ const LEGERBLAD = (() => {
     if (!r.w) return false; const s = r.w / 390; el.style.cssText = `left:${r.x}px;top:${r.y}px;width:390px;height:${Math.floor(r.h / s)}px;transform:scale(${s})`; return Math.floor(r.h / s); };
 
   const teken = () => {
+    if (!mag() || S.vraag.t !== 'loop') gekozen = null;
     if (!mag()) { if (!el.hidden) { el.hidden = true; el.innerHTML = oud = ''; stop(); } return; }
     if (ANI.straks && el.hidden) return;   // eerst zien wat er gebeurde
     const v = S.vraag, w = wat[v.t](v), kl = [v.t, telefoon() ? 'tel' : 'rol', los() ? 'los' : ''].join(' '); el.hidden = false; const H = plek(); if (!H) { el.hidden = true; return; }
     let kaart = ''; const kan = los() ? opties() : []; if (kan.length) { if (!kan.includes(veld)) veld = ui.van !== undefined ? dichtbij(kan, ui.van) : kan[0]; const smal = v.t === 'bouw' && ui.f !== undefined || ['loop', 'aanval'].includes(v.t) && ui.van !== undefined;
-      if (!(v.t === 'bouw' && ui.f !== undefined)) kaart = `<div class="lb-kaart">${TKAART.teken(kan, veld, 390, Math.round(H * (smal ? .4 : .56)), { van: ui.van, f: ui.naar ?? ui.f })}${kan.length > 1 ? `<button type="button" class="lb-pijl" data-k="kijk" data-d="-1" aria-label="Vorig gebied">‹</button><button type="button" class="lb-pijl r" data-k="kijk" data-d="1" aria-label="Volgend gebied">›</button>` : ''}</div>`; }
-    const h = kaart + (telefoon() ? '' : `<h3>${w.kop}</h3>`) + (w.zin && !(los() && ['loop'].includes(v.t) && ui.van !== undefined) ? `<p class="lb-zin">${w.zin}</p>` : '') + `<div class="lb-mid">${w.html}</div>` + `<div class="lb-knoppen">${w.verder ? VERDER() : ''}${w.knop.join('')}</div>`;
+      if (!(v.t === 'bouw' && ui.f !== undefined)) kaart = `<div class="lb-kaart">${TKAART.teken(kan, veld, 390, Math.round(H * (smal ? .36 : v.t === 'loop' ? .5 : .56)), { van: ui.van, f: ui.naar ?? ui.f })}${kan.length > 1 ? `<button type="button" class="lb-pijl" data-k="kijk" data-d="-1" aria-label="Vorig gebied">‹</button><button type="button" class="lb-pijl r" data-k="kijk" data-d="1" aria-label="Volgend gebied">›</button>` : ''}</div>`; }
+    const h = kaart + (telefoon() ? '' : `<h3>${w.kop}</h3>`) + (w.zin && !(los() && ['loop', 'aanval'].includes(v.t) && ui.van !== undefined) ? `<p class="lb-zin">${w.zin}</p>` : '') + `<div class="lb-mid">${w.html}</div>` + `<div class="lb-knoppen">${w.verder ? VERDER() : ''}${w.knop.join('')}</div>`;
     el.className = kl; el.dataset.p = v.p; if (h !== oud) { oud = h; el.innerHTML = h; if (kaart) TKAART.glijd(); }
     if (w.verder && !ANI.straks) start(); else if (!w.verder) stop();
   };

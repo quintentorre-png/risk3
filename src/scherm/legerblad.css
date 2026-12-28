@@ -25,3 +25,4 @@
 .lb-kaart{position:relative;margin:-12px -16px 0;flex:none}.lb-kaart svg{display:block;touch-action:none}#legerblad .lb-pijl{position:absolute;left:8px;bottom:8px;width:60px;height:60px;min-height:0;padding:0 0 6px;border-radius:50%;font-size:40px;line-height:1;background:#efe3c4;color:#18121e;border:3px solid #18121e}#legerblad .lb-pijl.r{left:auto;right:8px}
 
 .tel .lb-legers{flex-basis:calc(var(--r)*112px)}.lb-prent{display:flex;justify-content:center;align-items:end;gap:6px;min-height:0}.lb-prent img{min-width:0;max-height:210px;flex:0 1 auto;object-fit:contain}.lb-prent img:not(:only-child){width:31%}.los .lb-prent{display:none}
+#legerblad.los .lb-tel{gap:18px;flex:none}#legerblad.los .lb-tel p{font-size:18px;display:flex;align-items:baseline;gap:5px}#legerblad.los .lb-tel b{display:inline;font-size:38px}#legerblad.los .lb-tegen b{font-size:42px}#legerblad.los .lb-tegen img{height:40px}#legerblad.los .lb-tegen{flex:none}#legerblad.los .lb-mid{gap:4px}

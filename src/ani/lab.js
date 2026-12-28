@@ -12,7 +12,7 @@ const LAB = (() => {
   }
   /* een stand midden in een potje: vier computerspelers spelen tot ronde 3 */
   /* loopt een potje eerder af (dat kan als de regels veranderen), dan proberen we het volgende */
-  const maakStand = (zaad = 4242) => { const N = nieuwePol(nieuwSpel({ mens: [0], zaad })); N.mens = []; let n = 0; const L = OORLOGSLOG.nieuw(); while (!N.einde && !(N.rd >= 3 && N.vraag && N.vraag.t === 'beurt' && N.vraag.p === 0) && n++ < 4000) { zet2(N, bedenk(N)); TERUGBLIK.noteer(N); OORLOGSLOG.noteer(L, N); } if (zaad < 4300 && (N.einde || N.o.filter((q, f) => q === 0 && N.a[f] > 2).length < 2)) return maakStand(zaad + 1); OORLOGSLOG.nu = L; N.mens = [0]; return N; };
+  const maakStand = (zaad = 4242) => { const N = nieuwePol(nieuwSpel({ mens: [0], zaad })); N.mens = []; let n = 0; const L = OORLOGSLOG.nieuw(); while (!N.einde && !(N.rd >= 3 && N.vraag && N.vraag.t === 'beurt' && N.vraag.p === 0) && n++ < 4000) { zet2(N, bedenk(N)); OORLOGSLOG.noteer(L, N); } if (zaad < 4300 && (N.einde || N.o.filter((q, f) => q === 0 && N.a[f] > 2).length < 2)) return maakStand(zaad + 1); OORLOGSLOG.nu = L; N.mens = [0]; return N; };
   const kopie = x => JSON.parse(JSON.stringify(x));
   /* per scène: maak van de stand O een stand N waarin precies dat gebeurd is */
   const eigen = (S, p) => S.o.flatMap((q, f) => q === p && S.a[f] > 2 ? [f] : []);
@@ -41,6 +41,7 @@ const LAB = (() => {
     zegel: O => { const N = kopie(O), k = O.zs[0]; N.h[k] = (O.h[k] + 2) % 4; return N; },
     arend: O => { const N = kopie(O), O2 = kopie(O), ver = f => Math.hypot(T[f].x - T[O2.z.arend].x, T[f].y - T[O2.z.arend].y); if (O2.z.arend == null) O2.z.arend = 24; const l = T.map((_, f) => f).filter(f => ver(f) > 350); N.z.arend = l[Math.random() * l.length | 0]; return [O2, N]; },
     'zegel-open': O => { const N = kopie(O), O2 = kopie(O); O2.open = N.open - 1; return [O2, N]; },
+    hoofdstad: O => { const N = kopie(O), O2 = kopie(O); O2.o[0] = 1; O2.a[0] = 3; N.o[0] = 0; N.a[0] = 3; return [O2, N]; },
     ronde: O => { const N = kopie(O), O2 = kopie(O); N.rd = O.rd + 1; O2.open = N.open - 1; return [O2, N]; },
     beurt: O => { const O2 = kopie(O); O2.vraag = { t: 'beurt', p: 3 }; return [O2, kopie(O), { t: 'beurt', p: 3 }, { k: 'pas' }]; },
     einde: O => { const N = kopie(O); N.einde = { p: 2, hoe: 'zegels' }; return N; },
@@ -54,7 +55,7 @@ const LAB = (() => {
     dreig: O => { const N = kopie(O), f = eigen(O, 0)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'dreig', van: 3, naar: 0, ja: false, straf: f }); N.pol.dreig.push({ p: 3, q: 0, f, rd: N.rd, b: N.beurt }); return N; },
   };
   const LOS = {
-    geliefden: () => ({ p: 0, q: 1 + (Math.random() * 3 | 0), beide: Math.random() < .4 }), herinnering: () => ({ p: 0, c: 6, stapel: [3, 5, 6, 8, 9] }),
+    geliefden: () => ({ p: 0, q: 1 + (Math.random() * 3 | 0), beide: Math.random() < .4 }), verslagen: () => ({ p: 1, door: 0 }), herinnering: () => ({ p: 0, c: 6, stapel: [3, 5, 6, 8, 9] }),
     magniet: () => ({ p: 0, c: 4, kost: 2 }), start: () => ({ S }), 'opzet-val': () => ({ velden: S.o.flatMap((q, f) => q > 0 ? [[f, 0]] : []) }), laars: () => ({ p: 0, n: 10 }) };
   let basis = null;
   /* alles wat een vorige knop open liet gaat dicht, en het bord staat weer in de labstand */

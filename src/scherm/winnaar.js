@@ -15,13 +15,13 @@ const WINNAAR = (() => {
     if (gezien === S.einde.p + '/' + S.rd || ANI.straks || REGIE.bezig || document.body.classList.contains('telefoon')) return;
     gezien = S.einde.p + '/' + S.rd; const p = S.einde.p;
     blad.innerHTML = `<div class="w-kaart"><div class="w-beeld"><img src="assets/huis/wereld.webp" alt="">${[0, 1, 2, 3].map(i => `<img class="w-dier w-d${i}" src="assets/huis/wereld${i}.webp" alt="">`).join('')}<img class="w-ruiter" src="assets/stuk/ruiter${p}.webp" alt=""></div></div>
-      <div class="w-zij"><h2 style="--c:${PC[p]}">${kop(p)}</h2><p>${zin()}</p>${CIJFERS.html(S)}${ONLINE.tv ? '' : `<button type="button" class="plaat" data-w="nieuw" aria-label="Nog een potje">${HUIS.woord('NOG EEN POTJE')}</button><button type="button" class="plaat" data-w="bord" aria-label="Bekijk het bord">${HUIS.woord('BEKIJK HET BORD')}</button>`}</div>`;
+      <div class="w-zij"><h2 style="--c:${PC[p]}">${kop(p)}</h2><p>${zin()}</p>${CIJFERS.html(S)}${ONLINE.tv ? '' : `<button type="button" class="plaat" data-w="nieuw" aria-label="Nog een potje">${HUIS.woord('NOG EEN POTJE')}</button><div class="w-twee">${TERUGBLIK.kan() ? `<button type="button" class="plaat" data-w="terug" aria-label="Terugblik: het hele potje als oorlog">${HUIS.woord('TERUGBLIK')}</button>` : ''}<button type="button" class="plaat" data-w="bord" aria-label="Bekijk het bord">${HUIS.woord('HET BORD')}</button></div>`}</div>`;
     blad.hidden = false; if (ANI.RM || !ANI.aan()) return;
     gsap.timeline().from(blad.querySelector('.w-kaart'), { y: innerHeight, rotation: -5, duration: .6, ease: 'power3.out', clearProps: 'transform' })
       .from(blad.querySelector('.w-ruiter'), { scale: 0, duration: .45, ease: 'back.out(2)', clearProps: 'transform' }, '-=.05')
       .from(blad.querySelectorAll('h2 .hl'), { opacity: 0, duration: .14, stagger: .07, clearProps: 'opacity' }, '-=.3')
       .from(blad.querySelectorAll('p,.w-cijfers tr,.plaat'), { opacity: 0, duration: .3, stagger: .09, clearProps: 'opacity' }, '-=.1');
   };
-  blad.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; weg(); if (b.dataset.w === 'nieuw') naarBegin(); });
+  blad.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; weg(); if (b.dataset.w === 'nieuw') naarBegin(); if (b.dataset.w === 'terug') TERUGBLIK.speel(() => { gezien = null; teken(); }); });
   return { teken, weg };
 })();

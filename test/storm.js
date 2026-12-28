@@ -1,5 +1,5 @@
 // STORM: hele online potjes in echte browsers waarbij op willekeurige momenten van alles misgaat.
-// node test/storm.js [aantal potjes] [zaad]   Heeft 'ws' en 'playwright' nodig (WS=pad mag). POORT, DUUR (seconden per potje), RUSTIG=1 en KIJK=1 kunnen erbij.
+// node test/storm.js [aantal potjes] [zaad]   Heeft 'ws' en 'playwright' nodig (WS=pad mag). POORT, DUUR (seconden per potje), RUSTIG=1, DRAAI=1 en KIJK=1 kunnen erbij.
 // Elk potje: 1 tot 4 mensen, soms een tv, telefoons en gewone schermen door elkaar, computerspelers voor de rest.
 // Wat er misgaat: lijn van één of iedereen weg (dicht of stil), berichtjes kwijt, dubbel of te laat, verversen, sluiten en later terug,
 // telefoon op slot, twee tabbladen van dezelfde speler, twee mensen op dezelfde plek, de computer die iemand overneemt, stap terug, voorstellen buiten de beurt.
@@ -32,6 +32,10 @@ const inPagina = () => {
       if (S.vraag && ONLINE.mens(S.vraag.p)) { if (stapelTerug.length && Math.random() < .02) { terug(); TEL.terug++; return; } if (ui.praat) leeg(); zeg(bedenk(S)); TEL.zet++; } }, 90); });
 };
 
+/* DRAAI=1: een telefoon speelt zoals in het echt in een venster dat meekantelt (scherm/draai.js). Alles wat de test vraagt gaat dan naar dat venster */
+const inVenster = p => new Proxy(p, { get(o, k) { const f = o[k]; if (typeof f !== 'function') return f; if (!['evaluate', 'click', 'fill', 'waitForFunction', 'waitForSelector'].includes(k)) return f.bind(o);
+  return async (...a) => { const q = await (await o.waitForSelector('#draai', { state: 'attached', timeout: 20000 })).contentFrame(); if (k === 'evaluate') await q.waitForFunction(() => typeof OSCHERM !== 'undefined'); return q[k](...a); }; } });
+
 (async () => {
   let mis = 0, om = 0;
   for (let nr = 0; nr < AANTAL; nr++) {
@@ -41,7 +45,7 @@ const inPagina = () => {
     Object.assign(lijn.stand, { dood: false, verlies: kies([0, .05, .15]), dubbel: kies([0, .1, .3]), traag: kies([0, 0, .1]) });
     const spelers = [], rustig = kies([1, 2, 5]);
     const maak = async (naam, soort) => { const tel = soort === 'tel', c = await b.newContext(tel ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, ...STIL } : { viewport: { width: 1200, height: 720 }, ...STIL }); await c.route(/fonts\./, r => r.abort()); await c.addInitScript(inPagina);
-      const s = { naam, soort, c, p: null, weg: 0 }; s.open = async u => { const p = s.p = await c.newPage(); p.on('pageerror', e => fouten.push(`${naam}: ${e.stack.slice(0, 400)}`)); await p.goto(u); s.dood = false; }; spelers.push(s); return s; };
+      const s = { naam, soort, c, p: null, weg: 0 }; s.open = async u => { const p = await c.newPage(); s.p = tel && process.env.DRAAI ? inVenster(p) : p; p.on('pageerror', e => fouten.push(`${naam}: ${e.stack.slice(0, 400)}`)); await p.goto(tel && process.env.DRAAI ? u.replace('?', '?draai&') : u); s.dood = false; }; spelers.push(s); return s; };
     let code = '?', klaar = false, reden = '';
     try {
       const A = await maak('Anna', kies(['tel', 'pc'])); await A.open(url); await A.p.click('[data-doe=open]'); await A.p.fill('#o-naam', 'Anna'); await A.p.click('[data-doe=nieuw]'); await A.p.waitForFunction(() => ONLINE.plek() === 0); code = await A.p.evaluate(() => ONLINE.code);

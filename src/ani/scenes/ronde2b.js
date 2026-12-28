@@ -25,8 +25,10 @@
      Dit komt niet uit een zet: het speelt één keer als je een nieuw potje begint. Tikken slaat het over. */
   ANI.scene('start', { titel: 'Het begin van een potje', code: 'm-start', lang: true, versies: {
     A(e) {
+      /* deze schets tekent het bord Kruisvuur met het perkament; op een ander bord slaan we hem over tot er een eigen begin is */
+      if (typeof WERELD_BORD !== 'undefined') return gsap.timeline();
       const N = e.S, volk = [], wz = [0, 1].map(i => SCHETSLAAG.zegelSleutel(N.zs && N.zs[i] ? N.zs[i] : 'kroon'));
-      for (let f = 0; f < 33; f++) if (N.o[f] >= 0 && N.a[f] > 0) volk.push([N.o[f], f, Math.min(6, N.a[f])]);
+      for (let f = 0; f < NV; f++) if (N.o[f] >= 0 && N.a[f] > 0) volk.push([N.o[f], f, Math.min(6, N.a[f])]);
       return SCHETSLAAG.speel('staA', 8.5, { zet: { volk, wz } });
     } } });
   let startTl = null;

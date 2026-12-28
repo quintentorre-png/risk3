@@ -50,9 +50,11 @@ const STAAN = (() => {
 
   /* de vaste plek van een leger: waar zes poppetjes samen het best passen, het liefst vlak bij het midden van het gebied */
   const los = (v, x, y) => v.uit.map(q => ({ ...q, x: q.x - x, y: q.y - y }));
+  /* het speelscherm kan zeggen waar een leger in beeld blijft (WERELD_BORD.veilig); daarbuiten komt geen vaste plek */
+  const ZONE = typeof WERELD_BORD !== 'undefined' && WERELD_BORD.veilig, veilig = q => !ZONE || q.x >= ZONE.x[0] && q.x <= ZONE.x[1] && q.y >= ZONE.y[0] && q.y <= ZONE.y[1] && !ZONE.dicht.some(([a, b, c, d]) => q.x >= a && q.x <= c && q.y >= b && q.y <= d);
   const ankers = [], anker = f => ankers[f] || (ankers[f] = (() => {
     const [cx, cy] = V[f].c; let best = null;
-    plekken(f).forEach((q, i) => { if (i % 7 || q.weg > .2) return; const v = vul(f, q.x, q.y, [1, 0, 0, 0, 0, 0], .84), k = (v ? v.som : 0) + Math.hypot(q.x - cx, q.y - cy) / 28; if (!v || best && k >= best.k) return;
+    plekken(f).filter(veilig).forEach((q, i) => { if (i % 7 || q.weg > .2) return; const v = vul(f, q.x, q.y, [1, 0, 0, 0, 0, 0], .84), k = (v ? v.som : 0) + Math.hypot(q.x - cx, q.y - cy) / 28; if (!v || best && k >= best.k) return;
       /* ook het schildje moet goed kwijt kunnen, bij een groot en bij een klein leger */
       const w = vul(f, q.x, q.y, [0, 0], 1), k2 = k + 1.5 * (schild(f, los(v, q.x, q.y), [q.x, q.y])[0] + (w ? schild(f, los(w, q.x, q.y), [q.x, q.y])[0] : 9)); if (!best || k2 < best.k) best = { k: k2, x: q.x, y: q.y }; });
     return best ? [best.x, best.y] : V[f].c; })());

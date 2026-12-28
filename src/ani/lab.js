@@ -11,7 +11,8 @@ const LAB = (() => {
     return null;
   }
   /* een stand midden in een potje: vier computerspelers spelen tot ronde 3 */
-  const maakStand = () => { const N = nieuwePol(nieuwSpel({ mens: [0], zaad: 4242 })); N.mens = []; let n = 0; while (!N.einde && !(N.rd >= 3 && N.vraag && N.vraag.t === 'beurt' && N.vraag.p === 0) && n++ < 4000) { zet2(N, bedenk(N)); TERUGBLIK.noteer(N); } N.mens = [0]; return N; };
+  /* loopt een potje eerder af (dat kan als de regels veranderen), dan proberen we het volgende */
+  const maakStand = (zaad = 4242) => { const N = nieuwePol(nieuwSpel({ mens: [0], zaad })); N.mens = []; let n = 0; while (!N.einde && !(N.rd >= 3 && N.vraag && N.vraag.t === 'beurt' && N.vraag.p === 0) && n++ < 4000) { zet2(N, bedenk(N)); TERUGBLIK.noteer(N); } if (zaad < 4300 && (N.einde || N.o.filter((q, f) => q === 0 && N.a[f] > 2).length < 2)) return maakStand(zaad + 1); N.mens = [0]; return N; };
   const kopie = x => JSON.parse(JSON.stringify(x));
   /* per scène: maak van de stand O een stand N waarin precies dat gebeurd is */
   const eigen = (S, p) => S.o.flatMap((q, f) => q === p && S.a[f] > 2 ? [f] : []);
@@ -58,14 +59,15 @@ const LAB = (() => {
     magniet: () => ({ p: 0, c: 4, kost: 2 }), start: () => ({ S }), laars: () => ({ p: 0, n: 10 }) };
   let basis = null;
   /* alles wat een vorige knop open liet gaat dicht, en het bord staat weer in de labstand */
-  const ruim = () => { REGIE.stop(); TERUGBLIK.stop(); WINNAAR.weg(); TITEL.weg(); if (WV.open) WV.sluit(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S = kopie(basis); ui = {}; teken(); };
+  let losTl = null;
+  const ruim = () => { if (losTl) { const t = losTl; losTl = null; t.progress(1).kill(); } REGIE.stop(); TERUGBLIK.stop(); WINNAAR.weg(); TITEL.weg(); if (WV.open) WV.sluit(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S = kopie(basis); ui = {}; teken(); };
   /* één gebeurtenis spelen zonder daarna terug te zetten (voor een reeks, zie lab-schermen.js) */
   const stap = (O, N, v = { t: 'lab', p: 0 }, a = {}) => { S = kopie(N); teken(); return REGIE.speel(O, N, v, a); };
   const extra = async naam => { ruim(); const r = LABSCHERMEN[naam][1]({ basis: () => kopie(basis), stap }); if (r && r.then) { await r; await new Promise(k => setTimeout(k, 700)); ruim(); } };
   const speel = naam => {
     ruim();
     /* een scène die niet uit de stand komt (mag niet) speelt los */
-    if (LOS[naam]) { S = kopie(basis); teken(); const tl = ANI.maak(naam, LOS[naam]()); return new Promise(k => tl ? tl.eventCallback('onComplete', () => setTimeout(k, 500)) : k()); }
+    if (LOS[naam]) { S = kopie(basis); teken(); const tl = losTl = ANI.maak(naam, LOS[naam]()); return new Promise(k => tl ? tl.eventCallback('onComplete', () => setTimeout(k, 500)) : k()); }
     let r = VOORBEELD[naam](kopie(basis)); if (!Array.isArray(r)) r = [kopie(basis), r];
     const [O, N, v = { t: 'lab', p: 0 }, a = {}] = r;
     /* het bord laat eerst de oude stand zien, dan de nieuwe met de animatie, en gaat daarna terug */

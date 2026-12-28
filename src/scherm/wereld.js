@@ -16,7 +16,7 @@ const WERELD = (() => {
   /* de gebieden krijgen de omtrek en het midden van de tekening */
   V.forEach((v, i) => { T[i].d = v.d; T[i].l = ''; T[i].x = v.c[0]; T[i].y = v.c[1]; });
   /* waar de legers van een gebied staan */
-  const legerPlek = f => f === 0 && !WB ? [676, 596] /* in de stad zelf, niet ervoor (Q 27-12 20:29 UTC) */ : STAAN.anker(f) /* naast, voor of achter de gebouwen, nooit erop (staan.js) */;
+  const legerPlek = f => WB && WB.anker && WB.anker[f] ? WB.anker[f] /* vaste plek van het speelscherm */ : f === 0 && !WB ? [676, 596] /* in de stad zelf, niet ervoor (Q 27-12 20:29 UTC) */ : STAAN.anker(f) /* naast, voor of achter de gebouwen, nooit erop (staan.js) */;
   const plekken = (PL, PC) => {
     KLEUR.forEach((k, i) => { PC[i] = k; });
     V.forEach((v, i) => { const l = legerPlek(i); T[i].c = [v.c]; PL[i] = { leg: l, s: v.sl || [], k: v.nat || l, vest: l, bron: v.nat || l }; });

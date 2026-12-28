@@ -103,17 +103,15 @@ const SCHETSLAAG = (() => {
   const stapelBeeld = (lijst, opw) => { B['k11-1'] = kaartDoek(1, false); return lijst.map((c, i) => { B['hr' + i] = kaartDoek(c, opw(c)); return 'hr' + i; }); };
   const kaarten = kaart => { B['opm-v'] = B['k7-1'] = kaartDoek(kaart, false); B['opm-a'] = kaartDoek(kaart, true); };
 
-  /* ---------- zegels in de gekozen vorm (B): los beeld voor de strook onder het bord ---------- */
-  const ZNAAM = { kroon: 'hoofdstad', stad: 'steden', land: 'gebieden', holy: 'holy', hs: 'tweede', graan: 'boer', arend: 'arend', ring: 'rond' };
-  const zegelSleutel = k => ZNAAM[k.replace(/\d$/, '')] || 'tweede';
-  const ZU = {};
-  const zegelUrl = k => {
-    if (k === 'heide') return 'assets/zegel/heide.webp'; /* het zegel Heide is een los beeld (tools/zegel_heide.py), de rest tekent de schets */
-    const z = zegelSleutel(k); if (ZU[z]) return ZU[z];
-    const d = document.createElement('canvas'); d.width = d.height = 144; const x = d.getContext('2d');
-    SCHETS.zet({ c: x, basis: new DOMMatrix(), haak: {} }); h.met(() => h.zegelB(z, 64), 70, 68);
-    return ZU[z] = d.toDataURL('image/png');
-  };
+  /* ---------- de zegels zijn edelstenen (Q, 28-12 20:45 UTC) ----------
+     Elk zegel heeft een eigen kleur, nooit die van een speler: van wie het is zie je aan de kaart waar het op ligt.
+     De beelden maakt tools/zegel_steen.py. Heilige Grond heeft per provincie een eigen beeld, met het cijfer op de steen. */
+  const LEEN = { hs: 'kroon', heide: 'land' }; /* zegels uit oude potjes lenen een beeld */
+  const zegelUrl = k => { const z = k.replace(/\d$/, ''), c = z === 'holy' && typeof S !== 'undefined' && S && S.z ? S.z.holy[k === 'holy2' ? 1 : 0] : -1;
+    return `assets/zegel/${LEEN[z] || z}${c >= 0 ? c + 1 : ''}.webp`; };
+  /* hetzelfde beeld op het doek van een schets */
+  const zegelBeeld = {}, haalZegel = u => { if (!zegelBeeld[u]) { zegelBeeld[u] = new Image(); zegelBeeld[u].src = u; } return zegelBeeld[u]; };
+  SCHETS.zet({ zegel: (c, u, R) => { const i = haalZegel(u); if (i.complete && i.naturalWidth) c.drawImage(i, -R, -R, R * 2, R * 2); } });
   /* het zwaard van het oordeel aan zijn touw (st-valt-3, Q 28-12 19:09 UTC). 0,0 is het oog van de ring, de punt hangt 196 lager.
      tw = het touw, kn = de knoop om de ring; de scènes in scenes/oordeel.js laten het touw rafelen en breken */
   const INKT = '#18121e';
@@ -128,8 +126,5 @@ const SCHETSLAAG = (() => {
       i.style.setProperty('--c', S.h[k] < 0 ? 'transparent' : PC[S.h[k]]); svg.replaceWith(i);
     });
   };
-  /* het lettertype van de zegels moet er zijn voor het eerste zegel getekend wordt */
-  if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Grenze Gotisch"').then(() => { for (const k in ZU) delete ZU[k]; if (typeof S !== 'undefined' && S) kleedZegels(S); }).catch(() => {});
-
-  return { speel, opBord, stapelBeeld, wie, kaarten, kaartDoek, zegelSleutel, zegelUrl, kleedZegels, zwaardSvg, zwaardTouw, h, W, H };
+  return { speel, opBord, stapelBeeld, wie, kaarten, kaartDoek, zegelUrl, haalZegel, kleedZegels, zwaardSvg, zwaardTouw, h, W, H };
 })();

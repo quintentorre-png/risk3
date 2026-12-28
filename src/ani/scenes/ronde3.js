@@ -66,15 +66,16 @@
     A(e) {
       const tl = gsap.timeline(); if (e.i == null || e.i < 0) return tl;
       if (opTafel()) {
-        /* op het speelscherm blijft het zegel op het perkament liggen: het stuk van de nieuwe eigenaar valt op de plek ernaast en landt met een stempel */
-        const z = document.getElementById('w-zegel-' + e.i), st = document.querySelector(`.z-eig[data-i="${e.i}"]`); if (!z || !st) return tl;
+        /* op het speelscherm komt het zegel even omhoog en landt met een stempel bij de nieuwe eigenaar */
+        const z = document.getElementById('w-zegel-' + e.i), st = document.querySelector(`.z-eig[data-i="${e.i}"]`); if (!z) return tl;
         const f = SC.fiche(e.naar);
         tl.call(() => WERELD.verberg('zstuk', e.i, false))
           .fromTo(z, { scale: 1 }, { scale: 1.25, rotation: -8, duration: .22, ease: 'power2.out' })
-          .fromTo(st, { y: -70, scale: 2.1, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .34, ease: 'power3.in' }, '<')
-          .call(() => { ANI.schud(st.closest('.z-rij') || st, 5, 260); if (typeof GELUID !== 'undefined') GELUID.speel('stempel'); })
+          /* de tv en een telefoon rechtop hebben naast het zegel nog een plek met de kleur van de eigenaar: die valt tegelijk op zijn plek */
+          .add(st ? gsap.fromTo(st, { y: -70, scale: 2.1, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .34, ease: 'power3.in' }) : gsap.to({}, { duration: .34 }), '<')
+          .call(() => { ANI.schud(z.closest('.z-rij') || z, 5, 260); if (typeof GELUID !== 'undefined') GELUID.speel('stempel'); })
           .to(z, { scale: 1, rotation: 0, duration: .3, ease: 'back.out(3)' })
-          .set([z, st], { clearProps: 'transform,opacity' }) /* niet 'all': de breedte en hoogte van het zegel staan ook in zijn stijl */;
+          .set(st ? [z, st] : z, { clearProps: 'transform,opacity' }) /* niet 'all': de breedte en hoogte van het zegel staan ook in zijn stijl */;
         if (f && e.naar >= 0) tl.fromTo(f, { scale: 1.12 }, { scale: 1, duration: .4, ease: 'back.out(3)', clearProps: 'scale' }, '-=.05');
         tl.call(() => WERELD.verberg('zstuk', e.i, false));
         return tl;

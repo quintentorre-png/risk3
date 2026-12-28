@@ -53,7 +53,7 @@ bord = {
     'cn': ['Noordwest', 'Noord', 'Oost', 'Zuidoost', 'Zuid', 'West'],
     'barbaren': {str(l['id']): l['barbaren'] for l in L if l['barbaren']},
     'hoofdsteden': 3,  # zoveel hoofdsteden moet je hebben voor het zegel (Q, 28-12 13:09)
-    'zegels': ['kroon', 'stad', 'land', 'holy1', 'holy2', 'graan', 'ring', 'arend'],
+    'zegels': ['kroon', 'stad', 'land', 'holy1', 'holy2', 'graan', 'ring', 'arend', 'mana'],
     'veelGroepen': True,  # de groepen van 4, 3, 2 en 1 gaan over drie landen: op een land mogen er meer staan
 }
 # waar ligt een provincie echt? De namen hierboven zijn alleen goed als dit klopt

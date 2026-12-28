@@ -12,7 +12,7 @@ body.kaartrand:not(.tv):not(.telefoon) #spel:not([hidden]){background:#17121f}
 #tafel.kr .z-naam em,.kr-kaartje em{display:block;text-align:center;font-size:var(--n);padding:.34em 0 .16em}
 
 /* ---------- de vier hoeken: speler met zijn zegels ---------- */
-.kr-hoek{position:absolute;display:flex;gap:16px;pointer-events:none;z-index:8}.kr-hoek.links{left:24px}.kr-hoek.rechts{right:24px;flex-direction:row-reverse}.kr-hoek.boven{top:24px;align-items:flex-start}
+.kr-hoek{position:absolute;display:flex;pointer-events:none;z-index:8}.kr-hoek.links{left:24px}.kr-hoek.rechts{right:24px;flex-direction:row-reverse}.kr-hoek.boven{top:24px;align-items:flex-start}
 .kr-hoek.onder{bottom:24px;flex-direction:column-reverse;align-items:flex-start}.kr-hoek.onder.rechts{align-items:flex-end}
 #tafel.kr .z-speler{position:relative;inset:auto;--b:96px;--h:78px;--n:min(18.5px,calc(112px/var(--l)))}#tafel.kr .z-speler.ik{--b:118px;--h:84px;--n:min(23px,calc(139px/var(--l)))}
 #tafel.kr .z-naam em{margin:-2px -5px 0;background:var(--k);color:var(--t);border-top:2px solid var(--inkt);border-bottom:2px solid var(--inkt)}
@@ -22,11 +22,15 @@ body.kaartrand:not(.tv):not(.telefoon) #spel:not([hidden]){background:#17121f}
 #tafel.kr .z-naam:hover{background:var(--papier);translate:0 -3px}#tafel.kr .z-naam::after{content:none!important}
 
 /* ---------- zegels ---------- */
-.kr-zegels{display:flex;gap:16px;padding:7px;--z:58px}.kr-hoek.rechts .kr-zegels{flex-direction:row-reverse}
-#tafel.kr .z-rij{position:relative;display:block;width:var(--z);height:var(--z);flex:none}#tafel.kr .z-eig{position:absolute;inset:0;width:auto;border:0;background:none;border-radius:50%}#tafel.kr .z-eig[style]{background:var(--k);box-shadow:0 0 0 7px var(--k),0 0 0 9.5px var(--inkt)}
-#tafel.kr .z-zegel{position:absolute;inset:0;width:100%;height:100%;transition:scale .15s;filter:none;pointer-events:auto}#tafel.kr .z-zegel:hover{scale:1.1}#tafel.kr .z-zegel svg{display:block;width:100%;height:100%}
-#kr-tablet{position:absolute;left:50%;top:0;translate:-50% 0;z-index:37;display:flex;align-items:center;gap:12px;background:var(--papier);border:3.5px solid var(--inkt);border-top:0;border-radius:0 0 34px 34px;padding:10px 16px 7px;--z:52px}
-.kr-ronde{font-size:42px;padding:7px 8px 0;color:var(--inkt)}#tafel .kr-ronde{font-family:Kaartletter,Caudex,serif;font-weight:400}
+/* de zegels: half over de rand van de kaart van wie ze heeft, zonder ring of schijf eronder (Q, 28-12). Bovenaan onder elkaar, onderaan naast elkaar */
+.kr-zegels{display:flex;position:relative;z-index:2;--z:70px}
+.boven .kr-zegels{flex-direction:column;margin-top:3px}.boven.links .kr-zegels{margin-left:-20px}.boven.rechts .kr-zegels{margin-right:-20px}
+.onder .kr-zegels{margin-bottom:-22px}.onder.rechts .kr-zegels{flex-direction:row-reverse;margin-right:-9px}
+#tafel.kr .z-rij{position:relative;display:block;width:var(--z);height:var(--z);flex:none}
+#tafel.kr .z-zegel{position:absolute;inset:0;width:100%;height:100%;transition:scale .15s;filter:none;pointer-events:auto}#tafel.kr .z-zegel:hover{scale:1.1}
+#tafel.kr .z-zegel.dicht b{position:absolute;inset:0;display:grid;place-items:center;padding-top:.12em;font:400 calc(var(--z)*.37)/1 Kaartletter,Caudex,serif;color:#f8f1e0;-webkit-text-stroke:6px var(--inkt);paint-order:stroke;stroke-linejoin:round}
+#kr-tablet{position:absolute;left:50%;top:0;translate:-50% 0;z-index:37;display:flex;align-items:flex-start;gap:12px;height:44px;background:var(--papier);border:3.5px solid var(--inkt);border-top:0;border-radius:0 0 12px 12px;padding:0 20px;--z:70px}#kr-tablet .z-rij{margin-top:6px}
+.kr-ronde{font-size:40px;padding:4px 8px 0;color:var(--inkt)}#tafel .kr-ronde{font-family:Kaartletter,Caudex,serif;font-weight:400}
 
 /* ---------- Deal, Pas en Menu ---------- */
 #kr-daden{position:absolute;right:270px;bottom:26px;display:flex;gap:12px;align-items:flex-end;pointer-events:none!important;z-index:9}
@@ -82,8 +86,8 @@ body.kaartrand:has(#tafel.taak) #seinknop{display:none}
 .smal #kr-lijst{border-radius:44px}
 #tafel.kr.smal .z-speler{--b:138px;--h:92px;--n:min(27px,calc(164px/var(--l)))}#tafel.kr.smal .z-speler.ik{--b:196px;--h:124px;--n:min(38px,calc(230px/var(--l)))}#tafel.kr.smal .z-naam{border-radius:12px}
 .smal .kr-st{font-size:33px!important;padding:7px 0!important}.smal .ik .kr-st{font-size:46px!important}#tafel.kr.smal .z-speler.nu .z-naam{box-shadow:0 0 0 8px var(--k),0 0 0 11px var(--inkt)}
-.smal .kr-zegels{--z:72px;gap:20px}.smal .kr-hoek.onder .kr-zegels{flex-direction:column-reverse}.smal .kr-hoek{gap:18px}#tafel.kr.smal .z-zegel::before{content:"";position:absolute;inset:-12px -9px}
-.smal #kr-tablet{--z:64px;gap:16px;padding:9px 20px 7px}.smal .kr-ronde{font-size:54px}
+.smal .kr-zegels{--z:82px}.smal .onder .kr-zegels{--z:76px;margin-bottom:-30px}
+.smal #kr-tablet{--z:80px;height:58px}.smal .kr-ronde{font-size:54px}
 .smal #kr-daden{right:322px;bottom:26px;gap:8px}#tafel.smal .kr-kaartje{--b:122px;--h:98px;--n:32px;border-radius:11px}#tafel.smal #kr-pas.zeker em{font-size:27px}
 .kr.smal #t-knoppen{right:174px;bottom:26px}#tafel.kr.smal #t-knoppen #menu{font-size:36px;padding:26px 11px 18px}#tafel.smal #menu::before{content:"";position:absolute;inset:-12px -6px}
 #tafel.kr.smal #hand,#tafel.kr.smal #hand.als-kaarten{left:238px;height:196px;width:500px;--kb:176px;touch-action:none}#tafel.kr.smal #hand.als-kaarten button[data-c]{height:300px;touch-action:none}
@@ -101,8 +105,7 @@ body.kr-smal #legerblad.rand .lb-knop,body.kr-smal #legerblad.rand .lb-knop.goud
 body.kr-smal #legerblad.rand .lb-bouw{grid-template-columns:repeat(3,1fr);gap:7px}body.kr-smal #legerblad.rand .lb-bouw button{display:block;text-align:center;padding:4px 2px 6px;font-size:0}body.kr-smal #legerblad.rand .lb-bouw img{width:100%;height:104px}body.kr-smal #legerblad.rand .lb-bouw b{font-size:18px;margin:0}
 body.kr-smal #legerblad.rand .lb-legers button{height:min(76px,calc(600px/var(--b)))}
 body.kaartrand.kr-smal:not(.telefoon) #seinknop{left:calc(var(--krx) - 580px*var(--kr));top:calc(var(--kry) - 370px*var(--kr));width:130px}body.kr-smal #seinknop{font-size:25px}
-/* is een zegel nog onderweg, dan is zijn schijf er ook nog niet; en onder het dealscherm ligt geen tweede vraag */
-#tafel.kr .z-rij:has(.z-zegel[style*="display: none"]) .z-eig,#tafel.kr .z-rij:has(.z-zegel[style*="visibility"]) .z-eig{visibility:hidden}
+/* onder het dealscherm ligt geen tweede vraag */
 #tafel.kr:has(#deal.open) #paneel{display:none}
 /* wat de anderen met elkaar afspreken: een klein vel boven Deal, op dezelfde plek als alle andere vragen */
 #tafel.kr #paneel[data-t$="-praat"]{left:auto;top:auto;right:252px;bottom:156px;translate:none;width:400px;box-sizing:border-box;padding:16px 18px;display:grid;gap:10px}

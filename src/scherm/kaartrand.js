@@ -48,15 +48,17 @@ const KAARTRAND = (() => {
     return s;
   };
 
-  const dicht = i => `<svg viewBox="-60 -60 120 120" aria-hidden="true"><path d="M${Array.from({ length: 48 }, (_, k) => { const r = k % 2 ? 51 : 56, a = k * Math.PI / 24; return `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`; }).join('L')}Z" fill="#24345c" stroke="#18121e" stroke-width="4" stroke-linejoin="round"/><circle r="44" fill="none" stroke="#f1e7cf" stroke-width="2"/><text y="17" text-anchor="middle" font-family="Kaartletter" font-size="48" fill="#f1e7cf">${ROM[zegelRonde(i)] || ''}</text></svg>`;
-  /* een zegel ligt op een schijf in de kleur van wie het heeft. Klassen en id's zijn die van zijkant.js, zodat de animaties ze vinden */
-  const zegel_ = (S, i) => { const z = S.zs[i], open = i < (S.open || 0), e = open && !WERELD.isWeg('zstuk', i) ? S.h[z] : -1;
-    return `<span class="z-rij" data-i="${i}"><i class="z-eig" data-i="${i}"${e >= 0 ? ` style="--k:${PC[e]}"` : ''}></i><button type="button" class="z-zegel" id="w-zegel-${i}" data-i="${i}" aria-label="${open ? `Zegel ${ZK[z]}${S.h[z] >= 0 ? ' van ' + PN[S.h[z]] : ', nog van niemand'}` : `Dicht zegel, gaat open in ronde ${zegelRonde(i)}`}"${WERELD.isWeg('zegel', i) ? ' style="visibility:hidden"' : ''}>${open ? `<img src="${SCHETSLAAG.zegelUrl(z)}" alt="">` : dicht(i)}</button></span>`; };
+  /* een dicht zegel: de donkere steen met de ronde waarin het opengaat */
+  const dicht = i => `<img src="assets/zegel/achter.webp" alt=""><b>${ROM[zegelRonde(i)] || ''}</b>`;
+  /* een zegel ligt half over de rand van de kaart van wie het heeft. Klassen en id's zijn die van zijkant.js, zodat de animaties ze vinden */
+  const zegel_ = (S, i) => { const z = S.zs[i], open = i < (S.open || 0);
+    return `<span class="z-rij" data-i="${i}"><button type="button" class="z-zegel${open ? '' : ' dicht'}" id="w-zegel-${i}" data-i="${i}" aria-label="${open ? `Zegel ${ZK[z]}${S.h[z] >= 0 ? ' van ' + PN[S.h[z]] : ', nog van niemand'}` : `Dicht zegel, gaat open in ronde ${zegelRonde(i)}`}"${WERELD.isWeg('zegel', i) ? ' style="visibility:hidden"' : ''}>${open ? `<img src="${SCHETSLAAG.zegelUrl(z)}" alt="">` : dicht(i)}</button></span>`; };
   const speler = (S, p, ik) => { const nu = ZIJ.nu(S) === p, past = S.pas && S.pas[p] && S.rd, n = S.hand[p].length, naam = veilig(PN[p]), l = Math.max(5, PN[p].length + 1);
     return `<div class="z-speler ${HOEK[p].join(' ')}${nu ? ' nu' : ''}${past ? ' past' : ''}${p === ik ? ' ik' : ''}" data-p="${p}" style="--k:${PC[p]};--t:${PT[p]};--l:${l}"><button type="button" class="z-naam" data-p="${p}" aria-label="${naam}, ${S.mana[p]} mana, ${n} kaarten${nu ? ', aan de beurt' : past ? ', heeft gepast' : ''}"><i style="background-image:url(assets/rand/speler${p}.webp)"></i><em>${naam}.</em><span class="kr-st"><span class="z-mana">${DRUP}<b>${S.mana[p]}</b></span><span>${BLAD}<b>${n}</b></span></span></button></div>`; };
 
   const zetHtml = (e, h) => { if (e.dataset.h === h) return; e.dataset.h = h; e.innerHTML = h; };
   const teken = (S, ik) => {
+    for (const z of S.zs) SCHETSLAAG.haalZegel(SCHETSLAAG.zegelUrl(z)); /* alvast ophalen, dan is een zegel nooit even leeg */
     const van = p => S.zs.map((z, i) => i).filter(i => i < S.open && S.h[S.zs[i]] === p), vrij = S.zs.map((z, i) => i).filter(i => i < S.open && S.h[S.zs[i]] < 0), toe = S.zs.map((z, i) => i).filter(i => i >= S.open);
     spelers.querySelectorAll('.z-rij').forEach(e => rij[e.dataset.i] = e.getBoundingClientRect()); tablet.querySelectorAll('.z-rij').forEach(e => rij[e.dataset.i] = e.getBoundingClientRect());
     zetHtml(spelers, [0, 1, 2, 3].map(p => `<div class="kr-hoek ${HOEK[p].join(' ')}">${speler(S, p, ik)}<div class="kr-zegels">${van(p).map(i => zegel_(S, i)).join('')}</div></div>`).join(''));

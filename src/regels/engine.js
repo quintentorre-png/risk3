@@ -1,6 +1,6 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
- loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,reeks:3,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,reeks:3,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",2,null,"Pak 1 kaart uit je aflegstapel.","Pak 1 kaart uit je aflegstapel of uit je deck. Dit kost je geen mana meer."],
@@ -28,7 +28,7 @@ const DUBBEL=[2,6,8]; // hier kun je extra mana betalen voor meer: zie KAART[c][
 const GRATIS2=[8]; // met de upgrade is dat extra gratis
 const VERLOOP=[7,9]; // afgelegd in een gevecht geven deze kaarten evenveel beweging als daarbuiten, en werkt hun upgrade ook
 const BERG=soort('M'),POORT=soort('W'),BOER=soort('F'),STEDEN=soort('C'),RING=T[0].n,DRIE=soort('3'),KELK=[...STEDEN,...DRIE],HEIDE=soort('2'); // KELK: geeft mana
-// Acht zegels. Een potje gebruikt er zes: de hoofdstad en vijf andere. CAT is de hele voorraad, S.zs zijn de zes van dit potje, S.open ervan liggen open.
+// Negen zegels (Manavelden erbij: Q, 28-12 20:45 UTC). Een potje gebruikt er zes: de hoofdstad en vijf andere. CAT is de hele voorraad, S.zs zijn de zes van dit potje, S.open ervan liggen open.
 const CAT=BORDDATA.zegels; // Q 28-12 13:09 UTC: Tweede hoofdstad en Heide zijn uit het spel. Een oud bewaard potje kent ze nog (zegel() hieronder)
 const HS=BORDDATA.naam==='kruisvuur'?[25,26,27,28]:[]; // hier kan de tweede hoofdstad komen: de boerderijen aan de buitenrand (lezing: niet de boerderijen waar een speler begint)
 const hoofd=(S,f)=>T[f].t==='C'||!!(S.z&&S.z.hs&&S.z.hs.includes(f)); // de hoofdstad in het midden, of een boerderij die een hoofdstad is geworden
@@ -64,6 +64,7 @@ const zegel=(S,k)=>({
  land:()=>['Meeste gebieden',`Heb de meeste gebieden op de hele kaart, minstens ${REGELS.landMin}.`,REGELS.landMin,p=>van(S,p).length,[]],
  holy1:()=>holy(S,0),holy2:()=>holy(S,1),hs1:()=>extraStad(S,0),hs2:()=>extraStad(S,1),
  graan:()=>['Boerderijen',`Heb de meeste boerderijen van de kaart, minstens ${REGELS.deelMin}. Zelfgebouwde boerderijen tellen mee.`,REGELS.deelMin,p=>boerderijen(S,p),S.c.flatMap((c,f)=>isBoer(S,f)||c.includes('boer')?[f]:[])],
+ mana:()=>['Manavelden',`Heb de meeste manavelden, minstens ${REGELS.manaMin}. Het zijn er ${DRIE.length}. De hoofdsteden tellen niet mee.`,REGELS.manaMin,p=>tel(S,p,DRIE),DRIE],
  heide:()=>['Heide',`Heb de meeste heidevelden, minstens ${REGELS.heideMin}. Heide is een veld met 2 bouwplekken en verder niets.`,REGELS.heideMin,p=>tel(S,p,HEIDE),HEIDE],
  arend:()=>["Eagle’s Flight",`Bezit ${naam(S.z.arend)}, waar de adelaar deze ronde zit. Elke ronde vliegt hij naar een ander gebied: eerst naar barbaren, dan naar lege gebieden, dan naar het gebied met de minste legers.`,1,p=>+(S.o[S.z.arend]===p),[S.z.arend]],
  ring:()=>['Rond de hoofdstad',`Heb de meeste gebieden die aan de hoofdstad grenzen, minstens ${REGELS.ringMin}.`,REGELS.ringMin,p=>tel(S,p,RING),RING]}[k]());
@@ -138,7 +139,7 @@ const kans=(sys,a,v,ba,bv)=>{ // [kans dat aanval wint, legers over bij winst]
  x.forEach((q,i)=>y.forEach((w,j)=>{if(!i&&!j||!q||!w)return;const [e,o]=kans(sys,a-j,v-i,ba,bv),z=q*w/nul;p+=z*e;r+=z*e*o}));return memo[k]=[p,p?r/p:0]};
 const kansNu=(S,g)=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),bonusV(S,g.naar));
 
-// Zegels schudden: hoofdstad plus vijf van de andere acht. De eerste Heilige Grond die opengaat heet altijd holy1, net zo bij de extra hoofdsteden
+// Zegels schudden: hoofdstad plus vijf andere. De eerste Heilige Grond die opengaat heet altijd holy1, net zo bij de extra hoofdsteden
 const kiesZegels=S=>{const n={};S.zs=['kroon',...schud(S,CAT.slice(1)).slice(0,REGELS.zegels-1)].map(k=>{const m=/^(holy|hs)/.exec(k);return m?m[1]+(n[m[1]]=(n[m[1]]||0)+1):k});S.open=0;S.z={holy:[],hs:[]};S.h={};CAT.forEach(k=>S.h[k]=-1)};
 const openZegel=S=>{if(S.open>=S.zs.length)return;const k=S.zs[S.open];
  if(k.startsWith('holy'))S.z.holy.push(kies(S,[0,1,2,3,4,5].filter(c=>!S.z.holy.includes(c))));if(k.startsWith('hs')){const f=kies(S,HS.filter(f=>!S.z.hs.includes(f)));S.z.hs.push(f);if(S.c[f].length){S.c[f]=[];meld(S,-1,`De steden in ${naam(f)} maken plaats voor de nieuwe hoofdstad`)}}

@@ -7,7 +7,7 @@
    als een brief met zegellak op het scherm van de ander, die hem opent als het hem uitkomt.
    Op een telefoon ligt hetzelfde scherm in een eigen laag van 390 breed (telefoon.css). */
 const DEALS = (() => {
-  let el = null, binnen = null, brief = null, bondBeurt = -1, keren = { b: -1, n: 0 }, telVak = null, sc = 1, stand = '';
+  let el = null, binnen = null, brief = null, bondAl = false, keren = { b: -1, n: 0 }, telVak = null, sc = 1, stand = '';
   const tel = () => document.body.classList.contains('telefoon');
   const kan = () => typeof TAFEL !== 'undefined' && (TAFEL.actief() || tel()) && !(ONLINE.aan && (ONLINE.lobby || ONLINE.plek() < 0)) && typeof WV !== 'undefined' && typeof POL !== 'undefined' && POL
     && typeof S !== 'undefined' && !!S && !!S.pol && !S.einde && S.fase === 'ronde' && mens(scherm);
@@ -64,8 +64,10 @@ const DEALS = (() => {
   addEventListener('resize', maat);
   /* begin(d): open het dealscherm. d = waar het mee begint (leeg = zelf iets maken). Geeft false als het hier niet kan. */
   const begin = d => { if (!kan() || open()) return false; hang(); WR.zetIk(scherm); clearTimeout(klok); WV.begin({ kijk: d && d.naar !== undefined ? d.naar : [0, 1, 2, 3].find(q => q !== scherm), ...d }); return true; };
-  /* De Geliefden is gespeeld: de kaart ligt al op de schaal van de ander. Eén keer per beurt vanzelf; daarna kiest de speler in het gewone venster. */
-  const bond = () => { if (!kan() || open() || bondBeurt === S.beurt) return false; bondBeurt = S.beurt; if (!begin({ bond: 1 })) return false; WR.leg(WV.D, 'kaart', 'hem'); WV.teken(); return true; };
+  /* De Geliefden is gespeeld: de kaart ligt al op de schaal van de ander. Eén keer per gespeelde kaart vanzelf; daarna kiest de speler in het gewone venster.
+     bondAl gaat weer uit zodra de vraag voorbij is (geenBond), dus ook na Terug en in een nieuw potje. */
+  const bond = () => { if (!kan() || open() || bondAl) return false; if (!begin({ bond: 1 })) return false; bondAl = true; WR.leg(WV.D, 'kaart', 'hem'); WV.teken(); return true; };
+  const geenBond = () => { bondAl = false; };
   /* een computerspeler doet de speler aan dit scherm een voorstel of dreigt */
   const aanbod = () => { if (!kan() || open()) return; const w = S.pol.wacht, m = w && w.nu; if (!m || !m.geef || w.fase !== 0 || m.naar !== scherm || binnen === m) return;
     const tok = (l, n) => l.map((t, i) => ({ ...t, nr: n + i }));
@@ -85,5 +87,5 @@ const DEALS = (() => {
   const na = () => { if (typeof S === 'undefined' || !S) { vakje.hidden = true; return; } if (open()) { hang();   // na verversen of wisselen van scherm kan de tafel opnieuw gemaakt zijn: dan hoort het venster weer aan de nieuwe
       const w = S.pol && S.pol.wacht, weg = WV.D.bond && WV.D.fase === 'maak' && !(S.vraag && S.vraag.t === 'bond') || binnen && WV.D.fase === 'maak' && !(w && JSON.stringify(w.nu) === JSON.stringify(binnen));   // elders al beantwoord of vervallen
       if (weg) binnen = null; if (weg || !kan()) WV.sluit(); else { const n = S.beurt + '/' + (S.vraag ? S.vraag.t + S.vraag.p : ''); if (n !== stand) { stand = n; WR.schoon(); if (!el.classList.contains('sleept')) WV.teken(); } } } brieven(); };
-  return { kan, open, houdt: () => open() && !ONLINE.aan, begin, bond, aanbod, na, brieven };
+  return { kan, open, houdt: () => open() && !ONLINE.aan, begin, bond, geenBond, aanbod, na, brieven };
 })();

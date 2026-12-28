@@ -158,7 +158,10 @@ const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}=
  S.stuk=schud(S,[0,1,2,3]);
  /* Q 27-12 20:39 UTC: het paar dat je trekt ligt nooit in het kwadrant van je vaste paar. STUK[p] ligt bij THUIS[p], dus niemand krijgt zijn eigen nummer.
     Wie welk paar krijgt staat hier al vast, zodat ook de laatste altijd een geldig kaartje heeft; welk dicht kaartje je aantikt maakt niet uit. */
- {const L=kies(S,LOTEN);S.lot=S.plek.map(k=>L[k])} /* de loting hoort bij de startplek, niet bij de kleur */if(BORDDATA.lotingen){const L=kies(S,BORDDATA.lotingen);S.los=S.plek.map(k=>L[k])} /* De slang: per speler twee losse landen uit een vaste lijst van geldige verdelingen (Q, 28-12 15:19) */S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
+ {const L=kies(S,LOTEN);S.lot=S.plek.map(k=>L[k])} /* de loting hoort bij de startplek, niet bij de kleur */
+ /* De slang: ieder krijgt een losse boerderij en een mijn (Q, 28-12 15:19). De boerderij ligt nooit in je eigen kwart of naast je paar; de mijnen zijn helemaal willekeurig (Q, 28-12 21:25) */
+ if(BORDDATA.loting){const L=kies(S,BORDDATA.loting.boerderijen),M=schud(S,BORDDATA.loting.mijnen);S.los=S.plek.map((k,p)=>[L[k],M[p]])}
+ S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
  S.vrijStuk=[0,1,2,3];
  meld(S,S.start,'begint: de hoogste worp');
  /* Q 28-12 13:20: je trekt geen kaartje meer voor je extra land. Het spel loot het zelf, en iedereen ziet meteen waar hij begint. */

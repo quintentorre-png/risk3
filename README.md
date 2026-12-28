@@ -60,20 +60,26 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/til.js` | Mag je iets neerzetten, dan komen die gebieden een stukje omhoog (`TIL`). Ook wie je kunt aanvallen; niet bij bewegen. |
 | `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
 | `src/scherm/logboek.js`, `logboek.css` | De terugblik (`LOGBOEK`): wat er gebeurde in plaatjes, per bladzijde. Leest `S.log`; een nieuwe soort melding krijgt een plaatje in `beeld()`. |
+| `src/scherm/cijfers.js` | De cijfers per speler op het scherm van de winnaar (`CIJFERS`), geteld uit het oorlogslog. |
+| `src/ani/oorlogslog.js` | Schrijft tijdens het spelen op wat er op het bord gebeurt (`OORLOGSLOG`), bijgehouden in `teken()`; is na te spelen. Test: `node test/oorlogslog.js`. |
 | `src/scherm/winnaar.js`, `winnaar.css` | De kaart De Wereld na afloop (`WINNAAR`), na de scène `einde`. |
 | `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter liggen de keuzes als echte tarotscènes op velours. Een nieuwe kaart is een regel in `tegels()` en een doos `menu-…` in `src/ani/kijkdoos.js`. |
 | `src/scherm/beurtbord.js` | De bordjes naast de ronde: wie speelt en wie daarna komt. |
 | `src/scherm/inkt.js`, `opzetvak.js` | De opzet: het bord is een inkttekening waarin alleen jouw landen kleur hebben, met een klein vak op een vrije plek waarop staat wat je neerzet. De stad is de vijfde keuze. |
 | `src/scherm/kies.js`, `til.js` | Wat je kunt aantikken: licht perkament over het gebied, of het gebied komt omhoog (neerzetten en aanvallen). |
 | `src/scherm/vechtvak.js` | Aanvallen (`VECHTVAK`): waar het vel ligt, 1,5 keer zo groot naast het gevecht, en waar de camera heen gaat (`camera()`, gevraagd door `REGIE.sync`). `BORD.straks(p)` zegt waar een punt ligt als de camera is aangekomen. |
-| `src/scherm/dieren.js` | De dieren op het bord (schapen, geiten, een haan). Ze houden het spel nooit op. |
+| `src/scherm/dieren.js` | De 17 dieren op het bord. Ze houden het spel nooit op. |
+| `src/scherm/symbool.js` | Alle symbolen (SYM): elk plaatje komt uit `assets/sym/`, gemaakt met `tools/symbolen.py`. Nergens anders losse tekentjes gebruiken. |
+| `src/scherm/samenopzet.js`, `src/ani/scenes/opzetval.js` | Na de opzet vallen de legers van de anderen tegelijk op het bord. |
+| `src/ani/scenes/herinnering.js` | De Herinnering: de lantaarn schijnt over je oude kaarten. |
+| `tools/kopletter.py` | Maakt Kopletter, de letter van de speelkaarten voor alle koppen en knoppen. |
 | `src/ani/melding.js` | Een klein bericht met een portret, voor deals van anderen. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |
 | `lib/letters/` | De twee lettertypen, zelf meegeleverd (vrije licentie OFL). |
 | `lib/qr/` | Maakt de QR-code van een kamer. |
 | `lib/gsap/` | GSAP 3.15, zelf meegeleverd zodat het spel niet van een andere site afhangt. Gratis, ook de plugins (standaardlicentie van GSAP). |
-| `test/` | `node test/potjes.js 40` speelt hele potjes en controleert de stand. `node test/regie.js 8` controleert dat de animatieregie elke stap aankan. `node test/hand.js` kijkt in een echte browser of je kaarten er altijd liggen: na verversen, tijdens onderhandelen en in een ander venster. |
+| `test/` | `node test/potjes.js 40` speelt hele potjes en controleert de stand. `node test/regie.js 8` controleert dat de animatieregie elke stap aankan. `node test/geliefden.js` kijkt of het dealscherm vanzelf opengaat bij De Geliefden. `node test/hand.js` kijkt in een echte browser of je kaarten er altijd liggen: na verversen, tijdens onderhandelen en in een ander venster. |
 | `tools/` | `maak_kaart.py`, `bundel.py` (alles in één bestand, zelden nodig), `mantels.py` (de legerstukken in `assets/stuk/` en `assets/gevecht/`, uit het vel in `ontwerp/mantels/`; hun maten op het bord staan op één plek, `STUK` in `src/scherm/staan.js`), `steden.py` (de drie steden die je bouwt in `assets/stad/`, uit `ontwerp/steden/`; hun maten op het bord: `STAD` in `src/scherm/staan.js`). |
 | `balans/` | Het materiaal van de balanstests en de bottraining. |
 | `ontwerp/` | Alles wat voor het spel ontworpen is: borden, steden, zegels, speelkaarten, spelregels, de lijst met animatievoorstellen. Niets hiervan wordt door het spel geladen. |

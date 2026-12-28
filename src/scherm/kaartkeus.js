@@ -11,7 +11,7 @@ const KAARTKEUS = (() => {
   let lijst = [], vast = 0, kijk = 0, sleutel = '', sleep = null, geveegd = 0;
 
   const nodig = () => { const v = typeof S !== 'undefined' && S && !S.einde && S.vraag; return !!v && v.t === 'kiesKaart' && mens(v.p) && v.p === scherm && !(S.pol && S.pol.wacht) && !ONLINE.tv; };
-  const beeld = (c, up) => KAARTLEEF.kaart(c, up);
+  const beeld = (c, up) => KAARTLEEF.beide(c, up); /* tekst groot, pictogrammen klein erbij */
   const druppels = n => '<img src="assets/mana/druppel.webp" alt="">'.repeat(n);
 
   /* de rij: alles naast elkaar, op een staand scherm schuift de gekozen kaart naar het midden */

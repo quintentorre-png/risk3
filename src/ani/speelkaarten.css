@@ -14,3 +14,8 @@
 #hand.als-kaarten button[data-c]:hover .hk .lk~i{opacity:.28}
 /* tijdens het uitdelen ligt de kaart nog met de rug naar boven */
 #hand .hk.dicht .lk{display:none}
+/* de kaart met pictogrammen: het raam is altijd 378 bij 428 op een kaart van 420 bij 720 */
+.lk.sym .raam{position:absolute;left:5%;top:2.917%;width:90%;height:59.444%;overflow:hidden}.lk.sym .raam canvas{left:0;width:100%}
+.lk.sym b{clip-path:inset(2.9% 5% 88.5% 73.1%)}
+/* groot bekijken: de kaart met tekst, en rechtsonder klein dezelfde kaart met pictogrammen */
+.lk-beide{position:relative;display:block}.lk-beide .lk-klein{position:absolute;right:-24%;bottom:-4%;width:34%;rotate:5deg;border-radius:4.2%/2.45%;box-shadow:0 0 0 2px #18121e,3px 5px 0 #18121e99;pointer-events:none}.lk-beide .lk-klein img{width:100%;display:block;border-radius:inherit}

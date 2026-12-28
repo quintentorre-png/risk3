@@ -14,7 +14,7 @@ const KAARTBLAD = (() => {
   const kaarten = w => opNr(w === 'alle' ? DECK : S[w][scherm]);
   const waar = c => Object.keys(PLEK).find(w => S[w][scherm].includes(c));
   const tel = () => ({ hand: S.hand[scherm].length, stapel: S.stapel[scherm].length, af: S.af[scherm].length });
-  const beeld = (c, up) => KAARTLEEF.kaart(c, up);
+  const beeld = (c, up) => KAARTLEEF.beide(c, up); /* tekst groot, pictogrammen klein erbij */
 
   /* zoveel kaarten naast elkaar dat ze zo groot mogelijk worden en toch allemaal passen: er scrolt niets */
   const pas = () => {
@@ -56,7 +56,7 @@ const KAARTBLAD = (() => {
     const n = tel(), boven = S.af[scherm].at(-1), dik = k => Math.min(3, Math.ceil(k / 3));
     const een = (w, t, b) => `<button type="button" data-w="${w}" class="dik${dik(n[w])}" aria-label="${PLEK[w]}: ${n[w]} ${n[w] === 1 ? 'kaart' : 'kaarten'}"><span>${n[w] ? b : ''}<b>${n[w]}</b></span><small>${t}</small></button>`;
     stapels.classList.toggle('hoger', scherm !== 0);
-    const h = een('stapel', 'Trekken', `<img class="rug" src="${SC.rugPad(scherm)}" alt="">`) + een('af', 'Afgelegd', boven ? `<img src="${SC.heelPad(boven, plus(S, scherm, boven))}" alt="">` : '');
+    const h = een('stapel', 'Trekken', `<img class="rug" src="${SC.rugPad(scherm)}" alt="">`) + een('af', 'Afgelegd', boven ? `<img src="${SC.symPad(boven, plus(S, scherm, boven))}" alt="">` : '');
     if (stapels.dataset.h !== h) { stapels.dataset.h = h; stapels.innerHTML = h; }
   };
   /* scherm.js roept dit aan het eind van teken() aan */

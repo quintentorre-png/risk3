@@ -42,6 +42,9 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/deal/seinen.js` | Seinen (`SEINEN`): los van het dealscherm. De knop is er alleen in je eigen beurt als een ander bijna wint. |
 | `src/scherm/huis.js`, `huis.css` | De huisstijl: `HUIS.woord()` schrijft een woord met de pen (geen Q, Y of cijfers), plus velours, gouden plaat (`.plaat`), naamband en arcering. Beelden staan in `assets/huis/`. Gebruik dit voor elk nieuw scherm. |
 | `src/scherm/titel.js`, `titel.css` | Het beginscherm (`TITEL`): de omslag met de stromende kelk, over de keuzes van `#begin`. |
+| `src/scherm/nevel.js`, `nevel.css` | Tarotwolken en sneeuwkristallen op het bord, en getekende rook boven gebouwen (`NEVEL.laag()`). Beelden staan in `assets/nevel/`. |
+| `src/scherm/wiebenje.css` | De kaarten bij "Wie ben jij?" op het beginscherm; `src/ani/menu.js` zet ze neer, beelden in `assets/spelers/`. |
+| `src/ani/levend.js` | Wind door een tekening (`LEVEND.doek(pad, voor)`): `0.webp` is de tekening, `0-m.png` het masker dat zegt wat er wappert. Loopt alleen als het in beeld is. |
 | `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
 | `src/scherm/logboek.js`, `logboek.css` | De terugblik (`LOGBOEK`): wat er gebeurde in plaatjes, per bladzijde. Leest `S.log`; een nieuwe soort melding krijgt een plaatje in `beeld()`. |
 | `src/scherm/winnaar.js`, `winnaar.css` | De kaart De Wereld na afloop (`WINNAAR`), na de scène `einde`. |

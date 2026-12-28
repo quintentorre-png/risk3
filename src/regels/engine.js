@@ -65,10 +65,11 @@ const zegel=(S,k)=>({
  holy1:()=>holy(S,0),holy2:()=>holy(S,1),hs1:()=>extraStad(S,0),hs2:()=>extraStad(S,1),
  graan:()=>['Boerderijen',`Heb de meeste boerderijen van de kaart, minstens ${REGELS.deelMin}. Zelfgebouwde boerderijen tellen mee.`,REGELS.deelMin,p=>boerderijen(S,p),S.c.flatMap((c,f)=>isBoer(S,f)||c.includes('boer')?[f]:[])],
  heide:()=>['Heide',`Heb de meeste heidevelden, minstens ${REGELS.heideMin}. Heide is een veld met 2 bouwplekken en verder niets.`,REGELS.heideMin,p=>tel(S,p,HEIDE),HEIDE],
- arend:()=>["Eagle's Flight",`Bezit ${naam(S.z.arend)}, waar de adelaar deze ronde zit. Elke ronde vliegt hij naar een ander gebied: eerst naar barbaren, dan naar lege gebieden, dan naar het gebied met de minste legers.`,1,p=>+(S.o[S.z.arend]===p),[S.z.arend]],
+ arend:()=>["Eagle’s Flight",`Bezit ${naam(S.z.arend)}, waar de adelaar deze ronde zit. Elke ronde vliegt hij naar een ander gebied: eerst naar barbaren, dan naar lege gebieden, dan naar het gebied met de minste legers.`,1,p=>+(S.o[S.z.arend]===p),[S.z.arend]],
  ring:()=>['Rond de hoofdstad',`Heb de meeste gebieden die aan de hoofdstad grenzen, minstens ${REGELS.ringMin}.`,REGELS.ringMin,p=>tel(S,p,RING),RING]}[k]());
 const holy=(S,i)=>{const c=S.z.holy[i];return [`${i?'Tweede ':'De '}Heilige Grond: ${CN[c]}`,`Heb de meeste gebieden in ${CN[c]}, minstens ${REGELS.deelMin}.`,REGELS.deelMin,p=>tel(S,p,CON[c]),CON[c]]};
 const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdstad`,`Bezit de ${i?'derde':'tweede'} hoofdstad. Dat was ${naam(f)}: het is nu een hoofdstad zoals die in het midden, met muren, 1 mana per ronde en geen bouwplekken.`,1,p=>+(S.o[f]===p),[f]]};
+/* Tekst in de stand mag geen rechte ' of " en geen < > & ` hebben: online haalt kamer.js die weg, en dan verschilt de stand per scherm. Daarom Eagle’s met een krul. test/potjes.js let hierop. */
 /* Eagle's Flight (Q, 28-12 13:11 UTC): elke ronde verhuist de adelaar. Hij kiest willekeurig een gebied met barbaren; zijn die er niet, een leeg gebied;
    zijn die er ook niet, een van de gebieden met de minste legers. Hij blijft nooit zitten waar hij zit. */
 const arendPlekken=S=>{const l=T.map((_,f)=>f).filter(f=>f!==S.z.arend),b=l.filter(f=>S.o[f]<0&&S.a[f]>0),leeg=l.filter(f=>leegVeld(S,f)),m=Math.min(...l.map(f=>S.a[f]));return b.length?b:leeg.length?leeg:l.filter(f=>S.a[f]===m)};

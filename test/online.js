@@ -1,10 +1,10 @@
 // node test/online.js: twee spelers en een tv in echte browsers, met de proeflijn uit test/lijn.js. Tijdens het potje gaat er
 // expres van alles mis: berichtjes raken kwijt, de lijn valt weg, een speler ververst, een speler verdwijnt en komt terug.
 // Aan het eind moet iedereen precies dezelfde stand hebben. Heeft playwright en ws nodig (geen onderdeel van de gewone test).
-const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
+const POORT = +process.env.POORT || 8123, http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
 const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(8124);
-const lijn = require('./lijn.js')(8123, { verlies: .08 }), url = 'http://localhost:8124/?lijn=ws://127.0.0.1:8123/ws';
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(POORT + 1);
+const lijn = require('./lijn.js')(POORT, { verlies: .08 }), url = `http://localhost:${POORT + 1}/?lijn=ws://127.0.0.1:${POORT}/ws`;
 const wacht = ms => new Promise(r => setTimeout(r, ms)), eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goed:', t); };
 const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date.now() < e) { if (await f()) { console.log('  goed:', t); return; } await wacht(200); } throw Error('Duurde te lang: ' + t); };
 (async () => {
@@ -48,7 +48,9 @@ const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date
   T = await cT.maak(`${url}#tv=${code}`); await speel(T);
   console.log('iedereen ververst tegelijk'); await Promise.all([A.reload(), B.reload(), T.reload()]); for (const p of [A, B, T]) await speel(p);
   await tot(async () => (await staat(A)).einde && (await staat(B)).einde && (await staat(T)).einde, 'het potje loopt tot het einde', 240000);
-  await wacht(6000); const [a, c, d] = [await staat(A), await staat(B), await staat(T)]; eis(a.n === c.n && c.n === d.n && a.s === c.s && c.s === d.s, `iedereen heeft dezelfde eindstand (n ${a.n})`); await foto(T, '6-einde');
+  let a, c, d; for (const e = Date.now() + 25000; Date.now() < e; await wacht(500)) { [a, c, d] = [await staat(A), await staat(B), await staat(T)]; if (a.s === c.s && c.s === d.s) break; } // raakt juist het laatste berichtje kwijt, dan herstelt de hartslag dat, en die komt elke 5 seconden
+  for (const [w, x] of [['Bram', c], ['de tv', d]]) if (x.s !== a.s) { let i = 0; while (x.s[i] === a.s[i]) i++; console.log(`  Anna (n ${a.n}): ${a.s.slice(i - 90, i + 60)}\n  ${w} (n ${x.n}): ${x.s.slice(i - 90, i + 60)}`); }
+  eis(a.n === c.n && c.n === d.n && a.s === c.s && c.s === d.s, `iedereen heeft dezelfde eindstand (n ${a.n})`); await foto(T, '6-einde');
   await A.click('#winnaar [data-w=nieuw]'); await A.click('[data-doe=start]'); await tot(async () => !(await staat(B)).einde && !(await staat(T)).einde, 'nog een potje in dezelfde kamer');
   console.log(`berichtjes ${lijn.stand.berichten}, grootste ${lijn.stand.grootst} tekens`); if (fouten.length) throw Error('Fouten in de pagina:\n' + [...new Set(fouten)].join('\n'));
   await b.close(); web.close(); lijn.stop(); console.log('Alles goed.'); process.exit(0);

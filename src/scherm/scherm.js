@@ -23,7 +23,7 @@ bom:`<circle cy="3" r="13" fill="#10282c" stroke="#fff" stroke-width="2.5"/><pat
 ruit:`<path d="M0-14L10-2L0 14L-10-2Z" fill="#8ffbe6" ${LN}/>`};
 const mix=(c,k,m=255)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+m*k).toString(16).padStart(2,'0')).join('');
 const zegelSvg=(ic,p)=>`<svg viewBox="-34 -34 68 68" aria-hidden="true"><path d="${Array.from({length:24},(_,j)=>{const a=j/24*6.283,r=j%2?31:27;return(j?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${p<0?'#48686d':PC[p]}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>${IC[ic]}</svg>`;
-const icoon=k=>k.replace(/\d$/,''),ZK={kroon:'Hoofdstad',stad:'Steden',land:'Gebieden',holy1:'Heilige Grond',holy2:'Heilige Grond 2',hs1:'2e hoofd&shy;stad',hs2:'3e hoofd&shy;stad',graan:'Boerderijen',heide:'Heide',arend:"Eagle's Flight",ring:'Rond hoofd&shy;stad'};
+const icoon=k=>k.replace(/\d$/,''),ZK={kroon:'Hoofdstad',stad:'Steden',land:'Gebieden',holy1:'Heilige Grond',holy2:'Heilige Grond 2',hs1:'2e hoofd&shy;stad',hs2:'3e hoofd&shy;stad',graan:'Boerderijen',heide:'Heide',arend:'Eagle’s Flight',ring:'Rond hoofd&shy;stad'};
 // waar staat wat in een veld
 const PL=T.map((t,i)=>{const c=t.c;if(typeof WERELD_BORD!=='undefined')return {leg:[0,0],s:[]}; /* een getekend bord vult dit zelf in (WERELD.plekken) */if(t.t==='C')return {leg:[0,14],s:[],vest:[70,2],bron:[-65,2]};if(t.t==='W')return {leg:c[0],s:[]};
  if(t.t==='D'){const b=i===1?[243,0]:i===2?[-243,0]:[-14,i===5?112:-112];return {leg:b,k:i<3?[b[0]-52,0]:[46,i===5?82:-82],s:[]}}

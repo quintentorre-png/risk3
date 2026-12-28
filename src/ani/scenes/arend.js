@@ -1,6 +1,6 @@
 /* EAGLE'S FLIGHT · aan het begin van een ronde vliegt de adelaar naar zijn nieuwe gebied. Gaat het zegel net open, dan komt hij van buiten het bord. */
 (() => {
-  ANI.scene('arend', { titel: "Eagle's Flight: de adelaar verhuist", versies: {
+  ANI.scene('arend', { titel: "Eagle’s Flight: de adelaar verhuist", versies: {
     A(e) {
       const tl = gsap.timeline(), b = AREND.plek(e.naar), a = e.van == null ? [b[0] < 684 ? 1500 : -130, -120] : AREND.plek(e.van), ver = Math.hypot(b[0] - a[0], b[1] - a[1]);
       const duur = Math.max(1.3, Math.min(2.1, .9 + ver / 700)), hoog = 70 + ver * .16, o = { t: 0 }, kant = b[0] > a[0] ? -1 : 1; let s = null, g = null, strook = null;

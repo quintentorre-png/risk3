@@ -18,9 +18,9 @@ const SLAGVELD = (() => {
     const w0 = !ONLINE.tv && g.v === scherm && mens(g.v) ? 1 : 0, sl = [g.p, g.v, g.van, g.naar, w0].join();
     if (sl === wie && !el.hidden) return; wie = sl; links = w0; midden = '-'; kies = false;
     const vak = w => { const p = w ? g.v : g.p, st = gebouwen(g, w); return `<div class="sv-kant${w === links ? '' : ' rechts'}" data-w="${w}" data-p="${p}" style="${OBEELD.vak(p)}"><b></b><small>${naamVan(p)}</small>${st.length ? `<span class="sv-steun">${st.map(b => `<img src="assets/stad/${b}.webp" alt="">`).join('')}</span>` : ''}</div>`; };
-    el.innerHTML = `<div class="sv-sluier"></div><div class="sv-hand"></div>${vak(links)}${vak(1 - links)}<p class="sv-nr"></p><div class="sv-mid"></div>`;
-    el.className = 'grootblad' + (ONLINE.tv ? ' tv' : ''); el.hidden = false; const b = plaats(); TONEEL.open(el, links, [g.p, g.v], b); $$('.sv-sluier').after($$('.sv-doek'));
-    if (!TONEEL.stil()) { gsap.from($$('.sv-sluier'), { opacity: 0, duration: .35 }); gsap.from(el.querySelectorAll('.sv-kant'), { opacity: 0, y: 30 * maat(), duration: .3, delay: .25, clearProps: 'opacity,transform' }); }
+    el.innerHTML = `<div class="sv-sluier"></div><div class="sv-gloed"></div><div class="sv-hand"></div>${vak(links)}${vak(1 - links)}<p class="sv-nr"></p><div class="sv-mid"></div>`;
+    el.className = 'grootblad' + (ONLINE.tv ? ' tv' : ''); el.hidden = false; const b = plaats(); TONEEL.open(el, links, [g.p, g.v], b); $$('.sv-gloed').after($$('.sv-doek'));
+    if (!TONEEL.stil()) { gsap.from([$$('.sv-sluier'), $$('.sv-gloed')], { opacity: 0, duration: .35 }); gsap.from(el.querySelectorAll('.sv-kant'), { opacity: 0, y: 30 * maat(), duration: .3, delay: .25, clearProps: 'opacity,transform' }); }
   };
   /* rechtop op een telefoon ligt de balk onder het bord, over je kaarten heen */
   const plaats = () => { const h = document.body.classList.contains('half'), v = h && staand() ? ALLEEN.vak() : null; el.style.setProperty('--boven', v ? v.y + 'px' : '0px'); el.classList.toggle('dicht', staand() && !h); return v ? v.y : 0; };
@@ -51,7 +51,7 @@ const SLAGVELD = (() => {
     return tl.to({}, { duration: 1.05 }).add(uit(f));
   };
   /* de legers gaan terug naar het bord: f = op welk gebied elke kant landt */
-  const uit = f => { const tl = gsap.timeline(); if (el.hidden || TONEEL.stil()) return tl; return tl.call(() => { TONEEL.terug(f); gsap.to([...el.querySelectorAll('.sv-kant,.sv-mid,.sv-nr')], { opacity: 0, duration: .2 }); gsap.to($$('.sv-sluier'), { opacity: 0, duration: .45 }); }).to({}, { duration: .46 / LEGER.GANG + .05 }); };
+  const uit = f => { const tl = gsap.timeline(); if (el.hidden || TONEEL.stil()) return tl; return tl.call(() => { TONEEL.terug(f); gsap.to([...el.querySelectorAll('.sv-kant,.sv-mid,.sv-nr')], { opacity: 0, duration: .2 }); gsap.to([$$('.sv-sluier'), $$('.sv-gloed')], { opacity: 0, duration: .45 }); }).to({}, { duration: .46 / LEGER.GANG + .05 }); };
 
   /* ---------- kiezen ---------- */
   const tegel = (k, beeld, t, sub = '', kl = '') => `<button type="button" class="sv-tegel ${kl}" data-k="${k}"><img src="${beeld}" alt="">${HUIS.woord(t)}${sub ? `<small>${sub}</small>` : ''}</button>`;

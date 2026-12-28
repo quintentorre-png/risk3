@@ -1,0 +1,18 @@
+/* NACHT · de stijl bij nacht.js, nachtlicht.js en nachtleven.js */
+/* ligt het plaatje van dit uur er helemaal, dan hoeft het gewone bord eronder niet meer getekend te worden */
+#kaart.nt-vol>image,#kaart.nt-vol>#w-tvzee{display:none}
+.nt-voet{fill:#ffcf70;opacity:.2}
+.nt-vlam image+image{visibility:hidden}
+:is([data-vlam="1"],[data-vlam="2"],[data-vlam="3"]) .nt-vlam image:first-child{visibility:hidden}
+:is([data-vlam="1"] .nt-vlam,[data-vlam="3"] .nt-vlam.nt-om) image:nth-child(2),[data-vlam="2"] .nt-vlam image:nth-child(3),:is([data-vlam="3"] .nt-vlam,[data-vlam="1"] .nt-vlam.nt-om) image:nth-child(4){visibility:visible}
+[data-vlam="1"] .nt-vlam.nt-om image:nth-child(2),[data-vlam="3"] .nt-vlam.nt-om image:nth-child(4){visibility:hidden}
+.nt-vv{fill:#ffec7a;stroke:#6b5a10;stroke-width:.8;opacity:0}
+/* wordt het een ander uur, dan draait elk stuk om als een kaart en heeft het zijn andere kleren aan */
+.nt-dicht>.w-stuk>g{animation:nt-dicht .15s ease-in both}.nt-open>.w-stuk>g{animation:nt-open .17s ease-out both}@keyframes nt-dicht{to{transform:scaleX(.04)}}@keyframes nt-open{from{transform:scaleX(.04)}}
+/* de terugblik speelt op het bord zoals het overdag is */
+.tf-aan #w-nacht,.tf-aan #w-nachtleven{display:none}.tf-aan #kaart.nt-vol>image{display:inline}
+/* het grote gevecht: het bord is al donker, dus de sluier is dunner, en rond de legers valt vuurlicht op de grond */
+.sv-gloed{display:none}
+@media(min-aspect-ratio:1001/1000){body.nt-nacht .sv-sluier{opacity:.12}body.nt-nacht .sv-gloed{display:block;position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 23% 32% at 32% 54%,#ffcf7026 0 48%,#ffcf7018 48% 74%,#ffcf700c 74% 100%,#0000 100%),radial-gradient(ellipse 23% 32% at 68% 54%,#ffcf7026 0 48%,#ffcf7018 48% 74%,#ffcf700c 74% 100%,#0000 100%)}#slagveld.kies .sv-gloed{visibility:hidden}}
+/* de schijnwerper van een gevecht maakt de nacht niet nog eens zo donker */
+body.nt-nacht #kaart-fx>path[fill="#0a0f1c"]{fill-opacity:.5}

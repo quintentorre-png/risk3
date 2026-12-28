@@ -19,7 +19,7 @@ const WINST = (() => {
       const eigen = N.o.flatMap((q, f) => q === p && N.a[f] ? [f] : []), thuis = eigen.length ? eigen : [0], alle = [];
       const maak = (wie, ruiter, f, dx, x, y, m) => { const [a, b] = WERELD.legerPlek(f), q = pop(wie, ruiter, a + dx, b); Object.assign(q, { van: [a + dx, b], x, y, m }); alle.push(q); return q; };
       const nacht = BORD.maak('<path d="M-900-500H3300V1700H-900Z" fill="#0f1524"/>'); nacht.style.opacity = 0;
-      const uur = document.querySelector('#w-uur rect'), donker = .42 - .45 * (uur ? +getComputedStyle(uur).opacity : 0);   // laat op de dag is het bord zelf al donker
+      const uur = document.querySelector('#w-uur rect'), donker = .42 - .45 * (NACHT.kan ? NACHT.diep : uur ? +getComputedStyle(uur).opacity : 0);   // laat op de dag is het bord zelf al donker
       const kring = KRING.map(([x, y], i) => [i, x, y]), l = []; let ruiter;
       for (const [i, x, y] of kring) { if (i === 4) ruiter = maak(p, 1, thuis[0], -26, cx, cy, 2); l.push(maak(p, 0, thuis[(i + 1) % thuis.length], (i % 3 - 1) * 26, cx + x, cy + y, 2)); }
       /* van elke tegenstander twee */

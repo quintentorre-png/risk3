@@ -1,6 +1,6 @@
 // node test/dealidee.js [potjes]: hoe vaak zegt een computerspeler echt ja op de ideeën van dealIdeeen()?
 const fs = require('fs'), d = __dirname + '/../src/', N = +process.argv[2] || 6;
-new Function('N', ['regels/kaart.js', 'regels/engine.js', 'bots/brein.js', 'bots/ai.js', 'bots/politiek.js', 'bots/dealidee.js'].map(f => fs.readFileSync(d + f, 'utf8')).join('\n') + `
+new Function('N', ['regels/kaart.js', 'regels/engine.js', 'bots/brein.js', 'bots/ai.js','bots/stijl.js','bots/politiek.js', 'bots/dealidee.js'].map(f => fs.readFileSync(d + f, 'utf8')).join('\n') + `
 const t = { zeker: [0, 0], misschien: [0, 0] }, per = {}; let vragen = 0, leeg = 0, ms = 0, traag = 0;
 for (let i = 0; i < N; i++) { const S = nieuwePol(nieuwSpel({ mens: [], soort: 'dobbel', zaad: i * 7919 + 5 })); let vorig = -1;
   while (!S.einde) {

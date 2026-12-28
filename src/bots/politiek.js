@@ -6,8 +6,8 @@
 // tegels: {k:'kaart'} (via Bondgenoot) {k:'legers',f} (via Doorschuiven, in gebied f van de ander) {k:'vrede',f} (f en alles wat eraan grenst; zonder f = overal) {k:'aanval',q}
 const KARAKTER={eed:{naam:'De Trouwe',trouw:1.6,marge:.002,bluf:.1,wrok:1,dreig:.6},koop:{naam:'De Koopman',trouw:1,marge:.006,bluf:.4,wrok:.7,dreig:.8},slang:{naam:'De Slang',trouw:.35,marge:.002,bluf:.85,wrok:.6,dreig:1},beer:{naam:'De Wreker',trouw:1.1,marge:.004,bluf:.3,wrok:2.2,dreig:1.5}};
 const vier=x=>[0,1,2,3].map(()=>[0,1,2,3].map(()=>x));
-const nieuwePol=(S,slim=[true,true,true,true])=>{const k=schud(S,Object.keys(KARAKTER));S.pol={slim,kar:k,deals:[],dreig:[],vert:vier(.7),ernst:[.6,.6,.6,.6],wrok:vier(0),breuk:[0,0,0,0],trouw:[0,0,0,0],sein:[],praat:[],klaar:-1,nr:0,rd:S.rd};return S};
-const kar=(S,p)=>KARAKTER[S.pol.kar[p]];
+const nieuwePol=(S,slim=[true,true,true,true],stijl=STIJLAAN)=>{const k=schud(S,Object.keys(KARAKTER));S.pol={slim,kar:k,deals:[],dreig:[],vert:vier(.7),ernst:[.6,.6,.6,.6],wrok:vier(0),breuk:[0,0,0,0],trouw:[0,0,0,0],sein:[],praat:[],klaar:-1,nr:0,rd:S.rd,...(stijl?{stijl:STIJLKAART.slice()}:{})};return S};
+const kar=(S,p)=>stijlVan(S,p)||KARAKTER[S.pol.kar[p]]; // met een speelstijl (stijl.js) hoort het karakter bij de kaart
 const nuS=S=>({...licht(S),na:0}); // kopie van de stand waarin de beurt nog niet voorbij is
 const inVrede=(d,f)=>d.f===undefined||d.f===f||BUUR[d.f].includes(f);
 // alle lopende beloften van p aan q
@@ -24,7 +24,7 @@ const stopkans=(S,p,q,met)=>{let b=0,w=null;if(kanNog(S,p)){const L=licht(S);con
  for(const f of aanvallers(S,p))for(const n of doelen(S,p,f)){if(S.o[n]!==q)continue;const g={van:f,naar:n};let k=kans(S.gevechtsoort,S.a[f]-1,S.a[n],bonusA(S,g),bonusV(S,n))[0];if(S.hand[q].length)k*=.9;if(k<=b)continue;
   L.o[n]=p;let t=0;for(const c of openZ(S))if(houder(L,c)===q)t++;L.o[n]=q;if(t<had){b=k;w=g}}}return met?[b,w]:b};
 // extra gewicht van een aanval op gebied n: je woord, wrok, beloften en eigen dreigementen
-const polZet=(S,p,n)=>{const q=S.o[n],P=S.pol;if(q<0||q===p||!P.slim[p])return 0;let x=.004*kar(S,p).wrok*P.wrok[p][q];const vr=beloften(S,p,q).filter(t=>t.k==='vrede'&&inVrede(t,n));if(vr.length)x-=vr.some(t=>t.d.b0===S.beurt)?.5:woord(S,p);
+const polZet=(S,p,n)=>{const q=S.o[n],P=S.pol;if(q<0||q===p||!P.slim[p])return 0;let x=.004*kar(S,p).wrok*P.wrok[p][q]+stijlAanval(S,p);const vr=beloften(S,p,q).filter(t=>t.k==='vrede'&&inVrede(t,n));if(vr.length)x-=vr.some(t=>t.d.b0===S.beurt)?.5:woord(S,p);
  for(const t of beloften(S,p))if(t.k==='aanval'&&t.q===q&&!(t.d.gedaan||[]).includes(p))x+=.35*woord(S,p);
  for(const d of P.dreig)if(d.p===p&&d.f===n&&d.q===q)x+=.012*kar(S,p).dreig;return x};
 // Hoeveel van de dreiging van q op een gebied van o blijft over? Vrede telt zo zwaar als het vertrouwen. Voor kenmerken() in ai.js
@@ -121,7 +121,7 @@ const zet2=(S,a)=>{const v=S.vraag,g0=v.t==='aanval'&&a.naar!==undefined?{q:S.o[
 const druk=(S,B,a,b)=>{const l=[];for(const f of van(S,a)){let m=0;for(const n of BUUR[f])if(S.o[n]===b&&S.a[n]>2)m=Math.max(m,kans(S.gevechtsoort,S.a[n]-1,S.a[f],bonusA(S,{van:n}),bonusV(S,f))[0]);if(m>.3){const L=nuS(B);L.o[f]=b;L.a[f]=2;l.push({f,x:m*(waarde(B,a)-waarde(L,a)),m})}}return l.sort((x,y)=>y.x-x.x)[0]};
 // Wat zegt of vraagt een computerspeler aan het begin van zijn beurt? Geeft [tekens, voorstel]
 const politiek=(S,p)=>{const P=S.pol,uit=[],k=kar(S,p);if(P.klaar===S.beurt)return [uit,null];P.klaar=S.beurt;const K=kijk(S,p),B=K.B,al=alarm(S).find(a=>a.q!==p);
- const V=[];const wil=(v,extra=0)=>{v={van:p,tot:Math.min(REGELS.rondes,S.rd+1),geef:[],vraag:[],...v};const x=som(S,p,v,K)+extra;if(x>.003)V.push({v,x})};
+ const V=[];const wil=(v,extra=0)=>{v={van:p,tot:Math.min(REGELS.rondes,S.rd+1),geef:[],vraag:[],...v};const x=som(S,p,v,K)+extra+(v.straf===undefined&&k.graag||0);if(x>.003)V.push({v,x})};
  const kaart=S.hand[p].includes(8)&&kanEffect(S,p,8,false),leg5=S.hand[p].includes(5);
  if(al){const an=S.orde.filter(r=>r!==p&&r!==al.q&&kanNog(S,r)).map(r=>[r,stopkans(S,r,al.q)]).filter(x=>x[1]>.2).sort((a,b)=>b[1]-a[1]);
   if(al.s==='nu'&&!P.sein.some(z=>z.p===p&&z.rd===S.rd&&z.over===al.q)){const s=stopkans(S,p,al.q),doet=s>.15&&(!an.length||s>an[0][1]+.15);let t;

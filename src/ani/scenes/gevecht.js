@@ -2,7 +2,8 @@
 (() => {
   const K = ANI.KL;
   /* vechten twee anderen en raakt het jou niet, dan speelt het kort (g-kort) */
-  const kort = (p, v) => typeof mens === 'function' && typeof S !== 'undefined' && S && S.mens.length > 0 && !mens(p) && !(v >= 0 && mens(v));
+  const balk = (p, v) => typeof SLAGVELD !== 'undefined' && SLAGVELD.kijkt(p, v);   // dan staan de stenen groot in de balk eronder
+  const kort = (p, v) => typeof mens === 'function' && typeof S !== 'undefined' && S && S.mens.length > 0 && !balk(p, v) && !mens(p) && !(v >= 0 && mens(v));
 
   /* aanval, de stormloop (Q 28-12): iedereen rent tegelijk, knalt tegen de verdediger en valt terug tot vlak voor de grens. Daar blijft het aanvalsleger staan */
   const STORM = .72;
@@ -19,9 +20,9 @@
   };
   ANI.scene('aanval', { titel: 'Aanval begint', code: 'g-aankondigen', versies: {
     A(e) {
-      const tl = gsap.timeline(), o = e.ctx.opstelling(e.van, e.naar);
+      const tl = gsap.timeline(), o = e.ctx.opstelling(e.van, e.naar); if (balk(e.p, e.v)) SLAGVELD.begin(e);
       /* een heel gevecht (g-heel): de kaart zoomt in op de grens en de rest wordt donker. Niet bij een gevecht tussen anderen (g-kort). */
-      if (!kort(e.p, e.v)) { tl.add(BORD.cam(o.m[0], o.m[1], 2.1, .6), 0).call(() => BORD.spot([e.van, e.naar]), null, .1); }
+      if (!kort(e.p, e.v)) { tl.add(BORD.cam(o.m[0], o.m[1] + (balk(e.p, e.v) && innerWidth > innerHeight ? BORD.thuisVb().h * .05 : 0), 2.1, .6), 0).call(() => BORD.spot([e.van, e.naar]), null, .1); }
       tl.call(() => storm(e, o), null, 0).to({}, { duration: STORM + .4 }, 0);
       /* het doel licht rood op: hier gaat het om */
       const r = SC.rand(e.naar, '#ff7a4d', 16); if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .15, yoyo: true, repeat: 3, onComplete: () => SC.wegMet(r) }, .25);
@@ -34,6 +35,7 @@
   /* worp: elke steen tolt vanaf zijn eigen kant het bord op; wat raak is springt op en wordt goud */
   ANI.scene('worp', { titel: 'Dobbelstenen', code: 'g-dobbel', versies: {
     A(e) {
+      if (balk(e.g.p, e.g.v)) return SLAGVELD.worp(e);
       const tl = gsap.timeline(), g = e.g, st = e.ctx.zetStenen(g, e.soort); if (!st) return tl;
       const snel = kort(g.p, g.v), laatste = !snel && (e.nA === 1 || e.nV === 1), traag = laatste ? 1.5 : 1;
       st.lijst.forEach(s => { const q = s.el.querySelector('.st-ster'); if (q) gsap.set(q, { scale: 0, transformOrigin: '50% 50%' }); });
@@ -92,7 +94,7 @@
         if (!s) return { pos: w ? o.b : o.leger }; s.op = true;
         return { pos: [st.o.stenen[0] + gsap.getProperty(s.el, 'x'), st.o.stenen[1] + gsap.getProperty(s.el, 'y')], s };
       };
-      const snel = kort(e.p, e.v);
+      const snel = kort(e.p, e.v), groot = balk(e.p, e.v);
       let nA = e.nA0, nV = e.nV0, t = 0;
       const klappen = [];
       for (let i = 0; i < Math.max(e.dA, e.dV); i++) { if (i < e.dV) klappen.push(0); if (i < e.dA) klappen.push(1); }
@@ -101,6 +103,7 @@
         const doel = w ? o.leger : o.b, kl = w ? [BORD.kleur(e.v), '#fff'] : [BORD.kleur(e.p), '#fff'], kracht = 1 + Math.min(i, 5) * .12;
         const bron = van(w), plek = [doel[0] + ((i * 37) % 50 - 25), doel[1] + ((i * 23) % 26 - 6)];
         const raak = () => {
+          if (groot) SLAGVELD.tel(w ? 0 : 1, w ? nA - 1 : nV - 1, true);
           SC.klap(plek, '#ffd84a', 34 * kracht); ANI.schud(BORD.kaart(), (snel ? 1.5 : 3) + i * 1.2, 220);
           if (w) { nA--; e.ctx.slaLeger(nA); } /* wie geraakt is valt om, de rest sluit aan */
           else { nV--; e.ctx.tel(e.naar, nV, 'dood'); }
@@ -111,12 +114,14 @@
           tl.call(() => { if (q) gsap.to(q, { opacity: 0, duration: .1 }); }, null, t)
             .to(el, { x: plek[0] - st.o.stenen[0], y: plek[1] - st.o.stenen[1], rotation: 200, scale: .7, duration: .24, ease: 'power2.in' }, t)
             .call(() => { gsap.set(el, { opacity: 0 }); raak(); }, null, t + .24);
+        } else if (groot) { /* de klap komt uit de rake steen in de balk */
+          tl.call(() => { const b = SLAGVELD.bron(w); gsap.timeline().add(SC.schot(b ? b.pos : bron.pos, plek, kl, { duur: .26, raak })); }, null, t);
         } else tl.add(SC.schot(bron.pos, plek, kl, { duur: .2, raak }), t);
         t += stap;
       });
       if (e.dV) tl.add(SC.zweef('−' + e.dV, o.b, '#ff9079'), t + .1);
       if (e.dA) tl.add(SC.zweef('−' + e.dA, o.leger, '#ff9079'), t + .1);
-      return tl;
+      return groot ? tl.to({}, { duration: .45 }) : tl;
     } } });
 
   ANI.scene('mis', { titel: 'Niemand raak', versies: { A(e) { const o = e.ctx.opstelling(e.van, e.naar); return SC.zweef('mis', o.m, '#d3dedb', { maat: 34, duur: .6 }); } } });
@@ -132,6 +137,7 @@
         if (e.strijd) { const l = ANI.laag(() => ANI.schokgolf(P.x, P.y, o.t * 150 * s, 10 * s, 1 - o.t, .6, kl)); gsap.to(o, { t: 1, duration: .6, ease: 'power2.out', onComplete: () => ANI.weg(l) }); ANI.schud(BORD.kaart(), 5, 260); }
       };
       if (e.strijd && e.uit != null) {
+        if (balk(e.naar, e.van)) SLAGVELD.slot('Veroverd!', e.naar);
         const o = e.ctx.opstelling(e.uit, e.f);
         /* de laatste verdedigers vallen om, en dan stapt het aanvalsleger zelf de grens over tot precies op zijn nieuwe plek */
         const w = e.ctx.O.a[e.f] > 0 ? .5 : 0;
@@ -154,7 +160,7 @@
   /* afgeslagen: het laatste aanvalsleger valt, het gebied staat nog */
   ANI.scene('afgeslagen', { titel: 'Aanval afgeslagen', versies: {
     A(e) {
-      const tl = gsap.timeline(), o = e.ctx.opstelling(e.uit, e.f);
+      const tl = gsap.timeline(), o = e.ctx.opstelling(e.uit, e.f); if (balk(e.p, e.v)) SLAGVELD.slot('Afgeslagen!', e.v);
       tl.call(() => { e.ctx.slaLeger(0); e.ctx.tel(e.f, e.n, 'dood'); }).call(() => e.ctx.zetLeger(e.uit, e.f, 0, 0), null, 1);
       const r = SC.rand(e.f, '#fff', 12); if (r) tl.fromTo(r, { opacity: 1 }, { opacity: 0, duration: .6, onComplete: () => SC.wegMet(r) }, 0);
       return tl;

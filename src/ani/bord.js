@@ -11,7 +11,7 @@ const BORD = (() => {
   const BREED = 1635, HOOG = 1090, vb = { x: 0, y: 0, w: BREED, h: HOOG };
   /* het thuisvenster: wat je ziet als er niet is ingezoomd. Gewoon het hele bord; het speelscherm (TAFEL) zet het zo dat het eiland het scherm vult. */
   const TH = { x: 0, y: 0, w: BREED, h: HOOG };
-  const thuis = (x, y, w, h) => { const was = vb.w >= TH.w - 1; Object.assign(TH, { x, y, w, h }); camSleutel = ''; if (was) { if (camTw) camTw.kill(); Object.assign(vb, TH); zetVb(); leg(); } };
+  const thuis = (x, y, w, h) => { if (TH.x === x && TH.y === y && TH.w === w && TH.h === h) return; /* anders stopt een camera die net vertrekt */ const was = vb.w >= TH.w - 1; Object.assign(TH, { x, y, w, h }); camSleutel = ''; if (was) { if (camTw) camTw.kill(); Object.assign(vb, TH); zetVb(); leg(); } };
   const thuisVb = () => Object.assign({}, TH);
   let camTw = null, camSleutel = '', spotEl = null;
   const vbTekst = () => `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`;

@@ -207,13 +207,13 @@ const REGIE = (() => {
     if (typeof MANAPOT !== 'undefined') MANAPOT.kleed(S);
     if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); if (typeof gsap !== 'undefined' && BORD.ingezoomd()) { BORD.camUit(0); BORD.spot(null, 0); } return; }
     BORD.leg(); syncPol(S);
-    if (!S.g && !bezig && BORD.ingezoomd()) { BORD.camUit(); BORD.spot(null); }
-    const g = S.g, sl = g ? `${g.van}>${g.naar}:${g.n}` : '';
+    if ((!S.g || S.vraag && S.vraag.t === 'loop') && !bezig && BORD.ingezoomd()) { BORD.camUit(); BORD.spot(null); }
+    const g = S.g, balk = g && SLAGVELD.kijkt(g.p, g.v), sl = g ? `${g.van}>${g.naar}:${g.n}` : '';
     if (sl !== strijd.sleutel && !bezig) {
       if (strijd.l) strijd.l.weg(); strijd.l = null; strijd.sleutel = sl;
       if (g && g.n > 0) { const o = opstelling(g.van, g.naar); strijd.l = LEGER.maak(g.n, g.p, o.leger[0], o.leger[1]); }
     }
-    const ws = worpSleutel(g);
+    const ws = balk ? '' : worpSleutel(g);
     if (ws !== strijd.worp && !bezig) {
       if (strijd.stenen) strijd.stenen.groep.remove(); strijd.stenen = null; strijd.worp = ws;
       if (ws) strijd.stenen = legStenen(g, S.gevechtsoort);

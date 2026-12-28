@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 
 INKT, LICHT, S = (24, 18, 30, 255), (232, 240, 238, 255), 3
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-NAAM = {1: 883, 2: 773, 3: 880, 4: 773, 5: 780, 6: 830, 7: 773, 8: 759, 9: 823, 10: 773, 11: 773}  # onderkant van het naamvak op de kaart met tekst
+NAAM = {1: 883, 2: 773, 3: 773, 4: 773, 5: 773, 6: 830, 7: 773, 8: 759, 9: 823, 10: 773, 11: 773}  # onderkant van het naamvak op de kaart met tekst
 
 
 def golf(zaad):
@@ -29,7 +29,12 @@ def streep(d, a, b, dik, kleur, zaad, staand=False):
 
 
 def kaart(f, l, r, t, o, dwars, neg):
-    im = Image.open(f).convert('RGBA'); im = im if im.size == (630, 1080) else im.resize((630, 1080), Image.LANCZOS); B, H = im.size; laag = Image.new('RGBA', (B * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(laag); k = LICHT if neg else INKT
+    im = Image.open(f).convert('RGBA'); im = im if im.size == (630, 1080) else im.resize((630, 1080), Image.LANCZOS); B, H = im.size
+    # staat de naam ergens anders dan in de lijst hierboven? Dan zou er een streep door de tekst lopen: liever stoppen
+    for y in dwars[1:]:
+        g = im.convert('L'); rij = [g.getpixel((x, y)) for x in range(40, 56)] + [g.getpixel((x, y)) for x in range(574, 590)]; m = sum(rij) / len(rij)
+        if (m < 170) if neg else (m > 90): sys.exit(f'{f}: onder de naam ligt geen lijn op {y}, pas NAAM aan')
+    laag = Image.new('RGBA', (B * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(laag); k = LICHT if neg else INKT
     for i, y in enumerate([t, o, *dwars]): streep(d, (l - 4, y), (r + 4, y), 9, k, 7 + i)
     for i, x in enumerate([l, r]): streep(d, (x, t - 4), (x, o + 4), 9, k, 20 + i, True)
     d.rounded_rectangle((0, 0, B * S - 1, H * S - 1), 38 * S, outline=INKT, width=10 * S)

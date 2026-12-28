@@ -200,19 +200,21 @@ const REGIE = (() => {
       for (const d of P.dreig || []) if (d.rd === S.rd && !dreig.some(x => x.f === d.f)) dreig.push(d);
     }
     const sl = vrede.join() + '|' + dreig.map(d => d.f + ':' + d.p).join();
-    if (sl === pol.sl && (!pol.g || pol.g.isConnected)) return;
-    if (pol.g) { gsap.killTweensOf(pol.g.querySelectorAll('.zw')); pol.g.remove(); } pol.g = null; pol.sl = sl;
+    if (sl === pol.sl && (!pol.g || pol.g.isConnected) && (!pol.lijn || pol.lijn.isConnected)) return;
+    if (pol.g) { gsap.killTweensOf(pol.g.querySelectorAll('.zw')); pol.g.remove(); } if (pol.lijn) pol.lijn.replaceChildren(); pol.g = null; pol.sl = sl;
     if (!vrede.length && !dreig.length) return;
     const L = BORD.laag(); if (!L) return;
-    pol.g = BORD.maak(vrede.map(f => { const p = BORD.plek(f); return `<g data-pol="deal${f}"><path d="${BORD.vorm(f)}" fill="none" stroke="#18121e" stroke-width="11" stroke-linejoin="round" opacity=".7"/><path d="${BORD.vorm(f)}" fill="none" stroke="#3fbf6a" stroke-width="6" stroke-linejoin="round" stroke-dasharray="16 10"/><path transform="translate(${p[0] - 40} ${p[1] - 30})" d="M0-15Q10-11 14-12Q15 6 0 15Q-15 6-14-12Q-10-11 0-15Z" fill="#3fbf6a" stroke="#18121e" stroke-width="3" stroke-linejoin="round"/></g>`; }).join('')
+    pol.g = BORD.maak(vrede.map(f => { const p = BORD.plek(f); return `<g data-pol="deal${f}"><path transform="translate(${p[0] - 40} ${p[1] - 30})" d="M0-15Q10-11 14-12Q15 6 0 15Q-15 6-14-12Q-10-11 0-15Z" fill="#3fbf6a" stroke="#18121e" stroke-width="3" stroke-linejoin="round"/></g>`; }).join('')
       + dreig.map(d => { const p = BORD.plek(d.f); return `<g data-pol="dreig${d.f}" transform="translate(${p[0] + 30} ${p[1] - 62})"><g class="zw">${zwaardHtml(d.p)}</g></g>`; }).join(''));
+    /* het groene koord om het land ligt op de grond, achter legers en gebouwen; de schildjes en zwaarden hangen erboven */
+    pol.lijn = GRENS.vast('w-koord'); if (pol.lijn) pol.lijn.innerHTML = vrede.map(f => `<g data-pol="deal${f}"><path d="${BORD.vorm(f)}" fill="none" stroke="#18121e" stroke-width="11" stroke-linejoin="round" opacity=".7"/><path d="${BORD.vorm(f)}" fill="none" stroke="#3fbf6a" stroke-width="6" stroke-linejoin="round" stroke-dasharray="16 10"/></g>`).join('');
     if (!pol.g) return;
     pol.g.setAttribute('pointer-events', 'none'); L.insertBefore(pol.g, L.firstChild);
     if (!ANI.RM) pol.g.querySelectorAll('.zw').forEach(z => gsap.fromTo(z, { rotation: -7, svgOrigin: '0 -300' }, { rotation: 7, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
   };
   /* zolang de scène van een deal of dreigement speelt, ligt het koord of zwaard er zelf nog niet */
-  const polWeg = (t, f) => { const x = pol.g && pol.g.querySelector(`[data-pol="${t}${f}"]`); if (x) x.setAttribute('visibility', 'hidden'); };
-  const polTerug = () => { if (pol.g) pol.g.querySelectorAll('[visibility]').forEach(x => x.removeAttribute('visibility')); };
+  const polWeg = (t, f) => { for (const g of [pol.g, pol.lijn]) { const x = g && g.querySelector(`[data-pol="${t}${f}"]`); if (x) x.setAttribute('visibility', 'hidden'); } };
+  const polTerug = () => { for (const g of [pol.g, pol.lijn]) if (g) g.querySelectorAll('[visibility]').forEach(x => x.removeAttribute('visibility')); };
   const sync = S => {
     if (typeof TERUGBLIK !== 'undefined' && S) TERUGBLIK.noteer(S);
     if (typeof SCHETSLAAG !== 'undefined' && S) SCHETSLAAG.kleedZegels(S);

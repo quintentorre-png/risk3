@@ -23,14 +23,14 @@ const UITLEG = (() => {
     if (s === gelicht && (g || !s)) return;
     gelicht = s; if (g) g.remove();
     if (!s || !WERELD.kelkvorm) return;
-    const f = los >= 0 ? [los] : z.length ? z : T.map((_, i) => i), maat = 'x="-900" y="-400" width="3435" height="1890"', vlak = kl => `<rect ${maat} fill="${kl}"/>`, kelk = kl => `<path d="${WERELD.kelkvorm}" fill="${kl}"/>`;
+    const f = los >= 0 ? [los] : z.length ? z : T.map((_, i) => i), maat = 'x="-900" y="-500" width="4300" height="2300"', vlak = kl => `<rect ${maat} fill="${kl}"/>`, kelk = kl => `<path d="${WERELD.kelkvorm}" fill="${kl}"/>`;
     const lijn = (kl, w) => f.map(i => `<path d="${WERELD_VELD[i].lijn || T[i].d}" stroke="${kl}" stroke-width="${w}"/>`).join('');
+    /* het donker en de lijn liggen op de grond, onder legers en gebouwen (grens.js); wat op andere gebieden staat wordt zelf donker (data-land, zie wereld.js) */
     g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'w-uitleg'; g.setAttribute('pointer-events', 'none');
-    g.innerHTML = `<mask id="w-gat" maskUnits="userSpaceOnUse" ${maat}>${vlak('#fff')}${f.map(i => `<path d="${T[i].d}" fill="#000"/>`).join('')}${kelk(f.includes(0) ? '#000' : '#fff')}</mask>`
-      + `<mask id="w-geenkelk" maskUnits="userSpaceOnUse" ${maat}>${vlak('#fff')}${kelk('#000')}</mask>`
-      + (z ? `<g opacity=".6" mask="url(#w-gat)">${vlak('#0a0c1c')}</g>` : '')
-      + (los >= 0 || z.length ? `<g mask="url(#w-geenkelk)" fill="none" stroke-linejoin="round">${lijn('#18121e', 13)}${lijn(z ? '#ffd23f' : '#fff', 7)}</g>` : '');
-    k.appendChild(g);
+    const dof = z && z.length ? `<style>#kaart #w-dyn [data-land]${f.map(i => `:not([data-land="${i}"])`).join('')}{filter:brightness(.42)}#kaart #w-wolken{opacity:.35}</style>` : '';
+    g.innerHTML = dof + (z ? `<mask id="w-gat" maskUnits="userSpaceOnUse" ${maat}>${vlak('#fff')}${f.map(i => `<path d="${T[i].d}" fill="#000"/>`).join('')}${WERELD.eigenKelk ? kelk(f.includes(0) ? '#000' : '#fff') : ''}</mask><g opacity=".6" mask="url(#w-gat)">${vlak('#0a0c1c')}</g>` : '')
+      + (los >= 0 || z.length ? GRENS.achter(`<g fill="none" stroke-linejoin="round">${lijn('#18121e', 13)}${lijn(z ? '#ffd23f' : '#fff', 7)}</g>`) : '');
+    const dyn = k.querySelector('#w-dyn'); if (dyn) dyn.before(g);
   };
   const teken = () => {
     const i = $$('info'); if (!i) return;

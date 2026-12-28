@@ -49,8 +49,7 @@
       tl.fromTo(naam, { scale: 1, transformOrigin: `${r.left > innerWidth * .4 ? '100%' : '0%'} ${/boven|h1|h2/.test(kant) ? '0%' : '100%'}` }, { scale: groot, duration: .2, ease: 'back.out(2)' }, 0).to(naam, { scale: 1, duration: .22, ease: 'power2.inOut', clearProps: 'transform,transformOrigin' }, .6); }
     let licht = null;
     /* het licht ligt onder de legers en steden, dus in de kaart zelf en niet in de laag erboven */
-    tl.call(() => { const d = document.getElementById('w-dyn'); if (!d) return; licht = document.createElementNS(SC.NS, 'g'); licht.setAttribute('pointer-events', 'none');
-      licht.innerHTML = velden.map(f => `<path d="${BORD.vorm(f)}" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round" opacity="0"/>`).join(''); d.before(licht); }, null, 0);
+    tl.call(() => { licht = GRENS.maak(velden.map(f => `<path d="${BORD.vorm(f)}" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round" opacity="0"/>`).join('')); }, null, 0);
     velden.forEach((f, i) => {
       /* de golf begint in de hoek van de speler */
       const [x, y] = BORD.plek(f), t = Math.hypot(x - HOEK[e.p][0], y - HOEK[e.p][1]) / 5200, o = { u: 0 }, l = { a: 0 }, schijn = () => { if (licht && licht.children[i]) licht.children[i].setAttribute('opacity', l.a.toFixed(3)); };

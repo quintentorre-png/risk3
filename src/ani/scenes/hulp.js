@@ -49,12 +49,12 @@ const SC = (() => {
     return tl;
   };
 
-  /* de rand van een gebied: een lijn in een kleur die één keer rondloopt of oplicht */
+  /* de rand van een gebied: een lijn in een kleur die één keer rondloopt of oplicht. Hij ligt op de grond, achter legers en gebouwen (GRENS) */
   const rand = (f, kleur, breedte = 10) => {
-    const g = BORD.maak(`<path d="${BORD.vorm(f)}" fill="none" stroke="${kleur}" stroke-width="${breedte}" stroke-linejoin="round" stroke-linecap="round"/>`);
+    const g = GRENS.maak(`<path d="${BORD.vorm(f)}" fill="none" stroke="${kleur}" stroke-width="${breedte}" stroke-linejoin="round" stroke-linecap="round"/>`);
     return g ? g.firstChild : null;
   };
-  const vlak = (f, kleur, a = 1) => { const g = BORD.maak(`<path d="${BORD.vorm(f)}" fill="${kleur}" opacity="${a}" stroke="#0b2d34" stroke-width="6" stroke-linejoin="round"/>`); return g ? g.firstChild : null; };
+  const vlak = (f, kleur, a = 1) => { const g = GRENS.maak(`<path d="${BORD.vorm(f)}" fill="${kleur}" opacity="${a}" stroke="#0b2d34" stroke-width="6" stroke-linejoin="round"/>`); return g ? g.firstChild : null; };
   const wegMet = el => { if (el && el.parentNode) (el.parentNode.tagName === 'g' ? el.parentNode : el).remove(); };
 
   /* ---------- een laag voor gewone schermdelen (banieren, kaarten) boven alles ---------- */

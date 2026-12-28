@@ -12,9 +12,10 @@ const kelkglans=([x,y],h)=>`<g transform="translate(${x} ${y-84}) scale(1.2)">${
 const KADER=typeof WERELD_BORD!=='undefined'?[0,0,...WERELD_BORD.maat]:[22,22,1591,1046];
 const leven=D=>{const I='#18121e',r=(a,b,k)=>a+(b-a)*((Math.sin(k*127.1+9.7)*43758.5453%1+1)%1);
 const zee=D.zee.map(([x,y],k)=>`<g transform="translate(${x} ${y})"><path class="golf" style="animation-delay:-${r(0,9,k).toFixed(1)}s" d="M0 0q5-5 10 0t10 0 10 0 10 0" fill="none" stroke="#b4dcd4" stroke-width="1.800" stroke-linecap="round"/></g>`).join('');
+/* D.top: de grote kelk op de middelste hoofdstad; een bord zonder die kelk heeft geen top */
 const kelk=D.kelk.map(kelkglans).join('')
-+`<g transform="translate(${D.top[0]} ${D.top[1]-22})">${gloed(23,2)}${vonken(2,18,16)}</g>`
-+[-1,1].map(s=>[41.4,43.6].map((q,k)=>`<path class="val" style="animation-delay:-${k*.6}s" d="M${D.top[0]+s*q} ${D.top[1]+8}l${s} 38 ${s*.4} 38" fill="none" stroke="#f2fffc" stroke-width="1.500" stroke-linecap="round" stroke-dasharray="7 15"/>`).join('')).join('');
++(!D.top?'':`<g transform="translate(${D.top[0]} ${D.top[1]-22})">${gloed(23,2)}${vonken(2,18,16)}</g>`
++[-1,1].map(s=>[41.4,43.6].map((q,k)=>`<path class="val" style="animation-delay:-${k*.6}s" d="M${D.top[0]+s*q} ${D.top[1]+8}l${s} 38 ${s*.4} 38" fill="none" stroke="#f2fffc" stroke-width="1.500" stroke-linecap="round" stroke-dasharray="7 15"/>`).join('')).join(''));
 const mijn=D.mijn.map(([x,y],h)=>`<g transform="translate(${x} ${y-15})"><circle class="lamp" r="15" fill="url(#la)" style="animation-delay:-${h*.8}s"/></g>`).join('');
 const vogel=(x,y,k)=>`<path class="slag" style="animation-delay:-${k*.23}s" transform-origin="${x} ${y}" d="M${x-8} ${y-4}q5-2 8 4q3-6 8-4" fill="none" stroke="${I}" stroke-width="2.200" stroke-linecap="round"/>`;
 return `<defs><radialGradient id="gl"><stop offset="0" stop-color="#d6f6f2" stop-opacity=".75"/><stop offset="1" stop-color="#d6f6f2" stop-opacity="0"/></radialGradient><radialGradient id="la"><stop offset="0" stop-color="#f6b040" stop-opacity=".8"/><stop offset="1" stop-color="#f6b040" stop-opacity="0"/></radialGradient><pattern id="w-arc" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M-2 18L18-2M-10 10L10-10M6 26L26 6" stroke="#0e1024" stroke-width="2.1"/></pattern><clipPath id="kader"><rect x="${KADER[0]}" y="${KADER[1]}" width="${KADER[2]}" height="${KADER[3]}"/></clipPath></defs>

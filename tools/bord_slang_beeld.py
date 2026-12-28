@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image
 from shapely.geometry import Polygon
 
-BRON = Path(sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/bordspel-stijlen/de-slang/definitief')
+BRON = Path(sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/bordspel-stijlen/de-slang/gekozen')  # de tekening die Q koos (28-12 17:29)
 REPO = Path(__file__).resolve().parent.parent
 D = json.loads((BRON / 'data.json').read_text())
 B, H = D['maat']
@@ -46,7 +46,8 @@ for f, pad in enumerate(D['pad']):
 hoeven = [v for l in D['vw'].values() for v in l if v[0] == 'hoeve']
 leven = {
     'zeg': [], 'zee': [],
-    'top': [r1(D['steden']['0']['x']), r1(D['steden']['0']['y'])],
+    # de grote kelk op de middelste hoofdstad; zonder kelk (Q, 28-12) is er geen top
+    'top': [r1(D['steden']['0']['x']), r1(D['steden']['0']['y'])] if D['steden'].get('0') else None,
     'rook': [[r1(x + 14), r1(y - 44)] for _, x, y, *_ in hoeven],
     'wiek': [[r1(x + 23), r1(y - 40.5)] for _, x, y, *_ in hoeven],
     'kelk': [[r1(v['x']), r1(v['y'])] for v in voet('kelk')],

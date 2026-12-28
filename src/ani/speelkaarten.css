@@ -6,17 +6,16 @@
 .lk canvas{position:absolute;left:5.476%;top:3.194%;width:89.048%;transition:opacity .25s}.lk canvas.rand{inset:0;width:100%;height:100%}
 /* tot de tekeningen er zijn zie je het stilstaande beeld eronder */
 .lk canvas:not([data-gezien]){opacity:0}
+.lk .raam-t{position:absolute;left:5.476%;top:3.194%;width:89.048%;overflow:hidden}.lk .raam-t canvas{left:0;width:100%}
 .lk .nr{position:absolute;top:4.3%;left:0;right:0;height:5.87%;display:flex;justify-content:center}
 .lk .nr .hw{height:100%;width:auto;max-width:none;stroke:#18121e;stroke-width:.17;paint-order:stroke;stroke-linejoin:round}
 .lk.sterk{color:#16202c}.lk.sterk .nr .hw{stroke:#eef4f4}
-.lk b{position:absolute;inset:0;background:0 0/100% 100%;clip-path:inset(2.7% 5% 89.2% 81%)}
 /* de lichtvlek op een opgetilde kaart (hand.js) is zacht, zodat je de tekening goed blijft zien */
 #hand.als-kaarten button[data-c]:hover .hk .lk~i{opacity:.28}
 /* tijdens het uitdelen ligt de kaart nog met de rug naar boven */
 #hand .hk.dicht .lk{display:none}
 /* de kaart met pictogrammen: het raam ligt overal hetzelfde, precies binnen de zwarte lijn (tools/kaart_lijn.py). Eerst lag het eroverheen, en dan was de lijn weg */
 .lk.sym .raam{position:absolute;left:5.63%;top:3.38%;width:88.74%;height:58.52%;overflow:hidden}.lk.sym .raam canvas{left:0;width:100%}
-.lk.sym b{clip-path:inset(2.9% 5% 88.5% 73.1%)}
 /* groot bekijken: de kaart met tekst, en rechtsonder klein dezelfde kaart met pictogrammen */
 .lk-beide{position:relative;display:block}.lk-beide .lk-klein{position:absolute;right:-24%;bottom:-4%;width:34%;rotate:5deg;border-radius:4.2%/2.45%;box-shadow:0 0 0 2px #18121e,3px 5px 0 #18121e99;pointer-events:none}.lk-beide .lk-klein img{width:100%;display:block;border-radius:inherit}
 

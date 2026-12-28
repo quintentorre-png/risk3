@@ -25,14 +25,14 @@
      Tussen twee mijnen lopen ze achter elkaar gewoon de ene mijn in en de andere uit, zonder fakkels (Q, 28-12 17:44 UTC). */
   const mond = f => { const n = WERELD_VELD[f].nat; return [n[0] - 1, n[1] + 2]; };
   /* een stuk op een weg W zetten: u van 0 tot 1, waggelend, met n stappen */
-  const stapper = (g, ruiter, W, n) => u => { const [x, y] = W.op(u), s = u * n, b = u < 1 ? Math.abs(Math.sin(s * Math.PI)) : 0; g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); LEGER.pas(g.firstElementChild, { z: b * (ruiter ? 7 : 4), r: (Math.floor(s) % 2 ? 1 : -1) * (ruiter ? .13 : .19) * b }, ruiter); };
+  const stapper = (g, ruiter, W, n) => u => { const [x, y] = W.op(u), s = u * n, b = u < 1 ? Math.abs(Math.sin(s * Math.PI)) : 0; g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); DIEPTE.zet(g, y, [x, y]); LEGER.pas(g.firstElementChild, { z: b * (ruiter ? 7 : 4), r: (Math.floor(s) % 2 ? 1 : -1) * (ruiter ? .13 : .19) * b }, ruiter); };
   /* door de mijn: heen lopen, de gang in, even weg, en bij de andere mijn naar buiten. Daarna neemt LEGER het over */
   const doorMijn = (tl, e) => {
     const p = e.p, G = LEGER.GANG, A = mond(e.van), B = mond(e.naar), voorA = OMWEG.opzij([A[0], A[1] + 30]), voorB = OMWEG.opzij([B[0], B[1] + 30]), st = WERELD.stuks(e.n), k = st.length, na = Math.min(.28, 1.4 / k) / G;
     const heen = Math.max(.4, Math.min(1, Math.hypot(BORD.plek(e.van)[0] - voorA[0], BORD.plek(e.van)[1] - voorA[1]) / 230)) / G, gang = .24 / G, weg = .3; let wie = [];
-    const maak = (r, x, y) => { const g = BORD.maak(`<g>${WERELD.stuk(r, p)}</g>`, 0, 0); if (!g) return null; e.ctx.tmp(g); g.setAttribute('transform', `translate(${x} ${y})`); return g; };
+    const maak = (r, x, y) => { const g = DIEPTE.maak(`<g>${WERELD.stuk(r, p)}</g>`, y); if (!g) return null; e.ctx.tmp(g); g.setAttribute('transform', `translate(${x} ${y})`); return g; };
     /* de gang in of uit: kleiner en weg in het donker */
-    const inGang = (g, van, naar, uit) => { const o = { u: 0 }; return [o, { u: 1, duration: gang, ease: 'none', onUpdate: () => { const u = o.u, d = uit ? u : 1 - u, x = van[0] + (naar[0] - van[0]) * u, y = van[1] + (naar[1] - van[1]) * u; if (g()) { g().setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(.62 + .38 * d).toFixed(3)})`); g().style.opacity = Math.min(1, d * 1.8); } } }]; };
+    const inGang = (g, van, naar, uit) => { const o = { u: 0 }; return [o, { u: 1, duration: gang, ease: 'none', onUpdate: () => { const u = o.u, d = uit ? u : 1 - u, x = van[0] + (naar[0] - van[0]) * u, y = van[1] + (naar[1] - van[1]) * u; if (g()) { DIEPTE.zet(g(), y); g().setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(.62 + .38 * d).toFixed(3)})`); g().style.opacity = Math.min(1, d * 1.8); } } }]; };
     const lopers = st.map(() => ({}));
     tl.call(() => { wie = e.ctx.neem(e.van, e.n); wie.forEach((w, i) => { const q = lopers[i]; if (!q) return; q.w = w; q.g = maak(w.ruiter, w.van[0], w.van[1]); if (q.g) q.stap = stapper(q.g, w.ruiter, OMWEG.pad(w.van, voorA), Math.max(3, Math.round(heen * G * 7))); }); }, null, 0);
     lopers.forEach((q, i) => {

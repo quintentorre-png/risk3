@@ -3,7 +3,7 @@
    meteen wat een schakelaar doet. De keuzes van het bord staan in BORDKEUS, die van de kaarten in HANDPLEK. Een schakelaar erbij is een regel in RIJ. */
 const BORDBLAD = (() => {
   const uitsnede = (x, y, n, extra = '') => `<svg viewBox="${x} ${y} 150 110" preserveAspectRatio="xMidYMid slice"><image href="assets/bord/slang/${n}.webp" width="2402" height="1186"/>${extra}</svg>`;
-  const popje = (x, y, p, r = 0) => `<g transform="translate(${x} ${y})">${WERELD.stuk(r, p)}</g>`, getal = (x, y, n, p) => `<g transform="translate(${x} ${y})">${WERELD.schild(n, p)}</g>`;
+  const popje = (x, y, p, r = 0) => `<g transform="translate(${x} ${y})">${WERELD.stuk(r, p, false)}</g>`, getal = (x, y, n, p) => `<g transform="translate(${x} ${y})">${WERELD.schild(n, p)}</g>`;
   /* sleutel, woord, plaatje, staat hij aan, zet hem, bestaat hij hier */
   const RIJ = [
     ['kleur', 'Land in kleur', () => `<svg viewBox="0 0 150 110">${[['#3f76ab', 'M0 0H70L84 40L60 110H0Z'], ['#a32e40', 'M70 0H150V52L84 40Z'], ['#d9a62e', 'M84 40L150 52V110H60Z']].map(([k, d]) => `<path d="${d}" fill="${k}" stroke="#18121e" stroke-width="5" stroke-linejoin="round"/>`).join('')}</svg>`],

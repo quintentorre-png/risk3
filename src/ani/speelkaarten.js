@@ -39,10 +39,13 @@ const KAARTLEEF = (() => {
      pictogrammen (assets/kaart/sym/): daar is het venster altijd 428 hoog, dus we kijken door een raam van die maat naar hetzelfde bewegende beeld.
      OOG = welk deel je dan ziet (0 = de bovenkant), gelijk aan de uitsnede van het stilstaande beeld */
   const OOG = { 1: 8, 2: 8, 3: 8, 4: 40, 5: 60, 6: 22, 7: 45, 8: 30, 9: 72, 10: 12, 11: 20 };
+  /* NAAMTOP: het naamvak van deze kaarten schoof omhoog toen er meer tekst op kwam (28-12 23:05). De tekening is hoger, dus ook hier een raam: anders ligt hij over de naam */
+  const NAAMTOP = { 3: 435, 5: 435 };
+  const raamtekst = (nr, H, doek) => { const V = Math.min(H, NAAMTOP[nr] || H), h = `height:${V / 7.2}%`; return V === H ? doek.replace('<canvas', `<canvas style="${h}"`) : `<span class="raam-t" style="${h}">${doek.replace('<canvas', `<canvas style="height:${(H / V * 100).toFixed(2)}%;top:${(-(H - V) * OOG[nr] / V).toFixed(2)}%"`)}</span>`; };
   const laag = (c, up, svg, tekst) => {
     const [nr, st] = kant(c, up), H = KAARTDOOS.hoog[nr], doek = KIJKDOOS.doek('kaart-' + nr, nr * 3, st);
-    return `<span class="lk ${st ? 'sterk' : ''} ${svg ? 'op-svg' : ''} ${tekst ? '' : 'sym'}" aria-hidden="true">${tekst ? doek.replace('<canvas', `<canvas style="height:${H / 7.2}%"`) : `<span class="raam">${doek.replace('<canvas', `<canvas style="height:${(H / 4.28).toFixed(2)}%;top:${(-Math.max(0, H - 428) * OOG[nr] / 428).toFixed(2)}%"`)}</span>`}`
-      + `${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}${nr === 3 && !st ? `<b style="background-image:url(${tekst ? SC.heelPad(c, false) : SC.symPad(c, false)})"></b>` : ''}<span class="nr">${HUIS.woord(ROM[nr])}</span></span>`;
+    return `<span class="lk ${st ? 'sterk' : ''} ${svg ? 'op-svg' : ''} ${tekst ? '' : 'sym'}" aria-hidden="true">${tekst ? raamtekst(nr, H, doek) : `<span class="raam">${doek.replace('<canvas', `<canvas style="height:${(H / 4.28).toFixed(2)}%;top:${(-Math.max(0, H - 428) * OOG[nr] / 428).toFixed(2)}%"`)}</span>`}`
+      + `${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}<span class="nr">${HUIS.woord(ROM[nr])}</span></span>`;
   };
   /* een hele kaart als plaatje met het venster eroverheen */
   /* een hele kaart als plaatje met het venster eroverheen: de kaart met tekst, of met o.sym de kaart met pictogrammen */

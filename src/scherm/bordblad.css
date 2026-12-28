@@ -1,5 +1,5 @@
 /* de kaart met schakelaars achter de knop Beeld (bordblad.js); hij ligt links van de knoppen boven Menu, zodat het bord zichtbaar blijft */
-#tafel.kr #bordblad{position:absolute;right:256px;bottom:26px;width:400px;box-sizing:border-box;z-index:40;display:grid;gap:10px;padding:16px;background:var(--papier);color:var(--inkt);border:4px solid var(--inkt);border-radius:14px;box-shadow:0 8px 24px #0007;pointer-events:auto}
+#tafel.kr #bordblad{position:absolute;right:256px;bottom:26px;width:400px;box-sizing:border-box;z-index:45;display:grid;gap:10px;padding:16px;background:var(--papier);color:var(--inkt);border:4px solid var(--inkt);border-radius:14px;box-shadow:0 8px 24px #0007;pointer-events:auto}
 #tafel.kr #bordblad[hidden]{display:none}
 #bordblad h3{margin:0;text-align:center;font:400 34px/1 Kaartletter,Caudex,serif;padding-top:4px}
 #tafel.kr #bordblad button{display:grid;grid-template-columns:96px 1fr 76px;align-items:center;gap:14px;width:100%;min-height:76px;margin:0;padding:4px 10px 4px 4px;text-align:left;background:none;color:var(--inkt);border:3px solid var(--inkt);border-radius:10px;box-shadow:none;cursor:pointer}
@@ -17,3 +17,5 @@
 .smal #bordblad span{height:62px;border-radius:34px;font-size:30px;line-height:56px;padding-right:18px}.smal #bordblad span::before{width:46px;height:46px;top:5px;left:5px}.smal #bordblad [aria-checked=true] span{padding:0 0 0 16px}.smal #bordblad [aria-checked=true] span::before{left:calc(100% - 51px)}
 @media (prefers-reduced-motion:reduce){#bordblad span,#bordblad span::before{transition:none}}
 /* de knoppen boven Menu zelf: handplek.css */
+/* zolang de kaart open ligt wacht het vel met de vraag van dit moment; het komt terug zodra je hem sluit */
+body:has(#bordblad:not([hidden])) #legerblad{visibility:hidden}

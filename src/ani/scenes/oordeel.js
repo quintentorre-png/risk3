@@ -34,18 +34,48 @@
       return SCHETSLAAG.speel(sc, sc.d, { vast: true });
     } } });
 
-  /* het laatste draadje breekt: het zwaard valt, dan de klap uit de schets (het zwaard blijft even in de grond staan) */
+  /* Q koos valA (28-12): het touw breekt streng voor streng, het zwaard valt en blijft in de grond staan. Geen ontploffing:
+     de klap is een flits, een scheur in de grond en wat brokken. Daarna wordt het zwaard weer omhoog getrokken. */
+  const INKT = '#18121e', TOUW = '#cfa55a', los = k => ((Math.sin(k * 127.1 + 9.7) * 43758.5453) % 1 + 1) % 1, k01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+  const scheur = (x, y) => Array.from({ length: 7 }, (_, j) => {
+    const h = j * .9 + .25, l = 78 + los(j) * 72, p = Array.from({ length: 6 }, (_, i) => i ? [x + Math.cos(h + (i % 2 ? .16 : -.12)) * l * i / 5, y + Math.sin(h + (i % 2 ? .16 : -.12)) * l * i / 5 * .6] : [x, y]);
+    return `<path fill="${INKT}" d="M${[...p.map(([a, b], i) => [a, b - (6 - i) * 1.1]), ...p.reverse().map(([a, b], i) => [a, b + i * 1.1])].map(q => q.map(z => z.toFixed(1)).join(' ')).join('L')}Z"/>`;
+  }).join('');
+  const brokken = (c, x, y, s) => { if (s < 0 || s > 1.3) return; for (let j = 0; j < 14; j++) {
+    const h = j * .45 + .1, v = 90 + los(j) * 150, r = 5 + los(j + 9) * 8; c.save(); c.translate(x + Math.cos(h * 2.1) * v * s, y - Math.sin(h) * v * 1.6 * s + 330 * s * s); c.rotate(s * 7 + j);
+    c.globalAlpha *= 1 - k01((s - .9) / .4); c.fillStyle = ['#7b6f74', '#a2958f', '#4b454f'][j % 3]; c.strokeStyle = INKT; c.lineWidth = 2.2; c.beginPath();
+    for (let i = 0; i < 5; i++) c[i ? 'lineTo' : 'moveTo'](Math.cos(i * 1.257) * r, Math.sin(i * 1.257) * r * .8); c.closePath(); c.fill(); c.stroke(); c.restore(); } };
+  const flits = (c, x, y, s) => { if (s < 0 || s > .17) return; const licht = s < .08; c.fillStyle = licht ? '#f6efdd' : INKT; c.fillRect(-1500, -900, 4700, 2900); c.fillStyle = licht ? INKT : '#f6efdd'; c.beginPath();
+    for (let j = 0; j < 24; j++) { const h = j * Math.PI / 12, r = j % 2 ? 90 : 900; c.lineTo(x + Math.cos(h) * r, y + Math.sin(h) * r); } c.fill(); };
+  const koord = (c, f) => { c.lineCap = 'round'; for (const [w, k] of [[6, INKT], [3, TOUW]]) { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); f(c); c.stroke(); } };
+  const KLAP = 1.05, WEG = 3; /* seconden vanaf het begin: de landing, en het zwaard dat weer omhoog gaat */
   ANI.scene('oordeel-valt', { titel: 'Het Oordeel valt', code: 'k-valt', versies: {
     A(e) {
-      const tl = gsap.timeline(), b = BORD.plek(e.f), q = hang(e.f), z = BORD.maak(zw(), q[0], q[1]), r = SC.rand(e.f, '#ff5a3a', 14);
-      const klap = { d: 5.6, f(t) { SCHETS.S.ooD.f(9.42 + t); } }, alles = !(heeft(e.ctx.O, e.f, 'vest') || e.f === 0);
-      if (z) e.ctx.tmp(z);
-      if (r) { e.ctx.tmp(r.parentNode); [0, .3].forEach(t => tl.fromTo(r, { opacity: 1 }, { opacity: .15, duration: .26, ease: 'power2.out' }, t)); tl.set(r, { opacity: 0 }, .72); }
-      if (z) tl.fromTo(z, { rotation: -3, transformOrigin: '50% 0%' }, { rotation: 3, duration: .08, yoyo: true, repeat: 5 }, 0)
-        .to(z, { y: q[1] + 175, duration: .16, ease: 'power3.in' }, .56).set(z, { opacity: 0 }, .72);
-      tl.add(SCHETSLAAG.speel(klap, 3.5, { zet: { doel: e.f, alles: alles ? 1 : 0 }, geenStuk: true }), .72)
-        .call(() => { ANI.hitstop(110); ANI.schud(BORD.kaart(), 14, 600); e.ctx.tel(e.f, e.n, 'dood'); }, null, .74);
-      if (e.doden) tl.add(SC.zweef('−' + e.doden, b, '#ff9079', { maat: 58, duur: 1 }), .9);
+      const tl = gsap.timeline(), q = hang(e.f), b = BORD.plek(e.f), grond = q[1] + 212, top = q[1] - 48, O = e.ctx.O, N = e.ctx.N;
+      const barst = BORD.maak(`<g>${scheur(0, 0)}</g>`, q[0], grond - 6), z = BORD.maak(`<clipPath id="oo-knip"><rect x="-500" y="-3000" width="1000" height="${3000 + grond}"/></clipPath><g clip-path="url(#oo-knip)"><g>${zw()}</g></g>`, 0, 0);
+      if (!z) return tl;
+      e.ctx.tmp(z); e.ctx.tmp(barst); barst.parentNode.prepend(barst);
+      /* wat er gebouwd was blijft staan tot de klap */
+      const weg = O.c[e.f].map((s, j) => N.c[e.f].includes(s) ? null : [s, WERELD_VELD[e.f].sl[j]]).filter(x => x && x[1]).map(([s, p]) => { const g = BORD.maak(WERELD.stad(s), p[0], p[1] + 14); e.ctx.tmp(g); g.parentNode.prepend(g); return g; });
+      const zg = z.querySelector('g>g'), touw = zg.querySelectorAll('path'), bg = barst.firstChild;
+      const doek = { d: 3.9, f(t) {
+        const c = ANI.ctx, x = q[0], s = t - KLAP, rek = k01(t / .75);
+        if (t < .75) for (const [j, op] of [[-1, .62], [1, .3]]) koord(c, c => { /* de buitenste strengen knappen een voor een */
+          if (rek < op) { c.moveTo(x + j * 5, top - 900); c.lineTo(x + j * 5, top + rek * 9); }
+          else { c.moveTo(x + j * 5, top + rek * 9); c.quadraticCurveTo(x + j * 18, top - 34, x + j * 26, top - 16 + Math.sin(t * 40) * 3); c.moveTo(x + j * 5, top - 900); c.lineTo(x + j * 5, top - 230); c.quadraticCurveTo(x + j * 20, top - 190, x + j * 30, top - 206); } });
+        else { const o = t - .75, h = k01(o / 1.1); koord(c, c => { c.moveTo(x, top - 900); c.lineTo(x, top - 190 - h * 500); c.quadraticCurveTo(x + Math.sin(o * 14) * 40 * Math.exp(-o * 2), top - 130 - h * 560, x + Math.sin(o * 11) * 60 * Math.exp(-o * 2), top - 60 - h * 700); }); }
+        brokken(c, x, grond, s); flits(c, x, grond - 10, s);
+      } };
+      gsap.set(zg, { x: q[0], y: q[1] }); gsap.set(bg, { scale: 0, transformOrigin: '50% 50%' });
+      tl.add(SCHETSLAAG.speel(doek, doek.d, { vast: true, geenStuk: true, zelf: true }), 0)
+        .to(zg, { y: q[1] + 9, duration: .75, ease: 'power1.in' }, 0).to(zg, { x: q[0] + 3, duration: .06, yoyo: true, repeat: 11, ease: 'none' }, 0)
+        .call(() => touw.forEach(p => p.setAttribute('d', p.getAttribute('d').replace(/M0-1400/, 'M0-74'))), null, .75)
+        .set(zg, { x: q[0] }, .75).to(zg, { y: q[1] + 106, duration: KLAP - .75, ease: 'power3.in' }, .75)
+        .call(() => { weg.forEach(g => g.remove()); ANI.hitstop(110); ANI.schud(BORD.kaart(), 13, 520); e.ctx.tel(e.f, e.n, 'dood'); }, null, KLAP)
+        .fromTo(zg, { rotation: 4, svgOrigin: '0 122' }, { rotation: 0, duration: .9, ease: 'elastic.out(1.6,.18)' }, KLAP)
+        .to(bg, { scale: 1, duration: .25, ease: 'power3.out' }, KLAP).to(bg, { opacity: 0, duration: .7 }, WEG)
+        .to(zg, { y: q[1] - 900, duration: .8, ease: 'power2.in' }, WEG);
+      if (e.doden) tl.add(SC.zweef('−' + e.doden, [b[0] + 84, b[1] - 24], '#ff9079', { maat: 58, duur: 1.2 }), KLAP + .3);
       return tl;
     } } });
 

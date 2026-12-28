@@ -176,7 +176,7 @@ const naarBegin=()=>{WINNAAR.weg();if(ONLINE.aan){ONLINE.naarLobby();return}clea
 const KLEURNAAM=[...PN],nette=n=>String(n||'').replace(/[^\p{L}\p{N} .-]/gu,'').trim().slice(0,10);
 const zetNamen=l=>{if(typeof ONLINE!=='undefined'&&ONLINE.aan)return;KLEURNAAM.forEach((k,p)=>{PN[p]=l&&nette(l[p])||k})};
 const toonNamen=()=>{let d=$('b-naam');if(!d){d=document.createElement('div');d.id='b-naam';$('b-wie').after(d);d.addEventListener('input',e=>{const i=e.target.closest('input');if(i){keuze.naam=keuze.naam||[];keuze.naam[+i.dataset.p]=i.value}})}
- d.innerHTML=keuze.mens.map(p=>`<label style="--c:${PC[p]}">Naam van ${KLEURNAAM[p]}<input data-p="${p}" maxlength="10" autocomplete="off" spellcheck="false" placeholder="${KLEURNAAM[p]}" value="${nette(keuze.naam&&keuze.naam[p])}"></label>`).join('')};
+ d.innerHTML=keuze.mens.map(p=>`<label style="--c:${PC[p]};--p:${p+1}">Naam van ${KLEURNAAM[p]}<input data-p="${p}" maxlength="10" autocomplete="off" spellcheck="false" placeholder="${KLEURNAAM[p]}" value="${nette(keuze.naam&&keuze.naam[p])}"></label>`).join('')};
 const toonBegin=()=>{toonNamen();$('b-wie').innerHTML=KLEURNAAM.map((n,p)=>`<button type="button" data-p="${p}" style="--c:${PC[p]}" aria-pressed="${keuze.mens.includes(p)}">${n}<small>${keuze.mens.includes(p)?'mens':'computer'}</small></button>`).join('');
  $('b-sterk').innerHTML=STERK.map(([k,n,t])=>`<button type="button" data-v="${k}" aria-pressed="${keuze.sterkte===k}">${n}<small>${t}</small></button>`).join('');
  $('start').disabled=!keuze.mens.length;

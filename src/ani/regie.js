@@ -242,7 +242,7 @@ const REGIE = (() => {
     if (!ev.length) { sync(N); return Promise.resolve(0); }
     BORD.laag();
     let wacht = null, extra = 0;   // wacht: de gespeelde kaart van een ander, die blijft liggen tot je hem wegklikt
-    const tl = gsap.timeline({ paused: true }), ctx = { O, N, dek: (f, n) => dek(f, n == null ? O.a[f] : n, O, N), tel, strijd, opstelling, legStenen, neem, erbij, slaLeger, veldKleur, worpSleutel, zetLeger, zetStenen, tmp: e => { tmps.push(e); return e; } };
+    const tl = gsap.timeline({ paused: true }), ctx = { O, N, los: f => dekjes[f], dek: (f, n) => dek(f, n == null ? O.a[f] : n, O, N), tel, strijd, opstelling, legStenen, neem, erbij, slaLeger, veldKleur, worpSleutel, zetLeger, zetStenen, tmp: e => { tmps.push(e); return e; } };
     /* dekjes eerst: overal waar het aantal verandert blijft het oude aantal staan */
     for (const e of ev) {
       if (e.t === 'plaats' || e.t === 'sterf') dek(e.f, e.n0, O, N);
@@ -263,7 +263,8 @@ const REGIE = (() => {
     }
     for (const e of ev) {
       const s = ANI.maak(e.t, Object.assign({ ctx }, e)); if (!s) continue;
-      tl.add(s, e.samen ? '<0.08' : '>');
+      /* de aankondiging van de beurt komt pas als al het andere klaar is, anders valt het doek voor de klok of een kaart */
+      tl.add(s, e.t === 'beurt' ? tl.duration() : e.samen ? '<0.08' : '>');
       if (e.t === 'kaart') extra = s.duration() / 2;   // de kaart kreeg twee keer zoveel tijd; de rest van de rij gaat daar niet sneller door
       if (s.houd && !(opties && opties.door)) wacht = { van: s.startTime(), tot: s.startTime() + s.houd, hint: s.hint, zelf: s.zelf };
       if (typeof GELUID !== 'undefined') tl.call(GELUID.speel, [e.t, e], s.startTime());

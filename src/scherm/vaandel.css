@@ -17,3 +17,5 @@
 /* klein op de telefoon: de twee regels onder de naam naar verhouding groter */
 .t-vaandel .vaandel span{font-size:calc(var(--h)*.17)}.t-vaandel .vaandel small{font-size:calc(var(--h)*.145)}
 body.half .h-strook{padding:0 14px}
+/* het grote doek dat aan het begin van een beurt voor het bord valt */
+.vaandel.groot{inset:auto;transform-origin:0 0;filter:drop-shadow(0 22px 14px #0009)}

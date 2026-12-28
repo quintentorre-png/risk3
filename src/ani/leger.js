@@ -127,6 +127,12 @@ const LEGER = (() => {
     if (!el) return; const st = [...el.querySelectorAll('.w-stuk')], t0 = nu(), o = { t: 0 };
     gsap.to(o, { t: 1, duration: D(.8), ease: 'none', onUpdate: () => { const k = (nu() - t0) * snel; st.forEach((s, i) => { const v = k - i * .02, a = v < 0 ? 0 : Math.min(1, v * 20) * Math.exp(-v * 4.5); pas(s, { dx: kant[0] * 16 * a, dy: kant[1] * 8 * a, r: (kant[0] < 0 ? -1 : 1) * .42 * a * Math.cos(v * 17), z: v > 0 && v < .25 ? 8 * Math.sin(v / .25 * Math.PI) : 0 }, s.dataset.r === '1'); }); }, onComplete: () => st.forEach(s => pas(s, null)) });
   };
-  return { maak, pas, inveer, schrik, D, tempo: s => { snel = s || 1; }, /* hoe lang er nog iets beweegt; net onder nul kan er in dit beeld nog iets landen */
+  /* iedereen springt op en veert na: u = tijd. Werkt op het getekende leger van gebied f, of op L als de regie daar een los leger heeft staan */
+  const SPRONG = .55, hoog = u => u < .32 ? 46 * Math.sin(u / .32 * Math.PI) : u < .5 ? 15 * Math.sin((u - .32) / .18 * Math.PI) : 0;
+  const spring = (f, u, L) => {
+    const klaar = u <= 0 || u >= SPRONG, h = klaar ? null : { z: hoog(u), ...inveer(u - .32, .5) };
+    if (L) L.st.forEach(q => { q.s.z = h ? h.z : 0; }); else { const e = document.getElementById('w-leger-' + f); if (e) e.querySelectorAll('.w-stuk').forEach(s => pas(s, h, s.dataset.r === '1')); }
+  };
+  return { maak, pas, inveer, schrik, spring, SPRONG, D, tempo: s => { snel = s || 1; }, /* hoe lang er nog iets beweegt; net onder nul kan er in dit beeld nog iets landen */
     rest: () => { let r = -9; levend.forEach(L => { r = Math.max(r, L.tot - nu()); }); return r; } };
 })();

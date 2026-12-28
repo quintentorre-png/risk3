@@ -20,8 +20,8 @@ const TVRAAG = (() => {
     if (ui.modus) return () => { leeg(); teken(); };
     if (ui.naar !== undefined) return () => zetUi({ naar: undefined }); if (ui.f !== undefined) return () => zetUi({ f: undefined, weg: undefined });
     if (ui.van !== undefined && !vast(v)) return () => zetUi({ van: undefined }); return kanTerug() ? terug : null; };
-  /* soms ligt het begin al vast: doorvallen vanuit één gebied, of een pijl uit het gebied waar je legers kwamen */
-  const vast = v => v.t === 'aanval' ? v.alleen !== undefined : v.t === 'pijl' ? v.uit.length === 1 : v.t === 'loop' && v.uit !== undefined;
+  /* soms ligt het begin al vast: doorvallen vanuit één gebied, of terugtrekken uit een gevecht */
+  const vast = v => v.t === 'aanval' ? v.alleen !== undefined : v.t === 'loop' && v.uit !== undefined;
 
   const hoeveel = (kop, woord, doe, onder = '') => ({ kop, html: `<div class="t-hoeveel"><button type="button" class="t-rond" data-t="min" aria-label="Minder">−</button><div>${OBEELD.stuk(scherm, ui.n >= STAAN.PAARD ? 'ruiter' : 'leger')}<b>${ui.n}</b></div><button type="button" class="t-rond" data-t="meer" aria-label="Meer">+</button></div>${onder}`,
     knoppen: [knop('ok', woord, doe, 'reus')] });

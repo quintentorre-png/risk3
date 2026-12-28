@@ -127,7 +127,6 @@ const WERELD = (() => {
     if (g) { omlijn(g.van, '#fff', 8); omlijn(g.naar, '#c8321f', 9); }
     /* de kelk van de hoofdstad ligt een laag boven de grenzen: het bord wordt daar nog eens getekend, zodat elke lijn achter de kelk door loopt. Pijlen, afspraken, steden en legers komen er weer boven (Q 27-12 19:15 UTC) */
     if (!WB) q += `<clipPath id="w-kelkknip"><path d="${KELKVORM}"/></clipPath><g clip-path="url(#w-kelkknip)">${bordBeeld()}${KELKLOOP}</g>`;
-    for (const f in S.pijl) q += pijl(legerPlek(+f), legerPlek(S.pijl[f]), '#c2281a', '#fff', 8);
     if (!g && !aanval && ui.van !== undefined && ui.naar !== undefined) q += pijl(legerPlek(ui.van), legerPlek(ui.naar), '#ecc43e', '#18121e', 9);
     if (POL) q += praatKaart(omlijn);
     if (S.z.arend != null) grond += `<g id="w-arendrand" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${AREND.rand(S.z.arend)}</g>`; /* vliegt hij nog, dan telt zijn nieuwe gebied pas als hij er staat */

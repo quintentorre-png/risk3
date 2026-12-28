@@ -43,7 +43,7 @@ const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
 const opties=()=>{const v=S.vraag;if(POL&&S.pol.wacht)return [];if(ui.praat)return ui.praat.kies?ui.praat.kies():[];if(!v||S.einde||!mens(v.p)||v.p!==scherm)return [];const p=v.p;
  switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return S.o.flatMap((q,f)=>(v.eigen?q===p:q>=0)?[f]:[]);case 'terug':return terugPlek(S);case 'bouw':return bouwVelden(S,v);case 'bom':return T.map((_,i)=>i);
  case 'opzet':return v.groepen.length?v.vrij:[];case 'oogst':return v.vrij;
- case 'pijl':return ui.van===undefined?v.uit.filter(f=>pijlen(S,f,v.ver).length):[...pijlen(S,ui.van,v.ver),...v.uit.filter(f=>pijlen(S,f,v.ver).length)];
+ case 'schuif':return wendDoel(S,v.f,v.ver);
  case 'aanval':return LEGERBLAD.kanAanval();
  case 'loop':{const l=lopers(S,p,v);return ui.van===undefined?Object.keys(l).map(Number):[...Object.keys(l[ui.van]||{}).map(Number),...Object.keys(l).map(Number)]}
  }return []};
@@ -53,7 +53,7 @@ const tik=f=>{const v=S.vraag;if(ui.praat){ui.praat.gekozen(f);teken();return}
  if(['oogst','plaats1','terug'].includes(v.t)){zeg({f});return}
  if(v.t==='aanval')LEGERBLAD.tikAanval(f);
  else if(v.t==='loop'){const l=lopers(S,v.p,v);if(ui.van!==undefined&&ui.van!==f&&l[ui.van]?.[f]){zeg({van:ui.van,naar:f,n:Math.min(ui.n||99,l[ui.van][f])});return}if(l[f]){ui.van=ui.van===f?undefined:f;ui.n=undefined}}
- else if(v.t==='pijl'){if(ui.van!==undefined&&pijlen(S,ui.van,v.ver).includes(f)){zeg({f:ui.van,naar:f});return}else{ui.van=f;ui.naar=undefined}}
+ else if(v.t==='schuif'){zeg({naar:f});return}
  else if(v.t==='bouw'&&v.opzet&&ui.stad){zeg({f,s:ui.stad});return} // in de opzet koos je de stad al (opzetvak.js)
  else {ui.f=ui.f===f?undefined:f;ui.weg=undefined}
  teken()};
@@ -87,7 +87,6 @@ const tekenKaart=()=>{if(WERELD.aan)return WERELD.teken();const op=new Set(optie
   S.c[i].forEach((c,j)=>L.s[j]&&(q+=s(c,...L.s[j],1.5)));
   const n=S.a[i]+(v&&0||0);if(n){const barb=S.o[i]<0;q+=`<circle cx="${x}" cy="${y}" r="27" fill="${barb?'#3b2a2a':'#10282c'}" stroke="${barb?'#ff9079':'#fff'}" stroke-width="3.5"/><text x="${x}" y="${y+13}" font-size="${n>9?34:39}" fill="${barb?'#ffb9a8':'#fff'}">${n}</text>`}
   if(DRIE.includes(i))q+=s('ruit',...L.bron,1.7);if(S.bom.some(b=>b.f===i))q+=s('bom',x-28,y-26,1.35)});
- for(const f in S.pijl){const [a,b]=PL[f].leg,[c,d]=PL[S.pijl[f]].leg,l=Math.hypot(c-a,d-b),u=[(c-a)/l,(d-b)/l],k=Math.min(l-32,95),h=[a+u[0]*k,b+u[1]*k];q+=`<path d="M${a+u[0]*32} ${b+u[1]*32}L${h}" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M${a+u[0]*32} ${b+u[1]*32}L${h}" stroke="#c2281a" stroke-width="7" stroke-linecap="round"/><path d="M${h[0]+u[0]*15} ${h[1]+u[1]*15}L${h[0]-u[1]*13} ${h[1]+u[0]*13}L${h[0]+u[1]*13} ${h[1]-u[0]*13}Z" fill="#c2281a" stroke="#fff" stroke-width="3"/>`}
  for(const f of S.z.hs){const [x,y]=PL[f].leg;q+=kroon(x,y-36,1.15,'#f4bd3a')}
  const lijn=g?[g.van,g.naar]:ui.van!==undefined&&ui.naar!==undefined?[ui.van,ui.naar]:null;if(lijn){const [a,b]=lijn.map(f=>PL[f].leg),l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l],e=[b[0]-u[0]*46,b[1]-u[1]*46];q+=`<path d="M${a[0]+u[0]*30} ${a[1]+u[1]*30}L${e}" stroke="#10282c" stroke-width="16" stroke-linecap="round"/><path d="M${a[0]+u[0]*30} ${a[1]+u[1]*30}L${e}" stroke="#f4bd3a" stroke-width="8" stroke-linecap="round"/><path d="M${e[0]+u[0]*18} ${e[1]+u[1]*18}L${e[0]-u[1]*16} ${e[1]+u[0]*16}L${e[0]+u[1]*16} ${e[1]-u[0]*16}Z" fill="#f4bd3a" stroke="#10282c" stroke-width="4"/>`}
  if(POL)q+=praatKaart(rand);
@@ -187,8 +186,8 @@ const toonBegin=()=>{toonNamen();const w=$('b-wie');if(!w.children.length)w.inne
 $('b-wie').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){const p=+b.dataset.p;keuze.mens=keuze.mens.includes(p)?keuze.mens.filter(x=>x!==p):[...keuze.mens,p].sort();toonBegin()}});
 $('b-terug').addEventListener('click',()=>MENU.terug());
 $('start').addEventListener('click',()=>{S=nieuwSpel(keuze);S.namen=KLEURNAAM.map((k,p)=>keuze.mens.includes(p)?nette(keuze.naam&&keuze.naam[p]):'');zetNamen(S.namen);if(POL)nieuwePol(S);scherm=keuze.mens[0];logVan=0;stapelTerug=[];ui={};bewaar();verder();scrollTo(0,0)});
-// oudere potjes krijgen de nieuwe zegels; twee vragen bestaan niet meer
-const oudPotje=()=>{const v=S.vraag;for(let q=0;q<4;q++)if(![S.hand[q],S.stapel[q],S.af[q]].some(l=>l.includes(12)))S.stapel[q].unshift(12);S.c[0]=S.c[0].slice(0,SLOTS.C);S.todo=S.todo.filter(x=>STAP[x.d]);if(!S.zs){const n=S.z.terr?Math.min(REGELS.zegels,Math.max(2,S.rd+1)):0;kiesZegels(S);S.stijl=S.stijl.map(()=>CAT.map(()=>.75+rnd(S)*.6));for(let i=0;i<n;i++)openZegel(S);hertel(S);bewaar()}if(v?.t==='deal'){S.vraag={t:'bond',p:v.van,sterk:v.v.sterk};return}if(v?.t==='sloop')S.c[v.f]=[];else if(v?.t==='stad'){S.vraag={t:'bouw',p:v.p};return}else if(v?.t!=='verhuisNaar')return;S.vraag=null;loop(S)};
+// oudere potjes krijgen de nieuwe zegels; drie vragen bestaan niet meer
+const oudPotje=()=>{delete S.pijl;const v=S.vraag;for(let q=0;q<4;q++)if(![S.hand[q],S.stapel[q],S.af[q]].some(l=>l.includes(12)))S.stapel[q].unshift(12);S.c[0]=S.c[0].slice(0,SLOTS.C);S.todo=S.todo.filter(x=>STAP[x.d]);if(!S.zs){const n=S.z.terr?Math.min(REGELS.zegels,Math.max(2,S.rd+1)):0;kiesZegels(S);S.stijl=S.stijl.map(()=>CAT.map(()=>.75+rnd(S)*.6));for(let i=0;i<n;i++)openZegel(S);hertel(S);bewaar()}if(v?.t==='deal'){S.vraag={t:'bond',p:v.van,sterk:v.v.sterk};return}if(v?.t==='sloop')S.c[v.f]=[];else if(v?.t==='stad'){S.vraag={t:'bouw',p:v.p};return}else if(!['verhuisNaar','pijl'].includes(v?.t))return;S.vraag=null;loop(S)};
 const begin=d=>{if(ONLINE.vanLink())return;let x=d&&d.S?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('risk3-potje'))}catch{}
  if(x&&x.S&&x.S.v===1){({S,scherm,tempo=900,logVan=0}=x);keuze={mens:S.mens,soort:'dobbel',sterkte:S.sterkte,naam:S.namen};zetNamen(S.namen);leeg();oudPotje();if(POL&&!S.pol)nieuwePol(S);
   // na verversen: pas tekenen als alle bestanden er zijn, anders blijven je hand en het menu weg

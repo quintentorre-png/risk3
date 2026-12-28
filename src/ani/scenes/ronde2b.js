@@ -9,10 +9,14 @@
       const L = e.ctx.dek(g.naar), k = { k: 1 }; return BOOS.tl(L).to(k, { k: 0, duration: .3, onUpdate: () => BOOS.kleed(L, k.k) });
     } } });
 
-  /* afleggen om te bewegen (schets aflB): de laars met het getal springt het bord op. Onderweg telt hij af (zie lopen in ronde2.js). */
+  /* afleggen om te bewegen (schets aflB): het laarsje met het getal springt het bord op. Onderweg telt hij af (zie lopen in ronde2.js). */
+  /* een vak met een harde rand, het laarsje van de kaarten en hoeveel beweging er nog over is */
   const laars = (x, y, s, getal, stap = 0) => {
-    const { met, inkt, laarsI, schrift } = SCHETSLAAG.h;
-    met(() => { inkt(new Path2D('M-84-36H84V36H16L0 58L-16 36H-84Z'), '#f6ecd2', 6); met(() => laarsI(.62), -40, 0, 1, -stap * .35); schrift(String(getal), 32, 4, 60, { k: SC.INK, b: 0 }); }, x, y, s);
+    const c = ANI.ctx, im = SYM.plaat('laars'); if (s <= .01) return;
+    c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = SC.INK; c.fillRect(-92, -46, 184, 92); c.beginPath(); c.moveTo(-20, 44); c.lineTo(0, 68); c.lineTo(20, 44); c.fill();
+    c.fillStyle = '#ece0c4'; c.fillRect(-86, -40, 172, 80); c.beginPath(); c.moveTo(-13, 38); c.lineTo(0, 57); c.lineTo(13, 38); c.fill();
+    if (im) { const h = 66, b = h * im.naturalWidth / im.naturalHeight; c.save(); c.translate(-38, 31); c.rotate(-stap * .3); c.drawImage(im, -b / 2, -h, b, h); c.restore(); }
+    c.fillStyle = SC.INK; c.font = '700 70px Caudex,serif'; c.textAlign = 'center'; c.fillText(String(getal), 38, 25); c.restore();
   };
   ANI.scene('laars', { titel: 'Afleggen om te bewegen: de laars', code: 'k-afleggen', versies: {
     A(e) {

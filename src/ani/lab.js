@@ -30,9 +30,8 @@ const LAB = (() => {
     bouw: O => { const N = kopie(O), f = O.o.findIndex((q, f) => q === 0 && O.c[f].length < SLOTS[T[f].t]); N.c[f] = [...O.c[f], ['vest', 'boer', 'toren'][Math.random() * 3 | 0]]; return N; },
     sloop: O => { const N = kopie(O), f = O.c.findIndex(c => c.length); if (f >= 0) N.c[f] = N.c[f].slice(0, -1); return N; },
     'oordeel-leg': O => { const N = kopie(O), f = eigen(O, 2)[0] ?? eigen(O, 1)[0]; N.bom.push({ id: 9000 + Math.random() * 999 | 0, f, p: 0 }); return N; },
-    'oordeel-schuift': O => { const O2 = VOORBEELD['oordeel-leg'](O), N = kopie(O2), b = N.bom.at(-1); b.f = T[b.f].n[0]; return [O2, N]; },
+    'oordeel-schuift': O => { const O2 = VOORBEELD['oordeel-leg'](O), N = kopie(O2), b = N.bom.at(-1); b.f = T[b.f].n.find(n => N.a[n] > 0 && n) ?? T[b.f].n[0]; return [O2, N]; },
     'oordeel-valt': O => { const O2 = VOORBEELD['oordeel-leg'](O), N = kopie(O2), b = N.bom.pop(); N.knal = b.f; N.a[b.f] = Math.floor(O2.a[b.f] / 2); N.c[b.f] = []; return [O2, N]; },
-    pijl: O => { const N = kopie(O), f = eigen(O, 0)[0]; N.pijl[f] = T[f].n[0]; return N; },
     mana: O => { const N = kopie(O); N.mana[0] += 4; N.mana[2] += 1; return N; },
     upgrade: O => { const N = kopie(O), c = [5, 9, 7, 3].find(c => !O.up[0].includes(c)) || 6; N.up[0] = [...O.up[0], c]; return N; },
     kaart: O => [O, kopie(O), { t: 'beurt', p: Math.random() * 4 | 0 }, { c: 1 + (Math.random() * 11 | 0), k: 'effect' }],
@@ -42,7 +41,6 @@ const LAB = (() => {
     ronde: O => { const N = kopie(O), O2 = kopie(O); N.rd = O.rd + 1; O2.open = N.open - 1; return [O2, N]; },
     beurt: O => { const O2 = kopie(O); O2.vraag = { t: 'beurt', p: 3 }; return [O2, kopie(O), { t: 'beurt', p: 3 }, { k: 'pas' }]; },
     einde: O => { const N = kopie(O); N.einde = { p: 2, hoe: 'zegels' }; return N; },
-    negeer: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); N.g.raak[1] = 0; N.g.genegeerd = [false, true]; return [O2, N, { t: 'negeer', p: 0, w: 0 }, { c: 5 }]; },
     heer: O => { const N = VOORBEELD.aanval(O), O2 = kopie(N); N.g.heer = 1; return [O2, N]; },
     opmars: O => [O, kopie(O), { t: 'beurt', p: 0 }, { c: 9, k: 'effect' }],
     oogst: O => { const N = kopie(O), l = O.o.flatMap((q, f) => q === 0 && (T[f].t === 'F' || O.c[f].includes('boer')) ? [f] : []); (l.length ? l : eigen(O, 0).slice(0, 2)).forEach(f => N.a[f]++); return [O, N, { t: 'beurt', p: 0 }, { c: 11, k: 'effect' }]; },
@@ -51,7 +49,6 @@ const LAB = (() => {
     deal: O => { const N = kopie(O), f = eigen(O, 1)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 1, naar: 0, ja: true, geef: [{ k: 'vrede', f }], vraag: [] }); N.pol.deals.push({ id: N.pol.nr, a: 1, b: 0, geef: [{ k: 'vrede', f }], vraag: [], tot: N.rd + 1, rd: N.rd, gedaan: [] }); return N; },
     'deal-nee': O => { const N = kopie(O); N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 0, naar: 2, ja: false, geef: [], vraag: [] }); return N; },
     dreig: O => { const N = kopie(O), f = eigen(O, 0)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'dreig', van: 3, naar: 0, ja: false, straf: f }); N.pol.dreig.push({ p: 3, q: 0, f, rd: N.rd, b: N.beurt }); return N; },
-    mis: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); O2.g.raak = N.g.raak = [0, 0]; N.g.dood = [0, 0]; return [O2, N]; },
   };
   const LOS = {
     geliefden: () => ({ p: 0, q: 1 + (Math.random() * 3 | 0), beide: Math.random() < .4 }), herinnering: () => ({ p: 0, c: 6, stapel: [3, 5, 6, 8, 9] }),

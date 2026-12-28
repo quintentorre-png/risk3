@@ -7,7 +7,7 @@ const KAART=[null,
 ["De Magiër",0,3,"Plaats 2 legers in een van je gebieden. Upgrade daarna 1 kaart uit je hand, voor de rest van het spel.",null,"Upgrade nog een kaart uit je hand."],
 ["De Volle Kelk",0,null,"Krijg 4 mana.","Krijg 7 mana."],
 ["Het Oordeel",0,null,"Leg een oordeel in een gebied. Na de beurt van de eigenaar gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond, en gaat alleen 1 vesting kapot. De vesting van de hoofdstad gaat nooit kapot.","Je krijgt 1 mana voor elk leger dat sterft, behalve voor je eigen legers."],
-["De Wending",0,null,"Plaats 2 legers in een gebied naar keuze en leg daar een pijl naar een buurgebied. De pijl blijft de hele ronde liggen en elk oordeel schuift die kant op. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers in plaats van 2, en de pijl mag ook 2 gebieden ver wijzen. Een oordeel springt daar dan in één keer heen."],
+["De Wending",0,null,"Plaats 2 legers in een gebied naar keuze. Ligt daar een oordeel, stuur het dan meteen naar een buurgebied. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers in plaats van 2, en je mag het oordeel ook 2 gebieden ver sturen."],
 ["De Bouwmeester",0,2,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
 ["Het Beloofde Land",0,null,"Verplaats met 6 beweging en bouw daarna een stad, ook in een gebied dat je net hebt ingenomen. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Je krijgt 10 beweging in plaats van 6, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
 ["De Geliefden",0,3,"Kies een andere speler. Die trekt 1 kaart. Je mag er een belofte voor vragen, maar geen mana.","Zelf een kaart trekken is gratis.","Trek zelf ook 1 kaart."],
@@ -106,8 +106,8 @@ const lopers=(S,p,v)=>{ // zetten die nu mogen: {van:{naar:max}}
  const u={};const blijf=v.strijd&&v.uit!==undefined?0:1; // de verdediger mag een gevecht helemaal verlaten
  for(const f of van(S,p)){if(S.a[f]<=blijf||v.naar===f||v.uit!==undefined&&v.uit!==f)continue;const d=bereik(S,p,f,v.door);
   for(const n in d){if(v.naar!==undefined&&+n!==v.naar||S.o[n]!==p&&(v.nieuw||0)>=REGELS.leegPerLoop)continue;const m=Math.min(S.a[f]-blijf,v.over);if(m>0)(u[f]=u[f]||{})[n]=m}}return u};
-// ver: hoeveel gebieden ver de pijl mag wijzen (2 met de upgrade van De Wending; Q, 27-12)
-const pijlen=(S,f,ver=1)=>(ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))].filter(n=>n!==f):T[f].n).filter(n=>{const zien=new Set([f]);let x=n;while(x!==undefined&&x!==null){if(zien.has(x))return false;zien.add(x);x=S.pijl[x]}return true});
+// De Wending: waar mag een oordeel uit gebied f heen? ver: 1 gebied, of 2 met de upgrade. Er blijft niets liggen voor later in de ronde (Q, 28-12 20:18 UTC)
+const wendDoel=(S,f,ver=1)=>ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))].filter(n=>n!==f):T[f].n;
 const bouwplekken=(S,p)=>bouwbaar(S,p).reduce((n,f)=>n+plekken(S,f),0),vrijePlek=(S,p)=>bouwbaar(S,p).some(f=>!vol(S,f));
 const kanEffect=(S,p,c,sterk)=>{if(S.mana[p]<kost(S,p,c,sterk)||sterk&&(!DUBBEL.includes(c)||GRATIS2.includes(c)&&plus(S,p,c)))return false;const v=van(S,p).length;
  return {1:()=>kaartKeus(S,{p,wat:'terug'}).length>0,2:()=>v&&(!sterk||kaartKeus(S,{p}).length>1),5:()=>S.o.some(q=>q>=0),6:()=>bouwplekken(S,p)>(sterk?1:0),7:()=>bouwplekken(S,p),9:()=>v,10:()=>aanvallers(S,p).length,11:()=>boerderijen(S,p)}[soortKaart(c)]?.()??true};
@@ -148,7 +148,7 @@ const openZegel=S=>{if(S.open>=S.zs.length)return;const k=S.zs[S.open];
 const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}={})=>{
  const S={v:1,zaad,toeval:0,gevechtsoort:soort,sterkte,mens,fase:'start',rd:0,beurt:0,start:0,orde:[],o:Array(NV).fill(-1),a:Array(NV).fill(0),c:Array.from({length:NV},()=>[]),
   mana:Array(4).fill(REGELS.startMana),hand:[[],[],[],[]],stapel:[[],[],[],[]],af:[[],[],[],[]],up:[[],[],[],[]],pas:[false,false,false,false],gekeken:[false,false,false,false],
-  bom:[],pijl:{},todo:[],vraag:null,g:null,log:[],worpen:0,einde:null,stuk:[],stijl:[]};
+  bom:[],todo:[],vraag:null,g:null,log:[],worpen:0,einde:null,stuk:[],stijl:[]};
  kiesZegels(S);
  /* Q 28-12 18:46: wie op welke van de vier startplekken begint wordt elk potje geloot. S.plek[p] = de startplek van speler p */
  S.plek=schud(S,[0,1,2,3]);
@@ -213,14 +213,13 @@ const STAP={
   if(heeft(S,f,'vest')){const n=Math.floor(a/2);S.a[f]-=n;if(w>=0)S.c[f].splice(w,1);meld(S,-1,`Het oordeel valt in ${naam(f)}: ${hoofd(S,f)?'de muren vangen hem op':'een vesting vangt hem op en gaat kapot'}, ${n} ${n===1?'leger':'legers'} dood`);loon(n);return}
   meld(S,-1,`Het oordeel valt in ${naam(f)}: ${a} ${a===1?'leger':'legers'} dood${c?` en ${c} ${c>1?'steden':'stad'} kapot`:''}`);loon(a);S.a[f]=0;S.o[f]=-1;S.c[f]=[]},
  eindeRonde(S){doe(S,...S.bom.map(b=>({d:'knal',b})),{d:'eindeRonde2'})},
- eindeRonde2(S){S.pijl={}; // pijlen gelden voor de hele ronde
+ eindeRonde2(S){
   for(let p=0;p<4;p++){S.af[p].push(...S.hand[p]);S.hand[p]=[]}
   if(kijkWinst(S))return;
   doe(S,{d:'ronde'})},
  oogst(S,{p}){const l=van(S,p).filter(f=>isBoer(S,f)||S.c[f].includes('boer'));if(l.length)vraag(S,{t:'oogst',p,n:3,vrij:l})},
  bouw(S,x){if(bouwVelden(S,x).length)vraag(S,{t:'bouw',...x})},
  opzetVerder(S,x){vraag(S,x.v)},
- schuif(S,{p,ander}){const l=ander===undefined?van(S,p):van(S,p).filter(f=>f!==ander);if(l.some(f=>pijlen(S,f).length))vraag(S,{t:'pijl',p,uit:ander===undefined?null:l,ander})},
  loop(S,x){const v={t:'loop',...x,gedaan:0};if(Object.keys(lopers(S,x.p,v)).length)vraag(S,v)},
  aanval(S,x){if(aanvallers(S,x.p).length)vraag(S,{t:'aanval',...x})},
  bond(S,x){vraag(S,{t:'bond',...x})},
@@ -258,8 +257,6 @@ const weerKaart=(S,p)=>[10,12].filter(c=>S.hand[p].includes(c)&&S.mana[p]>=kost(
 const weerKeuze=S=>{const g=S.g,p=g.v,b=bonusV(S,g.naar),k=x=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),x)[0];return k(b)-k(b+1)>=(S.pas[p]?.04:hoofd(S,g.naar)||S.c[g.naar].length>1?.08:.12)?{c:weerKaart(S,p)}:{}};
 const magKaart=(S,p,c)=>S.hand[p].includes(c);
 const eis=(x,t)=>{if(!x)throw Error('Mag niet: '+t)};
-const zetPijl=(S,f,n)=>{S.pijl[f]=n;for(const b of S.bom)if(b.f===f)glij(S,b)};
-const glij=(S,b)=>{let n=0;while(S.pijl[b.f]!==undefined&&n++<NV){b.f=S.pijl[b.f];b.t=S.beurt}if(n)meld(S,-1,`Het oordeel schuift door naar ${naam(b.f)}`)};
 const ANTW={
  kaartje(S,v,a){const i=S.vrijStuk.includes(a.i)?a.i:S.vrijStuk[0];S.vrijStuk=S.vrijStuk.filter(x=>x!==i);if(S.lot){const j=S.stuk.indexOf(S.lot[v.p]);[S.stuk[i],S.stuk[j]]=[S.stuk[j],S.stuk[i]]}S.toeval++;for(const f of STUK[S.stuk[i]]){S.o[f]=v.p;S.a[f]=REGELS.startMin}meld(S,v.p,`trekt ${STUK[S.stuk[i]].map(naam).join(' en ')}`)},
  plaats(S,v,a){if(a.klaar){eis(!v.over,'nog legers over');return}eis(S.o[a.f]===v.p,'plaatsen');const n=Math.min(a.n||1,v.over);S.a[a.f]+=n;v.over-=n;v.gezet[a.f]=(v.gezet[a.f]||0)+n;S.vraag=v},
@@ -280,9 +277,9 @@ const ANTW={
   if(v.n>1&&kaartKeus(S,{...v,n:1}).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:v.n-1});
   // De Magiër voor 1 kaart gespeeld en nog mana over: dan mag je er meteen nog een upgraden (Q koos dit scherm, 28-12)
   else if(v.nog&&S.mana[p]>=KAART[2][2]&&kaartKeus(S,v).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:1,prijs:KAART[2][2]})},
- bom(S,v,a){eis(a.f>=0&&a.f<NV,'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:v.zwaar,t:S.beurt};S.bom.push(b);meld(S,v.p,`legt een oordeel in ${naam(a.f)}`);glij(S,b)},
+ bom(S,v,a){eis(a.f>=0&&a.f<NV,'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:v.zwaar,t:S.beurt};S.bom.push(b);meld(S,v.p,`legt een oordeel in ${naam(a.f)}`)},
  plaats1(S,v,a){eis(v.eigen?S.o[a.f]===v.p:S.o[a.f]>=0,'plaatsen');S.a[a.f]+=v.n;if(v.eigen){meld(S,v.p,`zet ${v.n} legers in ${naam(a.f)}`);return}const q=S.o[a.f];if(q!==v.p)meld(S,v.p,`zet ${v.n} legers bij ${PN[q]} in ${naam(a.f)}`);doe(S,{d:'schuif1',p:v.p,f:a.f,ver:v.ver})},
- pijl(S,v,a){if(a.f===undefined||a.f===null)return;const l=v.uit||[v.f];eis(l.includes(a.f)&&pijlen(S,a.f,v.ver).includes(a.naar),'pijl');meld(S,v.p,`legt een pijl van ${a.f} naar ${a.naar}`);zetPijl(S,a.f,a.naar)},
+ schuif(S,v,a){eis(wendDoel(S,v.f,v.ver).includes(a.naar),'schuiven');for(const b of S.bom)if(b.f===v.f){b.f=a.naar;b.t=S.beurt}meld(S,v.p,`stuurt het oordeel van ${naam(v.f)} naar ${naam(a.naar)}`)},
  oogst(S,v,a){eis(v.vrij.includes(a.f),'oogst');S.a[a.f]+=v.n;meld(S,v.p,`zet ${v.n} legers op ${naam(a.f)}`)},
  bouw(S,v,a){if(a.klaar){eis(v.alleen!==undefined||!v.opzet&&!vrijePlek(S,v.p),'niet bouwen');return}const c=S.c[a.f];eis(bouwVelden(S,v).includes(a.f)&&STAD[a.s],'bouwen');
   if(vol(S,a.f)){eis(c[a.weg],'welke stad weg');meld(S,v.p,`breekt een ${STAD[c[a.weg]][0].toLowerCase()} af in ${naam(a.f)}`);c.splice(a.weg,1)}
@@ -311,8 +308,7 @@ const ANTW={
  bond(S,v,a){eis(a.q!==v.p&&a.q>=0&&a.q<4,'speler');STAP.geef(S,{q:a.q,p:v.p,sterk:v.sterk})}};
 Object.assign(STAP,{
  plaats1(S,x){vraag(S,{t:'plaats1',...x})},
- schuif1(S,{p,f,ver}){doe(S,{d:'pijlUit',p,l:[f],ver})},
- pijlUit(S,{p,l,niet,ver}){const u=(l||T.map((_,f)=>f).filter(f=>f!==niet)).filter(f=>pijlen(S,f,ver).length);if(u.length)vraag(S,{t:'pijl',p,uit:u,ver})},
+ schuif1(S,{p,f,ver}){if(S.bom.some(b=>b.f===f))vraag(S,{t:'schuif',p,f,ver})},
  geef(S,{q,p,sterk}){meld(S,p,`geeft ${PN[q]} een kaart`);doe(S,{d:'trekEen',p:q},...(sterk?[{d:'trekEen',p}]:[]))},
  haal(S,{p,f,w,weg,c}){const v={t:'loop',p,...gevechtLoop(S,p,c),[weg?'uit':'naar']:f,strijd:1,w,basis:S.a[f],gedaan:0};if(Object.keys(lopers(S,p,v)).length){vraag(S,v);doe(S,{d:'naHaal',f,w,basis:S.a[f]})}},
  naHaal(S,{f,w,basis}){const n=S.a[f]-basis;if(w===0){S.a[f]=basis;S.g.n+=n}if(n<0)meld(S,S.g.v,`trekt ${-n} ${n===-1?'leger':'legers'} terug uit ${naam(f)}`);if(n>0)meld(S,w?S.g.v:S.g.p,`haalt ${n} ${n===1?'leger':'legers'} versterking`);if(w===0)vraag(S,{t:'vecht',p:S.g.p})}});

@@ -1,4 +1,4 @@
-/* KIES · wijs je een gebied aan om iets anders te doen dan neerzetten (aanvallen, bewegen, een pijl of een oordeel leggen), dan worden de gebieden
+/* KIES · wijs je een gebied aan om iets anders te doen dan neerzetten (aanvallen, bewegen, een oordeel leggen of wegsturen), dan worden de gebieden
    die mogen licht als perkament en springen de poppetjes die er staan een keer op. Geen rand (st-kies, goedgekeurd door Q 28-12 19:38 UTC).
    Wat je al koos is lichter; alleen het doel van een aanval heeft een rode rand. Neerzetten doet TIL.
    WERELD vraagt vlak(gebieden, gekozen) bij het tekenen en roept daarna teken(gebieden) aan. */

@@ -5,7 +5,7 @@
   const INKT = '#18121e', PUNT = 196 /* van de ring tot de punt, zie SCHETSLAAG.zwaardSvg */, zw = () => SCHETSLAAG.zwaardSvg(), hang = f => WERELD.zwaardPlek(f), kantVan = q => q.s.x >= 0 ? 1 : -1;
   const dichtbij = f => { const [x, y] = BORD.plek(f); BORD.cam(x, y - 128, 1.95, .7); }; /* pas aanroepen als de scène loopt */
   /* de schaduw op de grond, achter de legers; u = hoe dichtbij het zwaard is (0 tot 1) */
-  const schaduw = (e, f, u) => { const [x, y] = BORD.plek(f), g = BORD.maak(`<ellipse rx="46" ry="13" fill="${INKT}"/>`, x, y + 8), o = { u, x: 0 }; if (!g) return null; e.ctx.tmp(g); g.parentNode.prepend(g); const el = g.firstChild; o.zet = () => { el.setAttribute('opacity', (o.u * .5).toFixed(3)); el.setAttribute('transform', `translate(${o.x.toFixed(1)} 0) scale(${(.5 + o.u * .5).toFixed(3)})`); }; o.zet(); return o; };
+  const schaduw = (e, f, u) => { const [x, y] = BORD.plek(f), g = BORD.maak(`<ellipse rx="46" ry="13" fill="${INKT}"/>`, x, y + 8), o = { u, x: 0, y: 0 }; if (!g) return null; e.ctx.tmp(g); g.parentNode.prepend(g); const el = g.firstChild; o.zet = () => { el.setAttribute('opacity', (o.u * .5).toFixed(3)); el.setAttribute('transform', `translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(${(.5 + o.u * .5).toFixed(3)})`); }; o.zet(); return o; };
   /* bibberen: elk stuk trilt en leunt van het midden af. sterk mag tussendoor veranderen */
   const bibber = (L, o) => L.st.forEach((q, i) => { q.s.r = (Math.sin(o.t * 23 + i * 2) * .045 + .07 * kantVan(q)) * o.sterk; });
   ANI.scene('oordeel-leg', { titel: 'Het Oordeel komt boven een gebied te hangen', code: 'k-oordeel', versies: {
@@ -22,25 +22,31 @@
       return tl.add(() => {}, 3.4);
     } } });
 
-  /* De Wending (schets weB) verplaatst alleen het hangende zwaard, het gaat niet af (Q): eerst vloeit de schaduw
-     als inkt over de grens het andere gebied in, dan volgt het zwaard zijn schaduw en blijft daar hangen. */
-  ANI.scene('oordeel-schuift', { titel: 'De Wending: het Oordeel schuift door', code: 'k-wending', versies: {
+  /* De Wending stuurt het Oordeel meteen naar een ander gebied (Q, 28-12 20:18 UTC: twee poppetjes pakken het touw en geven het een zwieber).
+     De twee voorste springen op, hangen aan het zwaard, trekken het naar achteren en zwaaien het weg. Het blijft daar aan zijn touw hangen, het gaat niet af. */
+  const PAK = .35, TREK = 1.05, LOS = 1.32, DAAR = 1.95, UIT = 3.3;
+  ANI.scene('oordeel-schuift', { titel: 'De Wending: twee poppetjes zwaaien het Oordeel weg', code: 'k-wending', versies: {
     A(e) {
-      const { P, io, uit, mix, vloei, VP, hz, TAU, zwSchaduw, ring } = SCHETSLAAG.h;
-      /* de rode rand ligt op de grond, achter legers en gebouwen */
-      const doem = [e.van, e.naar].map(f => [SC.rand(f, SC.INK, 13), SC.rand(f, '#ff3a1f', 7)]), gloei = (i, t, a) => doem[i].forEach(r => r && r.setAttribute('opacity', (a * (.85 + .15 * Math.sin(t * 7))).toFixed(3)));
-      const punt = f => { const q = hang(f); return [q[0], q[1] + PUNT]; }, a = punt(e.van), b = punt(e.naar), ca = WERELD_VELD[e.van].c, cb = WERELD_VELD[e.naar].c;
-      const z = BORD.maak(`<g>${zw()}</g>`, 0, 0); if (z) e.ctx.tmp(z);
-      const waar = w => [mix(a[0], b[0], w), mix(a[1], b[1], w) - Math.sin(w * Math.PI) * 60];
-      const sc = { d: 2.6, f(t) {
-        const c = ANI.ctx, vs = io(P(t, .15, .9)), v = io(P(t, .85, 1.35)), na = t - 1.35, sl = na < 0 ? 0 : Math.exp(-na * 2.6) * Math.sin(na * 8) * .05, weg = 1 - P(t, 2.2, 2.6);
-        const vlek = (f, [x0, y0], q) => { if (q <= 0) return; c.save(); c.clip(VP[f]); const p = []; for (let i = 0; i < 22; i++) { const h = i / 22 * TAU, R = q * 320 * (1 + .16 * Math.sin(h * 3 + t * 2) + .1 * hz(i, f)); p.push([x0 + Math.cos(h) * R, y0 + Math.sin(h) * R * .8]); } c.globalAlpha *= .6 * weg; c.fillStyle = '#1a0a18'; c.fill(vloei(p)); c.restore(); };
-        vlek(e.van, ca, 1 - vs); vlek(e.naar, cb, vs); gloei(0, t, (1 - vs) * weg); gloei(1, t, vs * weg);
-        zwSchaduw(mix(a[0], b[0], vs), mix(a[1], b[1], vs) + 70, .7 * weg);
-        if (z) { const [x, y] = waar(v); z.firstChild.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - PUNT).toFixed(1)}) rotate(${(sl * 57 - Math.sin(v * Math.PI) * 5).toFixed(2)} 0 -520)`); }
-        if (na > 0) ring(b[0], b[1] + 60, uit(P(na, 0, .5)) * 170, 22, '#ff7a5a', 1 - P(na, 0, .5), .55);
-      } };
-      const tl = SCHETSLAAG.speel(sc, sc.d, { vast: true }); return tl && tl.call ? tl.call(() => doem.flat().forEach(SC.wegMet)) : tl;
+      const tl = gsap.timeline(), a = hang(e.van), b = hang(e.naar), kant = Math.sign(b[0] - a[0]) || 1, z = BORD.maak(`<g>${zw()}</g>`, 0, 0); if (!z) return tl;
+      e.ctx.tmp(z); const s = schaduw(e, e.van, .75), o = { u: 0, r: 0 }, g = z.firstChild, L = e.ctx.los(e.van), G = BORD.plek(e.van);
+      const plek = () => [a[0] + (b[0] - a[0]) * o.u, a[1] + (b[1] - a[1]) * o.u - Math.sin(o.u * Math.PI) * 50], TOP = 520;
+      /* de punt van het zwaard zwaait mee met het touw: waar is het handvat nu? */
+      const greep = y => { const [x, h] = plek(), r = o.r * Math.PI / 180, l = TOP + y; return [x - Math.sin(r) * l, h - TOP + Math.cos(r) * l]; };
+      const zet = () => { const [x, y] = plek(); g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${o.r.toFixed(2)} 0 ${-TOP})`); if (s) { s.x = (b[0] - a[0]) * o.u - o.r * 9; s.y = (b[1] - a[1]) * o.u; s.zet(); } }; zet();
+      const wie = L ? L.st.slice().sort((p, q) => (q.s.y || 0) - (p.s.y || 0)).slice(0, 2) : [], h = { k: 0 };
+      /* h.k = 0: op hun plek, 1: aan het zwaard */
+      const houd = () => wie.forEach((q, i) => { const [x, y] = greep(150 - i * 44), dx = x + (i ? -15 : 15) * kant - G[0] - q.s.x, dy = y + 62 - G[1] - q.s.y; q.s.dx = dx * h.k; q.s.z = -dy * h.k + Math.sin(h.k * Math.PI) * 22; q.s.r = -o.r * .017 * h.k * .8; q.s.sx = i ? -kant : kant; });
+      const beide = () => { zet(); houd(); };
+      tl.call(() => { const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; BORD.cam(x, y + 130, Math.max(1.4, Math.min(2.3, 640 / Math.hypot(b[0] - a[0], (b[1] - a[1]) * 1.6))), .6); }, null, 0)
+        .to(h, { k: 1, duration: PAK, ease: 'power2.out', onUpdate: houd }, .1)
+        .to(o, { r: 13 * kant, duration: TREK - PAK - .1, ease: 'sine.inOut', onUpdate: beide }, PAK + .1)
+        .to(o, { r: -9 * kant, duration: DAAR - TREK, ease: 'sine.in', onUpdate: zet }, TREK).to(o, { u: 1, duration: DAAR - TREK, ease: 'power1.in', onUpdate: zet }, TREK)
+        .to(h, { k: 0, duration: .45, ease: 'power1.in', onUpdate: houd, onComplete: () => { wie.forEach(q => { Object.assign(q.s, { dx: 0, z: 0, r: 0, sx: 1 }); L.geland(q); }); } }, LOS - .12)
+        .to(o, { keyframes: [{ r: 7 * kant, duration: .45 }, { r: -4 * kant, duration: .4 }, { r: 2 * kant, duration: .3 }, { r: 0, duration: .2 }], ease: 'sine.inOut', onUpdate: zet }, DAAR);
+      /* wie het zwaard nu boven zich krijgt schrikt, en de twee die het deden springen van blijdschap */
+      const N = e.ctx.los(e.naar); if (N) tl.call(() => N.elk((q, i, tw) => { tw(q.s, { z: 12, duration: .15, delay: i * .03, yoyo: true, repeat: 1, ease: 'power1.out' }); tw(q.s, { r: .09 * kantVan(q), duration: .2, delay: .2, yoyo: true, repeat: 1, repeatDelay: .5 }); }), null, DAAR - .1);
+      if (L) tl.call(() => wie.forEach((q, i) => gsap.to(q.s, { z: 20, duration: .2, delay: i * .1, yoyo: true, repeat: 3, ease: 'power1.out' })), null, DAAR);
+      return tl.call(() => BORD.camUit(.6), null, UIT - .4).add(() => {}, UIT);
     } } });
 
   /* Het Oordeel valt (st-valt-3): het touw rafelt en knapt, het zwaard slaat in de grond en wie sneuvelt wordt als een losse kaart weggeblazen
@@ -71,12 +77,5 @@
         .to(o, { y: -1100, duration: 1.1, ease: 'power2.in', onUpdate: zet }, WEG).to(br, { opacity: 0, duration: .9 }, WEG).call(() => BORD.camUit(.8), null, WEG + .4);
       if (s) tl.to(s, { u: 0, duration: .8 }, WEG);
       return tl;
-    } } });
-
-  /* De Wending legt een pijl: hij schiet uit het gebied naar de buur */
-  ANI.scene('pijl', { titel: 'De Wending legt een pijl', code: 'k-wending', versies: {
-    A(e) {
-      const a = BORD.plek(e.van), b = BORD.plek(e.naar), g = BORD.maak(`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/>`), tl = gsap.timeline(); if (!g) return tl;
-      return tl.fromTo(g.firstChild, { drawSVG: '0% 0%' }, { drawSVG: '0% 55%', duration: .3, ease: 'power2.out' }).to(g, { opacity: 0, duration: .25, onComplete: () => g.remove() });
     } } });
 })();

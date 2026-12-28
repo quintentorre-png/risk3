@@ -47,7 +47,6 @@ const GELUID = (() => {
     leg: () => { papier(); ruis(.09, 'lowpass', 420, 1, .3, .02, 120); },
     worp: e => { const n = e.g && e.g.st ? e.g.st[0].length + e.g.st[1].length : 4; for (let i = 0; i < n; i++) { bot(i * .045 + Math.random() * .02); bot(.3 + i * .05 + Math.random() * .03, .22); } },
     doden: e => { const n = Math.min(6, (e.dA || 0) + (e.dV || 0)); for (let i = 0; i < n; i++) klap(.24 + i * .16); },
-    negeer: () => { papier(); klap(.4); },
     verover: e => { dreun(.3, .4); if (e.naar >= 0) wijsje(e.naar, .45, .2); },
     afgeslagen: () => dreun(0, .3),
     aanval: e => { toon(196, .12, 'sawtooth', .08, 0); toon(262, .2, 'sawtooth', .08, .1); if (e.p >= 0) wijsje(e.p, .25, .1); },

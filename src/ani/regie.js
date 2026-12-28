@@ -14,7 +14,7 @@ const REGIE = (() => {
   /* zo veel sneller speelt een stuk dan, zodat het samen kort blijft; en zo ver na elkaar beginnen de scènes binnen een stuk */
   const VLOT = { mana: 1.3 }, TRAP = { 3: .05, 4: .04 };
   /* deze beginnen pas als alles ervoor klaar is. Alleen '>' is niet genoeg: dat telt vanaf het geluid, en dat hoort bij het begin van de vorige scène */
-  const NA = new Set(['beurt', 'worp', 'doden', 'mis', 'verover', 'afgeslagen', 'terug']);
+  const NA = new Set(['beurt', 'worp', 'doden', 'verover', 'afgeslagen', 'terug']);
 
   /* loopt dit leger met De Opmars? Dat zegt de laatste kaart die deze speler speelde of aflegde */
   const metOpmars = (S, p) => { for (let i = S.log.length - 1; i >= 0; i--) { const l = S.log[i]; if (l[1] === p && /^(speelt|legt) /.test(l[2])) return l[2].startsWith('speelt De Opmars'); } return false; };
@@ -53,10 +53,8 @@ const REGIE = (() => {
     if (zelfde && !(v.t === 'vecht' && (a.k === 'weg' || a.k === 'stop'))) {
       const dA = og.n - ng.n, dV = O.a[ng.naar] - N.a[ng.naar];
       if (dA > 0 || dV > 0) { zeg('doden', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, dA, dV, nA: ng.n, nV: N.a[ng.naar], nA0: og.n, nV0: O.a[ng.naar] }); klaar.add(ng.naar); }
-      else if (og.st && ng.dood && !og.dood) zeg('mis', { van: ng.van, naar: ng.naar });
     }
     if (zelfde && v.t === 'vecht' && a.k === 'weg') { zeg('terug', { p: og.p, van: og.van, naar: og.naar, n: og.n - ng.n, blijft: ng.n, n0: O.a[og.van] }); klaar.add(og.van); }
-    if (v.t === 'negeer' && a.c && ng) zeg('negeer', { p: v.p, w: v.w, c: a.c, van: ng.van, naar: ng.naar });
     if (og && !ng) {
       const f = og.naar; klaar.add(f); klaar.add(og.van);
       if (N.o[f] !== O.o[f]) zeg('verover', { f, uit: og.van, van: O.o[f], naar: N.o[f], n: N.a[f], strijd: true });
@@ -107,7 +105,6 @@ const REGIE = (() => {
     for (let f = 0; f < NV; f++) if (O.o[f] !== N.o[f] && !ev.some(e => e.t === 'verover' && e.f === f) && !klaar.has(f)) zeg('verover', { f, van: O.o[f], naar: N.o[f], n: N.a[f], strijd: false, samen: true });
 
     /* pijlen, mana, zegels, upgrades */
-    for (const f in N.pijl) if (O.pijl[f] !== N.pijl[f]) zeg('pijl', { van: +f, naar: N.pijl[f] });
     k = 0;
     for (let p = 0; p < 4; p++) { const d = N.mana[p] - O.mana[p]; if (d) zeg('mana', { p, d, bron: d > 0 && typeof KELK !== 'undefined' ? KELK.filter(f => N.o[f] === p) : [], samen: k++ > 0 }); }
     for (let p = 0; p < 4; p++) for (const c of N.up[p]) if (!O.up[p].includes(c)) zeg('upgrade', { p, c });
@@ -272,7 +269,7 @@ const REGIE = (() => {
       if (e.t === 'doden') dek(e.naar, e.nV0, O, N);
       if (e.t === 'oordeel-valt') dek(e.f, e.n0, O, N);
       if (e.t === 'oordeel-leg') { WERELD.verberg('zwaard', e.f, true); if (N.a[e.f] > 0) dek(e.f, N.a[e.f], N, N); }
-      if (e.t === 'oordeel-schuift') WERELD.verberg('zwaard', e.naar, true);
+      if (e.t === 'oordeel-schuift') { WERELD.verberg('zwaard', e.naar, true); for (const f of [e.van, e.naar]) if (N.a[f] > 0) dek(f, N.a[f], N, N); }
       if (e.t === 'verover' && e.strijd) dek(e.f, O.a[e.f], O, N);
       if (e.t === 'mana' && typeof MANAPOT !== 'undefined') MANAPOT.houd(e.p, N.mana[e.p] - e.d);
       if (e.t === 'ronde' && e.i >= 0) WERELD.verberg('zegel', e.i, true);

@@ -218,9 +218,11 @@ const REGIE = (() => {
     if (typeof SCHETSLAAG !== 'undefined' && S) SCHETSLAAG.kleedZegels(S);
     if (typeof VOLGORDE !== 'undefined' && S) VOLGORDE.kleed(S);
     if (typeof MANAPOT !== 'undefined') MANAPOT.kleed(S);
-    if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); if (typeof gsap !== 'undefined' && BORD.ingezoomd()) { BORD.camUit(0); BORD.spot(null, 0); } return; }
+    if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); if (typeof gsap !== 'undefined') { if (BORD.ingezoomd()) BORD.camUit(0); BORD.spot(null, 0); } return; }
     BORD.leg(); syncPol(S);
-    if ((!S.g || S.vraag && S.vraag.t === 'loop') && !bezig && BORD.ingezoomd()) { BORD.camUit(); BORD.spot(null); }
+    /* de schijnwerper gaat ook uit als het bord niet ingezoomd was: bij een gevecht op het slagveld blijft het bord heel in beeld,
+       en dan bleef alles donker behalve de twee gebieden (Q, 28-12 13:35) */
+    if ((!S.g || S.vraag && S.vraag.t === 'loop') && !bezig) { if (BORD.ingezoomd()) BORD.camUit(); BORD.spot(null); }
     const g = S.g, balk = g && SLAGVELD.kijkt(g.p, g.v), sl = g ? `${g.van}>${g.naar}:${g.n}` : '';
     if (sl !== strijd.sleutel && !bezig) {
       if (strijd.l) strijd.l.weg(); strijd.l = null; strijd.sleutel = sl;

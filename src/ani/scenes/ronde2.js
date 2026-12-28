@@ -32,7 +32,7 @@
     A(e) {
       /* precies de zegels die de winnaar heeft, elk vanaf zijn eigen plek; op ronde 7 kunnen dat er ook minder dan drie zijn */
       const N = e.ctx && e.ctx.N, z = N && N.h ? openZ(N).filter(k => N.h[k] === e.p) : [];
-      const wz = z.length ? z.map(SCHETSLAAG.zegelSleutel) : N && N.h ? [] : ['hoofdstad', 'holy', 'boer'];
+      const wz = (z.length || N && N.h ? z : ['kroon', 'mana', 'graan']).map(SCHETSLAAG.zegelUrl); wz.forEach(SCHETSLAAG.haalZegel);
       return SCHETSLAAG.speel('wiA', 10.5, { p: e.p, zet: { wz, wp: z.length ? z.map(k => zegelPlaats(N.zs.indexOf(k))) : null } });
     } } });
 

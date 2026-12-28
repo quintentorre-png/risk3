@@ -5,7 +5,7 @@
    Een gevecht tussen twee anderen speelt kort op het bord. Dit bestand leest alleen de stand en antwoordt met zeg(). */
 const SLAGVELD = (() => {
   const el = document.createElement('div'); el.id = 'slagveld'; el.className = 'grootblad'; el.hidden = true; document.body.appendChild(el);
-  const $$ = s => el.querySelector(s), sein = n => `assets/deal/t-${n}.webp`, staand = () => innerHeight > innerWidth;
+  const $$ = s => el.querySelector(s), sein = n => SYM.deal(n), staand = () => innerHeight > innerWidth;
   let links = 0, midden = '', kies = false, over = null, bezig = false, wie = '';   // links: welke kant (0 aanval, 1 verdediging) links staat
 
   /* wie kijkt er echt mee? Een mens aan dit scherm die meevecht, of de tv als er een mens meevecht */

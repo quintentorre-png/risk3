@@ -30,7 +30,10 @@ const LAB = (() => {
     bouw: O => { const N = kopie(O), f = O.o.findIndex((q, f) => q === 0 && O.c[f].length < SLOTS[T[f].t]); N.c[f] = [...O.c[f], ['vest', 'boer', 'toren'][Math.random() * 3 | 0]]; return N; },
     sloop: O => { const N = kopie(O), f = O.c.findIndex(c => c.length); if (f >= 0) N.c[f] = N.c[f].slice(0, -1); return N; },
     'oordeel-leg': O => { const N = kopie(O), f = eigen(O, 2)[0] ?? eigen(O, 1)[0]; N.bom.push({ id: 9000 + Math.random() * 999 | 0, f, p: 0 }); return N; },
-    'oordeel-schuift': O => { const O2 = VOORBEELD['oordeel-leg'](O), N = kopie(O2), b = N.bom.at(-1); b.f = T[b.f].n.find(n => N.a[n] > 0 && n) ?? T[b.f].n[0]; return [O2, N]; },
+    'oordeel-schuift': O => { /* midden op het bord, met genoeg poppetjes om te zwaaien */
+      const O2 = kopie(O), ver = f => Math.hypot(PL[f].leg[0] - 1000, (PL[f].leg[1] - 720) * 1.4), l = O.o.map((q, f) => f).filter(f => O.a[f] > 2 && !hoofd(O, f)).sort((a, b) => ver(a) - ver(b)), van = l[0];
+      const naar = [...T[van].n].filter(n => O.a[n] > 0).sort((a, b) => Math.hypot(PL[a].leg[0] - PL[van].leg[0], (PL[a].leg[1] - PL[van].leg[1]) * 2) - Math.hypot(PL[b].leg[0] - PL[van].leg[0], (PL[b].leg[1] - PL[van].leg[1]) * 2))[0] ?? T[van].n[0]; O2.bom = [{ id: 9500, f: van, p: 0 }];
+      const N = kopie(O2); N.bom[0].f = naar; return [O2, N]; },
     'oordeel-valt': O => { const O2 = VOORBEELD['oordeel-leg'](O), N = kopie(O2), b = N.bom.pop(); N.knal = b.f; N.a[b.f] = Math.floor(O2.a[b.f] / 2); N.c[b.f] = []; return [O2, N]; },
     mana: O => { const N = kopie(O); N.mana[0] += 4; N.mana[2] += 1; return N; },
     upgrade: O => { const N = kopie(O), c = [5, 9, 7, 3].find(c => !O.up[0].includes(c)) || 6; N.up[0] = [...O.up[0], c]; return N; },

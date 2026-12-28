@@ -91,10 +91,11 @@ const TAFEL = (() => {
     const s = sleep; if (!s || e.pointerId !== s.id) return;
     if (!s.bezig) {
       if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 14) return;
-      s.bezig = true; const r = s.b.getBoundingClientRect(), k = s.b.querySelector('.hk');
-      s.geest = document.createElement('div'); s.geest.id = 't-sleep'; s.geest.style.width = r.width * 1.25 + 'px';
-      s.geest.innerHTML = k ? k.innerHTML : ''; B.appendChild(s.geest);
-      s.b.classList.add('t-weg'); ramen.classList.add('aan'); $$('hand').classList.add('hoog');
+      /* onder je muis hangt één plaatje van de hele kaart. Niet de lagen uit de hand overnemen: die krijgen hun maat van #hand en worden hier reusachtig (Q, 28-12 21:03) */
+      s.bezig = true; const op = s.b.querySelector('.hk'), r = (op || s.b).getBoundingClientRect(), g = s.geest = document.createElement('img');
+      g.id = 't-sleep'; g.alt = ''; g.src = SC.heelPad(s.c, s.b.classList.contains('st')); g.style.width = 176 * schaal + 'px'; B.appendChild(g);
+      if (ANI.aan() && !ANI.RM) gsap.from(g, { x: r.left + r.width / 2 - e.clientX, y: r.top + r.height / 2 - e.clientY, scale: r.width / (176 * schaal), duration: .16, ease: 'power2.out' });
+      s.b.classList.add('t-weg'); ramen.classList.add('aan'); $$('hand').classList.add('hoog'); laag.classList.add('sleept');
     }
     s.geest.style.left = e.clientX + 'px'; s.geest.style.top = e.clientY + 'px';
     const z = raak(e); ramen.dataset.raak = z;
@@ -103,7 +104,7 @@ const TAFEL = (() => {
     const s = sleep; if (!s || e.pointerId !== s.id) return; sleep = null;
     if (!s.bezig) return;
     const z = e.type === 'pointerup' ? raak(e) : -1;
-    s.geest.remove(); s.b.classList.remove('t-weg'); ramen.classList.remove('aan'); ramen.dataset.raak = -1; $$('hand').classList.remove('hoog');
+    s.geest.remove(); laag.classList.remove('sleept'); gsap.killTweensOf(s.geest); s.b.classList.remove('t-weg'); ramen.classList.remove('aan'); ramen.dataset.raak = -1; $$('hand').classList.remove('hoog');
     sleepKlaar = performance.now();
     if (z < 0) return;
     /* laten vallen = de kaart kiezen en dan de knop die erbij hoort; kan het niet, dan blijft de kaart gekozen en zegt het vel waarom */

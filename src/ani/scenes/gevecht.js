@@ -48,11 +48,11 @@
         st.lijst.forEach(s => { const q = s.el.querySelector('.st-ster'); if (q) tl.to(q, { scale: 1, duration: .12 }, .16); });
         return tl.to({}, { duration: .12 });
       }
-      /* waar je extra steen vandaan komt (g-bonus): kort en hard, rood zwaard = aanval, blauw schild = verdediging */
+      /* waar je extra steen vandaan komt (g-bonus): kort en hard, zwaarden = aanval, schild = verdediging */
       (e.bonus || [[], []]).forEach((l, w) => l.forEach((b, i) => {
         const kl = w ? '#6fc3ff' : '#ff6a3d', pl = BORD.plek(b.f), r = SC.rand(b.f, kl, 15);
-        const teken = w ? `<path d="M0-24Q16-18 22-20Q24 8 0 24Q-24 8-22-20Q-16-18 0-24Z" fill="${kl}" ${SC.LN} stroke-width="4"/>` : `<path d="M-4-30H4L6 8H-6Z" fill="#f4ead0" ${SC.LN} stroke-width="3.5"/><path d="M-15 8H15" ${SC.LN} stroke-width="7"/><path d="M0 10V26" ${SC.LN} stroke-width="6"/>`;
-        const gg = BORD.maak(`${teken}<text y="-34" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="30" fill="#fff" stroke="${SC.INK}" stroke-width="6" paint-order="stroke">+1 ${b.wat}</text>`, pl[0], pl[1] - 46);
+        const teken = `<image href="${SYM.pad(w ? 'schild-r' : 'zwaarden-r')}" x="-32" y="-32" width="64" height="64"/>`;
+        const gg = BORD.maak(`${teken}<text y="-34" text-anchor="middle" font-family="Kopletter,serif" font-weight="700" font-size="30" fill="#fff" stroke="${SC.INK}" stroke-width="6" paint-order="stroke">+1 ${b.wat}</text>`, pl[0], pl[1] - 46);
         if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .08, yoyo: true, repeat: 3, onComplete: () => SC.wegMet(r) }, i * .05);
         if (gg) { e.ctx.tmp(gg); tl.fromTo(gg, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1.25, duration: .12, ease: 'power3.out' }, i * .05).to(gg, { scale: 1, duration: .08 }).call(() => ANI.schud(BORD.kaart(), 3, 140), null, i * .05 + .1).to(gg, { opacity: 0, y: pl[1] - 70, duration: .22, onComplete: () => gg.remove() }, i * .05 + .42); }
       }));

@@ -11,5 +11,5 @@ button.plaat:not(:disabled):hover,button.plaat:focus-visible{background:var(--ar
 .naamband{background:var(--stippel);color:#18121e;border:3px solid #18121e;box-sizing:border-box}
 
 /* opzet tegelijk: wie klaar is ziet op wie er nog gewacht wordt (src/scherm/samenopzet.js) */
-#samen-wacht{position:fixed;z-index:45;left:50%;bottom:7vh;translate:-50% 0;padding:.5em 1.2em .55em;background:var(--stippel);color:#1c1326;border:3px solid #1c1326;border-radius:10px;box-shadow:0 5px 0 #1c1326;font:700 clamp(18px,2.6vh,30px)/1.2 "Grenze Gotisch",serif;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
+#samen-wacht{position:fixed;z-index:45;left:50%;bottom:7vh;translate:-50% 0;padding:.5em 1.2em .55em;background:var(--stippel);color:#1c1326;border:3px solid #1c1326;border-radius:10px;box-shadow:0 5px 0 #1c1326;font:700 clamp(18px,2.6vh,30px)/1.2 Kopletter,serif;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
 #samen-wacht[hidden]{display:none}#samen-wacht span{font-weight:500}

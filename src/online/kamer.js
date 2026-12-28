@@ -75,7 +75,7 @@ const ONLINE = (() => {
       stoel[p] = { id: String(s.id || '').slice(0, 40), naam: schoon(s.naam), door: s.door ? 1 : 0, v: +s.v }; anders = true; });
     if (anders) { namen(); bewaarKamer(); if (nu && !nu.e && geladen) wissel(was, ik); } return anders; };
   /* tijdens een potje: zeg wie er is aangeschoven of weg is. Koos een ander net dezelfde plek, dan kies ik opnieuw */
-  const wissel = (was, ik) => stoel.forEach((s, p) => { if (s.id === was[p]) return; if (p === ik) { if (s.id !== id) meld_(`${s.naam || KLEUR[p]} zit nu op die plek. Kies een andere.`); }
+  const wissel = (was, ik) => (ik >= 0 || tv) && stoel.forEach((s, p) => { if (s.id === was[p]) return; if (p === ik) { if (s.id !== id) meld_(`${s.naam || KLEUR[p]} zit nu op die plek. Kies een andere.`); }
     else if (s.id && s.id !== id) meld_(`${s.naam || 'Iemand'} speelt nu verder als ${KLEUR[p]}.`); else if (!s.id) meld_(`De computer speelt verder als ${KLEUR[p]}.`); });
   const bericht = (soort, m) => {
     if (!m || !aan) return;
@@ -158,7 +158,7 @@ const ONLINE = (() => {
     const was = (opslag('thuis', 'risk3-kamers') || {})[c]; aan = true; tv = !!alsTv; code = c; bekend = !!nieuw; lobby = true; geladen = false;
     id = opslag('tab', 'risk3-wie') || nummer(); mijnIds = was && !was.tv && !tv ? was.mijn || [was.id] : [];
     if (was && !nieuw) { stoel = was.stoel; nu = was.nu; }
-    history.replaceState(null, '', `${location.pathname}${location.search}#${tv ? 'tv' : 'kamer'}=${c}`);
+    history.replaceState(null, '', `${location.pathname}${location.search}#${tv ? 'tv' : 'kamer'}=${c}`); DRAAI.adres();
     document.body.classList.add('online'); document.body.classList.toggle('tv', tv); namen();
     lijn = new Lijn(c, { bericht, staat: ok => { if (ok) { klop = Date.now(); hier(1); if (nu && nu.w.startsWith(klant)) stuurStand(); } na(); } });
     clearInterval(tikker); tikker = setInterval(tik_, 1000); teken_();
@@ -176,7 +176,7 @@ const ONLINE = (() => {
     stoel = legeStoelen(); maak(false); stoel[p] = { id, naam: naamIk() || KLEUR[p], door: 0, v: 1 }; namen(); S = N; scherm = p; lobby = false; stapelTerug = []; ui = {}; stuur(); opslag('thuis', 'risk3-potje', null); verder(); return true;
   };
   /* terug naar het beginscherm. Je plek blijft van jou, tenzij je hem opgeeft */
-  const weg = opgeven => { if (opgeven && plek() >= 0) opstaan(plek()); afscheid(); aan = false; setTimeout(() => { if (lijn) lijn.stop(); if (opgeven) { const k = opslag('thuis', 'risk3-kamers') || {}; delete k[code]; opslag('thuis', 'risk3-kamers', k); } history.replaceState(null, '', location.pathname + location.search); location.reload(); }, 150); };
+  const weg = opgeven => { if (opgeven && plek() >= 0) opstaan(plek()); afscheid(); aan = false; setTimeout(() => { if (lijn) lijn.stop(); if (opgeven) { const k = opslag('thuis', 'risk3-kamers') || {}; delete k[code]; opslag('thuis', 'risk3-kamers', k); } history.replaceState(null, '', location.pathname + location.search); DRAAI.adres(); location.reload(); }, 150); };
   const afscheid = () => { if (aan && lijn) lijn.stuur('weg', { id, k: klant }); };
   const naarLobby = () => { clearTimeout(klok); aniNr++; if (typeof REGIE !== 'undefined') REGIE.stop(); lobby = true; teken_(); };
   const uitLink = () => { const m = /^#(kamer|tv)=([A-Za-z]{4,6})$/.exec(location.hash); return m && { tv: m[1] === 'tv', code: m[2].toUpperCase() }; };

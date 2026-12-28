@@ -4,11 +4,14 @@
 .as-plekken{display:grid;grid-template-columns:repeat(4,minmax(0,270px));gap:16px;width:100%;justify-content:center;min-height:0}
 .as-plekken button{display:grid;justify-items:center;align-content:center;gap:6px;background:var(--c);color:var(--ct);border:4px solid var(--cr);border-radius:18px;padding:14px 8px;min-height:0;box-shadow:0 5px 0 #0c0912}
 .as-plekken button:hover,.as-plekken button:focus,.as-plekken button:active{background:var(--c);color:var(--ct)}.as-plekken .o-stuk{height:min(120px,15vh)}
-.as-plekken b{font:700 31px/1.05 Kopletter,serif;max-width:100%;overflow:hidden;text-overflow:ellipsis}.as-plekken small{font:700 18px/1.1 "Alegreya Sans",sans-serif}
+.as-plekken b{font:700 31px/1.05 Kopletter,serif;max-width:100%;overflow-wrap:anywhere}.as-plekken small{font:700 18px/1.1 "Alegreya Sans",sans-serif}
 .as-stand{display:grid;grid-template-columns:auto auto;gap:1px 14px;font:700 19px/1.2 "Alegreya Sans",sans-serif;text-transform:none;letter-spacing:0;text-align:left}.as-stand i{font-style:normal;font-weight:700;white-space:nowrap}
 .as-plekken strong{background:#ffd23f;color:#18121e;border:3px solid #18121e;border-radius:10px;padding:5px 14px;font-size:21px;margin-top:4px}
 .as-plekken button:disabled{opacity:.62;box-shadow:none}.as-rij{display:flex;gap:12px}.as-rij button{font-size:17px;min-height:48px;padding:4px 18px}
-@media(max-width:760px) and (orientation:portrait){.as-plekken{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.as-plekken button{padding:12px 4px}.as-stand{gap:0 10px;font-size:16px}}
+@media(max-width:760px) and (orientation:portrait){.as-plekken{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.as-plekken button{padding:12px 4px}.as-plekken .o-stuk{height:9vh}.as-stand{gap:0 10px;font-size:16px}}
 @media(max-height:480px){.as-vel{gap:8px;padding:8px 14px}.as-vel h1{font-size:30px}.as-vel p{font-size:16px}.as-plekken button{padding:6px;gap:3px}.as-plekken b{font-size:24px}.as-plekken .o-stuk{display:none}.as-plekken strong{font-size:16px;padding:2px 12px}.as-stand{font-size:15px}.as-rij button{min-height:42px}}
 /* de kamer in het menu: iemand die later komt scant hier de code */
 .o-later{display:flex;gap:16px;align-items:center;margin:12px 0}.o-later .oqr{width:min(150px,34vw)}.o-later p{margin:0}
+.o-wie{line-height:1.9}
+/* telefoon op zijn kant: alles naast elkaar, zodat er niets te schuiven valt */
+@media(max-height:480px){.o-kamer{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}.o-kamer h2,.o-kamer .rij{grid-column:1/-1;margin:0}.o-kamer .o-wie{line-height:1.6;margin:0}.o-kamer .o-later{margin:0}.o-kamer .o-later .oqr{width:112px}.o-kamer .rij{gap:6px}.o-kamer .rij button{font-size:14px;padding:4px 10px;min-height:40px}}

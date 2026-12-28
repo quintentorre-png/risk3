@@ -8,7 +8,7 @@ const WERELD = (() => {
      PH = de spelerskleur als tekst op een donkere ondergrond, PD = als tekst op perkament */
   Object.assign(window, { PT: ['#fff', '#fff', '#1d1822', '#f7f3ea'], PR: ['#14101c', '#14101c', '#14101c', '#efe6d0'], PH: ['#6fb0ff', '#ff6b78', '#ffd84a', '#b9b2c6'], PD: ['#1c63c4', '#b3121f', '#7d5c00', '#1d1822'] });
   const STAD = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };
-  const ZEGEL = { kroon: 'hoofdstad', stad: 'steden', land: 'gebieden', holy1: 'holy', holy2: 'holy', hs1: 'tweede', hs2: 'tweede', graan: 'boerderijen', heide: 'heide', ring: 'rond' };
+  const ZEGEL = { kroon: 'hoofdstad', stad: 'steden', land: 'gebieden', holy1: 'holy', holy2: 'holy', hs1: 'tweede', hs2: 'tweede', graan: 'boerderijen', heide: 'heide', arend: 'gebieden', ring: 'rond' };
   /* de stukken hebben hun eigen kleuren; de namen van de spelers volgen die */
   NAAM.forEach((n, i) => { PN[i] = n; });
   /* de gebieden krijgen de omtrek en het midden van de tekening */
@@ -52,7 +52,7 @@ const WERELD = (() => {
   const zwaardPlek = f => { const [x, y] = legerPlek(f); return [x, y - 200]; };
 
   /* animaties mogen een leger of een stad even uit beeld houden tot ze hem zelf hebben laten zien */
-  const weg = { leger: new Set(), stad: new Set(), zwaard: new Set(), zegel: new Set(), zstuk: new Set() };
+  const weg = { leger: new Set(), stad: new Set(), zwaard: new Set(), zegel: new Set(), zstuk: new Set(), arend: new Set() };
   /* het perkament met de rondes: de zes kringen, de plek van het stuk ernaast, en per speler een lichte tint voor die plek */
   const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f2a3a8', '#fffdf6', '#77707f'];
   WERELD_LEVEN.zeg = [128, 296, 464, 632, 800, 968].map(y => [1477, y]);
@@ -98,6 +98,7 @@ const WERELD = (() => {
     const lijn = g ? [g.van, g.naar] : ui.van !== undefined && ui.naar !== undefined ? [ui.van, ui.naar] : null;
     if (lijn && !g) q += pijl(legerPlek(lijn[0]), legerPlek(lijn[1]), '#ecc43e', '#18121e', 9);
     if (POL) q += praatKaart(rand);
+    if (S.z.arend != null) q += AREND.rand(S.z.arend);
     /* steden, legers en oordelen, van boven naar beneden zodat wat vooraan staat ook vooraan ligt */
     const ding = [];
     T.forEach((t, i) => {
@@ -112,6 +113,8 @@ const WERELD = (() => {
     if (S.z.hs.length) q += `<clipPath id="w-hsknip"><path d="${T[0].d}"/></clipPath>`;
     for (const f of S.z.hs) { const [x, y] = V[f].nat || V[f].c, m = .5;
       ding.push([y + 30, `<g id="w-hoofd-${f}" pointer-events="none"><ellipse cx="${x}" cy="${y + 44}" rx="84" ry="20" fill="#18121e" opacity=".42"/><g transform="translate(${x} ${y - 6}) scale(${m}) translate(-674 -512)"><g clip-path="url(#w-hsknip)">${bordBeeld()}</g><path d="${V[0].lijn || T[0].d}" fill="none" stroke="#18121e" stroke-width="7" stroke-linejoin="round"/></g></g>`]); }
+    /* de adelaar van het zegel Eagle's Flight zweeft boven zijn gebied (arend.js) */
+    if (S.z.arend != null) ding.push([4000, `<g id="w-arend-${S.z.arend}" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${AREND.opBord(S.z.arend)}</g>`]);
     q += ding.sort((a, b) => a[0] - b[0]).map(d => d[1]).join('');
     /* het perkament rechts (Q koos het perkament, niet de toren): per ronde een kring. Een zegel dat open is ligt erop,
        de plek ernaast heeft de kleur van de eigenaar met zijn stuk erin. Het cijfer van deze ronde is rood. */

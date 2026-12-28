@@ -1,0 +1,4 @@
+/* de adelaar zweeft: hij gaat rustig op en neer en slaat elke vijf tellen één keer met zijn vleugels (arend.js) */
+.ar-zweef{animation:ar-zweef 5s ease-in-out infinite}@keyframes ar-zweef{0%,100%{transform:translateY(5px)}50%{transform:translateY(-6px)}}
+.ar-slag{animation:ar-slag 5s step-end infinite}@keyframes ar-slag{0%{transform:translateX(0)}2%{transform:translateX(-100px)}4%{transform:translateX(-200px)}6%{transform:translateX(-300px)}8%{transform:translateX(-400px)}10%{transform:translateX(-500px)}12%{transform:translateX(-600px)}14%{transform:translateX(-700px)}16%,100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.ar-zweef,.ar-slag{animation:none}}

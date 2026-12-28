@@ -23,7 +23,7 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  for(let f=0;f<33;f++)if(O[f]>=0){PQ[O[f]][3]+=G_[f]/3;PQ[O[f]][16]+=G_[f]*Math.min(A[f],12)/12}
  for(let j=0;j<S.open;j++){const k=S.zs[j];let g,mi=1,st=null;
   switch(k){case 'kroon':g=NUL;break;case 'stad':g=ALLES;mi=REGELS.stadMin;st=CN_;break;case 'land':g=ALLES;mi=REGELS.landMin;break;case 'holy1':g=CON[S.z.holy[0]];mi=REGELS.deelMin;break;case 'holy2':g=CON[S.z.holy[1]];mi=REGELS.deelMin;break;
-   case 'hs1':g=LOS[S.z.hs[0]];break;case 'hs2':g=LOS[S.z.hs[1]];break;case 'graan':g=ALLES;mi=REGELS.deelMin;st=BN;break;case 'heide':g=HEIDE;mi=REGELS.heideMin;break;default:g=RING;mi=REGELS.ringMin}
+   case 'hs1':g=LOS[S.z.hs[0]];break;case 'hs2':g=LOS[S.z.hs[1]];break;case 'graan':g=ALLES;mi=REGELS.deelMin;st=BN;break;case 'heide':g=HEIDE;mi=REGELS.heideMin;break;case 'arend':g=LOS[S.z.arend];break;default:g=RING;mi=REGELS.ringMin}
   N_[0]=N_[1]=N_[2]=N_[3]=0;for(let i=0;i<g.length;i++){const o=O[g[i]];if(o>=0)N_[o]+=st?st[g[i]]:1}
   let m=N_[0],t=0,h=-1;for(let q=1;q<4;q++)if(N_[q]>m)m=N_[q];if(m>=mi){if(S.h[k]>=0&&N_[S.h[k]]===m)h=S.h[k];else{for(let q=0;q<4;q++)if(N_[q]===m){t++;h=q}if(t>1)h=-1}}
   let gev=0;const top=h>=0?N_[h]:0;let twee=0;for(let q=0;q<4;q++)if(q!==h&&N_[q]>twee)twee=N_[q];

@@ -25,8 +25,8 @@ const DUBBEL=[2,6,8]; // hier kun je extra mana betalen voor meer: zie KAART[c][
 const GRATIS2=[8]; // met de upgrade is dat extra gratis
 const VERLOOP=[7,9]; // afgelegd in een gevecht geven deze kaarten evenveel beweging als daarbuiten, en werkt hun upgrade ook
 const BERG=soort('M'),POORT=soort('W'),BOER=soort('F'),RING=[1,2,5,6,9,10,11,12],DRIE=[9,10,11,12],KELK=[0,...DRIE],HEIDE=soort('2'); // KELK: geeft mana
-// Negen zegels. Een potje gebruikt er zes: de hoofdstad en vijf andere. CAT is de hele voorraad, S.zs zijn de zes van dit potje, S.open ervan liggen open.
-const CAT=['kroon','stad','land','holy1','holy2','hs1','heide','graan','ring']; // Q 27-12 20:29 UTC: nog maar één tweede hoofdstad, en het zegel Heide erbij
+// Tien zegels. Een potje gebruikt er zes: de hoofdstad en vijf andere. CAT is de hele voorraad, S.zs zijn de zes van dit potje, S.open ervan liggen open.
+const CAT=['kroon','stad','land','holy1','holy2','hs1','heide','graan','ring','arend']; // Q 27-12 20:29 UTC: nog maar één tweede hoofdstad, en het zegel Heide erbij. 28-12 13:11 UTC: Eagle's Flight erbij (arend)
 const HS=[25,26,27,28]; // hier kan de tweede hoofdstad komen: de boerderijen aan de buitenrand (lezing: niet de boerderijen waar een speler begint)
 const hoofd=(S,f)=>f===0||!!(S.z&&S.z.hs&&S.z.hs.includes(f)); // de hoofdstad in het midden, of een boerderij die een hoofdstad is geworden
 const plekken=(S,f)=>hoofd(S,f)?0:SLOTS[T[f].t]; // een hoofdstad heeft geen bouwplekken
@@ -60,9 +60,14 @@ const zegel=(S,k)=>({
  holy1:()=>holy(S,0),holy2:()=>holy(S,1),hs1:()=>extraStad(S,0),hs2:()=>extraStad(S,1),
  graan:()=>['Boerderijen',`Heb de meeste boerderijen van de kaart, minstens ${REGELS.deelMin}. Zelfgebouwde boerderijen tellen mee.`,REGELS.deelMin,p=>boerderijen(S,p),S.c.flatMap((c,f)=>isBoer(S,f)||c.includes('boer')?[f]:[])],
  heide:()=>['Heide',`Heb de meeste heidevelden, minstens ${REGELS.heideMin}. Heide is een veld met 2 bouwplekken en verder niets.`,REGELS.heideMin,p=>tel(S,p,HEIDE),HEIDE],
+ arend:()=>["Eagle's Flight",`Bezit ${naam(S.z.arend)}, waar de adelaar deze ronde zit. Elke ronde vliegt hij naar een ander gebied: eerst naar barbaren, dan naar lege gebieden, dan naar het gebied met de minste legers.`,1,p=>+(S.o[S.z.arend]===p),[S.z.arend]],
  ring:()=>['Rond de hoofdstad',`Heb de meeste gebieden die aan de hoofdstad grenzen, minstens ${REGELS.ringMin}.`,REGELS.ringMin,p=>tel(S,p,RING),RING]}[k]());
 const holy=(S,i)=>{const c=S.z.holy[i];return [`${i?'Tweede ':'De '}Heilige Grond: ${CN[c]}`,`Heb de meeste gebieden in ${CN[c]}, minstens ${REGELS.deelMin}.`,REGELS.deelMin,p=>tel(S,p,CON[c]),CON[c]]};
 const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdstad`,`Bezit de ${i?'derde':'tweede'} hoofdstad. Dat was ${naam(f)}: het is nu een hoofdstad zoals die in het midden, met muren, 1 mana per ronde en geen bouwplekken.`,1,p=>+(S.o[f]===p),[f]]};
+/* Eagle's Flight (Q, 28-12 13:11 UTC): elke ronde verhuist de adelaar. Hij kiest willekeurig een gebied met barbaren; zijn die er niet, een leeg gebied;
+   zijn die er ook niet, een van de gebieden met de minste legers. Hij blijft nooit zitten waar hij zit. */
+const arendPlekken=S=>{const l=T.map((_,f)=>f).filter(f=>f!==S.z.arend),b=l.filter(f=>S.o[f]<0&&S.a[f]>0),leeg=l.filter(f=>leegVeld(S,f)),m=Math.min(...l.map(f=>S.a[f]));return b.length?b:leeg.length?leeg:l.filter(f=>S.a[f]===m)};
+const vliegArend=S=>{S.z.arend=kies(S,arendPlekken(S));meld(S,-1,`De adelaar vliegt naar ${naam(S.z.arend)}`)};
 const openZ=S=>S.zs.slice(0,S.open);
 const houder=(S,k)=>{const i=zegel(S,k),n=[0,1,2,3].map(i[3]),m=Math.max(...n),h=S.h[k];if(m<i[2])return -1;if(h>=0&&n[h]===m)return h;return n.filter(x=>x===m).length===1?n.indexOf(m):-1};
 const aantalZegels=(S,p)=>openZ(S).filter(k=>S.h[k]===p).length;
@@ -127,6 +132,7 @@ const kansNu=(S,g)=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),bonusV(S,g.n
 const kiesZegels=S=>{const n={};S.zs=['kroon',...schud(S,CAT.slice(1)).slice(0,REGELS.zegels-1)].map(k=>{const m=/^(holy|hs)/.exec(k);return m?m[1]+(n[m[1]]=(n[m[1]]||0)+1):k});S.open=0;S.z={holy:[],hs:[]};S.h={};CAT.forEach(k=>S.h[k]=-1)};
 const openZegel=S=>{if(S.open>=S.zs.length)return;const k=S.zs[S.open];
  if(k.startsWith('holy'))S.z.holy.push(kies(S,[0,1,2,3,4,5].filter(c=>!S.z.holy.includes(c))));if(k.startsWith('hs')){const f=kies(S,HS.filter(f=>!S.z.hs.includes(f)));S.z.hs.push(f);if(S.c[f].length){S.c[f]=[];meld(S,-1,`De steden in ${naam(f)} maken plaats voor de nieuwe hoofdstad`)}}
+ if(k==='arend')vliegArend(S);
  S.open++;meld(S,-1,`Nieuw zegel open: ${zegel(S,k)[0]}`)};
 
 const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}={})=>{
@@ -157,6 +163,7 @@ const STAP={
  opzet(S,{p}){vraag(S,{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)})},
  ronde(S){S.fase='ronde';S.rd++;S.orde=[0,1,2,3].map(i=>(S.start+S.rd-1+i)%4);S.pas.fill(false);S.gekeken.fill(false);
   const z=[0,1,2,3].map(p=>aantalZegels(S,p)); // een zegel dat nu opengaat geeft pas volgende ronde mana
+  if(S.rd>1&&openZ(S).includes('arend'))vliegArend(S); // eerst verhuizen (niet in ronde 1: dan zit hij er net): gaat het zegel nu pas open, dan kiest openZegel de eerste plek
   if(S.rd>1)openZegel(S);
   doe(S,...(S.rd>1?S.orde.map(p=>({d:'inkomen',p,z:z[p]})):[]),{d:'trekken'},{d:'zet',i:0,k:1})},
  inkomen(S,{p,z}){if(!van(S,p).length){vraag(S,{t:'terug',p});doe(S,{d:'inkomen2',p,z});return}STAP.inkomen2(S,{p,z})},

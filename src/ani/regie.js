@@ -10,7 +10,7 @@ const REGIE = (() => {
   const veldKleur = (S, f) => S.o[f] >= 0 ? PC[S.o[f]] : T[f].t === 'C' ? '#f4d98c' : '#d3dedb';
 
   /* het begin van een ronde gaat in stukken na elkaar: 0 de laatste zet, 1 de klok, 2 het zegel, 3 de mana, 4 de legers, 5 de rest */
-  const RANG = { ronde: 1, 'zegel-open': 2, plaats: 4, zegel: 5, bijna: 5, beurt: 5, einde: 5 }, rang = e => e.t === 'mana' && e.d > 0 ? 3 : RANG[e.t] || 0;
+  const RANG = { ronde: 1, 'zegel-open': 2, arend: 2, plaats: 4, zegel: 5, bijna: 5, beurt: 5, einde: 5 }, rang = e => e.t === 'mana' && e.d > 0 ? 3 : RANG[e.t] || 0;
   /* zo veel sneller speelt een stuk dan, zodat het samen kort blijft; en zo ver na elkaar beginnen de scènes binnen een stuk */
   const VLOT = { ronde: 1.7, mana: 1.3 }, TRAP = { 3: .05, 4: .04 };
 
@@ -110,6 +110,7 @@ const REGIE = (() => {
     for (let p = 0; p < 4; p++) { const d = N.mana[p] - O.mana[p]; if (d) zeg('mana', { p, d, bron: d > 0 && typeof KELK !== 'undefined' ? KELK.filter(f => N.o[f] === p) : [], samen: k++ > 0 }); }
     for (let p = 0; p < 4; p++) for (const c of N.up[p]) if (!O.up[p].includes(c)) zeg('upgrade', { p, c });
     if (N.open > O.open) for (let i = O.open; i < N.open; i++) zeg('zegel-open', { k: N.zs[i], i });
+    if (N.z && N.z.arend != null && N.z.arend !== O.z.arend) zeg('arend', { van: O.z.arend == null ? null : O.z.arend, naar: N.z.arend });
     for (const z of N.zs || []) if (O.h && N.h[z] !== O.h[z]) zeg('zegel', { k: z, i: N.zs.indexOf(z), van: O.h[z], naar: N.h[z] });
     /* iemand heeft nu drie zegels en wint dus na deze ronde als niemand iets doet */
     if (O.h && N.h && !N.einde) for (let p = 0; p < 4; p++) if (aantalZegels(N, p) >= REGELS.winZegels && aantalZegels(O, p) < REGELS.winZegels) zeg('bijna', { p });
@@ -266,6 +267,7 @@ const REGIE = (() => {
       if (e.t === 'verover' && e.strijd) dek(e.f, O.a[e.f], O, N);
       if (e.t === 'mana' && typeof MANAPOT !== 'undefined') MANAPOT.houd(e.p, N.mana[e.p] - e.d);
       if (e.t === 'ronde' && e.i >= 0) WERELD.verberg('zegel', e.i, true);
+      if (e.t === 'arend') WERELD.verberg('arend', e.naar, true);
       if (e.t === 'zegel' && e.naar >= 0) WERELD.verberg('zstuk', e.i, true);
       if ((e.t === 'deal' || e.t === 'dreig') && e.f != null) polWeg(e.t, e.f);
       if (e.t === 'bouw') WERELD.verberg('stad', e.f + '-' + e.plek, true);

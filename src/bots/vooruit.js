@@ -7,7 +7,7 @@ const gokStand=(S,p,i)=>{const W=JSON.parse(JSON.stringify({...S,log:[],plan:nul
  for(let q=0;q<4;q++){if(q===p){W.stapel[q]=schud(W,W.stapel[q]);continue}const l=schud(W,[...W.hand[q],...W.stapel[q]]),n=W.hand[q].length;W.hand[q]=l.slice(0,n);W.stapel[q]=l.slice(n)}
  // het karakter van een ander ken je niet: hoe meer je iemand vertrouwt, hoe trouwer je hem inschat
  if(W.pol)for(let q=0;q<4;q++)if(q!==p){const v=W.pol.vert[p][q];W.pol.kar[q]=Math.random()<v?(Math.random()<.5?'eed':'koop'):Math.random()<.5?'slang':'beer'}
- const kaal=k=>k.replace(/\d$/,''),op=W.zs.slice(0,W.open),pot=['stad','land','holy','holy','hs','heide','graan','ring'];for(const k of op){const j=pot.indexOf(kaal(k));if(j>=0)pot.splice(j,1)}
+ const kaal=k=>k.replace(/\d$/,''),op=W.zs.slice(0,W.open),pot=['stad','land','holy','holy','hs','heide','graan','ring','arend'];for(const k of op){const j=pot.indexOf(kaal(k));if(j>=0)pot.splice(j,1)}
  const n={};for(const k of op)n[kaal(k)]=(n[kaal(k)]||0)+1;W.zs=[...op,...schud(W,pot).slice(0,W.zs.length-W.open).map(k=>k==='holy'||k==='hs'?k+(n[k]=(n[k]||0)+1):k)];return JSON.stringify(W)};
 const speelUit=(W,p,z,max)=>{const S=JSON.parse(W);S.plan=JSON.parse(JSON.stringify(z.plan||{}));const b=S.beurt;metPol(S,z.a);let n=0;while(!S.einde&&n++<max){if(S.vraag.t==='beurt'&&S.vraag.p===p&&S.beurt!==b)break;metPol(S,antwoordNu(S))}
  VT=new WeakMap();return S.einde?+(S.einde.p===p):waarde(S,p)};

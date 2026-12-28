@@ -94,7 +94,7 @@ const SCHETSLAAG = (() => {
   const kaarten = kaart => { B['opm-v'] = B['k7-1'] = kaartDoek(kaart, false); B['opm-a'] = kaartDoek(kaart, true); };
 
   /* ---------- zegels in de gekozen vorm (B): los beeld voor de strook onder het bord ---------- */
-  const ZNAAM = { kroon: 'hoofdstad', stad: 'steden', land: 'gebieden', holy: 'holy', hs: 'tweede', graan: 'boer', ring: 'rond' };
+  const ZNAAM = { kroon: 'hoofdstad', stad: 'steden', land: 'gebieden', holy: 'holy', hs: 'tweede', graan: 'boer', arend: 'arend', ring: 'rond' };
   const zegelSleutel = k => ZNAAM[k.replace(/\d$/, '')] || 'tweede';
   const ZU = {};
   const zegelUrl = k => {

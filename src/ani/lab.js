@@ -36,6 +36,7 @@ const LAB = (() => {
     upgrade: O => { const N = kopie(O), c = [5, 9, 7, 3].find(c => !O.up[0].includes(c)) || 6; N.up[0] = [...O.up[0], c]; return N; },
     kaart: O => [O, kopie(O), { t: 'beurt', p: Math.random() * 4 | 0 }, { c: 1 + (Math.random() * 11 | 0), k: 'effect' }],
     zegel: O => { const N = kopie(O), k = O.zs[0]; N.h[k] = (O.h[k] + 2) % 4; return N; },
+    arend: O => { const N = kopie(O), O2 = kopie(O), ver = f => Math.hypot(T[f].x - T[O2.z.arend].x, T[f].y - T[O2.z.arend].y); if (O2.z.arend == null) O2.z.arend = 24; const l = T.map((_, f) => f).filter(f => ver(f) > 350); N.z.arend = l[Math.random() * l.length | 0]; return [O2, N]; },
     'zegel-open': O => { const N = kopie(O), O2 = kopie(O); O2.open = N.open - 1; return [O2, N]; },
     ronde: O => { const N = kopie(O), O2 = kopie(O); N.rd = O.rd + 1; O2.open = N.open - 1; return [O2, N]; },
     beurt: O => { const O2 = kopie(O); O2.vraag = { t: 'beurt', p: 3 }; return [O2, kopie(O), { t: 'beurt', p: 3 }, { k: 'pas' }]; },

@@ -12,6 +12,7 @@ const LOGBOEK = (() => {
     const c = kaartIn(rij.t[0]), t = rij.t.join(' '), img = p => `<i class="lb-los" style="background-image:url(${p})"></i>`;
     if (c > 0) return `<i style="background-image:url(${SC.heelPad(c, false)});background-position:50% ${HOOG[NR[c]]}%"></i>`;
     if (/oordeel/i.test(t)) return `<i style="background-image:url(${SC.heelPad(KAART.findIndex(k => k && k[0] === 'Het Oordeel'), false)});background-position:50% 66%"></i>`;
+    if (/adelaar/.test(t)) return img(SCHETSLAAG.zegelUrl('arend'));
     if (/zegel/.test(t)) { const k = S.zs.find(k => t.includes(zegel(S, k)[0])); return img(k === undefined ? 'assets/zegel/achter.webp' : SCHETSLAAG.zegelUrl(k)); }
     if (/deal|belofte|kaart/.test(t)) return img('assets/huis/m4.webp').replace('lb-los', 'lb-menu');
     if (/vrede|niet aan/.test(t)) return img('assets/huis/m9.webp').replace('lb-los', 'lb-menu');

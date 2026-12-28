@@ -35,6 +35,7 @@ const UITLEGKAART = (() => {
   const dingen = f => {
     const t = T[f].t, n = c => S.c[f].filter(x => x === c).length, boer = n('boer') + (isBoer(S, f) ? 1 : 0), vest = n('vest'), toren = n('toren'), vrij = plekken(S, f) - S.c[f].length, r = oordeel(f);
     const nr = S.z.hs.indexOf(f); if (nr >= 0) r.push([IC.vest, `Dit is de ${nr ? 'derde' : 'tweede'} hoofdstad en telt als vesting`]); else if (f === 0) r.push([IC.vest, 'Telt als een vesting']);
+    if (S.z.arend === f) r.push([IC.zegel, 'De adelaar is hier: wie dit gebied na de ronde heeft, heeft het zegel Eagle\'s Flight']);
     if (t === 'D') r.push([IC.aanval, 'Aanval vanaf hier: 1 steen extra, en je raakt 1 lager']);
     if (t === 'M') r.push([IC.berg, 'Verdedigen: 1 steen extra, en de ander raakt 1 hoger']);
     if (boer) r.push([IC.boer, `+${meer(boer, 'leger', 'legers')} per ronde`]);
@@ -53,7 +54,7 @@ const UITLEGKAART = (() => {
   const zegelBeeld = b => `<div class="beeld"><img src="${b}" alt=""></div>`;
   const zegelVel = k => {
     if (!openZ(S).includes(k)) return vel(zegelBeeld('assets/zegel/achter.webp'), 'Dicht zegel', 'Nog van niemand', kleur(-1), `<p class="u-zin">Gaat open aan het begin van ronde ${String(k).replace('dicht', '')}.</p>`);
-    const z = zegel(S, k), h = S.h[k], zin = z[2] === 1 ? z[1].split('. ')[0].replace(/\.?$/, '.') : z[1];
+    const z = zegel(S, k), h = S.h[k], zin = z[2] === 1 && k !== 'arend' ? z[1].split('. ')[0].replace(/\.?$/, '.') : z[1];
     const stand = z[2] === 1 ? '' : `<div class="stand">${[0, 1, 2, 3].map(p => `<span class="${p === h ? 'top' : ''}" style="${kleur(p)}" role="img" aria-label="${PN[p]} ${z[3](p)}">${z[3](p)}</span>`).join('')}</div>`;
     return vel(zegelBeeld(SCHETSLAAG.zegelUrl(k)), z[0].replace(/:.*/, ''), h < 0 ? 'Nog van niemand' : `Nu van ${PN[h]}`, kleur(h), `<p class="u-zin">${zin}</p>${stand}`);
   };

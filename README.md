@@ -45,6 +45,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/nevel.js`, `nevel.css` | Tarotwolken en sneeuwkristallen op het bord, en getekende rook boven gebouwen (`NEVEL.laag()`). Beelden staan in `assets/nevel/`. |
 | `src/scherm/wiebenje.css` | De kaarten bij "Wie ben jij?" op het beginscherm; `src/ani/menu.js` zet ze neer, beelden in `assets/spelers/`. |
 | `src/ani/levend.js` | Wind door een tekening (`LEVEND.doek(pad, voor)`): `0.webp` is de tekening, `0-m.png` het masker dat zegt wat er wappert. Loopt alleen als het in beeld is. |
+| `src/scherm/arend.js`, `arend.css` | De adelaar van het zegel Eagle's Flight (`AREND`): hij zweeft boven het gebied in `S.z.arend`. De vlucht aan het begin van een ronde is de scène `arend`. Beeld: `assets/bord/adelaar.webp`, acht standen van de vleugels naast elkaar. |
 | `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
 | `src/scherm/logboek.js`, `logboek.css` | De terugblik (`LOGBOEK`): wat er gebeurde in plaatjes, per bladzijde. Leest `S.log`; een nieuwe soort melding krijgt een plaatje in `beeld()`. |
 | `src/scherm/winnaar.js`, `winnaar.css` | De kaart De Wereld na afloop (`WINNAAR`), na de scène `einde`. |

@@ -72,6 +72,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/dieren.js` | De 17 dieren op het bord. Ze houden het spel nooit op. |
 | `src/scherm/symbool.js` | Alle symbolen (SYM): elk plaatje komt uit `assets/sym/`, gemaakt met `tools/symbolen.py`. Nergens anders losse tekentjes gebruiken. |
 | `src/scherm/samenopzet.js`, `src/ani/scenes/opzetval.js` | Na de opzet vallen de legers van de anderen tegelijk op het bord. |
+| `src/ani/scenes/groot.js`, `src/ani/groot.css` | Grote aankondigingen over het hele scherm (`AANKONDIG`): de middelste hoofdstad is veroverd, een speler is verslagen, en de banier van het begin. Schaduwen van de legers in `assets/groot/`. |
 | `src/ani/scenes/herinnering.js` | De Herinnering: de lantaarn schijnt over je oude kaarten. |
 | `tools/kopletter.py` | Maakt Kopletter, de letter van de speelkaarten voor alle koppen en knoppen. |
 | `src/ani/melding.js` | Een klein bericht met een portret, voor deals van anderen. |

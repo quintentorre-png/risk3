@@ -43,7 +43,7 @@ for f, pad in enumerate(D['pad']):
     if eigen: veld['nat'] = [r1(eigen[0]['x']), r1(eigen[0]['y'])]
     velden.append(veld)
 
-hoeven = [v for l in D['vw'].values() for v in l if v[0] == 'hoeve']
+hoeven = [v for l in D['vw'].values() for v in l if v[0] == 'hoeve']  # hoeven met een molen; sinds 28-12 zijn het erven zonder molen en rook
 leven = {
     'zeg': [], 'zee': [],
     # de grote kelk op de middelste hoofdstad; zonder kelk (Q, 28-12) is er geen top
@@ -53,6 +53,8 @@ leven = {
     'kelk': [[r1(v['x']), r1(v['y'])] for v in voet('kelk')],
     'steen': [[r1(v['x']), r1(v['y'])] for v in voet('steen')],
     'mijn': [[r1(v['x']), r1(v['y'])] for v in voet('mijn')],
+    # de ramen die 's nachts branden (uren.js)
+    'raam': [[r1(x), r1(y)] for x, y in D.get('raam', [])],
     # de voeten van alles wat op het bord staat, voor staan.js: soort, land, midden en halve maten
     'voet': [[v['soort'], v['vak'], r1(v['x']), r1(v['y']), v['rx'], v['ry']] for v in D['voet']],
 }
@@ -68,5 +70,5 @@ j = lambda o: json.dumps(o, separators=(',', ':'), ensure_ascii=False)
     '/* De getekende kaart De slang, in kaartmaten %d bij %d. Zelfde vorm als wereld-data.js, plus WERELD_BORD met wat bij dit bord hoort.\n'
     '   Gemaakt door tools/bord_slang_beeld.py; niet met de hand bewerken. */\n' % (B, H)
     + f'const WERELD_BORD={j(bord)};\nconst WERELD_LEVEN={j(leven)};\nconst WERELD_VELD={j(velden)};\n')
-print(len(velden), 'landen;', sum(len(v['sl']) for v in velden), 'bouwplekken;', len(hoeven), 'hoeven')
+print(len(velden), 'landen;', sum(len(v['sl']) for v in velden), 'bouwplekken;', len(voet('hoeve')), 'boerderijen')
 for n in ('kaal', 'hoog'): print(n, (uit / f'{n}.webp').stat().st_size // 1024, 'kB')

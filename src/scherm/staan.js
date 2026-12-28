@@ -10,7 +10,7 @@ const STAAN = (() => {
   const STAD = { b: 132, h: 182.4, x: 66, y: 162, rx: 40, ry: 17, half: 46, zicht: 104 };
   /* een gebouw: voet (midden x, y en halve maten rx, ry), wat je ervan ziet (links en rechts w, omhoog h) en z = zijn plek in de volgorde */
   /* een bord met eigen voeten (WERELD_LEVEN.voet: soort, land, x, y, rx, ry) gebruikt die; Kruisvuur leidt ze af uit de soort van het land */
-  const MAAT = { hoeve: [52, 66], kelk: [24, 88], mijn: [34, 52], steen: [15, 28] };
+  const MAAT = { hoeve: [88, 72] /* het erf met huis, schuur en bomen */, kelk: [24, 88], mijn: [34, 52], steen: [15, 28] };
   const VOET = (WERELD_LEVEN.voet || []).map(([soort, f, x, y, rx, ry], j) => ({ soort, f, j, x, y, rx, ry, w: MAAT[soort][0], h: MAAT[soort][1], z: y + 2, ...(soort === 'mijn' ? { dicht: true } : {}) }));
   const GEBOUW = WERELD_LEVEN.voet ? [...V.flatMap((v, f) => (v.sl || []).map(([x, y], j) => ({ soort: 'stad', f, j, x, y: y - 2, rx: STAD.rx, ry: STAD.ry, w: STAD.half, h: STAD.zicht, z: y }))), ...VOET] : [
     ...V.flatMap((v, f) => (v.sl || []).map(([x, y], j) => ({ soort: 'stad', f, j, x, y: y - 2, rx: STAD.rx, ry: STAD.ry, w: STAD.half, h: STAD.zicht, z: y }))),
@@ -42,7 +42,7 @@ const STAAN = (() => {
     for (let y = y0 + RAND; y < y1 - RAND; y += STAP) for (let x = x0 + RAND; x < x1 - RAND; x += STAP) {
       if (diep(p, x, y) < RAND || buurt.some(g => ((x - g.x) / (g.rx + POP.rx)) ** 2 + ((y - g.y) / (g.ry + POP.ry)) ** 2 < 1)) continue;
       let min = -1e9, max = 1e9, weg = 0, dekt = diep(p, x, y - 30) < 0 ? 2.6 : 0 /* zijn lijf steekt over de grens */, mis = false;
-      for (const g of buurt) { const r = raakt(g, x, y); if (r < .06) continue; if (y < g.y) { if (g.dicht) mis = true; max = Math.min(max, g.z); weg += r; } else { min = Math.max(min, g.z); dekt += r; } }
+      for (const g of buurt) { const r = raakt(g, x, y); if (r < .06) continue; if (y < g.y) { if (g.dicht) mis = true; max = Math.min(max, g.z); weg += r; } else { min = Math.max(min, g.z); dekt += g.soort === 'hoeve' ? r * 6 : r; /* een erf blijft liever zichtbaar */ } }
       if (!mis && weg < .5) uit.push({ x, y, min, max, weg, dekt });
     }
     return uit; })());
@@ -74,7 +74,7 @@ const STAAN = (() => {
   const schild = (f, P, [ax, ay]) => {
     const x0 = Math.min(...P.map(q => q.x - STUK[q.ruiter].half * q.m)), x1 = Math.max(...P.map(q => q.x + STUK[q.ruiter].half * q.m)), y1 = Math.max(...P.map(q => q.y)), kan = [];
     for (const [x, y, k] of [[x1 + 9, y1 + 2, 0], [x1 + 9, y1 - 16, .1], [x0 - 9, y1 + 2, .2], [x0 - 9, y1 - 16, .3], [(x0 + x1) / 2, y1 + 17, .3], [x1 - 6, y1 + 15, .25], [x0 + 6, y1 + 15, .35], [x1 + 5, y1 - 34, .5], [x0 - 5, y1 - 34, .6], [x1 - 14, y1 - 2, .9], [x0 + 14, y1 - 2, 1], [(x0 + x1) / 2, y1 - 3, 1.1], [x0 - 4, y1 - 52, 1], [x1 + 4, y1 - 52, 1], [(x0 + x1) / 2, y1 - 50, 1.3]]) {
-      let n = k; for (const g of GEBOUW) { const voor = ay < g.z, r = raakt(voor && g.soort === 'hoeve' ? { ...g, w: 72, h: 90 } /* met de wieken erbij */ : g, x + ax, y + ay + 14, 14, 28); n += r * (voor ? 16 : .8); } const d = diep(hoek(f), x + ax, y + ay); n += d < 0 ? 4 : d < 14 ? .5 : 0 /* altijd in het eigen gebied, anders weet je niet van wie het getal is */; if (!inbeeld(x + ax, 17) || bedekt(x + ax, y + ay)) n += 6; kan.push([n, [x, y]]); }
+      let n = k; for (const g of GEBOUW) { const voor = ay < g.z, r = raakt(voor && g.soort === 'hoeve' && g.w < 72 ? { ...g, w: 72, h: 90 } /* met de wieken erbij */ : g, x + ax, y + ay + 14, 14, 28); n += r * (voor ? 16 : .8); } const d = diep(hoek(f), x + ax, y + ay); n += d < 0 ? 4 : d < 14 ? .5 : 0 /* altijd in het eigen gebied, anders weet je niet van wie het getal is */; if (!inbeeld(x + ax, 17) || bedekt(x + ax, y + ay)) n += 6; kan.push([n, [x, y]]); }
     return kan.sort((a, b) => a[0] - b[0])[0]; };
 
   /* de opstelling van een leger in gebied f: per stuk zijn plek naast het anker, van achter naar voor, en P.schild = het schildje */

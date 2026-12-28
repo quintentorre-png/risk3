@@ -1,5 +1,5 @@
 /* VECHTVAK · het vel als je aanvalt, en de camera die meekijkt.
-   Kies je wie je aanvalt, dan ligt het vel op een plek waar niets ligt dat je kunt aantikken. Heb je gekozen, dan vliegt de camera naar het gevecht en
+   Kies je met welk leger en dan wie je aanvalt, dan ligt het vel op een plek waar niets ligt dat je kunt aantikken. Heb je gekozen, dan vliegt de camera naar het gevecht en
    ligt het vel er groot naast (Q, 28-12 21:06 UTC: "1,5x zo groot en in de buurt van de fight"; 21:08: "meer gebruik maken van de camera").
    Het vel ligt nooit over de twee legers. LEGERBLAD vraagt stijl(hoogte) als het vel gevuld is, REGIE vraagt camera() bij elke tekening.
    Alleen op het speelscherm met de kaartrand. */
@@ -21,7 +21,8 @@ const VECHTVAK = (() => {
     if (g) return SLAGVELD.kijkt(g.p, g.v) && !(v && v.t === 'loop') ? kijk(paar(g.van, g.naar), false, 1.7) : null;
     if (!LEGERBLAD.mag() || v.t !== 'aanval') return null;
     if (gekozen()) return kijk(paar(ui.van, ui.naar), true, 1.7);
-    return kijk([...LEGERBLAD.kanAanval(), ...(v.alleen !== undefined ? [v.alleen] : [])].map(WERELD.legerPlek), false, 1.6);   // doorvallen: alleen de buren van waar je staat
+    const van = LEGERBLAD.vanAanval(), l = LEGERBLAD.nuAanval();   // eerst al je legers; is er een leger gekozen, dan dat gebied met zijn buren
+    return van === undefined ? kijk(l.map(WERELD.legerPlek), false, 1.6) : kijk([van, ...l].map(WERELD.legerPlek), true, 1.6);
   };
 
   /* ---------- waar het vel ligt ---------- */
@@ -48,7 +49,8 @@ const VECHTVAK = (() => {
     const s = Math.min(schaal * (gekozen() ? GROOT : 1.2), t.height * .94 / h); let p;
     if (gekozen()) { const o = REGIE.opstelling(ui.van, ui.naar), n = WERELD.legerPlek(ui.naar), M = BORD.straks([(n[0] + o.leger[0]) / 2, (n[1] + o.leger[1]) / 2 - 30]);
       p = zoek(t, B * s, h * s, [...paar(ui.van, ui.naar), o.leger].map(om), ook.map(f => [om(WERELD.legerPlek(f)), .8]), rond(ui.naar), M); }
-    else p = zoek(t, B * s, h * s, ook.map(f => om(WERELD.legerPlek(f))), [], ook.flatMap(rond), { x: t.left + t.width / 2, y: t.top + t.height / 2 });
+    else { const van = LEGERBLAD.vanAanval(), l = van === undefined ? ook : [van, ...ook];   // is er een leger gekozen, dan ligt het vel daar in de buurt
+      p = zoek(t, B * s, h * s, l.map(f => om(WERELD.legerPlek(f))), [], l.flatMap(rond), van === undefined ? { x: t.left + t.width / 2, y: t.top + t.height / 2 } : BORD.straks(WERELD.legerPlek(van))); }
     return `left:${p[1]}px;top:${p[2]}px;width:${B}px;transform-origin:0 0;transform:scale(${s})`;
   };
   return { aan, camera, stijl };

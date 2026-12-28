@@ -1,5 +1,5 @@
-/* HET BEGIN · een nieuw potje: vier legers stormen uit de hoeken naar het midden en dagen elkaar uit, HET SPEL BEGINT wordt overeind gezet,
-   ze juichen en rennen terug naar hun hoek (begin-storm, goedgekeurd door Q 28-12 19:28 UTC). Daarna begint de opzet.
+/* HET BEGIN · een nieuw potje: vier legers stormen uit de hoeken naar het midden en dagen elkaar uit, daarna vult elk leger
+   zijn eigen hoek met kleur en slaat de banier dicht, en ze rennen terug (begin-storm, Q 28-12 19:28 UTC, en begin-kwart, 21:33 UTC). Daarna begint de opzet.
    Het hoort niet bij een zet: het speelt een keer, als je op Ten strijde tikt of als een kamer begint. Een tik of toets slaat het over.
    Intussen ligt het bord leeg en in kleur; de echte legers, de inkt en het vak van de opzet komen erna (css: body.begint). */
 const BEGIN = (() => {
@@ -15,13 +15,17 @@ const BEGIN = (() => {
       /* ze roepen om de beurt naar elkaar, steeds feller */
       const hap = (p, k = 1) => l.filter(q => q.p === p).forEach(q => { const op = t + q.nr * .025; tl.to(q.o, { x: q.d[0] + q.k * 17 * k, r: q.k * .2, duration: .1, yoyo: true, repeat: 1, ease: 'power2.out' }, op).to(q.o, { z: 13 * k, duration: .1, yoyo: true, repeat: 1 }, op); });
       for (const p of [0, 2, 1, 3]) { hap(p); t += .33; } for (let i = 0; i < 2; i++) { hap(0, 1.2); hap(1, 1.2); t += .26; hap(2, 1.2); hap(3, 1.2); t += .26; }
-      const r = BORD.kaart().getBoundingClientRect(), x0 = Math.max(0, r.left), x1 = Math.min(innerWidth, r.right), y0 = Math.max(0, r.top), y1 = Math.min(innerHeight, r.bottom), d = SC.el(`<div>${'HET SPEL BEGINT'.split(' ').map(w => `<em>${[...w].map(c => `<span>${HUIS.woord(c)}<i></i></span>`).join('')}</em>`).join('')}</div>`, 'ani-ronde ani-begin'), e = d.querySelectorAll('span');
-      d.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;--h:${Math.min(y1 - y0, (x1 - x0) * .56)}px`;
-      gsap.set(e, { transformOrigin: '50% 100%', scaleY: .08, opacity: 0 }); tl.to(e, { scaleY: 1, opacity: 1, duration: .36, stagger: .045, ease: 'power2.out' }, t); t += .9;
-      l.forEach(q => tl.to(q.o, { z: 26, duration: .19, yoyo: true, repeat: 5, ease: 'power1.out' }, t + q.nr * .05)); t += 2.7;
-      tl.to(e, { scaleY: .08, opacity: 0, duration: .3, stagger: .02, ease: 'power2.in' }, t); l.forEach(q => { tl.to(q.o, { sx: -q.k, duration: .25 }, t); ren(q, q.d, q.van, 1.4, t + .28 + (5 - q.nr) * .06, 'sine.in'); });
+      /* elk leger slaat uit zijn eigen hoek zijn kleur het beeld in, en in het midden slaat de banier dicht (begin-kwart, goedgekeurd door Q 28-12 21:33 UTC) */
+      const HK = ['l o', 'l b', 'r b', 'r o'], d = AANKONDIG.vel([0, 1, 2, 3].map(p => `<div class="gr-kwart ${HK[p]}" style="background:${PC[p]}">${AANKONDIG.sil(p, 1)}</div>`).join('') + `<div class="gr-banier">${AANKONDIG.woord('Het spel begint')}</div>`, 'kwart'), kw = [...d.querySelectorAll('.gr-kwart')], ban = d.lastElementChild, D = tl.duration() - .1;
+      tl.set(d, { visibility: 'visible' }, D);
+      kw.forEach((e, i) => { const x = HOEK[i][0] * 101, y = HOEK[i][1] * 101, s = e.firstChild, op = D + i * .12; gsap.set(e, { xPercent: x, yPercent: y }); gsap.set(s, { xPercent: -50, x: x * 5 });
+        tl.to(e, { xPercent: 0, yPercent: 0, duration: .43, ease: 'power3.in' }, op).to(s, { x: 0, duration: .6, ease: 'back.out(1.6)' }, op + .36).to(s, { y: -18, duration: .19, yoyo: true, repeat: 5, ease: 'power1.out' }, D + 1.62 + i * .12); AANKONDIG.klap(tl, d, op + .43); });
+      gsap.set(ban, { scaleX: 0 }); tl.to(ban, { scaleX: 1, duration: .31, ease: 'power3.in' }, D + 1.02); AANKONDIG.klap(tl, d, D + 1.33);
+      const uit = D + 3.9; tl.to(ban, { scaleX: 0, duration: .24, ease: 'power2.in' }, uit); kw.forEach((e, i) => tl.to(e, { xPercent: HOEK[i][0] * 101, yPercent: HOEK[i][1] * 101, duration: .48, ease: 'power3.in' }, uit + .14 + i * .05));
+      t = uit + .3; /* ze rennen al terug naar hun hoek als het beeld weer opengaat */
+      l.forEach(q => { tl.to(q.o, { sx: -q.k, duration: .25 }, t); ren(q, q.d, q.van, 1.4, t + .28 + (5 - q.nr) * .06, 'sine.in'); });
       const weg = () => { l.forEach(q => q.g.remove()); d.remove(); document.body.classList.remove('begint'); };
-      return tl.eventCallback('onUpdate', () => l.forEach(q => q.zet())).call(weg).eventCallback('onInterrupt', weg);
+      tl.timeScale(1.2); return tl.eventCallback('onUpdate', () => l.forEach(q => q.zet())).call(weg).eventCallback('onInterrupt', weg);
     } } });
 
   const klaar = () => { const n = nu; if (!n) return; nu = null; n.dek.remove(); removeEventListener('keydown', toets, true); if (n.tl.progress() < 1) n.tl.progress(1); n.tl.kill(); };

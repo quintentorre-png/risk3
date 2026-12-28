@@ -53,10 +53,6 @@
 .me-kaart>span{display:block;flex:none}.me-kaart .o-stuk{display:block;width:auto;height:max(38px,calc(var(--h)*.08))}
 .me-kaart b{display:block;font:400 max(16px,calc(var(--h)*.034))/1.2 Kopletter,serif}.me-kaart p{margin:0;font:600 max(14px,calc(var(--h)*.025))/1.25 "Alegreya Sans",sans-serif}
 
-/* terugblik na afloop */
-.ani-terugblik{position:fixed;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 30px/1 Kopletter,serif;color:#fff;text-shadow:0 2px 0 #18121e,0 0 14px #000;pointer-events:none}
-.ani-terugblik i{display:block;width:220px;height:6px;border-radius:3px;background:#18121eaa;overflow:hidden}.ani-terugblik u{display:block;height:100%;width:0;background:#ffd84a}
-#terugblik[hidden]{display:none}
 
 /* de zegels in de strook: het getekende zegel (vorm B), met een rand in de kleur van de eigenaar */
 #zegels img.zegel-b{display:block;width:100%;max-width:50px;margin:0 auto 2px;border-radius:50%;box-shadow:0 0 0 3px var(--c,transparent)}
@@ -73,8 +69,12 @@
 .ani-ronde i{position:absolute;left:24%;right:24%;bottom:.27em;height:.1em;background:#5a3620;border:2px solid #18121e;border-radius:2px;box-shadow:.06em .03em 0 .02em #0006}
 .ani-ronde p{position:absolute;left:50%;top:calc(50% + var(--h)*.16);translate:-50% 0;margin:0;font:800 calc(var(--h)*.05)/1.2 "Alegreya Sans",sans-serif;color:#18121e;background:#f4ead0;border:2px solid #18121e;border-radius:8px;padding:.15em .6em;white-space:nowrap}
 /* het begin (scenes/begin.js): het bord ligt nog leeg en in kleur */
-.ani-begin>div{font-size:calc(var(--h)*.17);gap:.42em}.ani-begin em{display:flex}#begin-dek{position:fixed;inset:0;z-index:200}
+#begin-dek{position:fixed;inset:0;z-index:200}
 body.begint :is([id^=w-leger-],#w-inkt,[id^=w-arend]){display:none!important}body.begint :is(#legerblad,#hand,#let,#samen-wacht){visibility:hidden}
 /* De Herinnering: de afgelegde kaarten onderaan en de lantaarn erboven */
 .ani-herinnering{position:fixed;inset:0;pointer-events:none;overflow:hidden}.he-kaart{position:absolute;left:50%;bottom:calc(var(--h)*.12);height:var(--h);width:auto;border-radius:calc(var(--h)*.035);box-shadow:4px 7px 0 #0006}
 .he-lamp{position:absolute;left:50%;bottom:calc(var(--h)*1.18);height:100vh;display:flex;flex-direction:column;align-items:center;z-index:10}.he-lamp i{flex:1;width:5px;background:#c39a5c;border:solid #18121e;border-width:0 2px}.he-lamp img{height:calc(var(--h)*.62);filter:drop-shadow(4px 6px 0 #0006)}
+/* iemand wint (scenes/winst.js): de naam in zijn kleur, en alleen het bord en de hoeken blijven staan */
+.ani-winst>div{top:19%;width:max-content;font-size:calc(var(--h)*.16);gap:.4em}.ani-winst em{display:flex;flex:none;align-items:center;font-style:normal}.ani-winst .naam{color:var(--v)}.ani-winst .los{font:700 1.2em/1 Kopletter,serif;color:var(--v);white-space:pre;-webkit-text-stroke:.14em #f4ead0;paint-order:stroke}
+body.winst :is(#hand,#kr-daden,#let,.kr-beurt){opacity:0!important;pointer-events:none;transition:opacity .3s}
+body.uitslag-komt #paneel{visibility:hidden}

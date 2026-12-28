@@ -19,7 +19,10 @@ const LABSCHERMEN = (() => {
     zegelrij: ['De eerste drie zegels gaan open, na de opzet', async L => { toon(L.basis(), N => { N.open = 3; N.rd = 0; N.vraag = { t: 'zegels', p: -1 }; N.hand = [[], [], [], []]; for (const k of N.zs) N.h[k] = -1; }); await wacht(400); await ZEGELOPEN.toonRij(); }],
     hand: ['Je hand wordt gedeeld', async L => { toon(L.basis(), N => { N.hand[0] = []; }); await wacht(300); toon(L.basis()); await wacht(1600); }],
     winnaar: ['Het scherm van de winnaar', L => toon(L.basis(), N => { N.einde = { p: 2, hoe: 'zegels' }; })],
-    terugblik: ['Terugblik: het potje in tien tellen', async () => { TERUGBLIK.speel(); await wacht(11000); TERUGBLIK.stop(); }],
+    terugblik: ['De terugblik: een heel potje als oorlog', () => new Promise(klaar => {   // vier computers spelen eerst een potje uit
+      const N = nieuwePol(nieuwSpel({ mens: [], zaad: 4242 })), L = OORLOGSLOG.nieuw(), was = OORLOGSLOG.nu; while (!N.einde) { zet2(N, bedenk(N)); OORLOGSLOG.noteer(L, N); }
+      toon(N); WINNAAR.weg(); OORLOGSLOG.nu = L; TERUGBLIK.speel(() => { WINNAAR.weg(); klaar(); }).then(() => { OORLOGSLOG.nu = was; });
+    })],
     titel: ['Het beginscherm', () => { begin(); TITEL.toon(); }],
     wie: ['Van het beginscherm naar Wie ben jij: het land kantelt, de kaarten worden gedeeld', () => { begin(); keuze.mens = []; toonBegin(); TITEL.toon(); setTimeout(TITEL.kies, 900); }],
     wieterug: ['Van Wie ben jij terug naar het beginscherm', () => { begin(); keuze.mens = []; toonBegin(); TITEL.weg(); LANDSCHAP.zet('over'); MENU.toon(); setTimeout(MENU.terug, 700); }],

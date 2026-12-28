@@ -11,8 +11,8 @@ const kijk = async (b, naam, w, h, tel) => {
   const p = tel ? await (await pag.waitForSelector('#draai')).contentFrame() : pag; await p.waitForFunction(() => typeof OSCHERM !== 'undefined');
   await p.evaluate(() => { ANI.inst.aan = false; keuze.mens = [0]; toonBegin(); $('start').click(); clearTimeout(klok); aniNr++; let n = 0; while (!(S.vraag.t === 'beurt' && S.vraag.p === 0 && S.rd >= 2) && n++ < 3000) antwoord(S, bedenk(S)); verder(); });
   for (let i = 0; i < 9; i++) { await pag.waitForTimeout(120); await p.evaluate(() => document.getElementById('zo-ok')?.click()); }
-  /* acht kaarten op hand en overal legers: de volste stand */
-  await p.evaluate(() => { S.hand[0] = [1, 2, 3, 4, 5, 6, 7, 8]; T.forEach((_, i) => { if (!S.a[i]) { S.a[i] = 1; S.o[i] = -1; } }); teken(); }); await pag.waitForTimeout(300);
+  /* acht kaarten op hand overal legers en zegels in elke hoek: de volste stand */
+  await p.evaluate(() => { S.hand[0] = [1, 2, 3, 4, 5, 6, 7, 8]; T.forEach((_, i) => { if (!S.a[i]) { S.a[i] = 1; S.o[i] = -1; } }); openZ(S).slice(0, 6).forEach((k, i) => S.h[k] = [0, 0, 1, 2, 3, 3][i]); teken(); }); await pag.waitForTimeout(300);
   console.log(`${naam} (${w} x ${h})`); const uit = await p.evaluate(() => {
     const s = TAFEL.schaal(), door = (x, y) => { const e = document.elementsFromPoint(x, y).find(e => e.closest('#tafel') && !['kr-lijst', 'tafel'].includes(e.id) && getComputedStyle(e).pointerEvents !== 'none'); return e && (e.closest('[id]').id + ' ' + (e.dataset.p || e.dataset.c || e.dataset.i || '')); }, l = [];
     T.forEach((t, i) => { [['leger', PL[i].leg, -22], ...(WERELD_VELD[i].sl || []).map((q, j) => ['bouwplek ' + j, q, 0])].forEach(([wat, q, op]) => { const a = BORD.scherm([q[0], q[1] + op]), e = door(a.x, a.y); if (a.x < 14 * s || a.y < 14 * s || a.x > innerWidth - 14 * s || a.y > innerHeight - 14 * s) l.push(`${wat} van ${naam(i)} (${i}) valt buiten beeld`); else if (e) l.push(`${wat} van ${naam(i)} (${i}) ligt onder ${e}`); }); });

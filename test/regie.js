@@ -3,7 +3,7 @@
 const fs = require('fs'), d = __dirname + '/../src/', N = +process.argv[2] || 8;
 const lees = f => fs.readFileSync(d + f, 'utf8');
 const scenes = new Set([...['gevecht', 'legers', 'bouw', 'oordeel', 'beurt', 'deals', 'ronde2', 'ronde2b', 'ronde3', 'huisstijl', 'arend'].map(f => 'ani/scenes/' + f + '.js').concat('scherm/zegelopen.js').map(lees).join('\n').matchAll(/ANI\.scene\('([^']+)'/g)].map(m => m[1]));
-new Function('N', 'scenes', ['regels/kaart.js', 'regels/engine.js', 'bots/brein.js', 'bots/ai.js', 'bots/politiek.js', 'bots/vooruit.js'].map(lees).join('\n') + `
+new Function('N', 'scenes', [process.env.BORD === 'kruisvuur' ? 'regels/kaart.js' : 'regels/kaart-slang.js', 'regels/engine.js', 'bots/brein.js', 'bots/ai.js', 'bots/politiek.js', 'bots/vooruit.js'].map(lees).join('\n') + `
 const PC=['#1','#2','#3','#4'],BORD={},ANI={inst:{aan:false}},WERELD={verberg(){}};
 ${lees('ani/regie.js')}
 const teller={};let stappen=0;

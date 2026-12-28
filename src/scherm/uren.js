@@ -8,13 +8,13 @@ const UREN = (() => {
   const raam = (x, y, w, h, k) => `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w}" height="${h}" style="animation-delay:-${(rnd(k + 300) * 5).toFixed(1)}s"/>`;
   const ramen = () => WERELD_LEVEN.wiek.map(([x, y], k) => [[-56, 31], [-41, 31], [-4, 20]].map(([a, b], j) => raam(x + a, y + b, 7, 9, k * 3 + j)).join('')).join('')
     + Array.from({ length: 46 }, (_, j) => raam(535 + rnd(j) * 265, 505 + rnd(j + 90) * 90, 4, 5, j)).join('');
-  const laag = () => `<g id="w-uur" pointer-events="none"><rect x="-1500" y="-900" width="4700" height="2900" fill="#fff" opacity="0"/><g class="ramen">${ramen()}</g><g class="lucht" opacity="0"><rect x="-1500" y="-900" width="4700" height="2900"/><g opacity=".5">${[0, 1, 2, 3].map(i => `<path d="${wolk(1.5)}" transform="translate(${-700 + i * 560} ${120 + (i * 2 % 3) * 330})" fill="url(#w-arc)"/>`).join('')}</g></g></g>`;
+  const laag = () => `<g id="w-uur" pointer-events="none"><rect x="-1500" y="-900" width="4700" height="2900" fill="#fff" opacity="0"/><g class="ramen">${ramen()}</g><g class="lucht" opacity="0"><rect x="-1500" y="-900" width="4700" height="2900"/></g></g>`;
   const zet = (k, ronde) => { const g = k.querySelector('#w-uur'); if (!g) return; const [kl, a, r] = UUR[Math.min(7, Math.max(0, ronde || 0))]; g.firstChild.style.fill = kl; g.firstChild.style.opacity = a; g.children[1].style.opacity = r; };
-  /* de lucht van een gespeelde kaart trekt over het bord en weer weg. Geeft een tijdlijn terug */
+  /* zonder strepen: de gearceerde wolkschaduwen leken op regen en moesten weg (Q, 28-12 18:06 UTC). De lucht van een gespeelde kaart trekt over het bord en weer weg. Geeft een tijdlijn terug */
   const lucht = (kleur, sterk, duur) => {
     const tl = gsap.timeline(), g = document.querySelector('#kaart #w-uur .lucht'); if (!g) return tl;
     tl.set(g.firstChild, { attr: { fill: kleur } }).fromTo(g, { attr: { opacity: 0 } }, { attr: { opacity: sterk }, duration: Math.min(.7, duur * .3), ease: 'sine.inOut' }, 0)
-      .fromTo(g.lastChild, { x: -300 }, { x: 260, duration: duur, ease: 'none' }, 0).to(g, { attr: { opacity: 0 }, duration: Math.min(.8, duur * .35), ease: 'sine.inOut' }, duur - Math.min(.8, duur * .35));
+      .to(g, { attr: { opacity: 0 }, duration: Math.min(.8, duur * .35), ease: 'sine.inOut' }, duur - Math.min(.8, duur * .35));
     return tl;
   };
   return { laag, zet, lucht, UUR };

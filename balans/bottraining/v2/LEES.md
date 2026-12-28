@@ -14,3 +14,4 @@ Proeven met andere regels: `VAR=achter node t/vest.js '<stoel>' 400` (zie VAR in
 - `BORD=slang` voor elk script speelt op De slang, anders Kruisvuur. `t/leer.sh` doet een hele leerronde op De slang. Het net in het spel is eerst op beide borden geleerd en daarna op De slang bijgeleerd.
 - `t/bord.js`: hoe lang duren potjes, zijn de beginplekken eerlijk, welke zegels tellen. `t/ctl.js`: klopt de snelle zegeltelling nog met de regels (draai dit na elke nieuwe zegelregel).
 - `t/stijl.js`: merk je de speelstijlen uit `src/bots/stijl.js`, en zijn ze even sterk (`BORD=slang node stijl.js 400`; met `een` speelt één stijl tegen drie gewone bots, met `uit` niemand).
+- `t/plek.js`: wint elke kleur, startplek en beginner even vaak.

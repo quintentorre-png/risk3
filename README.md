@@ -40,7 +40,12 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/vaandel.js`, `vaandel.css` | Wie er aan de beurt is (`VAANDEL`): het doek met de naam en de rand van het scherm, allebei in de kleur van die speler. Een element met de klasse `vaandelplek` krijgt vanzelf een doek. De scène `beurt` laat het doek eerst groot voor het bord vallen (`VAANDEL.val(p)`), daarna springen de legers van die speler op (`LEGER.spring`). |
 | `src/scherm/legerblad.js` | Alles wat je op het bord doet (`LEGERBLAD`): zetten, bouwen, verplaatsen, een aanval kiezen, een oordeel of pijl leggen. Per vraag één regel in `wat`. Het ligt over het perkament, onder het bord op een telefoon, en krijgt een eigen kaartje als het bord op de tv staat. `TIJD` is hoe lang de verder-knop wacht. |
 | `src/deal/seinen.js` | Seinen (`SEINEN`): los van het dealscherm. De knop is er alleen in je eigen beurt als een ander bijna wint. |
-| `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter een schermvullend blad met grote knoppen. Een nieuwe knop is een regel in `tegels()`. |
+| `src/scherm/huis.js`, `huis.css` | De huisstijl: `HUIS.woord()` schrijft een woord met de pen (geen Q, Y of cijfers), plus velours, gouden plaat (`.plaat`), naamband en arcering. Beelden staan in `assets/huis/`. Gebruik dit voor elk nieuw scherm. |
+| `src/scherm/titel.js`, `titel.css` | Het beginscherm (`TITEL`): de omslag met de stromende kelk, over de keuzes van `#begin`. |
+| `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
+| `src/scherm/logboek.js`, `logboek.css` | De terugblik (`LOGBOEK`): wat er gebeurde in plaatjes, per bladzijde. Leest `S.log`; een nieuwe soort melding krijgt een plaatje in `beeld()`. |
+| `src/scherm/winnaar.js`, `winnaar.css` | De kaart De Wereld na afloop (`WINNAAR`), na de scène `einde`. |
+| `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter liggen de keuzes als kaarten op velours. Een nieuwe kaart is een regel in `tegels()`. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |
 | `lib/letters/` | De twee lettertypen, zelf meegeleverd (vrije licentie OFL). |

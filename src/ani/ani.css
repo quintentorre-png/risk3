@@ -23,7 +23,7 @@
 /* de kaart uit de animatielijst, als tekening */
 .ani-kaart2{width:190px;line-height:0}
 /* een gespeelde kaart: groot genoeg om te lezen, met eronder wie wat doet. Het dek vangt de klik waarmee je hem wegdoet */
-.ani-speelt{width:clamp(210px,40vh,430px);border-radius:14px;box-shadow:0 0 0 200vmax #0b08107a,0 0 70px 20px #000}body.half .ani-speelt{width:min(62vw,33vh)}
+.ani-speelt{width:clamp(210px,40vh,430px);filter:drop-shadow(0 14px 22px #000a)}body.half .ani-speelt{width:min(62vw,33vh)}
 .ani-speelt-bij{position:fixed;display:grid;justify-items:center;gap:6px;font:700 24px/1.15 "Grenze Gotisch",serif;text-align:center;width:max-content;max-width:92vw}
 .ani-speelt-bij b{background:var(--k);color:var(--t);border:2.5px solid #18121e;border-radius:8px;box-shadow:0 0 0 1.5px #efe3c4,0 4px 0 #18121eaa;padding:4px 14px 6px}
 .ani-speelt-bij small{font:700 17px/1.2 "Alegreya Sans",sans-serif;color:#fff;background:#18121ecc;border-radius:8px;padding:4px 12px}.ani-speelt-bij small:empty{display:none}

@@ -6,7 +6,7 @@
   /* kaart: komt uit de hoek van de speler, staat even groot midden op het bord en duikt erin */
   ANI.scene('kaart', { titel: 'Een kaart spelen', code: 'k-spelen', versies: {
     /* Twee keer zo langzaam als eerst, en groter (Q, 27-12 20:33). Bij `tl.houd` wacht de regie tot je de kaart van een ander wegklikt.
-       Q, 28-12 00:57: nog steeds te snel en te kort. De kaart is nu groter, het donker eromheen houdt de aandacht erbij, en online blijft hij 6 seconden liggen. */
+       Q, 28-12 00:57: nog steeds te snel en te kort. De kaart is nu groter, het bord blijft licht (Q, 28-12 13:26), en online blijft hij 6 seconden liggen. */
     A(e) {
       const tl = gsap.timeline(), van = SC.middenVan(SC.fiche(e.p)), half = document.body.classList.contains('half');
       const m = half ? { x: innerWidth / 2, y: innerHeight * .4 } : SC.middenVan(BORD.kaart());

@@ -39,16 +39,7 @@ const LEGER = (() => {
     const kleed = q => { q.el.innerHTML = WERELD.stuk(q.ruiter, L.p); };
     const toon = n => { L.toont = n; bord.innerHTML = n > 0 ? WERELD.schild(n, L.p) : ''; };
     const tik = n => { toon(n); L.schild.s = 1.3; tween(L.schild, { s: 1, duration: D(.25), ease: 'power2.out' }); };
-<<<<<<< HEAD
-    /* een gebouw waar een lopend stuk achterlangs gaat, wordt zo lang ervoor getekend; behalve als er een leger voor staat, want dan zou dat verdwijnen */
-    const bouwsel = new Map(), G = () => [gsap.getProperty(g, 'x'), gsap.getProperty(g, 'y')];
-    const dek = (q, lijst) => { q.dekt = lijst; };
-    const dekken = () => { if (!S) return; /* het potje is net verlaten, het bord ligt achter het beginscherm */ const nodig = new Set(); L.st.forEach(q => (q.dekt || q.vast || []).forEach(b => { const [x, y] = abs(q); if (y < b.y && STAAN.raakt(b, x, y) > .02) nodig.add(b); }));
-      bouwsel.forEach((e, b) => { if (!nodig.has(b)) { e.remove(); bouwsel.delete(b); } });
-      nodig.forEach(b => { if (bouwsel.has(b) || S.a.some((n, k) => n > 0 && b.y < BORD.plek(k)[1] && Math.abs(BORD.plek(k)[0] - b.x) < b.w + 50 && BORD.plek(k)[1] - b.y < 90)) return; const [x, y] = G(), e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.setAttribute('transform', `translate(${-x} ${-y})`); e.innerHTML = WERELD.gebouw(b); vak.after(e); bouwsel.set(b, e); }); };
-=======
     const G = () => [gsap.getProperty(g, 'x'), gsap.getProperty(g, 'y')];
->>>>>>> origin/main
     /* van zijn plek naar plek p schuiven, om een gebouw heen als dat in de weg staat */
     const stop = q => { gsap.killTweensOf(q.s); if (q.om) { q.om.kill(); q.om = null; } };
     const schuif = (q, p, duur, na) => {

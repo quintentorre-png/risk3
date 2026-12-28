@@ -13,7 +13,7 @@ const TVRAAG = (() => {
   /* een kaart gebruiken: aanvallen, spelen of bewegen */
   const mag = (doe, c) => doe === 'aanval' ? aanvallers(S, scherm).length > 0 : doe === 'loop' ? Object.keys(lopers(S, scherm, { over: REGELS.loop })).length > 0 : kanEffect(S, scherm, c, false);
   const gebruik = (doe, c) => { if (!mag(doe, c)) return false; if (doe !== 'speel') { schoon(); zeg({ k: doe, c }); return true; }
-    if (kanEffect(S, scherm, c, true)) { st.stap = 'dubbel'; st.c = c; teken(); } else { schoon(); zeg({ k: 'effect', c }); } return true; };
+    if (c !== 2 && kanEffect(S, scherm, c, true)) { st.stap = 'dubbel'; st.c = c; teken(); } else { schoon(); zeg({ k: 'effect', c }); } return true; };
 
   /* terug binnen de vraag, of anders de vorige zet ongedaan maken */
   const terugStap = v => { if (st.stap) return () => { schoon(); teken(); }; 

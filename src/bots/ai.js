@@ -117,7 +117,8 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'pijl':{const n=uit('pijl');let b=null;for(const f of v.uit){if(S.pijl[f]!==undefined||S.o[f]!==p&&!S.bom.some(b=>b.f===f))continue;const bm=S.bom.some(b=>b.f===f),l=pijlen(S,f,v.ver);if(bm&&n!==undefined&&l.includes(n))return {f,naar:n};
    for(const m of l){if(S.o[m]===p||S.o[m]<0)continue;let x;if(bm){const L=licht(S);L.bom=L.bom.map(b=>b.f===f?{...b,f:m}:b);x=10+waarde(L,p)}else x=.02*S.a[f]+.001*S.a[m];if(!b||x>b.x)b={x,f,naar:m}}}return b?{f:b.f,naar:b.naar}:{}}
  case 'bom':return uit('bom')||{f:besteBom(S,p,v.zwaar)?.f??HS.find(f=>S.o[f]!==p)};
- case 'kiesKaart':{const l=kaartKeus(S,v),k=P.kies;while(k&&k.length){const c=k.shift();if(l.includes(c))return {c}}let b=null;for(const c of l){const L=licht(S);if(v.wat==='terug')L.hand[p]=[...L.hand[p],c];else L.up[p]=[...L.up[p],c];const x=waarde(L,p);if(!b||x>b.x)b={x,c}}return {c:b.c}}
+ case 'kiesKaart':{if(v.prijs)return {klaar:1}; // bedacht hij vooraf al, bij het spelen
+  const l=kaartKeus(S,v),k=P.kies;while(k&&k.length){const c=k.shift();if(l.includes(c))return {c}}let b=null;for(const c of l){const L=licht(S);if(v.wat==='terug')L.hand[p]=[...L.hand[p],c];else L.up[p]=[...L.up[p],c];const x=waarde(L,p);if(!b||x>b.x)b={x,c}}return {c:b.c}}
  case 'bond':{const q=uit('bond'),bel=typeof tegoed==='function'?tegoed(S,p):[];
   // een beloofde kaart: wie zijn woord houdt geeft hem aan wie hem te goed heeft, een onbetrouwbaar karakter alleen als hij zelf niets beters weet
   if(bel.length&&(q===undefined||q===p||bel.includes(q)||kar(S,p).trouw>=1))return {q:bel.includes(q)?q:bel[0]};return {q:q!==undefined&&q!==p?q:[0,1,2,3].filter(q=>q!==p).sort((a,b)=>aantalZegels(S,a)-aantalZegels(S,b))[0]}}

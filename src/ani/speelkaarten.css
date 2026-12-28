@@ -10,5 +10,7 @@
 .lk .nr .hw{height:100%;width:auto;max-width:none;stroke:#18121e;stroke-width:.17;paint-order:stroke;stroke-linejoin:round}
 .lk.sterk{color:#16202c}.lk.sterk .nr .hw{stroke:#eef4f4}
 .lk b{position:absolute;inset:0;background:0 0/100% 100%;clip-path:inset(2.7% 5% 89.2% 81%)}
-/* de lichtvlek op een opgetilde kaart (hand.js) is zachter zodra de tekening zelf leeft */
+/* de lichtvlek op een opgetilde kaart (hand.js) is zacht, zodat je de tekening goed blijft zien */
 #hand.als-kaarten button[data-c]:hover .hk .lk~i{opacity:.28}
+/* tijdens het uitdelen ligt de kaart nog met de rug naar boven */
+#hand .hk.dicht .lk{display:none}

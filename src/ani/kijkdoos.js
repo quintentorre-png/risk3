@@ -115,8 +115,8 @@ uit=som*sterk;}`;
   if (heeftMuis) { addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; if (!MUIS.er) { MUIS.vx = e.clientX; MUIS.vy = e.clientY; } MUIS.er = true; MUIS.x = e.clientX; MUIS.y = e.clientY; }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => { MUIS.er = false; }); }
   const volgMuis = dt => { const k = 1 - Math.exp(-dt * 7); MUIS.vx += (MUIS.x - MUIS.vx) * k; MUIS.vy += (MUIS.y - MUIS.vy) * k; MUIS.aan += ((MUIS.er ? 1 : 0) - MUIS.aan) * (1 - Math.exp(-dt * 3)); };
   const kijk = (d, t) => {
-    const o = oog(t); if (MUIS.aan < .01) return o; const r = d.getBoundingClientRect(), zacht = v => v / Math.sqrt(1 + v * v), a = MUIS.aan;
-    return [zacht((MUIS.vx - r.left - r.width / 2) / r.width * 1.3) * 1.15 * a + o[0] * (1 - a), zacht((MUIS.vy - r.top - r.height / 2) / r.height * 1.3) * a + o[1] * (1 - a)];
+    const o = oog(t); if (MUIS.aan < .01) return o; const r = d.getBoundingClientRect(), zacht = v => v / Math.sqrt(1 + v * v), a = MUIS.aan, b = 1 - a * .55; /* het vaste pad loopt altijd een beetje door, ook met een muis */
+    return [zacht((MUIS.vx - r.left - r.width / 2) / r.width * 1.3) * 1.15 * a + o[0] * b, zacht((MUIS.vy - r.top - r.height / 2) / r.height * 1.3) * a + o[1] * b];
   };
   /* de plek van een laag op de kaart, in delen van de kaart (x, y, breedte, hoogte) */
   const plek = (l, i, [ox, oy], ver, extra = 0) => { const s = 1 + l.diep * .02, b = l.b2 * s, h = b * i.naturalHeight / i.naturalWidth * ver; return [l.x - b / 2 - ox * l.diep * .036 + extra, l.o - h - oy * l.diep * .013 + extra * ver, b, h]; };
@@ -140,18 +140,24 @@ uit=som*sterk;}`;
     }
     c.clearRect(0, 0, w, h); c.drawImage(el, 0, 0, w, h, 0, 0, w, h); return ANI.RM;
   };
+  /* veel kaarten tegelijk (Q 28-12 14:56: alle speelkaarten bewegen altijd): kleine kaarten gaan dan om en om, en samen kosten ze nooit meer dan een derde van de tijd */
+  let tempo = 30, beurt = 0; const klein = d => d.clientWidth < 200;
+  const direct = () => { for (const d of document.querySelectorAll('canvas[data-doos]:not([data-gezien])')) if (d.offsetParent) { teken(d, performance.now() / 1000 + (+d.dataset.voor || 0)); if (d.width !== 300) d.dataset.gezien = 1; } };
   const ronde = nu => {
     /* alleen wat echt op het scherm staat kost werk */
     const er = [...document.querySelectorAll('canvas[data-doos]')].filter(d => d.offsetParent), l = er.filter(d => { const r = d.getBoundingClientRect(); return r.bottom > -40 && r.top < innerHeight + 40 && r.right > 0 && r.left < innerWidth; });
     if (er.length && !l.length) return requestAnimationFrame(ronde);
     /* ongeveer dertig beelden per tel is genoeg voor zo'n trage beweging en spaart de telefoon; een nieuw doek wacht nooit */
-    if (nu - laatst < 30 && l.every(d => d.dataset.gezien)) return requestAnimationFrame(ronde);
-    volgMuis(Math.min(.1, (nu - laatst) / 1000)); laatst = nu; const stil = l.map(d => { const r = teken(d, nu / 1000 + (+d.dataset.voor || 0)); if (d.width !== 300) d.dataset.gezien = 1; return r; });
+    if (nu - laatst < tempo && l.every(d => d.dataset.gezien)) return requestAnimationFrame(ronde);
+    volgMuis(Math.min(.1, (nu - laatst) / 1000)); laatst = nu; beurt++; const begin = performance.now(), omenom = l.filter(klein).length > 3, stil = l.map((d, i) => { if (omenom && d.dataset.gezien && klein(d) && (i + beurt) % 2) return ANI.RM; const r = teken(d, nu / 1000 + (+d.dataset.voor || 0)); if (d.width !== 300) d.dataset.gezien = 1; return r; });
+    tempo = Math.min(120, Math.max(30, tempo * .8 + (performance.now() - begin) * 3 * .2));
     if (!l.length || stil.every(Boolean)) { loopt = false; return; }
     requestAnimationFrame(ronde);
   };
   const wek = () => { if (!loopt) { loopt = true; requestAnimationFrame(ronde); } };
+  /* een nieuw doek wordt meteen getekend, nog voor je het ziet: wordt een scherm opnieuw opgebouwd, dan loopt de beweging gewoon door */
   /* voor: een andere plek op het pad, zodat vier dozen naast elkaar niet gelijk bewegen. neg: de sterke kant */
-  const doek = (naam, voor = 0, neg = false) => { requestAnimationFrame(wek); return `<canvas data-doos="${naam}" data-voor="${voor}"${neg ? ' data-neg="1"' : ''}></canvas>`; };
+  let straks = false;
+  const doek = (naam, voor = 0, neg = false) => { requestAnimationFrame(wek); if (!straks) { straks = true; queueMicrotask(() => { straks = false; direct(); }); } return `<canvas data-doos="${naam}" data-voor="${voor}"${neg ? ' data-neg="1"' : ''}></canvas>`; };
   return { doek, wek, laad, dozen };
 })();

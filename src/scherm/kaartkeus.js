@@ -11,7 +11,7 @@ const KAARTKEUS = (() => {
   let lijst = [], vast = 0, kijk = 0, sleutel = '', sleep = null, geveegd = 0;
 
   const nodig = () => { const v = typeof S !== 'undefined' && S && !S.einde && S.vraag; return !!v && v.t === 'kiesKaart' && mens(v.p) && v.p === scherm && !(S.pol && S.pol.wacht) && !ONLINE.tv; };
-  const beeld = (c, up) => `<img src="${SC.heelPad(c, up)}" alt="" draggable="false">`;
+  const beeld = (c, up) => KAARTLEEF.kaart(c, up);
   const druppels = n => '<img src="assets/mana/druppel.webp" alt="">'.repeat(n);
 
   /* de rij: alles naast elkaar, op een staand scherm schuift de gekozen kaart naar het midden */
@@ -26,7 +26,7 @@ const KAARTKEUS = (() => {
   };
   const groot = beweeg => {
     const v = S.vraag, sterk = v.wat !== 'terug', t = NIEUW[soortKaart(kijk)];
-    $$('.kk-paar').innerHTML = sterk ? `<figure>${KAARTLEEF.kaart(kijk, false)}<figcaption>${t[0]}</figcaption></figure><i aria-hidden="true"></i><figure class="na">${KAARTLEEF.kaart(kijk, true)}<figcaption>${t[1]}</figcaption></figure>` : `<figure class="na">${KAARTLEEF.kaart(kijk, plus(S, v.p, kijk))}</figure>`;
+    $$('.kk-paar').innerHTML = sterk ? `<figure>${beeld(kijk, false)}<figcaption>${t[0]}</figcaption></figure><i aria-hidden="true"></i><figure class="na">${beeld(kijk, true)}<figcaption>${t[1]}</figcaption></figure>` : `<figure class="na">${beeld(kijk, plus(S, v.p, kijk))}</figure>`;
     if (beweeg && !ANI.RM) gsap.from($$('.na .lk-kaart'), { rotationY: 90, duration: .28, ease: 'power2.out' });
   };
   const kiesVast = c => { if (!lijst.includes(c)) return; vast = c; if (c !== kijk) toon(c); else leg(); };

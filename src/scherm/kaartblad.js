@@ -14,7 +14,7 @@ const KAARTBLAD = (() => {
   const kaarten = w => opNr(w === 'alle' ? DECK : S[w][scherm]);
   const waar = c => Object.keys(PLEK).find(w => S[w][scherm].includes(c));
   const tel = () => ({ hand: S.hand[scherm].length, stapel: S.stapel[scherm].length, af: S.af[scherm].length });
-  const beeld = (c, up) => `<img src="${SC.heelPad(c, up)}" alt="" draggable="false">`;
+  const beeld = (c, up) => KAARTLEEF.kaart(c, up);
 
   /* zoveel kaarten naast elkaar dat ze zo groot mogelijk worden en toch allemaal passen: er scrolt niets */
   const pas = () => {
@@ -31,7 +31,7 @@ const KAARTBLAD = (() => {
     const tab = (w, t, k) => `<button type="button" data-w="${w}" aria-pressed="${vak === w && !groot}"><b>${k}</b>${t}</button>`;
     blad.innerHTML = `<div class="kb-kop"><h2>Mijn kaarten</h2><button type="button" class="go" data-w="dicht">Sluiten</button></div>
       <div class="kb-tabs">${tab('alle', 'Alle', DECK.length)}${Object.keys(PLEK).map(w => tab(w, PLEK[w], n[w])).join('')}</div>`
-      + (groot ? `<div class="kb-groot"><div class="kb-paar"><figure>${KAARTLEEF.kaart(groot, false)}<figcaption>Gewoon</figcaption></figure>${KAART[groot][4] ? `<figure>${KAARTLEEF.kaart(groot, true)}<figcaption>Upgrade</figcaption></figure>` : ''}</div>
+      + (groot ? `<div class="kb-groot"><div class="kb-paar"><figure>${beeld(groot, false)}<figcaption>Gewoon</figcaption></figure>${KAART[groot][4] ? `<figure>${beeld(groot, true)}<figcaption>Upgrade</figcaption></figure>` : ''}</div>
           <div class="kb-tekst">${kaartVak(groot)}<p>Deze kaart ligt nu ${{ hand: 'in je hand', stapel: 'in je trekstapel', af: 'op je aflegstapel' }[waar(groot)]}${plus(S, scherm, groot) ? ' en is geüpgraded' : ''}.</p><button type="button" data-w="terug">Terug</button></div></div>`
         : l.length ? `<div class="kb-rooster">${l.map(kaart).join('')}</div>` : `<p class="kb-leeg">${LEEG[vak]}</p>`);
     pas(); if (was) (blad.querySelector(`[data-w="${was}"],[data-c="${was}"]`) || blad.querySelector('[data-w=dicht]')).focus({ preventScroll: true });
@@ -56,7 +56,7 @@ const KAARTBLAD = (() => {
     const n = tel(), boven = S.af[scherm].at(-1), dik = k => Math.min(3, Math.ceil(k / 3));
     const een = (w, t, b) => `<button type="button" data-w="${w}" class="dik${dik(n[w])}" aria-label="${PLEK[w]}: ${n[w]} ${n[w] === 1 ? 'kaart' : 'kaarten'}"><span>${n[w] ? b : ''}<b>${n[w]}</b></span><small>${t}</small></button>`;
     stapels.classList.toggle('hoger', scherm !== 0);
-    const h = een('stapel', 'Trekken', `<img class="rug" src="${SC.rugPad(scherm)}" alt="">`) + een('af', 'Afgelegd', boven ? beeld(boven, plus(S, scherm, boven)) : '');
+    const h = een('stapel', 'Trekken', `<img class="rug" src="${SC.rugPad(scherm)}" alt="">`) + een('af', 'Afgelegd', boven ? `<img src="${SC.heelPad(boven, plus(S, scherm, boven))}" alt="">` : '');
     if (stapels.dataset.h !== h) { stapels.dataset.h = h; stapels.innerHTML = h; }
   };
   /* scherm.js roept dit aan het eind van teken() aan */

@@ -67,7 +67,10 @@ const aanvalplan=(S,p,extra=0,min=.12,tweede=0,lijst=null)=>{let b=null;const L=
  if(tweede){const {van:f,naar:n,n:at}=b.a,M=licht(S);M.a[f]-=at;const oud=M.o[n];M.o[n]=p;if(oud<0&&M.a[n])M.mana[p]+=REGELS.buit;M.a[n]=Math.max(1,Math.round(b.e));const w=waarde(M,p),y=aanvalplan(M,p,extra,min);const K=licht(S);K.a[f]-=at;K.a[n]=Math.max(1,Math.ceil(K.a[n]*.55));const z=aanvalplan(K,p,extra,min),v=waarde(K,p);b={...b,x:b.q*Math.max(w,y?y.x:0)+(1-b.q)*Math.max(v,z?z.x:0)+(S.pol?polZet(S,p,n):0)}}
  return b};
 const besteVeld=(S,p,n,l=van(S,p))=>{const L=licht(S);let b=null;for(const f of l){L.a[f]+=n;const x=waarde(L,p);L.a[f]-=n;if(!b||x>b.x)b={x,f}}return b};
-const besteBouw=(S,p,legers=0)=>{const L=licht(S);let b=null;for(const f of bouwbaar(S,p)){const c=L.c[f],v=vol(S,f),W=v?[...new Set(c)].map(s=>c.indexOf(s)):[-1];L.a[f]+=legers;for(const weg of W)for(const s of ['boer','toren','vest']){if(v&&c[weg]===s&&!legers)continue;const d=c.filter((_,i)=>i!==weg);d.push(s);L.c[f]=d;const x=waarde(L,p);if(!b||x>b.x)b={x,a:v?{f,s,weg}:{f,s}}}L.c[f]=c;L.a[f]-=legers}if(b&&!vrijePlek(S,p)&&!legers){const x=waarde(S,p);if(x>=b.x)b={x,a:{klaar:1}}}return b};
+const besteBouw=(S,p,legers=0,velden=bouwbaar(S,p))=>{const L=licht(S);let b=null;for(const f of velden){const c=L.c[f],v=vol(S,f),W=v?[...new Set(c)].map(s=>c.indexOf(s)):[-1];L.a[f]+=legers;for(const weg of W)for(const s of ['boer','toren','vest']){if(v&&c[weg]===s&&!legers)continue;const d=c.filter((_,i)=>i!==weg);d.push(s);L.c[f]=d;const x=waarde(L,p);if(!b||x>b.x)b={x,a:v?{f,s,weg}:{f,s}}}L.c[f]=c;L.a[f]-=legers}if(b&&!vrijePlek(S,p)&&!legers){const x=waarde(S,p);if(x>=b.x)b={x,a:{klaar:1}}}return b};
+// de opzet: probeer elke verdeling van de groepen die nog over zijn, en bij de grootste groep ook elke stad die daar past. Geeft het gebied voor de volgende groep
+const besteOpzet=(S,p,v)=>{let b=null;const L=licht(S),eerste=v.groepen.length===REGELS.startGroepen.length,ga=(i,vrij,een)=>{if(i===v.groepen.length){const w=waarde(L,p);if(!b||w>b.x)b={x:w,f:een};return}
+  if(!vrij.length)vrij=van(S,p);for(const f of vrij){const c=L.c[f],rest=vrij.filter(n=>n!==f);L.a[f]+=v.groepen[i];for(const s of !i&&eerste&&!vol(S,f)&&plekken(S,f)?['boer','toren','vest']:[null]){L.c[f]=s?[...c,s]:c;ga(i+1,rest,i?een:f)}L.c[f]=c;L.a[f]-=v.groepen[i]}};ga(0,v.vrij);return b.f};
 const eindBom=(S,f)=>{let g=f,n=0;while(S.pijl[g]!==undefined&&n++<NV)g=S.pijl[g];return g};
 const besteBom=(S,p,zwaar)=>{let b=null;const L=licht(S),bom=S.bom;for(let f=0;f<NV;f++){const g=eindBom(S,f);if(S.o[g]===p||S.o[g]<0&&!(zwaar&&S.a[g])||bom.some(y=>y.f===g))continue;L.bom=[...bom,{f:g,p,zwaar,t:S.beurt}];const x=waarde(L,p)+(S.pol?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
 const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde(M,p),a:{k:'pas'}};if(alle)alle.push(b);
@@ -110,10 +113,10 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'loop':{if(v.strijd&&v.uit!==undefined){const b=v.gedaan?null:vluchtStap(S,p,v);return b?b.a:{klaar:1}}
   if(v.strijd){const b=strijdStap(S,p,v);return b?b.a:{klaar:1}}
   const q=P.loop;if(q&&q.length){const s=q.shift();if((lopers(S,p,v)[s.van]?.[s.naar]||0)>=s.n)return s}delete P.loop;if(q)return {klaar:1};const [l]=looplan(S,p,v,1);return l[0]||{klaar:1}}
- case 'bouw':{const x=uit('bouw');if(x&&(x.klaar?!vrijePlek(S,p):bouwbaar(S,p).includes(x.f)&&vol(S,x.f)===(x.weg!==undefined)))return x;return besteBouw(S,p,v.legers||0).a}
+ case 'bouw':{const x=uit('bouw');if(x&&(x.klaar?!vrijePlek(S,p):bouwbaar(S,p).includes(x.f)&&vol(S,x.f)===(x.weg!==undefined)))return x;if(v.alleen!==undefined)return besteBouw(S,p,0,bouwVelden(S,v)).a;return besteBouw(S,p,v.legers||0).a}
  case 'heer':return {n:uit('heer')||2};
  case 'oogst':return {f:besteVeld(S,p,v.n,v.vrij).f};
- case 'opzet':return v.groepen.length?{f:besteVeld(S,p,v.groepen[0],v.vrij).f}:{klaar:1};
+ case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};
  case 'plaats1':{const f=uit('zet1');return {f:f!==undefined&&(v.eigen?S.o[f]===p:S.o[f]>=0)?f:besteVeld(S,p,v.n).f}}
  case 'pijl':{const n=uit('pijl');let b=null;for(const f of v.uit){if(S.pijl[f]!==undefined||S.o[f]!==p&&!S.bom.some(b=>b.f===f))continue;const bm=S.bom.some(b=>b.f===f),l=pijlen(S,f,v.ver);if(bm&&n!==undefined&&l.includes(n))return {f,naar:n};
    for(const m of l){if(S.o[m]===p||S.o[m]<0)continue;let x;if(bm){const L=licht(S);L.bom=L.bom.map(b=>b.f===f?{...b,f:m}:b);x=10+waarde(L,p)}else x=.02*S.a[f]+.001*S.a[m];if(!b||x>b.x)b={x,f,naar:m}}}return b?{f:b.f,naar:b.naar}:{}}

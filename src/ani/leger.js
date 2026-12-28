@@ -165,6 +165,11 @@ const LEGER = (() => {
     const klaar = u <= 0 || u >= SPRONG, h = klaar ? null : { z: hoog(u), ...inveer(u - .32, .5) };
     if (L) L.st.forEach(q => { q.s.z = h ? h.z : 0; }); else { const e = document.getElementById('w-leger-' + f); if (e) e.querySelectorAll('.w-stuk').forEach(s => pas(s, h, s.dataset.r === '1')); }
   };
-  return { maak, pas, inveer, PLAT, schrik, spring, SPRONG, D, GANG, tempo: s => { snel = s || 1; }, /* hoe lang er nog iets beweegt; net onder nul kan er in dit beeld nog iets landen */
+  /* de stukken van gebied f, om ze los te laten bewegen: van elk stuk de houding (pas; niets = weer gewoon staan), de plek op het bord en of het een ruiter is.
+     Staat er een los leger L van de regie, dan zijn het de stukken daarvan */
+  const stukken = (f, L) => { const plek = el => { const m = BORD.kaart().getScreenCTM().inverse().multiply(el.getScreenCTM()); return [m.e, m.f]; };
+    if (L) return L.st.map(q => ({ ruiter: q.ruiter, plek: plek(q.el), pas: h => Object.assign(q.s, NUL, h) }));
+    const e = document.getElementById('w-leger-' + f); return e ? [...e.querySelectorAll('.w-stuk')].map(s => { const r = s.dataset.r === '1'; return { ruiter: r ? 1 : 0, plek: plek(s), pas: h => pas(s, h, r) }; }) : []; };
+  return { maak, pas, stukken, inveer, PLAT, schrik, spring, SPRONG, D, GANG, tempo: s => { snel = s || 1; }, /* hoe lang er nog iets beweegt; net onder nul kan er in dit beeld nog iets landen */
     rest: () => { let r = -9; levend.forEach(L => { r = Math.max(r, L.tot - nu()); }); return r; } };
 })();

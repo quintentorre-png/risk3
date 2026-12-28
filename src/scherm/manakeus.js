@@ -1,5 +1,5 @@
 /* MANAKEUS · bij een kaart mana bijbetalen (Q, 28-12 01:18 UTC: "a is goed", twee kaarten). De gespeelde kaart valt uiteen in twee kaarten,
-   zonder en met mana, en je pakt er één. Kun je het niet betalen, dan valt er niets te kiezen en komt dit blad niet.
+   zonder en met mana, en je pakt er één. Sinds 28-12 22:13 UTC (mana-4) vult de tekening van de kaart zelf beide kaarten. Kun je het niet betalen, dan valt er niets te kiezen en komt dit blad niet.
    Twee soorten momenten: bij het spelen van een kaart (MANAKEUS.speel) en bij doorvallen met De Heer (vraag 'aanval' met een prijs).
    Het blad leest alleen de stand en antwoordt met zeg(). Een nieuw moment is een regel in MOM. */
 const MANAKEUS = (() => {
@@ -7,26 +7,20 @@ const MANAKEUS = (() => {
   const $$ = s => blad.querySelector(s);
   let kaart = 0, sleutel = '', doorgaan = '', bezig = false;
 
-  /* ---------- plaatjes ---------- */
-  const DROP = '<img src="assets/mana/druppel.webp" alt="">', rug = (p = scherm) => `<img class="mk-rug" src="${SC.rugPad(p)}" alt="">`; /* de rug van wie de kaart trekt */
-  const uitsnede = (punten, steden, f, extra = '') => {
-    const x = punten.reduce((t, p) => t + p[0], 0) / punten.length, y = punten.reduce((t, p) => t + p[1], 0) / punten.length - 20;
-    const nieuw = steden.map((s, i) => { const p = PL[f].s[S.c[f].length + i]; return `<g transform="translate(${p[0]} ${p[1] + 14})">${WERELD.stad(s)}</g>`; }).join('');
-    return `<svg viewBox="${x - 125} ${y - 147} 250 294" preserveAspectRatio="xMidYMid slice"><rect x="-3000" y="-3000" width="8000" height="8000" fill="#1b4a73"/>${OBEELD.BORD0}<image href="${BEZIT.beeld(S.o)}" ${BEZIT.MAAT}/>${WERELD.HOOG}${extra}${OBEELD.stukken()}${nieuw}</svg>`; };
-  /* een eigen gebied met minstens twee vrije bouwplekken; is dat er niet, dan staan de steden los op de kaart */
-  const bouwveld = () => van(S, scherm).filter(f => PL[f].s.length >= S.c[f].length + 2 && plekken(S, f) - S.c[f].length >= 2)[0];
-  const steden = l => { const f = bouwveld(); if (f === undefined) return `<div class="mk-los land">${l.map(s => `<img src="assets/stad/${s === 'boer' ? 'boerderij' : 'vesting'}.webp" alt="">`).join('')}</div>`; const n = S.c[f].length; return uitsnede([PL[f].leg, PL[f].s[n], PL[f].s[n + 1]], l, f); };
-  const trekkers = ik => `<div class="mk-los ${ik ? 'warm' : 'koel'}"><span>${rug((scherm + 1) % 4)}<i>${[0, 1, 2, 3].filter(q => q !== scherm).map(q => OBEELD.stuk(q)).join('')}</i></span>${ik ? `<span>${rug()}<i>${OBEELD.stuk(scherm)}</i></span>` : ''}</div>`;
-  const val = aan => { const f = S.vraag.alleen, d = doelen(S, scherm, f).sort((a, b) => Math.hypot(PL[a].leg[0] - PL[f].leg[0], PL[a].leg[1] - PL[f].leg[1]) - Math.hypot(PL[b].leg[0] - PL[f].leg[0], PL[b].leg[1] - PL[f].leg[1]))[0], [x, y] = PL[d].leg;
-    return uitsnede(aan ? [PL[f].leg, PL[d].leg] : [PL[f].leg], [], f, aan ? GRENS.achter(`<path class="mk-doel" d="${T[d].d}"/>`) : '').replace('</svg>', aan ? `<image href="${SYM.deal('aanval')}" x="${x - 42}" y="${y - 92}" width="84" height="84"/></svg>` : '</svg>'); };
-  const oud = () => `<div class="mk-los warm waaier">${kaartKeus(S, { p: scherm, wat: 'terug' }).slice(-3).map(c => `<img class="mk-rug" src="${SC.heelPad(c, plus(S, scherm, c))}" alt="">`).join('')}</div>`;
+  /* ---------- plaatjes: de tekening van de gespeelde kaart vult beide kaarten, met daarvoor de stukken waar het om gaat ---------- */
+  const DROP = '<img src="assets/mana/druppel.webp" alt="">', beeld = (src, k = '') => `<img class="${k}" src="${src}" alt="">`;
+  const paar = (kant, html) => `<span class="mk-stuk ${kant}">${html}</span>`, pop = (p, r) => beeld(`assets/gevecht/${r ? 'ruiter' : 'leger'}${p < 0 ? 'b' : p}.webp`, 'mk-pop'), stad = s => beeld(`assets/stad/${s}.webp`, 'mk-stad');
+  const trekt = (kant, p) => paar(kant, beeld(SC.rugPad(p), 'mk-rug') + pop(p)), ander = () => trekt('r', (scherm + 1) % 4);
+  const doel = () => { const f = S.vraag.alleen; return S.o[doelen(S, scherm, f).sort((a, b) => Math.hypot(PL[a].leg[0] - PL[f].leg[0], PL[a].leg[1] - PL[f].leg[1]) - Math.hypot(PL[b].leg[0] - PL[f].leg[0], PL[b].leg[1] - PL[f].leg[1]))[0]] ?? -1; };
+  const oud = () => paar('waaier', kaartKeus(S, { p: scherm, wat: 'terug' }).slice(-3).map(c => beeld(SC.heelPad(c, plus(S, scherm, c)))).join(''));
 
-  /* ---------- de momenten: vraag, prijs, en per kant de naam en het plaatje. a = zonder mana, b = met mana ---------- */
+  /* ---------- de momenten: vraag, prijs, en per kant de naam en de stukken. a = zonder mana, b = met mana ---------- */
   const MOM = {
-    1: { vraag: 'Pak je een kaart terug?', a: ['Nu niet', () => `<div class="mk-los koel plat"><span>${rug()}</span></div>`], b: ['Pak 1 kaart', oud] },
-    6: { vraag: 'Bouw je 1 of 2 steden?', a: ['1 stad', () => steden(['boer'])], b: ['2 steden', () => steden(['boer', 'vest'])] },
-    8: { vraag: 'Trek jij ook een kaart?', a: ['Jij niet', () => trekkers(false)], b: ['Jij ook', () => trekkers(true)] },
-    10: { vraag: 'Val je nog eens aan?', a: ['Stop hier', () => val(false)], b: ['Val weer aan', () => val(true)] } };
+    1: { vraag: 'Pak je een kaart terug?', a: ['Nu niet', () => paar('l', pop(scherm))], b: ['Pak een kaart', oud] },
+    6: { vraag: 'Bouw je een of twee steden?', a: ['Een stad', () => paar('l', stad('vesting'))], b: ['Twee steden', () => paar('l', stad('vesting')) + paar('r', stad('schutterstoren'))] },
+    8: { vraag: 'Trek jij ook een kaart?', a: ['Jij niet', ander], b: ['Jij ook', () => trekt('l', scherm) + ander()] },
+    10: { vraag: 'Val je nog eens aan?', a: ['Stop hier', () => paar('l', pop(scherm))], b: ['Nog eens', () => paar('l', pop(scherm, true)) + paar('r om', pop(doel()))] } };
+  const PRENT = { 1: 'herinnering', 6: 'kolonisten', 8: 'geliefden', 10: 'heer' }, woord = t => HUIS.woord(t.toUpperCase());
   const prijsVan = c => soortKaart(c) === 10 ? S.vraag.prijs : c === 1 ? kost(S, scherm, c, false) : kost(S, scherm, c, true) - kost(S, scherm, c, false);
 
   /* ---------- wanneer ---------- */
@@ -47,18 +41,18 @@ const MANAKEUS = (() => {
   const dicht = () => { if (blad.hidden) return; gsap.killTweensOf(blad.querySelectorAll('*')); blad.hidden = true; blad.innerHTML = ''; sleutel = ''; };
 
   /* ---------- tekenen ---------- */
+  /* waar jouw mana op dit scherm staat: in je eigen hoek. Is die er niet (telefoon), dan staat hij onder de kaarten */
+  const beurs = () => { const e = document.querySelector(`.z-speler[data-p="${scherm}"] .z-mana`), r = e && e.getBoundingClientRect(); return r && r.width ? r : null; };
   const open = c => {
-    const m = MOM[c], n = prijsVan(c), rijk = S.mana[scherm], kant = (k, [naam, beeld], prijs) => `<button type="button" class="mk-keus ${k}" data-k="${k}"><span class="mk-veld">${beeld()}</span><b>${naam}.</b><span class="mk-prijs">${prijs}</span></button>`;
+    const m = MOM[c], n = prijsVan(c), rijk = S.mana[scherm], kant = (k, [naam, stukken], prijs) => `<button type="button" class="mk-keus ${k} m${c}" data-k="${k}" aria-label="${naam}, ${k === 'b' ? n : 0} mana"><span class="mk-veld"><img class="mk-prent" src="assets/kaart/${PRENT[c]}.webp" alt="">${stukken()}</span><b>${woord(naam)}</b><span class="mk-prijs">${prijs}</span></button>`;
     blad.hidden = false;
-    blad.innerHTML = `<header><small>${KAART[c][0]}</small><h2>${m.vraag}</h2></header><div class="mk-paar">${kant('a', m.a, '0 mana')}<em>of</em>${kant('b', m.b, `<i>${DROP.repeat(n)}</i>${n} mana`)}</div>
-      <div class="mk-beurs"><b>Jouw mana</b>${rijk > 12 ? `<strong>${rijk}</strong>` : ''}<span>${Array.from({ length: Math.min(12, rijk) }, (_, i, t) => `<i class="${i >= Math.min(12, rijk) - n ? 'weg' : ''}">${DROP}</i>`).join('')}</span></div>
-      ${c === 1 || c === 10 ? '' : '<button type="button" class="g-knop mk-terug" data-k="terug">Terug</button>'}<img class="mk-start" src="${SC.heelPad(c, plus(S, scherm, c))}" alt="">`;
-    const start = $$('.mk-start'), paar = [$$('.a'), $$('.b')], rest = [$$('header'), $$('em'), $$('.mk-beurs'), $$('.mk-terug')].filter(Boolean);
-    if (ANI.RM) { start.remove(); return; }
-    /* de kaart komt op, klapt dicht en gaat als twee kaarten weer open */
-    const mid = innerWidth / 2, wijd = b => { const r = b.getBoundingClientRect(); return mid - r.left - r.width / 2; };
-    gsap.timeline().from(blad, { opacity: 0, duration: .15, clearProps: 'opacity' }).set([...paar, ...rest], { opacity: 0 }, 0).from(start, { y: innerHeight * .8, duration: .32, ease: 'back.out(1.1)' }, 0).to(start, { rotationY: 90, duration: .14, ease: 'power1.in' }, .6).call(() => start.remove())
-      .set(paar, { opacity: 1 }).from(paar, { x: (i, b) => wijd(b), rotationY: -90, duration: .42, ease: 'back.out(1.3)', clearProps: 'all' }).to(rest, { opacity: 1, duration: .25, clearProps: 'all' }, '<.12');
+    blad.innerHTML = `<h2 class="naamband" aria-label="${m.vraag}">${woord(m.vraag)}</h2><div class="mk-paar">${kant('a', m.a, woord('gratis'))}${kant('b', m.b, `<i>${DROP}</i>`.repeat(n))}</div>
+      ${beurs() ? '' : `<div class="mk-beurs"><b>Jouw mana</b><strong>${rijk}</strong>${DROP}</div>`}${c === 1 || c === 10 ? '' : '<button type="button" class="g-knop mk-terug" data-k="terug">Terug</button>'}`;
+    if (ANI.RM) return;
+    /* de kaart komt op en gaat als twee kaarten uit elkaar; daarna komen de stukken omhoog */
+    const twee = [$$('.a'), $$('.b')], mid = innerWidth / 2, wijd = b => { const r = b.getBoundingClientRect(); return mid - r.left - r.width / 2; }, rest = [$$('.mk-beurs'), $$('.mk-terug')].filter(Boolean);
+    const tl = gsap.timeline().from(blad, { opacity: 0, duration: .15, clearProps: 'opacity' }).from(twee, { y: innerHeight, duration: .42, ease: 'back.out(1.1)' }, 0).from(twee, { x: (i, b) => wijd(b), rotation: 0, duration: .42, ease: 'back.out(1.5)', clearProps: 'transform' }, .45).from($$('h2'), { y: -innerHeight * .2, duration: .35, ease: 'back.out(1.4)', clearProps: 'transform' }, .7);
+    twee.forEach((k, i) => tl.from(k.querySelectorAll('.mk-stuk'), { yPercent: 120, duration: .38, stagger: .12, ease: 'back.out(1.6)', clearProps: 'transform' }, .8 + i * .1)); if (rest.length) tl.from(rest, { opacity: 0, duration: .25, clearProps: 'opacity' }, .8);
   };
 
   /* ---------- kiezen ---------- */
@@ -71,10 +65,14 @@ const MANAKEUS = (() => {
   const kies = async k => {
     if (bezig) return; if (k === 'terug' || ANI.RM) { doe(k); return; }
     bezig = true; const sl = sleutel, w = $$('.' + k), v = $$(k === 'b' ? '.a' : '.b'), r = w.getBoundingClientRect(), x = innerWidth / 2 - r.left - r.width / 2, tl = gsap.timeline();
-    tl.to(v, { y: innerHeight, rotation: k === 'b' ? -14 : 14, duration: .32, ease: 'power2.in' }, 0).to([$$('em'), $$('header'), $$('.mk-terug')].filter(Boolean), { opacity: 0, duration: .15 }, 0);
-    if (k === 'b') blad.querySelectorAll('.mk-beurs .weg').forEach((e, i) => { const q = e.getBoundingClientRect(); tl.to(e, { x: r.left + r.width / 2 - q.left - q.width / 2, y: r.top + r.height * .4 - q.top - q.height / 2, scale: 2, duration: .34, ease: 'power2.inOut' }, i * .07).to(e, { opacity: 0, scale: 3, duration: .12 }, .34 + i * .07); });
-    tl.to(w, { x, scale: 1.1, duration: .3, ease: 'back.out(1.6)' }, k === 'b' ? .4 : .12).to({}, { duration: .15 });
-    await ANI.veilig(tl.then(), 1400); bezig = false;
+    /* betalen: de druppels springen uit je eigen kaart naar de lege plekken. Dan valt de andere kaart weg en komt de gekozen naar het midden */
+    let t = 0; gsap.killTweensOf(blad.querySelectorAll('*')); gsap.set([w, v], { clearProps: 'x,y' });
+    if (k === 'b') { const h = beurs() || $$('.mk-beurs').getBoundingClientRect(); [...w.querySelectorAll('.mk-prijs i')].forEach((g, i) => { const q = g.getBoundingClientRect(), d = document.createElement('span'), op = i * .16; d.className = 'mk-drup'; d.innerHTML = DROP; d.style.cssText = `left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px`; blad.append(d);
+      tl.fromTo(d, { x: h.left + h.width / 2 - q.left - q.width / 2, scale: .6, opacity: 1 }, { x: 0, scale: 1, duration: .45, ease: 'power1.inOut' }, op).fromTo(d, { y: h.top + h.height / 2 - q.top - q.height / 2 }, { y: 0, duration: .45, ease: 'back.in(1.2)' }, op)
+        .call(() => { d.remove(); g.classList.add('vol'); }, null, op + .45).fromTo(g, { scale: 1.5 }, { scale: 1, duration: .2, ease: 'back.out(2)', immediateRender: false }, op + .45); t = op + .55; }); }
+    tl.to(v, { y: innerHeight, rotation: k === 'b' ? -14 : 14, duration: .32, ease: 'power2.in' }, t).to([$$('h2'), $$('.mk-terug'), $$('.mk-beurs')].filter(Boolean), { opacity: 0, duration: .15 }, t)
+      .to(w, { x, scale: 1.1, duration: .3, ease: 'back.out(1.6)' }, t + .05).to(w.querySelectorAll('.mk-stuk'), { y: -14, duration: .12, yoyo: true, repeat: 1, stagger: .06, ease: 'power1.out' }, t + .3).to({}, { duration: .1 });
+    await ANI.veilig(tl.then(), 2200); bezig = false;
     if (sleutel === sl && !blad.hidden) { const v2 = mag(); if (v2 && (kaart ? wil(kaart) : v2.t === 'aanval' && v2.prijs > 0)) { doe(k); return; } } dicht(); kijk(); // de stand kan online intussen veranderd zijn
   };
   blad.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) kies(b.dataset.k); });

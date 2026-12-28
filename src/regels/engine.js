@@ -96,7 +96,10 @@ const bereik=(S,p,f,door)=>{const d={[f]:0},q=[f],ander=n=>S.o[n]>=0&&S.o[n]!==p
 const leegVeld=(S,f)=>S.o[f]<0&&!S.a[f];
 // Een leeg gebied mag je ook aanvallen: dan neem je het over zonder te dobbelen (Q, 27-12)
 const doelen=(S,p,f)=>T[f].n.filter(n=>S.o[n]!==p);
-const aanvallers=(S,p)=>van(S,p).filter(f=>S.a[f]>1&&doelen(S,p,f).length);
+const aanvallers=(S,p)=>van(S,p).filter(f=>S.a[f]>0&&doelen(S,p,f).length);
+/* Q 28-12 22:18: je valt aan met al je legers en kiest pas na de winst hoeveel er overgaan. Dat mogen ze allemaal zijn: dan blijft het oude gebied leeg achter.
+   Een leeg achtergelaten gebied is van niemand; wat er gebouwd is blijft staan en een oordeel dat er ligt blijft liggen (keuze van Claude). */
+const verlaat=(S,f)=>{if(S.o[f]>=0&&S.a[f]<=0){meld(S,S.o[f],`laat ${naam(f)} leeg achter`);S.a[f]=0;S.o[f]=-1}};
 // Is een gebied vol, dan mag je er ook bouwen, maar dan vernietig je een stad die er al staat
 const bouwbaar=(S,p)=>van(S,p).filter(f=>plekken(S,f));
 // waar je bij deze vraag mag bouwen: in de opzet op elke vrije plek die je hebt, bij `alleen` (een ouder potje) alleen daar
@@ -231,7 +234,9 @@ const STAP={
  kiesKaart(S,x){if(kaartKeus(S,x).length)vraag(S,{t:'kiesKaart',...x})},
  trekEen(S,{p}){trek(S,p,1);meld(S,p,'trekt een kaart')},
  // De Heer: na een gewonnen gevecht mag je doorvallen vanuit het veroverde gebied, voor 3 mana (Q, 28-12; met de upgrade gratis en 2 keer)
- door(S,{p,f,door,gratis}){const prijs=gratis?0:REGELS.doorMana;if(S.o[f]===p&&S.a[f]>1&&doelen(S,p,f).length&&S.mana[p]>=prijs)vraag(S,{t:'aanval',p,heer:1,nr:2,alleen:f,prijs,door:door-1,gratis})},
+ door(S,{p,f,door,gratis}){const prijs=gratis?0:REGELS.doorMana;if(S.o[f]===p&&S.a[f]>0&&doelen(S,p,f).length&&S.mana[p]>=prijs)vraag(S,{t:'aanval',p,heer:1,nr:2,alleen:f,prijs,door:door-1,gratis})},
+ /* na de winst: alle overlevenden staan in het veroverde gebied; hoeveel blijven daar? Is er maar één over, dan valt er niets te kiezen */
+ over(S,{p,van,naar}){if(S.o[naar]!==p||S.o[van]!==p){verlaat(S,van);return}if(S.a[naar]>1)vraag(S,{t:'over',p,van,naar,max:S.a[naar]});else verlaat(S,van)},
  weer(S){const p=S.g.v;if(p>=0&&weerKaart(S,p))vraag(S,{t:'weer',p})},
  worp(S){const g=S.g;if(g.st)g.vorig={st:g.st,vanaf:g.vanaf,raak:g.raak,dood:g.dood,keus:g.keus,gen:g.genegeerd,bonus:g.bonus};g.kaart=[false,false];g.st=g.raak=null;g.genegeerd=[false,false];
   /* Q 28-12 00:52: een aanval gaat vanzelf drie worpen door. Pas daarna kiest de aanvaller (stoppen, doorgaan of een kaart voor versterking), en dan de verdediger. */
@@ -243,8 +248,8 @@ const STAP={
  negeer(S,{w}){const g=S.g,p=w?g.v:g.p;if(p>=0&&g.raak[1-w]>0&&!g.kaart[w]&&S.hand[p].length&&S.mana[p]>=REGELS.negeerMana)vraag(S,{t:'negeer',p,w})},
  doden(S){const g=S.g,x=Math.min(g.raak[0],S.a[g.naar]),y=Math.min(g.raak[1],g.n);g.dood=[y,x];g.n-=y;S.a[g.naar]-=x;vraag(S,{t:'zien',p:g.p})},
  naWorp(S){const g=S.g,f=g.naar;
-  if(S.a[f]<=0&&g.n>0){const w=g.v;neem(S,g.p,f,g.n);meld(S,g.p,`verovert ${naam(f)}${w>=0?' op '+PN[w]:' op de barbaren'} met ${g.n} over`);if(w<0){S.mana[g.p]+=REGELS.buit;meld(S,g.p,`krijgt ${REGELS.buit} mana buit`)}S.g=null;if(g.door>0)doe(S,{d:'door',p:g.p,f,door:g.door,gratis:g.gratis})}
-  else if(g.n<=0){if(S.a[f]<=0)S.a[f]=1;meld(S,g.p,`verliest het gevecht om ${naam(f)}`);S.g=null}
+  if(S.a[f]<=0&&g.n>0){const w=g.v;neem(S,g.p,f,g.n);meld(S,g.p,`verovert ${naam(f)}${w>=0?' op '+PN[w]:' op de barbaren'} met ${g.n} over`);if(w<0){S.mana[g.p]+=REGELS.buit;meld(S,g.p,`krijgt ${REGELS.buit} mana buit`)}S.g=null;if(g.door>0)doe(S,{d:'door',p:g.p,f,door:g.door,gratis:g.gratis});doe(S,{d:'over',p:g.p,van:g.van,naar:f})}
+  else if(g.n<=0){if(S.a[f]<=0)S.a[f]=1;meld(S,g.p,`verliest het gevecht om ${naam(f)}`);S.g=null;verlaat(S,g.van)}
   else doe(S,{d:'worp'})}};
 // Bewegen in een gevecht kost 1 kaart en mag pas na de eerste worp: versterking halen, of als verdediger legers terugtrekken. De aanvaller mag dan gratis stoppen.
 const loopMet=(S,p,c)=>plus(S,p,c)?{over:REGELS.loopUpgrade,door:1}:{over:REGELS.loop}; // De Opmars en Het Beloofde Land
@@ -295,8 +300,9 @@ const ANTW={
   if(!v.groepen.length)doe(S,{d:'bouw',p:v.p,opzet:1},{d:'opzetVerder',v});else S.vraag=v},
  loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');
   S.a[a.van]-=a.n;if(S.o[a.naar]!==v.p){v.nieuw=(v.nieuw||0)+1;neem(S,v.p,a.naar,a.n);meld(S,v.p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=a.n;v.over-=a.n;v.gedaan+=a.n;S.vraag=v},
- aanval(S,v,a){if(!a.van&&a.van!==0){if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&a.n>0&&a.n<S.a[a.van]&&(v.alleen===undefined||a.van===v.alleen)&&S.mana[v.p]>=(v.prijs||0),'aanvallen');S.mana[v.p]-=v.prijs||0;
-  if(leegVeld(S,a.naar)){S.a[a.van]-=a.n;neem(S,v.p,a.naar,a.n);meld(S,v.p,`neemt ${naam(a.naar)} over met ${a.n} ${a.n===1?'leger':'legers'}`);if(v.heer&&v.door>0)doe(S,{d:'door',p:v.p,f:a.naar,door:v.door,gratis:v.gratis});return}
+ aanval(S,v,a){if(!a.van&&a.van!==0){if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&S.a[a.van]>0&&(v.alleen===undefined||a.van===v.alleen)&&S.mana[v.p]>=(v.prijs||0),'aanvallen');S.mana[v.p]-=v.prijs||0;
+  a={...a,n:S.a[a.van]}; /* al je legers gaan mee; hoeveel er blijven kies je erna */
+  if(leegVeld(S,a.naar)){S.a[a.van]-=a.n;neem(S,v.p,a.naar,a.n);meld(S,v.p,`neemt ${naam(a.naar)} over`);if(v.heer&&v.door>0)doe(S,{d:'door',p:v.p,f:a.naar,door:v.door,gratis:v.gratis});doe(S,{d:'over',p:v.p,van:a.van,naar:a.naar});return}
   S.a[a.van]-=a.n;S.g={p:v.p,v:S.o[a.naar],van:a.van,naar:a.naar,n:a.n,heer:v.heer?1:0,door:v.door||0,gratis:v.gratis||0,worp:0,tel:[0,0]};meld(S,v.p,`valt ${naam(a.naar)} aan${S.g.v>=0?' van '+PN[S.g.v]:''} met ${a.n} ${a.n===1?'leger':'legers'}`);doe(S,{d:'weer'},{d:'worp'})},
  weer(S,v,a){const c=a&&a.c;if(!c)return;eis(soortKaart(c)===10&&magKaart(S,v.p,c)&&S.mana[v.p]>=kost(S,v.p,c,false),'verdedigen met De Heer');S.mana[v.p]-=kost(S,v.p,c,false);leg(S,v.p,c);S.g.heer|=2;meld(S,v.p,`speelt ${KAART[c][0]} om ${naam(S.g.naar)} te verdedigen`)},
  vecht(S,v,a){const g=S.g;if(a.k==='heer'){eis(soortKaart(a.c)===10&&magKaart(S,g.p,a.c)&&!(g.heer&1),'De Heer in het gevecht');leg(S,g.p,a.c);g.heer|=1;meld(S,g.p,`speelt ${KAART[a.c][0]} in het gevecht om ${naam(g.naar)}`);S.vraag=v;return}
@@ -307,6 +313,7 @@ const ANTW={
   doe(S,...(g.worp&&!(g.heer&2)?[{d:'weer'}]:[]),{d:'steun'},{d:'gooi'})},
  steun(S,v,a){if(a.c){const g=S.g;eis(magKaart(S,v.p,a.c)&&(a.weg?kanWeg(S,a.c):kanHalen(S,1,a.c)),'bewegen in gevecht');leg(S,v.p,a.c);g.kaart[1]=true;g.tel[1]++;doe(S,{d:'haal',p:v.p,f:g.naar,w:1,weg:a.weg,c:a.c})}},
  verdeel(S,v,a){S.g.keus[v.w]=a.i?1:0},
+ over(S,v,a){const n=a.n|0;eis(n>=1&&n<=v.max&&S.a[v.naar]===v.max,'overgaan');S.a[v.naar]=n;S.a[v.van]+=v.max-n;if(v.max>n)meld(S,v.p,`laat ${v.max-n} ${v.max-n===1?'leger':'legers'} achter in ${naam(v.van)}`);verlaat(S,v.van)},
  negeer(S,v,a){if(a.c){eis(magKaart(S,v.p,a.c)&&S.mana[v.p]>=REGELS.negeerMana,'negeren');S.mana[v.p]-=REGELS.negeerMana;leg(S,v.p,a.c);S.g.kaart[v.w]=true;S.g.tel[v.w]++;S.g.raak[1-v.w]=0;S.g.genegeerd[1-v.w]=true;meld(S,v.p,`negeert de worp met ${KAART[a.c][0]}`)}},
  zien(S){doe(S,{d:'naWorp'})},
  bond(S,v,a){eis(a.q!==v.p&&a.q>=0&&a.q<4,'speler');STAP.geef(S,{q:a.q,p:v.p,sterk:v.sterk})}};

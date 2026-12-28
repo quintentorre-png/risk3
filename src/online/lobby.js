@@ -8,7 +8,7 @@
   const link = tv => `${basis()}${/lijn=/.test(location.search) ? location.search : ''}#${tv ? 'tv' : 'kamer'}=${ONLINE.code}`;
   const K = (doe, t, k = '', x = '', dis = false) => `<button type="button" data-doe="${doe}" data-x="${x}" class="${k}" ${dis ? 'disabled' : ''}>${t}</button>`;
   const spk = (p, t) => `<b class="onaam" style="${OBEELD.vak(p)}">${t}</b>`;
-  let kies = false, sterkte = 2, fout = '', vorig = '', gekopieerd = '';
+  let kies = false, fout = '', vorig = '', gekopieerd = '';
 
   /* ---------- schermen ---------- */
   const qr = t => { try { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }); } catch { return ''; } };
@@ -27,7 +27,7 @@
     return `<div class="t-lobby"><h1>Wie ben jij?</h1>${ONLINE.bekend ? '' : '<p class="t-zin">Ik vind nog niemand in deze kamer. Klopt de code?</p>'}
       <div class="t-stoelen">${ONLINE.stoel.map((s, p) => { const er = ONLINE.erIs(p), kan = p !== ik && (!s.id || !er && ONLINE.wegSinds(p) > 4000); return `<button type="button" data-doe="zit" data-x="${p}" class="${p === ik ? 'ik' : ''}" style="${OBEELD.vak(p)}" ${kan ? '' : 'disabled'}>${OBEELD.stuk(p, s.id ? 'ruiter' : 'leger')}<b>${s.id ? s.naam || ONLINE.kleur[p] : ONLINE.kleur[p]}</b><small>${p === ik ? 'dat ben jij' : !s.id ? 'vrij' : er ? 'bezet' : 'even weg'}</small></button>`; }).join('')}</div>
       ${ONLINE.verbonden ? '' : '<p class="t-zin">Geen verbinding. Ik blijf het proberen.</p>'}
-      ${ik >= 0 && !loopt ? `<div class="rij">${STERK.map(([k, a]) => `<button type="button" data-doe="sterk" data-x="${k}" aria-pressed="${sterkte === k}">Computer: ${a.toLowerCase()}</button>`).join('')}</div>${K('start', 'Beginnen', 'go reus')}` : loopt && ik < 0 ? '<p class="t-zin">Het potje loopt al. Kies een vrije kleur om mee te spelen.</p>' : ''}
+      ${ik >= 0 && !loopt ? `${K('start', 'Beginnen', 'go reus')}` : loopt && ik < 0 ? '<p class="t-zin">Het potje loopt al. Kies een vrije kleur om mee te spelen.</p>' : ''}
       <div class="rij">${K('deel', gekopieerd === 'speler' ? 'Gekopieerd' : `Deel kamer ${ONLINE.code}`)}${K('deeltv', gekopieerd === 'tv' ? 'Gekopieerd' : 'Link voor de tv')}${K('weg', 'Weg', '', '1')}</div></div>`; };
   const lobbyScherm = () => { const ik = ONLINE.plek(), loopt = ONLINE.potje;
     if (!ONLINE.geladen) return `<div class="okaart"><h1>Kamer ${ONLINE.code}</h1><p>Verbinden…</p><div class="rij">${K('weg', 'Terug')}</div></div>`;
@@ -38,7 +38,7 @@
       ${!ONLINE.bekend ? '<p class="ofout">Ik vind nog niemand in deze kamer. Klopt de code? Zodra iemand er is, kun je meedoen.</p>' : plekken()}
       ${loopt && ik < 0 && !ONLINE.tv && ONLINE.bekend ? '<p>Het potje loopt al. Kies een plek om mee te spelen.</p>' : ''}
       <div class="rij">${K('deel', gekopieerd === 'speler' ? 'Link gekopieerd' : 'Deel de link')}${K('deeltv', gekopieerd === 'tv' ? 'Tv-link gekopieerd' : 'Link voor de tv')}</div>
-      ${!ONLINE.tv && ik >= 0 && !loopt ? `<fieldset><legend>Hoe sterk is de computer?</legend><div class="op">${STERK.map(([k, a, t]) => `<button type="button" data-doe="sterk" data-x="${k}" aria-pressed="${sterkte === k}">${a}<small>${t}</small></button>`).join('')}</div></fieldset><div class="rij">${K('start', 'Begin het spel', 'go')}</div>` : ''}
+      ${!ONLINE.tv && ik >= 0 && !loopt ? `<div class="rij">${K('start', 'Begin het spel', 'go')}</div>` : ''}
       ${ONLINE.verbonden ? '' : '<p class="ofout">Geen verbinding. Ik blijf het proberen.</p>'}<div class="rij">${K('weg', 'Verlaat de kamer', '', '1')}</div></div>`; };
 
   /* ---------- het balkje bovenaan ---------- */
@@ -65,8 +65,8 @@
     nieuw() { if (!naam()) { fout = 'Vul eerst je naam in.'; return; } fout = ''; ONLINE.maak(false); },
     mee() { const c = document.getElementById('o-code').value.toUpperCase().replace(/[^A-Z]/g, ''); if (!naam()) fout = 'Vul eerst je naam in.'; else if (c.length !== 5) fout = 'Een code heeft 5 letters.'; else { fout = ''; ONLINE.open(c, false); } },
     tv() { const c = document.getElementById('o-code').value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 5) ONLINE.open(c, true); else ONLINE.maak(true); },
-    deel() { deel(false); }, deeltv() { deel(true); }, sterk(x) { sterkte = +x; }, zit(x) { ONLINE.zit(+x); }, op(x) { ONLINE.opstaan(+x); }, comp(x) { ONLINE.laatComputer(+x); }, ikben() { ONLINE.ikBenEr(); }, beeld(x) { OSCHERM.kies(x); }, vol() { volKnop(); },
-    start() { ONLINE.start(sterkte); }, weg(x) { ONLINE.weg(!!x); }, verder(x) { const k = ONLINE.kamers().find(k => k.code === x); kies = false; ONLINE.open(x, k && k.tv); } };
+    deel() { deel(false); }, deeltv() { deel(true); }, zit(x) { ONLINE.zit(+x); }, op(x) { ONLINE.opstaan(+x); }, comp(x) { ONLINE.laatComputer(+x); }, ikben() { ONLINE.ikBenEr(); }, beeld(x) { OSCHERM.kies(x); }, vol() { volKnop(); },
+    start() { ONLINE.start(2); }, weg(x) { ONLINE.weg(!!x); }, verder(x) { const k = ONLINE.kamers().find(k => k.code === x); kies = false; ONLINE.open(x, k && k.tv); } };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-doe]'); if (!b || b.disabled) return; if (dlg.open && dlg.contains(b)) dlg.close(); doe[b.dataset.doe](b.dataset.x); teken(); });
   vel.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; e.preventDefault(); const d = ONLINE.aan ? 'naam' : e.target.id === 'o-code' ? 'mee' : 'nieuw'; doe[d](); teken(); });
   ONLINE.bij(teken);

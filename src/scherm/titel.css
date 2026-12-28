@@ -9,7 +9,6 @@
 @media(max-aspect-ratio:1/1){#titel .t-platen{display:grid;width:min(100%,440px);gap:14px}#titel .plaat{font-size:34px;min-height:72px}#titel h1{font-size:min(23vw,150px)}}
 /* de keuzes erna liggen op velours in plaats van op het bord */
 #begin.legging #bk{display:none}#begin.legging::before{background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px}
-#begin.legging #start{min-height:76px;font-size:34px;display:grid;place-items:center}
 /* het blad met de keuzes: bot met een dubbele inktlijn, en het past altijd in beeld */
 #begin.legging{align-content:center;padding:10px 16px}#begin.legging>div:not(#titel){background:#ece0c4;color:#18121e;--soft:#4a3d28;border:5px solid #18121e;outline:2px solid #18121e;outline-offset:-14px;padding:26px 30px;box-shadow:8px 10px 0 #0007}
 #begin.legging h1:not(#titel h1),#begin.legging .lead{display:none}#begin.legging fieldset{margin-bottom:14px}#begin.legging #vol0{display:none}

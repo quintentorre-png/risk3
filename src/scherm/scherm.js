@@ -170,20 +170,19 @@ const volKnop=async()=>{const d=document,e=d.documentElement;try{await(opVol()?(
 if(document.fullscreenEnabled||document.webkitFullscreenEnabled)VOLK.forEach(i=>{$(i).hidden=false;$(i).addEventListener('click',volKnop)});
 for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,volTekst);
 
-let keuze={mens:[0],soort:'dobbel',sterkte:2};
-const STERK=[[0,'Rustig','Maakt vaak foutjes. Goed om te leren.'],[1,'Gewoon','Speelt om te winnen, en sluit deals als dat helpt.'],[2,'Sterk','Denkt een ronde vooruit voordat hij kiest.']];
-const naarBegin=()=>{WINNAAR.weg();if(ONLINE.aan){ONLINE.naarLobby();return}clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}try{localStorage.removeItem('risk3-potje')}catch{}S=null;$('spel').hidden=true;$('begin').hidden=false;toonBegin();TITEL.toon();scrollTo(0,0)};
+/* je begint met vier computers en kiest wie je zelf bent; de computer speelt altijd op zijn sterkst (Q, 28-12) */
+let keuze={mens:[],soort:'dobbel',sterkte:2};
+const naarBegin=()=>{WINNAAR.weg();if(ONLINE.aan){ONLINE.naarLobby();return}clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}try{localStorage.removeItem('risk3-potje')}catch{}S=null;keuze={...keuze,mens:[],sterkte:2};$('spel').hidden=true;$('begin').hidden=false;toonBegin();TITEL.toon();scrollTo(0,0)};
 /* eigen naam bij het starten (Q 27-12 19:19 UTC): hooguit 10 tekens, alleen voor mensen. Online regelt de kamer de namen. */
 const KLEURNAAM=[...PN],nette=n=>String(n||'').replace(/[^\p{L}\p{N} .-]/gu,'').trim().slice(0,10);
 const zetNamen=l=>{if(typeof ONLINE!=='undefined'&&ONLINE.aan)return;KLEURNAAM.forEach((k,p)=>{PN[p]=l&&nette(l[p])||k})};
 const toonNamen=()=>{let d=$('b-naam');if(!d){d=document.createElement('div');d.id='b-naam';$('b-wie').after(d);d.addEventListener('input',e=>{const i=e.target.closest('input');if(i){keuze.naam=keuze.naam||[];keuze.naam[+i.dataset.p]=i.value}})}
  d.innerHTML=keuze.mens.map(p=>`<label style="--c:${PC[p]};--p:${p+1}">Naam van ${KLEURNAAM[p]}<input data-p="${p}" maxlength="10" autocomplete="off" spellcheck="false" placeholder="${KLEURNAAM[p]}" value="${nette(keuze.naam&&keuze.naam[p])}"></label>`).join('')};
 const toonBegin=()=>{toonNamen();$('b-wie').innerHTML=KLEURNAAM.map((n,p)=>`<button type="button" data-p="${p}" style="--c:${PC[p]}" aria-pressed="${keuze.mens.includes(p)}">${n}<small>${keuze.mens.includes(p)?'mens':'computer'}</small></button>`).join('');
- $('b-sterk').innerHTML=STERK.map(([k,n,t])=>`<button type="button" data-v="${k}" aria-pressed="${keuze.sterkte===k}">${n}<small>${t}</small></button>`).join('');
  $('start').disabled=!keuze.mens.length;
  const o={};THUIS.forEach((l,p)=>l.forEach(f=>o[f]=p));STUK.forEach((l,p)=>l.forEach(f=>o[f]=[2,3,0,1][p]));$('bk').innerHTML=T.map((t,i)=>`<path d="${t.d}" fill="${i in o?PC[o[i]]:t.t==='C'?'#f4bd3a':'#d3dedb'}" stroke="#0b2d34" stroke-width="6" stroke-linejoin="round"/>`).join('')+T.map((t,i)=>{const L=PL[i],k={F:'graan',M:'berg',D:'zand',W:'poort'}[t.t];return k?`<g transform="translate(${L.k||L.leg}) scale(${t.t==='W'?2.1:1.4})">${IC[k]}</g>`:''}).join('')+kroon(0,0,2.2)};
 $('b-wie').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){const p=+b.dataset.p;keuze.mens=keuze.mens.includes(p)?keuze.mens.filter(x=>x!==p):[...keuze.mens,p].sort();toonBegin();$('b-wie').children[p].focus()}});
-$('b-sterk').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){keuze.sterkte=+b.dataset.v;toonBegin()}});
+$('b-terug').addEventListener('click',()=>TITEL.toon());
 $('start').addEventListener('click',()=>{S=nieuwSpel(keuze);S.namen=KLEURNAAM.map((k,p)=>keuze.mens.includes(p)?nette(keuze.naam&&keuze.naam[p]):'');zetNamen(S.namen);if(POL)nieuwePol(S);scherm=keuze.mens[0];logVan=0;stapelTerug=[];ui={};bewaar();verder();scrollTo(0,0)});
 // oudere potjes krijgen de nieuwe zegels; twee vragen bestaan niet meer
 const oudPotje=()=>{const v=S.vraag;for(let q=0;q<4;q++)if(![S.hand[q],S.stapel[q],S.af[q]].some(l=>l.includes(12)))S.stapel[q].unshift(12);S.c[0]=S.c[0].slice(0,SLOTS.C);S.todo=S.todo.filter(x=>STAP[x.d]);if(!S.zs){const n=S.z.terr?Math.min(REGELS.zegels,Math.max(2,S.rd+1)):0;kiesZegels(S);S.stijl=S.stijl.map(()=>CAT.map(()=>.75+rnd(S)*.6));for(let i=0;i<n;i++)openZegel(S);hertel(S);bewaar()}if(v?.t==='deal'){S.vraag={t:'bond',p:v.van,sterk:v.v.sterk};return}if(v?.t==='sloop')S.c[v.f]=[];else if(v?.t==='stad'){S.vraag={t:'bouw',p:v.p};return}else if(v?.t!=='verhuisNaar')return;S.vraag=null;loop(S)};

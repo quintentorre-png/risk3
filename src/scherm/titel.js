@@ -12,7 +12,7 @@ const TITEL = (() => {
     gsap.fromTo(laag.querySelectorAll('h1 .hl'), { opacity: 0 }, { opacity: 1, duration: .16, stagger: .09, delay: .3, clearProps: 'opacity' });
     gsap.fromTo(laag.querySelector('.t-platen'), { opacity: 0 }, { opacity: 1, duration: .35, delay: .9, clearProps: 'opacity' });
   };
-  laag.addEventListener('click', e => { const b = e.target.closest('[data-titel]'); if (!b) return; if (b.dataset.titel === 'vol') volKnop(); else { weg(); document.getElementById('start').focus({ preventScroll: true }); } });
+  laag.addEventListener('click', e => { const b = e.target.closest('[data-titel]'); if (!b) return; if (b.dataset.titel === 'vol') volKnop(); else { weg(); document.querySelector('#b-wie button').focus({ preventScroll: true, focusVisible: false }); } });
   /* extra knoppen, zoals samen online spelen (lobby.js): [woord, naam, eigenschappen] */
   const extra = l => { laag.querySelector('.t-platen span').outerHTML = l.map(k => plaat(...k)).join(''); };
   return { toon, weg, extra };

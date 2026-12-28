@@ -21,13 +21,17 @@ const TITEL = (() => {
   const klaar = () => { if (bezig) { bezig.kill(); bezig = null; } gsap.set([kop, ...kaarten()], { clearProps: 'transform,visibility' }); };
   const weg = () => { klaar(); laag.hidden = true; };
   /* de kaarten worden op het bord gedeeld. terug: je komt van "Wie ben jij?", dan beweegt de camera mee */
-  const toon = terug => { klaar(); laag.hidden = false; if (!terug) { LANDSCHAP.zet('boven'); if (typeof MENU !== 'undefined') MENU.weg(); } KIJKDOOS.wek(); if (stil()) return;
+  const toon = terug => { klaar(); laag.hidden = false; if (!terug) { LANDSCHAP.zet('boven'); if (typeof MENU !== 'undefined') MENU.weg(); } KIJKDOOS.wek(); setTimeout(() => VOORAF.gereed ? LANDSCHAP.warm() : VOORAF.begin(), 900); if (stil()) return;
     bezig = gsap.timeline().from(kaarten(), { x: innerWidth * .4, y: -innerHeight * 1.2, rotation: 50, duration: .6, stagger: .12, ease: 'power3.out', clearProps: 'transform' }, terug ? .35 : 0);
     if (terug) bezig.from(kop, { y: -innerHeight * .4, duration: .5, ease: 'back.out(1.4)', clearProps: 'transform' }, .4); };
   /* Nieuw spel: de andere kaarten waaien weg, deze komt naar het midden en draait om. Achterop liggen er vier: MENU deelt ze uit */
-  const kies = () => {
+  let wacht = false;
+  const kies = async () => {
     const b = laag.querySelector('[data-titel=nieuw]'); if (stil()) { weg(); LANDSCHAP.zet('over'); MENU.toon(); return; }
-    if (bezig && bezig.kiest) return; klaar(); const r = b.getBoundingClientRect(), x = innerWidth / 2, y = innerHeight * .5;
+    if (wacht || bezig && bezig.kiest) return;
+    /* wie heel snel klikt wacht hooguit een tel tot alles klaarstaat (vooraf.js); de kaart komt alvast omhoog */
+    if (!VOORAF.gereed) { wacht = true; klaar(); gsap.to(b, { y: -14, duration: .25, ease: 'power2.out' }); await VOORAF.klaar(1200); wacht = false; if (laag.hidden) return; }
+    klaar(); const r = b.getBoundingClientRect(), x = innerWidth / 2, y = innerHeight * .5;
     bezig = gsap.timeline({ onComplete: weg }); bezig.kiest = true; LANDSCHAP.naar('over', 1.7);
     bezig.to(kaarten().filter(k => k !== b), { x: i => innerWidth * (.7 + i * .15), y: i => -innerHeight * (.25 + i * .3), rotation: 70, duration: .5, stagger: .05, ease: 'power2.in' }, 0)
       .to(kop, { y: -innerHeight * .45, rotation: -4, duration: .45, ease: 'back.in(1.3)' }, 0)

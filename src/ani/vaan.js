@@ -17,5 +17,6 @@ const VAAN = (doek, tekst) => {
       c.drawImage(heel, x, 0, stap + 1, h, Math.round(x0 + x + dx), y0 + y, stap + 1, h);
     }
   };
+  v.warm = () => { if (im.complete && im.naturalWidth) heel.getContext('2d').drawImage(im, 0, 0, 1, 1); };
   return v;
 };

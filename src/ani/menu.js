@@ -5,7 +5,7 @@
      toon()   alles meteen op zijn plek      deel(van)  delen vanaf een plek op het scherm { x, y, b }
      terug()  kaarten bij elkaar en omhoog   weg()      verberg      kleed()  de keuze is veranderd */
 const MENU = (() => {
-  const $id = i => document.getElementById(i), vel = $id('b-vel'); if (!vel) return { toon() {}, deel() {}, terug() {}, weg() {}, kleed() {} };
+  const $id = i => document.getElementById(i), vel = $id('b-vel'); if (!vel) return { toon() {}, deel() {}, terug() {}, weg() {}, kleed() {}, warm() {} };
   const rij = $id('b-rij'), start = $id('start'), stil = () => ANI.RM || !ANI.aan(), knoppen = () => [...$id('b-wie').children], lijf = b => b.querySelector('.wk-lijf');
   const kop = $id('b-kop'); kop.innerHTML = '<canvas aria-hidden="true"></canvas>'; const vaan = VAAN(kop.firstChild, 'WIE BEN JIJ?');
   let tl = null, vorig = [0, 0, 0, 0], mag = false;
@@ -16,7 +16,7 @@ const MENU = (() => {
   const achter = (b, html) => { const o = b.querySelector('.wk-kant.om'); if (o) o.remove(); lijf(b).insertAdjacentHTML('beforeend', html); };
   const kleedAan = () => { knoppen().forEach((b, p) => { if (!b.firstChild) b.innerHTML = `<span class="wk-zweef"><span class="wk-kantel"><span class="wk-lijf">${kant('speler' + p, p * 7, false, KLEURNAAM[p])}</span></span></span>`; });
     if (!start.firstChild) start.innerHTML = `<span class="wk-zweef"><span class="wk-kantel"><span class="wk-lijf">${kant('titel-strijd', 5, false, 'TEN STRIJDE')}</span></span></span>`; };
-  const rust = () => { if (tl) { tl.kill(); tl = null; } gsap.killTweensOf([...knoppen(), start, ...vel.querySelectorAll('.wk-lijf'), vaan]); gsap.set([...knoppen(), start], { clearProps: 'transform,visibility' }); };
+  const rust = () => { vel.removeAttribute('data-rust'); if (tl) { tl.kill(); tl = null; } gsap.killTweensOf([...knoppen(), start, ...vel.querySelectorAll('.wk-lijf'), vaan]); gsap.set([...knoppen(), start], { clearProps: 'transform,visibility' }); };
   const tik = () => GELUID.speel('leg', {});
 
   const kleed = () => {
@@ -34,7 +34,7 @@ const MENU = (() => {
   const toon = () => { open(); rust(); zetKant(); vaan.rol = 1; knoppen()[0].focus({ preventScroll: true, focusVisible: false }); };
 
   const deel = van => {
-    if (stil()) return toon(); open(); rust(); const l = knoppen(), nu = [...vorig]; vaan.rol = 0;
+    if (stil()) return toon(); open(); rust(); const l = knoppen(), nu = [...vorig]; vaan.rol = 0; vel.dataset.rust = '';
     /* de rug ligt achterop. Een kaart die al gekozen was (je kwam terug) draait daarna door naar zijn sterke kant */
     l.forEach((b, p) => { achter(b, rug(p)); gsap.set(lijf(b), { rotationY: 180, x: 0, y: 0, z: 0, rotation: 0 }); });
     const plek = l.map(b => { const r = b.getBoundingClientRect(); return { x: van.x - r.left - r.width / 2, y: van.y - r.top - r.height / 2, scale: van.b / b.offsetWidth }; });
@@ -49,6 +49,7 @@ const MENU = (() => {
         .to(lijf(b), { z: 120, duration: .18, yoyo: true, repeat: 1, ease: 'power2.out' }, 1.62 + p * .1).to(lijf(b), { rotationY: 0, duration: .46, ease: 'back.out(1.6)' }, 1.62 + p * .1);
       if (nu[p]) T.call(() => { achter(b, sterk(p)); }, null, 2.15 + p * .1).to(lijf(b), { rotationY: 180, duration: .45, ease: 'back.out(1.5)' }, 2.18 + p * .1);
     });
+    T.call(() => vel.removeAttribute('data-rust'), null, 1.5);
     if (mag) T.fromTo(lijf(start), { x: W * .5, y: 200, rotation: 50 }, { x: 0, y: 0, rotation: 0, duration: .6, ease: 'power3.out' }, 1.5);
     T.fromTo(vaan, { rol: 0 }, { rol: 1, duration: .8, ease: 'back.out(1.3)' }, 1.05).from(kop, { y: '-60%', opacity: 0, duration: .35, ease: 'power2.out', clearProps: 'transform,opacity' }, 1);
     T.call(() => l[0].focus({ preventScroll: true, focusVisible: false }), null, 1.6); return T;
@@ -66,7 +67,7 @@ const MENU = (() => {
   /* Ten strijde: de kaarten stuiven weg, de camera duikt het land in, de wolken gaan dicht, en als ze opengaan ligt het bord voor je */
   let vertrekt = false;
   const vertrek = door => {
-    if (stil()) return door(); if (vertrekt) return; vertrekt = true; rust(); const b = knoppen(); LANDSCHAP.duik(1);
+    if (stil()) return door(); if (vertrekt) return; vertrekt = true; rust(); const b = knoppen(); vel.dataset.rust = ''; LANDSCHAP.duik(1);
     tl = gsap.timeline().to(lijf(start), { z: 260, rotationY: 360, duration: .55, ease: 'power2.inOut' }, 0).to(start, { y: -innerHeight * 1.2, duration: .4, ease: 'power2.in' }, .5).to(vaan, { rol: 0, duration: .4, ease: 'power2.in' }, 0)
       .to(b, { x: i => (i - 1.5) * innerWidth * .5, y: i => innerHeight * (i % 2 ? -.9 : .9), z: 500, rotation: i => (i - 1.5) * 50, duration: .6, stagger: .04, ease: 'power2.in' }, .1);
     gsap.delayedCall(.35, () => LANDSCHAP.wolken(() => { door(); vertrekt = false; weg(); vaan.rol = 1; LANDSCHAP.zet('boven'); gsap.set(lijf(start), { clearProps: 'transform' }); }));
@@ -83,5 +84,7 @@ const MENU = (() => {
     rij.addEventListener('pointerout', e => { const b = e.target.closest('.wk'); if (b && !b.contains(e.relatedTarget)) kantel(b, 0, 0); });
   }
   gsap.ticker.add(t => { if (!vel.hidden && vel.offsetWidth) vaan.teken(ANI.RM ? 1 : t); });
-  return { toon, deel, terug, weg, kleed };
+  /* warm: de kaarten staan al klaar voor ze gedeeld worden (vooraf.js) */
+  const warm = () => { kleedAan(); vaan.warm(); };
+  return { toon, deel, terug, weg, kleed, warm };
 })();

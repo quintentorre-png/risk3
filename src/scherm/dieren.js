@@ -1,14 +1,11 @@
-/* DIEREN · een paar kartonnen dieren op het bord: schapen in de wei, een haan bij de schuur en geiten in de bergen (sfeer-dieren, Q 28-12 19:33 UTC:
-   "een paar van die dieren is wel leuk"; de mijnkar niet). Sinds 28-12 20:17 UTC meer: een varken, een gans, een haas, een ezel, en bij de mijnen
-   een das en een mol ("misschien een donker dier bij de mijnen nog, klein dier"). Sinds 28-12 21:04 UTC anderhalf keer zoveel, en ze bewegen vaker. Steeds beweegt er maar een, en alleen als er verder niets gebeurt.
-   Ze staan op vaste, lege plekken, weg van bouwplekken en legers. Je kunt ze niet aantikken en ze doen niets voor het spel.
-   WERELD vraagt dingen() bij het tekenen, zodat ze netjes achter en voor legers en gebouwen staan. Tekeningen van PixelLab. */
+/* DIEREN · vijf kartonnen dieren op het bord: een haas, een das, een schaap, een geit en een kat. Het waren er zeventien; Q wil een rustig bord met "veel minder dieren,
+   om ze toch nog een rolletje te kunnen geven" (28-12 22:12 UTC). Ze staan verspreid op vaste plekken waar nooit een leger, getal of stad komt, ook niet bij twintig legers.
+   Af en toe beweegt er een, en alleen als er verder niets gebeurt. Je kunt ze niet aantikken en ze doen niets voor het spel.
+   Een dier erbij: een regel in LIJST (alle twaalf tekeningen en bewegingen zijn er nog). WERELD vraagt dingen() bij het tekenen en legt ze achter al het andere. Tekeningen van PixelLab. */
 const DIEREN = (() => {
   const MAAT = { schaap: [264, 260, .19], graas: [284, 234, .19], geit: [274, 334, .2], haan: [252, 296, .125], das: [330, 220, .17], mol: [316, 198, .16], varken: [326, 234, .16], gans: [240, 314, .14], haas: [206, 332, .14], ezel: [268, 340, .22], kat: [216, 296, .135], hond: [278, 268, .17] };
   /* soort, plek en de kant waar hij naartoe loopt of springt (in bordmaten) */
-  const LIJST = typeof WERELD_BORD === 'undefined' ? [] : [['schaap', 838, 868, 40, 8], ['schaap', 1538, 280, -36, -8], ['haan', 1672, 806, 0, 0], ['geit', 1393, 1011, -46, -16], ['geit', 978, 146, 44, -10],
-    ['das', 428, 412, 22, 26], ['mol', 1962, 786, 0, 0], ['varken', 1498, 586, 38, 8], ['gans', 1640, 420, -36, 20], ['haas', 300, 650, 46, -4], ['ezel', 1572, 812, 0, 0],
-    ['geit', 922, 486, 34, 12], ['geit', 1466, 150, -40, 12], ['hond', 1118, 282, 34, 4], ['kat', 1214, 924, 0, 0], ['gans', 726, 694, 38, -8], ['schaap', 1836, 806, -34, 10]]
+  const LIJST = typeof WERELD_BORD === 'undefined' ? [] : [['haas', 284, 592, 22, 6], ['das', 734, 254, -34, 4], ['schaap', 1634, 250, -30, 4], ['geit', 1424, 1022, -30, -6], ['kat', 1214, 924, 0, 0]]
     .map(([soort, x, y, dx, dy]) => ({ soort, x, y, dx, dy, k: Math.sign(dx) || 1, wijd: false, o: { u: 0, z: 0, r: 0, beeld: soort } }));
   const land = d => { const c = document.createElement('canvas').getContext('2d'); return T.findIndex(t => c.isPointInPath(new Path2D(t.d), d.x, d.y)); };
   const lijf = d => { const { o } = d; return `translate(0 ${(-o.z).toFixed(2)}) rotate(${(o.r * 57.3).toFixed(2)}) scale(${d.k} 1)`; };
@@ -32,7 +29,7 @@ const DIEREN = (() => {
   let nr = 0, tl = null;
   const doe = i => { const d = LIJST[i]; if (!d || tl) return; tl = gsap.timeline({ onUpdate: () => zet(d), onComplete: () => { tl = null; zet(d); } }); DOE[d.soort](d, tl); return tl; };
   const rust = () => typeof S !== 'undefined' && !!S && !S.einde && ANI.aan() && !ANI.RM && !REGIE.bezig && !ANI.straks && !document.hidden && BORD.kaart() && !BORD.kaart().closest('[hidden]');
-  const straks = () => gsap.delayedCall(3.5 + Math.random() * 3, () => { if (rust() && Math.max(...LIJST.map(d => d.o.z)) === 0) { nr = (nr + 1 + Math.floor(Math.random() * (LIJST.length - 1))) % LIJST.length; doe(nr); } straks(); });
-  if (LIJST.length) addEventListener('load', () => { for (const n in MAAT) new Image().src = `assets/dier/${n}.webp`; straks(); });
+  const straks = () => gsap.delayedCall(9 + Math.random() * 8, () => { if (rust() && Math.max(...LIJST.map(d => d.o.z)) === 0) { nr = (nr + 1 + Math.floor(Math.random() * (LIJST.length - 1))) % LIJST.length; doe(nr); } straks(); });
+  if (LIJST.length) addEventListener('load', () => { for (const n of [...new Set(LIJST.map(d => d.soort)), 'graas']) new Image().src = `assets/dier/${n}.webp`; straks(); });
   return { dingen, doe, rust, LIJST };
 })();

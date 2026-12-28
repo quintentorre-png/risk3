@@ -75,7 +75,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/kies.js`, `til.js` | Wat je kunt aantikken: licht perkament over het gebied, of het gebied komt omhoog (neerzetten en aanvallen). |
 | `src/scherm/vechtvak.js` | Aanvallen (`VECHTVAK`): waar het vel ligt, 1,5 keer zo groot naast het gevecht, en waar de camera heen gaat (`camera()`, gevraagd door `REGIE.sync`). `BORD.straks(p)` zegt waar een punt ligt als de camera is aangekomen. |
 | `src/scherm/vogels.js` | Af en toe vliegt er een kartonnen vogel over (hooguit een tegelijk). |
-| `src/scherm/dieren.js` | De 17 dieren op het bord. Ze houden het spel nooit op. |
+| `src/scherm/dieren.js` | De vijf dieren op het bord, op plekken waar nooit een leger of getal staat. Ze houden het spel nooit op. |
 | `src/scherm/symbool.js` | Alle symbolen (SYM): elk plaatje komt uit `assets/sym/`, gemaakt met `tools/symbolen.py`. Nergens anders losse tekentjes gebruiken. |
 | `src/scherm/samenopzet.js`, `src/ani/scenes/opzetval.js` | Na de opzet vallen de legers van de anderen tegelijk op het bord. |
 | `src/ani/scenes/groot.js`, `src/ani/groot.css` | Grote aankondigingen over het hele scherm (`AANKONDIG`): de middelste hoofdstad is veroverd, een speler is verslagen, en de banier van het begin. Schaduwen van de legers in `assets/groot/`. |

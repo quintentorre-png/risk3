@@ -62,3 +62,9 @@
 #wie.koppen button{position:relative;padding-left:52px;min-height:46px}
 #wie.koppen img.kop{position:absolute;left:3px;top:50%;width:44px;height:44px;transform:translateY(-50%);border-radius:50%}
 #wie.koppen button.voorop img.kop{width:50px;height:50px;left:0;box-shadow:0 0 0 3px #ffe27a,0 0 12px 3px rgba(255,226,122,.7)}
+/* de rondemarkering: kartonnen letters op een houten voetje, zoals de poppetjes (scenes/rondemarker.js) */
+.ani-ronde{position:fixed;pointer-events:none;overflow:hidden}.ani-ronde>div{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;align-items:flex-end;font-size:calc(var(--h)*.24);color:#18121e}
+.ani-ronde span{position:relative;display:block;padding-bottom:.02em;margin:0 -.01em}.ani-ronde .groot{margin-left:.3em;color:#a51d2c}.ani-ronde .hw{display:block;height:1.36em;width:calc(var(--b)*1em);overflow:visible}
+.ani-ronde .hl{stroke:#f4ead0;stroke-width:.2;paint-order:stroke;stroke-linejoin:round}.ani-ronde svg{filter:drop-shadow(0 0 2px #18121e) drop-shadow(0 0 1px #18121e);position:relative;z-index:1}
+.ani-ronde i{position:absolute;left:24%;right:24%;bottom:.17em;height:.1em;background:#5a3620;border:2px solid #18121e;border-radius:2px;box-shadow:.06em .03em 0 .02em #0006}
+.ani-ronde p{position:absolute;left:50%;top:calc(50% + var(--h)*.16);translate:-50% 0;margin:0;font:800 calc(var(--h)*.05)/1.2 "Alegreya Sans",sans-serif;color:#18121e;background:#f4ead0;border:2px solid #18121e;border-radius:8px;padding:.15em .6em;white-space:nowrap}

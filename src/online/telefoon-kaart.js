@@ -9,7 +9,7 @@ const TKAART = (() => {
     const om = l => [Math.min(...l.map(b => b[0])) - 40, Math.min(...l.map(b => b[1])) - 60, Math.max(...l.map(b => b[2])) + 40, Math.max(...l.map(b => b[3])) + 40], van = ui.van === undefined ? [] : [vak(ui.van)];
     let [x0, y0, x1, y1] = om([...k.map(vak), ...van]); if (Math.max(x1 - x0, (y1 - y0) * w / h) > 760) [x0, y0, x1, y1] = om([vak(veld), ...van]); if (Math.max(x1 - x0, (y1 - y0) * w / h) > 900) [x0, y0, x1, y1] = om([vak(veld)]);
     const bw = Math.max(620, x1 - x0, (y1 - y0) * w / h), bh = bw * h / w; return [(x0 + x1 - bw) / 2, (y0 + y1 - bh) / 2, bw, bh].map(v => Math.round(v)); };
-  const teken = (k, veld, w, h, wijst) => { const vb = kijk(k, veld, w, h), donker = k.length > 30 ? '' : `<path fill="#0b1626" fill-opacity=".5" d="${T.map((t, f) => k.includes(f) || f === ui.van ? '' : t.d).join('')}"/>`;
+  const teken = (k, veld, w, h, wijst) => { const vb = kijk(k, veld, w, h), donker = k.length > 30 ? '' : `<path fill="#0b1626" fill-opacity=".17" d="${T.map((t, f) => k.includes(f) || f === ui.van ? '' : t.d).join('')}"/>`;
     return `<svg id="landje" width="${w}" height="${h}" viewBox="${vb.join(' ')}" role="img" aria-label="Kies een gebied: ${naam(veld)}">${OBEELD.BORD0}${typeof BEZIT === 'undefined' ? '' : `<image href="${BEZIT.beeld(S.o)}" ${BEZIT.MAAT}/>${WERELD.HOOG}`}${donker}${OBEELD.licht({ ...wijst, kan: k.length > 30 ? undefined : k }, scherm)}${OBEELD.stukken()}</svg>`; };
   /* het beeld glijdt naar het volgende gebied */
   const glijd = () => { const e = document.getElementById('landje'); if (!e) { oog = null; return; } const naar = e.getAttribute('viewBox').split(' ').map(Number), van = oog; oog = naar; if (!van || van.join() === naar.join() || ANI.RM || typeof gsap === 'undefined') return;

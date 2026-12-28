@@ -103,19 +103,6 @@
         .to(o, { t: 0, duration: .5, onComplete: () => ANI.weg(l) }, '<');
       return tl;
     } } });
-  /* ronde: een banier over het bord */
-  ANI.scene('ronde', { titel: 'Een nieuwe ronde', code: 'b-ronde', versies: {
-    A(e) {
-      const tl = gsap.timeline(), m = SC.middenVan(BORD.kaart());
-      const d = SC.el(`<div class="ani-banier"><i></i><h2>${SC.letters('Ronde ' + e.rd)}</h2>${e.laatste ? '<p>de laatste ronde</p>' : ''}<i></i></div>`);
-      px(d, { x: m.x, y: m.y });
-      tl.fromTo(d.querySelectorAll('i'), { scaleX: 0 }, { scaleX: 1, duration: .35, ease: 'power3.out' })
-        .fromTo(d.querySelectorAll('h2 span'), { yPercent: 70, opacity: 0, rotation: 8 }, { yPercent: 0, opacity: 1, rotation: 0, duration: .32, ease: 'back.out(2.2)', stagger: .035 }, .05)
-        .fromTo(d.querySelectorAll('p'), { opacity: 0 }, { opacity: 1, duration: .25 }, .4)
-        .to(d, { opacity: 0, scale: 1.08, duration: .28, ease: 'power1.in' }, e.laatste ? 1.5 : 1.1).call(() => d.remove());
-      return tl;
-    } } });
-
   /* beurt: bij jou schiet een lint in jouw kleur door het beeld; bij een ander licht alleen zijn naam op */
   ANI.scene('beurt', { titel: 'Wie is er aan de beurt', code: 'b-jij', versies: {
     A(e) {

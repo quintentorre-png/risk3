@@ -53,6 +53,8 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/ani/kijkdoos.js` | Een tekening in losse lagen met diepte, wind en stromende lucht (`KIJKDOOS.doek(naam, voor, negatief)`). Met een muis kijk je zelf rond, op een telefoon volgt de kijker een vast pad. Een nieuwe doos is een regel in `dozen`, beelden in `assets/doos/`. |
 | `src/ani/speelkaarten.js`, `speelkaarten.css` | De elf speelkaarten als kijkdoos (`KAARTDOOS`) en het bewegende venster over een kaart (`KAARTLEEF.kaart(c, sterk)`). Elke speelkaart beweegt altijd, ook klein in je hand; eronder ligt het stilstaande beeld uit `assets/kaart/heel/`. Verander je een laag, maak die beelden dan opnieuw met `tools/kaart-stil.cjs`. |
 | `src/scherm/arend.js` | De adelaar van het zegel Eagle's Flight (`AREND`): hij staat als een kartonnen stuk naast het leger in het gebied `S.z.arend`. De vlucht aan het begin van een ronde is de scène `arend`. Beeld: `assets/bord/arend-staat.webp` en `arend-vliegt.webp`. |
+| `src/scherm/inkt.js` | Tijdens de opzet is het bord een inkttekening en hebben alleen jouw landen kleur (`INKT`); in ronde I stroomt de kleur eroverheen. |
+| `src/scherm/til.js` | Mag je iets neerzetten, dan komen die gebieden een stukje omhoog (`TIL`). Niet bij aanvallen of bewegen. |
 | `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
 | `src/scherm/logboek.js`, `logboek.css` | De terugblik (`LOGBOEK`): wat er gebeurde in plaatjes, per bladzijde. Leest `S.log`; een nieuwe soort melding krijgt een plaatje in `beeld()`. |
 | `src/scherm/winnaar.js`, `winnaar.css` | De kaart De Wereld na afloop (`WINNAAR`), na de scène `einde`. |

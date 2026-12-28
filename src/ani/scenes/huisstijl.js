@@ -8,7 +8,7 @@ const HUISSC = (() => {
     const o = { v: 1 }, zet = () => document.querySelectorAll('#kaart .wiek').forEach(w => w.getAnimations && w.getAnimations().forEach(a => { a.playbackRate = o.v; }));
     tl.to(o, { v: 9, duration: .6, onUpdate: zet }, op).to(o, { v: 1, duration: .8, onUpdate: zet }, af);
   };
-  /* de wind steekt links zijn hoofd om de hoek en blaast over het bord */
+  /* de wind steekt links zijn hoofd om de hoek en blaast over het bord. Staat klaar, maar speelt niet: sinds 28-12 19:11 UTC kondigen de kartonnen letters een ronde aan (rondemarker.js) */
   const wind = () => {
     const D = 2.6, tl = gsap.timeline();
     tl.add(SCHETSLAAG.speel({ d: D, f(t) {

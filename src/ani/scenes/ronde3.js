@@ -40,16 +40,6 @@
       return SCHETSLAAG.speel('hrA', e.p === ik() ? null : 2.8, { p: e.p, vast: true, zet: { oud, kies: l.indexOf(e.c) } });
     } } });
 
-  /* een nieuwe ronde: de klok slaat en het zegel van deze ronde wordt op het perkament gestempeld */
-  ANI.scene('ronde', { titel: 'Een nieuwe ronde', code: 'b-ronde', versies: {
-    A(e) {
-      if (e.i >= 0) zegelNaarBord(e.i);
-      const zet = e.i >= 0 ? { zi: e.i, stempel: SCHETSLAAG.zegelSleutel(e.k) } : { zi: 0, stempel: 'achter' };
-      const tl = gsap.timeline().add(SCHETSLAAG.speel('roB', null, { vast: true, geenStuk: true, zet })).add(HUISSC.wind(), 0);
-      if (e.i >= 0) tl.call(() => WERELD.verberg('zegel', e.i, false), null, 1.9);
-      return tl;
-    } } });
-
   /* wie is er aan de beurt (Q, 28-12 01:42 UTC): het vaandel valt groot voor het bord en vliegt naar zijn plek, en daarna springen de legers
      van die speler op, licht hun land op en komt het strookje met de naam even groot uit de hoek. Dit vervangt het lint van licht (jiC). */
   const HOEK = [[0, 1090], [0, 0], [1400, 0], [1400, 1090]], NA = 1.12;

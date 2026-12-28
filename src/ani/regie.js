@@ -12,7 +12,7 @@ const REGIE = (() => {
   /* het begin van een ronde gaat in stukken na elkaar: 0 de laatste zet, 1 de klok, 2 het zegel, 3 de mana, 4 de legers, 5 de rest */
   const RANG = { ronde: 1, 'zegel-open': 2, arend: 2, plaats: 4, zegel: 5, bijna: 5, beurt: 5, einde: 5 }, rang = e => e.t === 'mana' && e.d > 0 ? 3 : RANG[e.t] || 0;
   /* zo veel sneller speelt een stuk dan, zodat het samen kort blijft; en zo ver na elkaar beginnen de scènes binnen een stuk */
-  const VLOT = { ronde: 1.7, mana: 1.3 }, TRAP = { 3: .05, 4: .04 };
+  const VLOT = { mana: 1.3 }, TRAP = { 3: .05, 4: .04 };
   /* deze beginnen pas als alles ervoor klaar is. Alleen '>' is niet genoeg: dat telt vanaf het geluid, en dat hoort bij het begin van de vorige scène */
   const NA = new Set(['beurt', 'worp', 'doden', 'mis', 'verover', 'afgeslagen', 'terug']);
 
@@ -294,6 +294,7 @@ const REGIE = (() => {
       if (e.begin !== undefined && e.begin !== stuk) { stuk = e.begin; vanaf = tl.duration(); hoeveel = 0; tl.add(s, vanaf); }
       else if (TRAP[e.begin]) tl.add(s, vanaf + Math.min(.4, ++hoeveel * TRAP[e.begin]));
       else tl.add(s, NA.has(e.t) && !e.samen ? tl.duration() : e.samen ? '<0.08' : '>');
+      if (e.t === 'ronde') extra = s.duration(); // Q koos het tempo van de rondemarkering zelf
       if (e.t === 'kaart') extra = s.duration() / 2;   // de kaart kreeg twee keer zoveel tijd; de rest van de rij gaat daar niet sneller door
       if (s.houd && !(opties && opties.door)) wacht = { van: s.startTime(), tot: s.startTime() + s.houd, hint: s.hint, zelf: s.zelf };
       if (typeof GELUID !== 'undefined') tl.call(GELUID.speel, [e.t, e], s.startTime());
@@ -319,7 +320,7 @@ const REGIE = (() => {
       const los = () => { wacht = null; clearTimeout(vanzelf); if (dek0) { dek0.remove(); dek0 = null; removeEventListener('keydown', opToets, true); } };
       const weg = e => { if (!wacht || af) return; const t = wacht.tot; los(); zetGrens(); if (tl.time() < t) tl.time(t, false); tl.play();
         const onder = e && e.clientX != null && document.elementFromPoint(e.clientX, e.clientY), knop = onder && onder.closest('#k-vlug,[data-doe="vlug"],#menu'); if (knop) knop.click(); };
-      const zetGrens = () => { clearTimeout(grens); grens = setTimeout(klaar, lang ? duur * 1000 + 1500 : Math.max(6500, begin ? duur * 1000 / ts + 1500 : 0) + extra * 2000 / ts); };
+      const zetGrens = () => { clearTimeout(grens); grens = setTimeout(klaar, lang ? duur * 1000 + 1500 : Math.max(6500, begin ? duur * 1000 / ts + 3000 : 0) + extra * 2000 / ts); };
       if (wacht) {
         tl.call(() => { if (!wacht || dek0) return; dek0 = SC.el('', ''); dek0.id = 'ani-dek'; dek0.addEventListener('click', weg); addEventListener('keydown', opToets, true); }, null, wacht.van);
         tl.call(() => { if (!wacht) return; tl.pause(); clearTimeout(grens);

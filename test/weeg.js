@@ -18,18 +18,19 @@ const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date
   await B.evaluate(() => OSCHERM.kies('kaarten'));
   /* spelen tot Anna haar beurt heeft; dan blijft zij stilstaan */
   for (const p of [A, B]) await p.evaluate(() => { ANI.inst.aan = false; tempo = 20; window.RIJD = 1; setInterval(() => { if (!window.RIJD || !S || S.einde || !S.vraag) return; if (DEALS.open()) { document.querySelector('#deal [data-doe=negeer],#deal .kn[data-doe=dicht]')?.click(); return; } const w = S.pol.wacht; if (w) { if (w.nu && w.nu.geef && w.fase === 0 && w.nu.naar === ONLINE.plek()) DEALS.aanbod(); return; } if (S.vraag.p !== ONLINE.plek()) return; if (ONLINE.plek() === 0 && S.vraag.t === 'beurt' && S.rd >= 1) return; zeg(bedenk(S)); }, 40); });
+  const weg = p => p.evaluate(() => { for (let i = 0; i < 9 && ZEGELOPEN.nu(); i++) document.getElementById('zo-ok')?.click(); });   // een nieuw zegel ligt over alles heen
   const rust = () => tot(() => A.evaluate(() => S.vraag && S.vraag.t === 'beurt' && S.vraag.p === 0 && !S.pol.wacht && ONLINE.magDoen()), 'Anna is aan de beurt', 60000); await rust(); for (const p of [A, B]) await p.evaluate(() => { RIJD = 0; });
   await tot(() => B.evaluate(() => S.vraag.p === 0 && DEALS.kan()), 'Bram ziet dat'); await foto(B, 'wacht');
   /* past alles, en is er niets te schuiven */
   const past = async (p, wat) => { const uit = await p.evaluate(() => [...document.querySelectorAll('#deal button,#deal h2,#deal .weeg')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).visibility !== 'hidden' && (r.left < -2 || r.right > innerWidth + 2 || r.top < -2 || r.bottom > innerHeight + 2); }).map(e => e.className + ' ' + e.innerText).concat(document.documentElement.scrollHeight > innerHeight + 1 ? ['schuift'] : [])); if (uit.length) await foto(p, 'past-niet'); eis(!uit.length, `${wat} past op het scherm${uit.length ? ': ' + uit.join(' | ') : ''}`); };
-  const tik = async s => { await B.tap(s, { timeout: 4000 }); await wacht(120); };
+  const tik = async s => { await weg(B); await B.tap(s, { timeout: 4000 }); await wacht(120); };
   await tik('#tel [data-t=praat]'); eis(await B.evaluate(() => DEALS.open()), 'de weegschaal opent op de telefoon, in de beurt van een ander'); await past(B, 'de weegschaal'); await foto(B, 'open');
   await tik('#deal [data-doe=kijk0]'); await tik('#deal [data-la=later]'); await tik('#deal .drie .schaal[data-kant=mij]'); await past(B, 'met een symbool erop');
   await tik('#deal [data-la=vrede]'); await tik('#deal .drie .schaal[data-kant=hem]'); await foto(B, 'kies-gebied'); await past(B, 'een gebied kiezen');
   await B.evaluate(() => { const f = document.querySelector('#deal .kan[data-f]'); if (f) f.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); await wacht(150); await past(B, 'twee symbolen'); await foto(B, 'klaar');
   const n0 = await A.evaluate(() => ONLINE.n); await tik('#deal [data-doe=stuur0]'); await tot(() => B.evaluate(() => !DEALS.open() && BOD.van(1).length === 1), 'het voorstel is weg');
   await tot(() => A.evaluate(() => !document.getElementById('dealbrieven').hidden), 'Anna krijgt een brief'); await foto(A, 'brief');
-  await A.click('#dealbrieven button', { force: true }); await past(A, 'het voorstel van Bram'); eis(await A.evaluate(() => !!document.querySelector('#deal .dealwaar .kan')), 'je ziet om welk gebied het gaat'); await foto(A, 'gelezen');
+  await weg(A); await wacht(300); await A.click('#dealbrieven button', { force: true }); await past(A, 'het voorstel van Bram'); eis(await A.evaluate(() => !!document.querySelector('#deal .dealwaar .kan')), 'je ziet om welk gebied het gaat'); await foto(A, 'gelezen');
   await A.click('#deal [data-doe=anders]'); await A.click('#deal [data-la=later]'); await A.click('#deal .schaal[data-kant=mij]'); await foto(A, 'tegen'); await A.click('#deal [data-doe=stuur1]');
   await tot(() => B.evaluate(() => !document.getElementById('dealbrieven').hidden), 'Bram krijgt het tegenvoorstel'); await foto(B, 'brief'); await B.tap('#dealbrieven button', { force: true }); await past(B, 'het tegenvoorstel'); await foto(B, 'tegenvoorstel');
   eis(await B.evaluate(() => WV.D.mij.map(t => t.k).join() + '/' + WV.D.hem.map(t => t.k).join()) === 'later/vrede,later', 'met op elke schaal wat Anna erop legde');

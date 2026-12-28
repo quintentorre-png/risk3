@@ -1,4 +1,4 @@
-/* Overgenomen uit het ontwerp van de weegschaal (voorstel 2, Q 27-12 19:01 UTC) met tools/neem_deal.py; pas het daar aan.
+/* Komt uit het ontwerp van de weegschaal (voorstel 2, Q 27-12 19:01 UTC), en wordt sinds 28-12 gewoon hier aangepast.
    WR.zetIk(p) zegt wie er aan het scherm zit. Het wegen zelf staat in src/bots/politiek.js. */
 /* TEKEN · de losse beelden: de symbolen, de weegschaal, koppen en de kaart */
 const WT = (() => {

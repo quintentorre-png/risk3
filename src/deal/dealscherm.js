@@ -1,4 +1,4 @@
-/* DEALS · hangt het dealscherm met de drie weegschalen (regel.js, teken.js, voorstel.js) aan het echte spel.
+/* DEALS · hangt het dealscherm met de weegschaal (regel.js, teken.js, voorstel.js) aan het echte spel.
    Q (27-12 18:31 en 19:01 UTC): het scherm erachter wordt donker, je sleept symbolen op een weegschaal, de ander mag aannemen,
    negeren of een tegenvoorstel doen, en het kan ook tijdens de beurt van een ander.
    Het dealscherm zelf verandert de stand niet. Dat gebeurt hier, met verwerk() uit politiek.js, en alleen als magDeal() het toelaat.
@@ -51,7 +51,6 @@ const DEALS = (() => {
     },
     neem(a, D) { if (brief) { const id = brief; brief = null; BOD.zeg(id, 'ja'); return; } if (a === 'tegenja') { if (D.uit && D.uit.tegen) { verwerk(S, D.uit.tegen, true, D.uit); vast(); } } else if (binnen) los(kaal(binnen), true); teken(); },
     negeer() { if (brief) { const id = brief; brief = null; BOD.zeg(id, 'nee'); return; } if (binnen) los(kaal(binnen), false); },
-    sein(t, q) { if (ONLINE.aan && !ONLINE.magDoen()) return ONLINE.meld('Een sein geven kan alleen in je eigen beurt.'); const al = alarm(S).find(a => a.q !== scherm); if (!al) return; const z = { p: scherm, rd: S.rd, over: al.q, t, naar: q, waar: true }; S.pol.sein.push(z); zegPol(S, { ...z, van: scherm }); vast(); },
     dicht() { brief = null; if (binnen) los(kaal(binnen), false); teken(); verder(); }
   };
   /* de laag voor de telefoon: 390 breed, minstens 700 hoog, in zijn geheel geschaald */
@@ -84,7 +83,7 @@ const DEALS = (() => {
   BOD.bij(brieven);
   /* na elke tekenbeurt van het scherm: de stand kan veranderd zijn terwijl je aan het wegen bent */
   const na = () => { if (typeof S === 'undefined' || !S) { vakje.hidden = true; return; } if (open()) { hang();   // na verversen of wisselen van scherm kan de tafel opnieuw gemaakt zijn: dan hoort het venster weer aan de nieuwe
-      const w = S.pol && S.pol.wacht, weg = WV.D.bond && WV.D.fase === 'maak' && !(S.vraag && S.vraag.t === 'bond') || binnen && WV.D.fase === 'maak' && !(w && JSON.stringify(w.nu) === JSON.stringify(binnen)) || WV.D.fase === 'sein' && !alarm(S).some(a => a.q !== scherm);   // elders al beantwoord of vervallen, of niemand wint nog bijna
+      const w = S.pol && S.pol.wacht, weg = WV.D.bond && WV.D.fase === 'maak' && !(S.vraag && S.vraag.t === 'bond') || binnen && WV.D.fase === 'maak' && !(w && JSON.stringify(w.nu) === JSON.stringify(binnen));   // elders al beantwoord of vervallen
       if (weg) binnen = null; if (weg || !kan()) WV.sluit(); else { const n = S.beurt + '/' + (S.vraag ? S.vraag.t + S.vraag.p : ''); if (n !== stand) { stand = n; WR.schoon(); if (!el.classList.contains('sleept')) WV.teken(); } } } brieven(); };
   return { kan, open, houdt: () => open() && !ONLINE.aan, begin, bond, aanbod, na, brieven };
 })();

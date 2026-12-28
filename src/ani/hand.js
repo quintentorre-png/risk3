@@ -23,15 +23,16 @@ const HAND = (() => {
     const erbij = alle.length - oud.length;
     const al = gegeven; gegeven = false;
     if (erbij >= 2 && !al && ANI.aan() && !ANI.RM) {
-      const draai = [], rij = [];
+      const rij = [];
       alle.forEach((b, i) => {
         const k = b.querySelector('.hk'), tl = gsap.timeline({ delay: i * .09, paused: true });
-        k.insertAdjacentHTML('beforeend', KAARTDRAAI.rug(scherm)); k.dataset.rust = ''; b.style.opacity = 0; draai.push(k); rij.push(tl);
-        tl.fromTo(b, { x: 260, y: 40, rotation: 25, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .38, ease: 'back.out(1.3)', clearProps: 'transform,opacity' });
+        k.insertAdjacentHTML('beforeend', KAARTDRAAI.rug(scherm)); k.dataset.rust = ''; rij.push(tl);
+        /* alleen het blok in de knop beweegt: op de knop zelf staan plek, maat en stand van handplek.js, en die zou gsap dubbel tellen */
+        tl.fromTo(k, { x: 260, y: 40, rotation: 25, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .38, ease: 'back.out(1.3)', clearProps: 'transform,opacity' });
         KAARTDRAAI.om(tl, k, .42, () => { if (typeof GELUID !== 'undefined') GELUID.speel('pas'); });
       });
       /* pas uitdelen als elke kant klaarstaat; duurt dat te lang, dan liggen ze meteen open */
-      KAARTDRAAI.klaar(h, alle.map(b => +b.dataset.c), 1000).then(goed => rij.forEach((tl, i) => { if (goed) tl.play(); else { draai[i].querySelector('.kd-rug')?.remove(); delete draai[i].dataset.rust; alle[i].style.opacity = ''; } }));
+      KAARTDRAAI.klaar(h, alle.map(b => +b.dataset.c), 1800).then(goed => rij.forEach(tl => { if (goed) tl.play(); else tl.progress(1); }));
     }
     vorige = nu; bezig = false; KAARTLEEF.laad(nu.split(',').map(Number));
   };

@@ -16,6 +16,9 @@
 .kb-tekst{max-width:400px;font-size:17px;line-height:1.3}.kb-tekst p{margin:12px 0}
 @media(max-aspect-ratio:1/1){.kb-groot{flex-direction:column;gap:10px}.kb-paar{height:auto}.kb-paar img{height:auto;width:min(41vw,calc((100dvh - 460px)*.583))}.kb-tekst{font-size:16px;line-height:1.2;max-width:520px}.kb-tekst p{margin:8px 0}}
 @media(max-height:500px){#kaartblad{gap:6px;padding-top:6px;padding-bottom:6px}.kb-kop h2{font-size:24px}#kaartblad .kb-kop button{min-height:34px;padding:2px 12px}#kaartblad .kb-tabs{position:absolute;top:6px;left:50%;translate:-50% 0;grid-template-columns:repeat(4,92px);gap:5px}#kaartblad .kb-tabs button{font-size:13px;padding:1px}.kb-tabs b{font-size:19px}.kb-paar img{height:calc(100dvh - 90px)}.kb-tekst{font-size:14px;line-height:1.15}.kb-tekst p{margin:6px 0}}
+/* de kleine kaart met pictogrammen in de hoek houdt zijn eigen maat */
+.kb-paar:has(.lk-beide){gap:clamp(24px,6vw,92px)}.kb-paar .lk-klein img{height:auto!important;width:100%!important;border-radius:inherit;box-shadow:none}.kb-paar+.kb-tekst{margin-left:clamp(0px,4vw,60px)}
+@media(max-aspect-ratio:1/1){.kb-paar .lk-klein{right:-7%}.kb-paar+.kb-tekst{margin-left:0}}
 /* de stapeltjes linksonder op de tafel, boven het strookje in de hoek */
 #t-stapels{position:absolute;left:10px;bottom:66px;display:flex;gap:8px;z-index:34}#t-stapels.hoger{bottom:92px}#t-stapels[hidden]{display:none}
 #t-stapels button{padding:0;border:0;background:none;box-shadow:none;min-height:0;margin:0;color:#fff}

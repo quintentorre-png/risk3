@@ -11,7 +11,7 @@ const VOORAF = (() => {
     ...['hond', 'kat'].map(n => `assets/dier/${n}.webp`), ...['kroon', 'mana', 'ring', 'holy', 'graan', 'arend', 'stad'].map(n => `assets/zegel/${n}.webp`), ...['handdruk-r', 'gebroken-r', 'druppel', 'kaart'].map(n => `assets/sym/${n}.webp`)];
   const LETTER = ['400 20px Kopletter', '400 20px Kaartletter', '700 20px Caudex', '700 20px "Alegreya Sans"', '800 20px "Alegreya Sans"'];
   const bewaard = [], wacht = ms => new Promise(k => setTimeout(k, ms)); /* bewaard: anders gooit de browser een plaatje dat nergens staat meteen weer weg */
-  const beeld = n => { const i = new Image(); bewaard.push(i); i.src = n; return i.decode().catch(() => {}); };
+  const beeld = n => { const i = new Image(); bewaard.push(i); return new Promise(k => { i.onload = () => i.decode().then(k, k); i.onerror = k; i.src = n; }); };
   const even = () => new Promise(k => typeof requestIdleCallback === 'function' ? requestIdleCallback(() => k(), { timeout: 100 }) : setTimeout(k, 16));
   let gereed = false, belofte = null;
   const begin = () => belofte || (belofte = (async () => {

@@ -11,7 +11,7 @@ const LANDDOEK = (klein, mist) => {
   const alle = LANDSTUK.filter(s => !klein || s[2] * s[3] > 2000).map(([x, y, b, h, vx, vy, g = 1, wie]) => ({ x, y, b, h, vx, vy, sb: b / g * SCH, sh: h / g * SCH, wie, voet: y + h, hoek: 0, yp: 0, z: 0, dy: 0, a: wie === undefined ? 1 : 0 }));
   const volk = []; let vellen = null, wolk = null;
   const maak = (b, h, f) => { const d = document.createElement('canvas'); d.width = Math.round(b); d.height = Math.round(h); f(d.getContext('2d'), d.width, d.height); return d; };
-  const laad = n => { const i = new Image(); i.src = n; return i.decode().then(() => i); };
+  const laad = n => new Promise((goed, fout) => { const i = new Image(); i.onload = () => i.decode().then(() => goed(i), fout); i.onerror = fout; i.src = n; });   // eerst binnen, dan pas uitpakken: in het animatielab krijgt een beeld zijn bron pas even later
   /* het vel op hele en halve grootte (verre stukken zijn klein), en in bruin: de kartonnen rand onder legers en gebouwen */
   const klaar = Promise.all([laad('assets/bord/rechtop.webp'), laad('assets/titel/bank.webp')]).then(([vel, bank]) => {
     const [B, H] = LANDVEL, op = f => { const beeld = maak(B * f, H * f, (k, b, h) => { k.imageSmoothingQuality = 'high'; k.drawImage(vel, 0, 0, b, h); }); return { f, beeld, bruin: maak(B * f, H * f, (k, b, h) => { k.drawImage(beeld, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#5b3d28'; k.fillRect(0, 0, b, h); }) }; };

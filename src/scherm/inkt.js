@@ -13,7 +13,7 @@ const INKT = (() => {
   const rond = (wat, k) => { const [x, y] = hart(); return `<ellipse data-s="${wat}" cx="${x}" cy="${y}" rx="0" ry="0" fill="${k}"/>`; };
   const hart = () => WERELD_LEVEN.top || WERELD_VELD[0].c;
   /* een schuur of bergtop die voor een leger ligt, staat boven de inkt: die krijgt dezelfde bruine tint, zodra de inkt er is en als hij niet op jouw land staat */
-  const bruin = () => { const d = document.getElementById('w-dyn'), p = wie(), [x, y] = hart(); if (d) d.querySelectorAll('.w-voor').forEach(e => { const f = +e.dataset.land, c = PL[f].leg, ver = Math.hypot(c[0] - x, (c[1] - y) / SMAL); e.classList.toggle('w-bruin', S.o[f] !== p && ver < op.inkt && ver >= op.kleur); }); };
+  const bruin = () => { if (!S) return; /* terug naar het beginscherm terwijl de inkt nog stroomt */ const d = document.getElementById('w-dyn'), p = wie(), [x, y] = hart(); if (d) d.querySelectorAll('.w-voor').forEach(e => { const f = +e.dataset.land, c = PL[f].leg, ver = Math.hypot(c[0] - x, (c[1] - y) / SMAL); e.classList.toggle('w-bruin', S.o[f] !== p && ver < op.inkt && ver >= op.kleur); }); };
   const zet = () => { if (!g) return; g.querySelectorAll('ellipse').forEach(e => { const r = op[e.dataset.s]; e.setAttribute('rx', r); e.setAttribute('ry', r * SMAL); }); g.querySelector('.vol').setAttribute('width', op.inkt < VER ? 0 : 3600); bruin(); };
   const stroom = (wat, na) => gsap.to(op, { [wat]: VER, duration: 2.8, ease: 'sine.inOut', onUpdate: zet, onComplete: na });
   /* de inkt komt pas als de vier legers van het begin weer weg zijn */

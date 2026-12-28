@@ -97,7 +97,7 @@ const SLAGVELD = (() => {
       over = null; keuze();
     } else if (v && v.t !== 'zien' && !/^worp/.test(midden)) zet(`<p class="sv-wacht">${naamVan(v.p)} kiest</p>`);
   };
-  const begin = e => { bouw(e); tel(0, e.n); tel(1, S.a[e.naar]); zet(''); TONEEL.op(e.van, e.naar, e.klaar && REGIE.opstelling(e.van, e.naar).leger); };
+  const begin = e => { bouw(e); tel(0, e.n0 || e.n); tel(1, e.nV0 ?? S.a[e.naar]); /* wie er staat vóór de eerste worp */ zet(''); TONEEL.op(e.van, e.naar, e.klaar && REGIE.opstelling(e.van, e.naar).leger); };
   /* De Heer: kant w wordt boos, en blijft rood tot het gevecht klaar is */
   const boos = w => { const tl = gsap.timeline(); return tl.call(() => { if (!el.hidden) TONEEL.boos(w); }).to({}, { duration: TONEEL.stil() ? .1 : 1.1 }); };
   return { teken, kijkt, worp, uit, tref: w => TONEEL.tref(w), tel, slot, begin, boos, weg, get open() { return !el.hidden; } };

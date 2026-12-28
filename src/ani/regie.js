@@ -39,7 +39,7 @@ const REGIE = (() => {
 
     /* gevecht */
     const og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
-    if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van], heer: ng.heer & 1 }); klaar.add(ng.van); }
+    if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van], n0: v.t === 'aanval' && a.naar === ng.naar && a.n || ng.n, nV0: O.a[ng.naar], heer: ng.heer & 1 }); klaar.add(ng.van); }
     /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): dat leger wordt boos. Zit hij al bij het begin, dan hoort het bij de aanval */
     if (ng && ng.heer && zelfde && (og.heer || 0) !== ng.heer) zeg('heer', { p: (ng.heer & ~(og.heer || 0)) & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
     if (ng && ng.st && !(zelfde && og.st && og.worp === ng.worp)) { /* ook de tweede en derde worp van een reeks */
@@ -222,7 +222,7 @@ const REGIE = (() => {
     /* de schijnwerper gaat ook uit als het bord niet ingezoomd was: bij een gevecht op het slagveld blijft het bord heel in beeld,
        en dan bleef alles donker behalve de twee gebieden (Q, 28-12 13:35) */
     const kijk = bezig ? null : VECHTVAK.camera(); if (kijk) BORD.cam(...kijk, ANI.RM ? 0 : .7); /* de camera gaat naar waar je aanvalt of vecht */
-    if ((!S.g || S.vraag && S.vraag.t === 'loop') && !bezig) { if (!kijk && BORD.ingezoomd()) BORD.camUit(); BORD.spot(null); }
+    if ((!S.g || S.vraag && S.vraag.t === 'loop') && !bezig) { if (!kijk && BORD.ingezoomd() && !meekijk.blijf) BORD.camUit(); BORD.spot(null); }
     const g = S.g, balk = g && SLAGVELD.kijkt(g.p, g.v), sl = g ? `${g.van}>${g.naar}:${g.n}` : '';
     if (sl !== strijd.sleutel && !bezig) {
       if (strijd.l) strijd.l.weg(); strijd.l = null; strijd.sleutel = sl;
@@ -248,6 +248,17 @@ const REGIE = (() => {
 
   /* ---------- speel: alle gebeurtenissen achter elkaar, en dan verder ---------- */
   let bezig = null, beurtNr = 0;
+  /* MEEKIJKEN (Q, 28-12 21:01): doet een ander iets op het bord, dan zoomt de camera daar een beetje op in, zodat je meteen ziet waar het gebeurt.
+     Tussen twee zetten van dezelfde speler blijft hij even staan (blijf), anders gaat het beeld steeds heen en weer; daarna zoomt hij rustig uit. */
+  const meekijk = { blijf: false, klok: null, Z: 1.5, SOORT: new Set(['loop', 'plaats', 'bouw', 'sloop', 'verover', 'oogst', 'terug']) };
+  const meekijkPlek = (ev, O, N, v) => {
+    if (!v || !(v.p >= 0) || O.g || N.g || typeof mens !== 'function' || typeof scherm === 'undefined' || mens(v.p) && v.p === scherm) return null;
+    const l = []; for (const e of ev) if (meekijk.SOORT.has(e.t)) for (const f of e.velden || [e.f, e.van, e.naar]) if (f != null && f >= 0) l.push(BORD.plek(f));
+    if (!l.length) return null; const xs = l.map(q => q[0]), ys = l.map(q => q[1]), th = BORD.thuisVb();
+    if (Math.max(...xs) - Math.min(...xs) > th.w / meekijk.Z * .8 || Math.max(...ys) - Math.min(...ys) > th.h / meekijk.Z * .7) return null;   // te ver uit elkaar: dan blijft het hele bord in beeld
+    return [(Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2 - 30];
+  };
+  const meekijkUit = () => { clearTimeout(meekijk.klok); meekijk.blijf = false; if (!bezig && !(typeof S !== 'undefined' && S && S.g) && BORD.ingezoomd()) BORD.camUit(.9); };
   const stop = () => { if (bezig) { const b = bezig; bezig = null; b.los(); b.tl.progress(1); b.klaar(); } ruimDekjes(); };
   const speel = (O, N, v, a, opties) => {
     stop();
@@ -282,6 +293,7 @@ const REGIE = (() => {
       if (e.t === 'oordeel-valt') O.c[e.f].forEach((soort, j) => WERELD.stadPas(e.f, j, { soort }));
       if (e.t === 'terug' && e.n0 != null) dek(e.van, e.n0, O, N);
     }
+    clearTimeout(meekijk.klok); meekijk.blijf = false; const kijk = meekijkPlek(ev, O, N, v); let kijkVanaf = null;
     let stuk = -1, vanaf = 0, hoeveel = 0;
     for (const e of ev) {
       const s = ANI.maak(e.t, Object.assign({ ctx }, e)); if (!s) continue;
@@ -294,8 +306,10 @@ const REGIE = (() => {
       if (e.t === 'kaart') extra = s.duration() / 2;   // de kaart kreeg twee keer zoveel tijd; de rest van de rij gaat daar niet sneller door
       if (e.t === 'geliefden') extra += s.duration() / 2;
       if (s.houd && !(opties && opties.door)) wacht = { van: s.startTime(), tot: s.startTime() + s.houd, hint: s.hint, zelf: s.zelf };
+      if (kijk && kijkVanaf === null && meekijk.SOORT.has(e.t)) kijkVanaf = s.startTime();
       if (typeof GELUID !== 'undefined') tl.call(GELUID.speel, [e.t, e], s.startTime());
     }
+    if (kijk && kijkVanaf !== null) { meekijk.blijf = true; tl.call(() => BORD.cam(kijk[0], kijk[1], meekijk.Z, .8), null, Math.max(0, kijkVanaf - .25)); tl.to({}, { duration: .7 }); /* even blijven kijken */ }
     const duur = tl.duration();
     if (!duur) { ruimDekjes(); sync(N); return Promise.resolve(0); }
     /* een lange rij (het begin van een ronde) speelt sneller af, zodat het nooit sleept */
@@ -310,8 +324,7 @@ const REGIE = (() => {
       /* tikken versnelt wat er speelt, twee keer tikken slaat het over (m-tempo) */
       let tik = 0; const opTik = e => { if (af || e.target.id === 'ani-dek') return; if (++tik === 1) tl.timeScale(ts * 3); else { los(); tl.progress(1); klaar(); } };
       addEventListener('pointerdown', opTik, true);
-      /* de kaart van een ander blijft liggen tot iemand klikt of een toets indrukt. Online en als er niemand kijkt gaat hij vanzelf
-         weg, anders wacht iedereen op één scherm. Een klik ervoor doet hem ook al weg, en telt niet voor wat eronder ligt */
+      /* de kaart van een ander blijft een paar tellen liggen en gaat dan vanzelf weg. Een klik of toets doet hem eerder weg, en telt niet voor wat eronder ligt */
       let dek0 = null, vanzelf = null, grens = null;
       const opToets = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); weg(); } };
       const los = () => { wacht = null; clearTimeout(vanzelf); if (dek0) { dek0.remove(); dek0 = null; removeEventListener('keydown', opToets, true); } };
@@ -321,9 +334,9 @@ const REGIE = (() => {
       if (wacht) {
         tl.call(() => { if (!wacht || dek0) return; dek0 = SC.el('', ''); dek0.id = 'ani-dek'; dek0.addEventListener('click', weg); addEventListener('keydown', opToets, true); }, null, wacht.van);
         tl.call(() => { if (!wacht) return; tl.pause(); clearTimeout(grens);
-          const kijkt = !ONLINE.aan && !document.getElementById('lab') && typeof S !== 'undefined' && S && S.mens.length; if (kijkt && !wacht.zelf) wacht.hint.textContent = matchMedia('(hover:none)').matches ? 'Tik om verder te gaan' : 'Klik om verder te gaan'; else vanzelf = setTimeout(weg, wacht.zelf || 6000); }, null, wacht.tot);
+          vanzelf = setTimeout(weg, wacht.zelf || (ONLINE.aan ? 6000 : 2500)); /* de kaart van een ander gaat na een paar tellen vanzelf door; klikken of een toets mag ook (Q, 28-12 21:01) */ }, null, wacht.tot);
       }
-      const klaar = () => { if (af) return; af = true; clearTimeout(grens); los(); removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); res(duur / ts * 1000 / ANI.inst.tempo); };
+      const klaar = () => { if (af) return; af = true; clearTimeout(grens); los(); if (meekijk.blijf) meekijk.klok = setTimeout(meekijkUit, 1600); removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); res(duur / ts * 1000 / ANI.inst.tempo); };
       bezig = { tl, klaar, nr, los };
       /* wie nog omvalt of naar zijn plek loopt mag dat afmaken */
       const uitlopen = () => { const r = af ? -9 : LEGER.rest(); if (r > -.06) gsap.delayedCall(Math.max(0, r) + .02, uitlopen); else klaar(); };

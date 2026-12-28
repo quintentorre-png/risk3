@@ -140,12 +140,20 @@ uit=som*sterk;}`;
     }
     c.clearRect(0, 0, w, h); c.drawImage(el, 0, 0, w, h, 0, 0, w, h); return ANI.RM;
   };
+  /* warm: laad een doos en zet zijn tekeningen een voor een in de videokaart, met rust ertussen. Zonder dit gebeurt dat allemaal in het eerste beeld waarin hij te zien is */
+  const warm = async (naam, rust) => {
+    laad([naam]); const l = dozen[naam].filter(x => x.b).flatMap(x => [[x.b + '.webp', true], ...metMasker(x) ? [[x.b + '-m.png', false]] : []]);
+    for (const [n, doorzichtig] of l) { await beeld(n).decode().catch(() => {}); await rust(); if (klaar(beeld(n)) && start() && !T[n]) stof(n, 0, doorzichtig); }
+    const niets = { clearRect() {}, drawImage() {} }; teken({ dataset: { doos: naam }, clientWidth: 8, clientHeight: 12, getContext: () => niets, getBoundingClientRect: () => ({ left: 0, top: 0, width: 8, height: 12 }) }, 0);
+  };
   /* veel kaarten tegelijk (Q 28-12 14:56: alle speelkaarten bewegen altijd): kleine kaarten gaan dan om en om, en samen kosten ze nooit meer dan een derde van de tijd */
   let tempo = 30, beurt = 0; const klein = d => d.clientWidth < 200;
   const direct = () => { for (const d of document.querySelectorAll('canvas[data-doos]:not([data-gezien])')) if (d.offsetParent) { teken(d, performance.now() / 1000 + (+d.dataset.voor || 0)); if (d.width !== 300) d.dataset.gezien = 1; } };
+  /* data-rust op een blok om de doeken heen: ze zijn nu niet te zien (de rug ligt boven), dus ze staan even stil. Een nieuw doek wordt dan wel vast getekend, maar één per keer */
+  const zonderRust = l => { let een = true; return l.filter(d => { if (!d.closest('[data-rust],:disabled')) return true; if (d.dataset.gezien || !een) return false; een = false; return true; }); };
   const ronde = nu => {
     /* alleen wat echt op het scherm staat kost werk */
-    const er = [...document.querySelectorAll('canvas[data-doos]')].filter(d => d.offsetParent), l = er.filter(d => { const r = d.getBoundingClientRect(); return r.bottom > -40 && r.top < innerHeight + 40 && r.right > 0 && r.left < innerWidth; });
+    const er = [...document.querySelectorAll('canvas[data-doos]')].filter(d => d.offsetParent), l = zonderRust(er.filter(d => { const r = d.getBoundingClientRect(); return r.bottom > -40 && r.top < innerHeight + 40 && r.right > 0 && r.left < innerWidth; }));
     if (er.length && !l.length) return requestAnimationFrame(ronde);
     /* ongeveer dertig beelden per tel is genoeg voor zo'n trage beweging en spaart de telefoon; een nieuw doek wacht nooit */
     if (nu - laatst < tempo && l.every(d => d.dataset.gezien)) return requestAnimationFrame(ronde);
@@ -159,5 +167,5 @@ uit=som*sterk;}`;
   /* voor: een andere plek op het pad, zodat vier dozen naast elkaar niet gelijk bewegen. neg: de sterke kant */
   let straks = false;
   const doek = (naam, voor = 0, neg = false) => { requestAnimationFrame(wek); if (!straks) { straks = true; queueMicrotask(() => { straks = false; direct(); }); } return `<canvas data-doos="${naam}" data-voor="${voor}"${neg ? ' data-neg="1"' : ''}></canvas>`; };
-  return { doek, wek, laad, dozen };
+  return { doek, wek, laad, warm, dozen };
 })();

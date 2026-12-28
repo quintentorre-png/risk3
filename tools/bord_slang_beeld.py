@@ -51,6 +51,8 @@ leven = {
     'rook': [[r1(x + 14), r1(y - 44)] for _, x, y, *_ in hoeven],
     'wiek': [[r1(x + 23), r1(y - 40.5)] for _, x, y, *_ in hoeven],
     'kelk': [[r1(v['x']), r1(v['y'])] for v in voet('kelk')],
+    # blauwe fakkels (Q, 28-12 19:39): midden en onderkant van elke vlam. De paal en het licht staan in de tekening, de vlam beweegt (wereld-leven.js)
+    'fakkel': [[r1(x), r1(y)] for x, y in D.get('fakkel', [])],
     'steen': [[r1(v['x']), r1(v['y'])] for v in voet('steen')],
     'mijn': [[r1(v['x']), r1(v['y'])] for v in voet('mijn')],
     # de ramen die 's nachts branden (uren.js)

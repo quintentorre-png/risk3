@@ -25,6 +25,9 @@ for i, (vy, vx) in enumerate(nd.find_objects(los), 1):
     # een losse bergtop: blauwgrijs, met sneeuw. Die gebruiken we ook om de bergketens te vullen
     if b > 45 and (q.min(1) > 200).mean() > .06 and (q[:, 2] >= q[:, 0]).mean() > .6 and h < b * 1.2: top.append((b, h, p))
 print(len(top), 'bergtoppen')
+# de blauwe vlammen op de fakkels
+VLAM = Image.open('assets/bord/vlam-stil.webp').convert('RGBA'); VLAM = np.asarray(VLAM.resize((round(44 * z), round(59.5 * z)), Image.LANCZOS))
+for x, y in LEVEN.get('fakkel', []): stuk.append((x - 22, y - 59.5, 44, 59.5, VLAM))
 
 # de kartonnen stukken van het spel: gebouwen, en legers per kleur (4 = barbaren) in twee rijen, zodat er diepte in een leger zit
 FIJN = 1.8 # zoveel scherper dan het bord, want ze staan vooraan

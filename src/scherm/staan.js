@@ -1,5 +1,5 @@
 /* STAAN · waar de poppetjes van een leger staan (Q, 28-12 13:55 UTC). Een poppetje staat nooit met zijn voet op de voet van een gebouw:
-   een hoeve, een kelk, een mijn, een provinciesteen of een bouwplek, ook als daar nog niets staat, zodat niemand opzij hoeft als er gebouwd wordt.
+   een hoeve, een kelk, een fakkel, een mijn, een provinciesteen of een bouwplek, ook als daar nog niets staat, zodat niemand opzij hoeft als er gebouwd wordt.
    Ernaast, ervoor en erachter mag wel. Alles op het bord ligt van achter naar voor (op y), dus wie erachter staat gaat ook achter het gebouw langs.
    Een leger ligt als één groep in die volgorde. Daarom staat een heel leger vóór of achter een gebouw dat het raakt, nooit half om half.
    Alles komt uit de omtrek en de bouwplekken van de gebieden, dus het werkt op elk bord. In de hoofdstad staan ze gewoon in de stad. */
@@ -10,7 +10,7 @@ const STAAN = (() => {
   const STAD = { b: 132, h: 182.4, x: 66, y: 162, rx: 40, ry: 17, half: 46, zicht: 104 };
   /* een gebouw: voet (midden x, y en halve maten rx, ry), wat je ervan ziet (links en rechts w, omhoog h) en z = zijn plek in de volgorde */
   /* een bord met eigen voeten (WERELD_LEVEN.voet: soort, land, x, y, rx, ry) gebruikt die; Kruisvuur leidt ze af uit de soort van het land */
-  const MAAT = { hoeve: [88, 72] /* het erf met huis, schuur en bomen */, kelk: [24, 88], mijn: [34, 52], steen: [15, 28] };
+  const MAAT = { hoeve: [88, 72] /* het erf met huis, schuur en bomen */, kelk: [24, 88], fakkel: [16, 78], mijn: [34, 52], steen: [15, 28] };
   const VOET = (WERELD_LEVEN.voet || []).map(([soort, f, x, y, rx, ry], j) => ({ soort, f, j, x, y, rx, ry, w: MAAT[soort][0], h: MAAT[soort][1], z: y + 2, ...(soort === 'mijn' ? { dicht: true } : soort === 'hoeve' ? { huis: 38 /* halve breedte van het huis midden op het erf */ } : {}) }));
   const GEBOUW = WERELD_LEVEN.voet ? [...V.flatMap((v, f) => (v.sl || []).map(([x, y], j) => ({ soort: 'stad', f, j, x, y: y - 2, rx: STAD.rx, ry: STAD.ry, w: STAD.half, h: STAD.zicht, z: y }))), ...VOET] : [
     ...V.flatMap((v, f) => (v.sl || []).map(([x, y], j) => ({ soort: 'stad', f, j, x, y: y - 2, rx: STAD.rx, ry: STAD.ry, w: STAD.half, h: STAD.zicht, z: y }))),

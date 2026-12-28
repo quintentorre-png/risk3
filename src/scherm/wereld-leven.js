@@ -7,6 +7,11 @@ const ster=R=>Array.from({length:16},(_,k)=>{const a=k*Math.PI/8-Math.PI/2,q=k%2
 const gloed=(R,h)=>`<circle class="gloed" r="${R*1.7}" fill="url(#gl)" style="animation-delay:-${h*1.3}s"/><polygon class="glans" points="${ster(R)}" fill="#fff" style="animation-delay:-${h*1.3}s"/>`;
 const vonken=(h,b,y)=>[0,1,2].map(k=>`<g transform="translate(${(k-1)*b} ${y})"><circle class="vonk" r="1.700" fill="#fffbe0" style="animation-delay:-${(k*1.4+h*.8).toFixed(1)}s"/></g>`).join('');
 const kelkglans=([x,y],h)=>`<g transform="translate(${x} ${y-84}) scale(1.2)">${gloed(16,h)}${[-1,1].map(s=>`<g transform="translate(${s*19.4} 25)"><path class="drup" d="M0-3c2 3 2.400 6 0 6s-2-3 0-6z" fill="#d6f6f2" stroke="#18121e" stroke-width=".7" style="animation-delay:-${h*.7+(s>0?1.6:0)}s"/></g>`).join('')}${vonken(h,9,14)}</g>`;
+/* de blauwe vlam van een fakkel (Q, 28-12 19:39): x = midden, y = onderkant. Vier beelden die elk ergens anders beginnen, zodat ze niet gelijk bewegen;
+   bij minder beweging staat hij stil. Ook los te gebruiken als een fakkel nog eens getekend wordt, voor een leger dat erachter staat */
+const STILVLAM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const vlam=([x,y],h)=>`<image href="assets/bord/vlam${STILVLAM?'-stil':h%4}.webp" x="${(x-22).toFixed(1)}" y="${(y-59.5).toFixed(1)}" width="44" height="59.5" pointer-events="none"/>`;
+const vlammen=D=>(D.fakkel||[]).map(vlam).join('');
 const KADER=typeof WERELD_BORD!=='undefined'?[0,0,...WERELD_BORD.maat]:[22,22,1591,1046];
 const leven=D=>{const I='#18121e',r=(a,b,k)=>a+(b-a)*((Math.sin(k*127.1+9.7)*43758.5453%1+1)%1);
 const zee=D.zee.map(([x,y],k)=>`<g transform="translate(${x} ${y})"><path class="golf" style="animation-delay:-${r(0,9,k).toFixed(1)}s" d="M0 0q5-5 10 0t10 0 10 0 10 0" fill="none" stroke="#b4dcd4" stroke-width="1.800" stroke-linecap="round"/></g>`).join('');

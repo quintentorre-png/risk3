@@ -1,4 +1,4 @@
-# Risk 3: werkafspraken
+# TAROT III: werkafspraken
 
 - Q schrijft Nederlands. Code, namen en commentaar zijn Nederlands. Leg dingen uit in gewone zinnen.
 - Geen bouwstap. Gewone scripts die hun namen delen, geladen in de volgorde van `src/laad.js`. Liever veel kleine bestanden dan één grote.

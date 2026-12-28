@@ -133,7 +133,7 @@ const ONLINE = (() => {
     if (!nu && bekend && !tv && p < 0 && naamIk() && geladen) { const q = stoel.findIndex(s => !s.id); if (q >= 0) { zit(q); return; } }
     if (S && !lobby && !tv && p < 0 && geladen) lobby = true;
     if (S && !lobby && !bezig && magDoen() !== wasDoen) { verder(); return; }
-    document.title = document.hidden && S && !lobby && p >= 0 && aanZet() === p ? '● Jij bent aan de beurt' : 'Risk 3'; teken_();
+    document.title = document.hidden && S && !lobby && p >= 0 && aanZet() === p ? '● Jij bent aan de beurt' : 'TAROT III'; teken_();
   };
   let klop = 0; const tik_ = () => { if (!aan) return; if (Date.now() - klop >= KLOP - 100) { klop = Date.now(); hier(); } if (bezig && Date.now() - bezig > 12000) { bezig = 0; if (rij.length) volgende(); } na(); };
   const terugErbij = () => { if (!aan || document.hidden) return; lijn && lijn.wakker(); ikBenEr(); };

@@ -16,7 +16,7 @@ const AANKONDIG = (() => {
   const loop = (tl, e, x0, x1, duur, stappen, op, hoog = 8) => { const q = { u: 0 }; e.style.transform = `translate(${x0}px,0)`; tl.to(q, { u: 1, duration: duur, ease: 'none', onUpdate: () => { const s = q.u * stappen, b = q.u < 1 ? Math.abs(Math.sin(s * Math.PI)) : 0; e.style.transform = `translate(${x0 + (x1 - x0) * q.u}px,${-b * hoog}px) rotate(${(Math.floor(s) % 2 ? 1 : -1) * b * 3}deg)`; } }, op); };
   /* ben jij dit, op dit scherm? */
   const ikke = p => typeof scherm !== 'undefined' && p === scherm && typeof mens === 'function' && mens(p);
-  const beelden = () => [...[0, 1, 2, 3, 5, 6, 7, 8].map(i => `assets/groot/leger${i}.webp`), 'assets/groot/burcht.webp'];
+  const beelden = () => [...[0, 1, 2, 3, 5, 6, 7, 8].map(i => `assets/groot/leger${i}.webp`), ...[0, 1, 2, 3].map(i => `assets/groot/lak${i}.webp`), 'assets/groot/burcht.webp'];
   return { INK, inkt, sil, woord, vel, klap, loop, ikke, beelden };
 })();
 (() => {
@@ -34,7 +34,7 @@ const AANKONDIG = (() => {
       l.forEach((q, i) => { const r = q.getBoundingClientRect(), x = r.left - x0; loop(tl, q, -x - r.width, W / 2 - x - r.width / 2, 1.5, 9, .9 + i * .3); tl.to(q, { opacity: 0, duration: .12 }, 2.3 + i * .3); tl.to(b, { keyframes: [{ y: -7, duration: .06 }, { y: 0, duration: .09 }] }, 2.5 + i * .3); });
       tl.set(b, { backgroundColor: inkt(e.naar) }, 4.4).set([n, w], { color: inkt(e.naar) }, 4.4).to(k, { clipPath: `circle(${Math.ceil(Math.hypot(W, H))}px at 50% 62%)`, duration: .6, ease: 'power2.in' }, 4).to(b, { keyframes: [{ scale: 1.09, duration: .12 }, { scale: 1, duration: .3 }] }, 4.1).fromTo(w, { opacity: 0, scale: 1.7 }, { opacity: 1, scale: 1, duration: .24, ease: 'power3.in' }, 4.5); klap(tl, d, 4.76);
       tl.to([n, w], { opacity: 0, duration: .2 }, 6.7).to(b, { yPercent: 115, duration: .35, ease: 'power2.in' }, 6.7).set(v, { display: 'none' }, 6.95).fromTo(k, { clipPath: 'inset(0% 0 0% 0)' }, { clipPath: 'inset(0% 0 100% 0)', duration: .35, ease: 'power3.in', immediateRender: false }, 7);
-      return tl.call(() => d.remove(), null, 7.4);
+      return tl.call(() => d.remove(), null, 7.4).add(BUIG(e), 7.2);
     } } });
 
   /* EEN SPELER IS VERSLAGEN (gr-uit, goedgekeurd door Q 28-12 21:39 UTC): zijn kleur vult het beeld en zijn leger zakt weg. De laatste kijkt om zich heen,

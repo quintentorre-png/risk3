@@ -46,6 +46,9 @@ bord = {
     # het vaste paar van elke speler en de losse landen op de kaartjes A-D
     'thuis': [s['landen'] for s in D['spelers']],
     'stuk': [[D['kaartjes'][k]] for k in 'ABCD'],
+    # Q 28-12 15:19: naast je paar krijg je twee losse landen. Elke regel is een geldige verdeling: per speler [boerderij, mijn],
+    # nooit in je eigen kwart of naast je paar, en niet naast elkaar. Het spel loot één regel.
+    'lotingen': D['lotingen'],
     'con': prov,
     'cn': ['Noordwest', 'Noord', 'Oost', 'Zuidoost', 'Zuid', 'West'],
     'barbaren': {str(l['id']): l['barbaren'] for l in L if l['barbaren']},

@@ -56,7 +56,11 @@ leven = {
     'voet': [[v['soort'], v['vak'], r1(v['x']), r1(v['y']), v['rx'], v['ry']] for v in D['voet']],
 }
 x, y, w, h = D['zicht']
-bord = {'naam': 'slang', 'maat': [B, H], 'kaal': 'assets/bord/slang/kaal.webp', 'hoog': 'assets/bord/slang/hoog.webp',
+# Van het speelscherm (kaartrand "Hoeken"): waar een leger mag staan zodat het op laptop en telefoon in beeld is en niet onder
+# een speler, de hand, de zegels of het menu ligt. De vier hoekhoofdsteden hebben een vaste plek.
+VEILIG = {'x': [310, 2090], 'y': [100, 1090], 'dicht': [[885, 0, 1525, 160]]}
+ANKER = {3: [516, 226], 9: [1867, 232], 18: [1928, 886], 24: [712, 864]}
+bord = {'veilig': VEILIG, 'anker': ANKER, 'naam': 'slang', 'maat': [B, H], 'kaal': 'assets/bord/slang/kaal.webp', 'hoog': 'assets/bord/slang/hoog.webp',
         'opening': {'x': x, 'y': y, 'w': w, 'h': h}, 'steden': {k: {'x': r1(v['x']), 'y': r1(v['y']), 'z': v['z']} for k, v in D['steden'].items()}}
 j = lambda o: json.dumps(o, separators=(',', ':'), ensure_ascii=False)
 (REPO / 'src/scherm/wereld-data-slang.js').write_text(

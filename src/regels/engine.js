@@ -152,11 +152,11 @@ const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}=
  S.stuk=schud(S,[0,1,2,3]);
  /* Q 27-12 20:39 UTC: het paar dat je trekt ligt nooit in het kwadrant van je vaste paar. STUK[p] ligt bij THUIS[p], dus niemand krijgt zijn eigen nummer.
     Wie welk paar krijgt staat hier al vast, zodat ook de laatste altijd een geldig kaartje heeft; welk dicht kaartje je aantikt maakt niet uit. */
- S.lot=kies(S,LOTEN);S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
+ S.lot=kies(S,LOTEN);if(BORDDATA.lotingen)S.los=kies(S,BORDDATA.lotingen); /* De slang: per speler twee losse landen uit een vaste lijst van geldige verdelingen (Q, 28-12 15:19) */S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
  S.vrijStuk=[0,1,2,3];
  meld(S,S.start,'begint: de hoogste worp');
  /* Q 28-12 13:20: je trekt geen kaartje meer voor je extra land. Het spel loot het zelf, en iedereen ziet meteen waar hij begint. */
- for(const p of S.ord0){for(const f of STUK[S.lot[p]]){S.o[f]=p;S.a[f]=REGELS.startMin}meld(S,p,`begint ook in ${STUK[S.lot[p]].map(naam).join(' en ')}`)}S.vrijStuk=[];
+ for(const p of S.ord0){const l=S.los?S.los[p]:STUK[S.lot[p]];for(const f of l){S.o[f]=p;S.a[f]=REGELS.startMin}meld(S,p,`begint ook in ${l.map(naam).join(' en ')}`)}S.vrijStuk=[];
  doe(S,{d:'zegelsKlaar'},...S.ord0.map(p=>({d:'opzet',p})),{d:'ronde'});
  loop(S);return S};
 

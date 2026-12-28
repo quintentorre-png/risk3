@@ -1,12 +1,14 @@
 /* UITLEG · wat je leest als je een gebied, een zegel of een speler aanwijst (Q 27-12 20:37 UTC: het bleef te lang staan,
    en bij een zegel wist je niet hoe je terugkwam).
-   Muis: even stilstaan is genoeg, en zodra de muis weg is, is de uitleg ook weg. Op een zegel of een naam klikken zet hem vast.
+   Muis op een gebied: alleen na een klik (Q 28-12 19:32 UTC, eerst kwam hij al bij aanwijzen). Hij gaat weg zodra de muis van het gebied
+   én van het kaartje af is; ertussen zit een korte adempauze, zodat je van het gebied naar het kaartje kunt.
+   Muis op een zegel of een naam: even stilstaan is genoeg, en met een klik staat hij vast.
    Vinger: tikken toont hem. Een tik ergens anders haalt hem weg, en bij een gebied gaat hij na een paar tellen ook vanzelf.
    Wat vast staat heeft een grote knop om terug te gaan; Esc en een tik naast de uitleg doen hetzelfde.
    Dit is los van de stand en van ui: er verandert nooit iets aan het spel. */
 const UITLEG = (() => {
-  const $$ = i => document.getElementById(i), RUST = 350, VLOT = 90, TIKTIJD = 8000;
-  let nu = null, straks = null, wacht = 0, klok = 0, mijd = '', slik = 0, net = 0, gelicht = '', inhoud = '', open = null;
+  const $$ = i => document.getElementById(i), RUST = 350, VLOT = 90, TIKTIJD = 8000, ADEM = 380;
+  let nu = null, straks = null, wacht = 0, klok = 0, mijd = '', slik = 0, net = 0, gelicht = '', inhoud = '', open = null, dichtst = 0;
   const sleutel = d => d ? d.soort + d.wat : '';
   const bij = (e, waar) => !!(e.target && e.target.closest && e.target.closest(waar));
   const speelt = () => typeof S !== 'undefined' && S && !S.einde;
@@ -37,7 +39,7 @@ const UITLEG = (() => {
     if (nu && !speelt()) nu = null;
     /* boven alles, los van de laag van de tafel: die bestaat niet als je alleen op een telefoon speelt */
     if (i.parentNode !== document.body) document.body.append(i);
-    i.hidden = !nu; i.classList.toggle('vast', !!(nu && nu.vast));
+    i.hidden = !nu; i.classList.toggle('vast', !!(nu && nu.vast)); i.classList.toggle('muis', !!(nu && nu.muis));
     const h = nu ? UITLEGKAART.html(nu) + (nu.vast ? '<button type="button" class="go" id="u-terug">Terug naar het spel</button>' : '') : '';
     if (h !== inhoud) { inhoud = h; i.innerHTML = h; }
     if (nu) UITLEGKAART.leg(i, nu);
@@ -47,20 +49,30 @@ const UITLEG = (() => {
   const val = () => { const k = $$('info').firstElementChild; if (k && ANI.aan()) gsap.from(k, { y: -14, rotation: -2, opacity: 0, duration: .16, ease: 'power2.out', clearProps: 'all' }); };
   /* hetzelfde licht zonder uitleg erbij, voor een zegel dat opengaat (zegelopen.js) */
   const belicht = k => { open = k; if ($$('kaart')) licht(); };
-  const stop = () => { clearTimeout(wacht); clearTimeout(klok); straks = null; };
-  const toon = (d, vast) => { stop(); nu = { ...d, vast: !!vast }; mijd = ''; teken(); val(); };
-  const weg = () => { stop(); if (!nu) return; mijd = sleutel(nu); net = performance.now(); nu = null; teken(); };
+  const stop = () => { clearTimeout(wacht); clearTimeout(klok); klok = 0; straks = null; };
+  const toon = (d, vast) => { stop(); dichtst = 0; nu = { ...d, vast: !!vast }; mijd = ''; teken(); val(); };
+  const weg = () => { stop(); if (!nu) return; mijd = nu.muis ? '' : sleutel(nu); net = performance.now(); nu = null; teken(); };
 
   /* een klik of tik: een zegel of speler blijft staan, een gebied niet */
   const tik = (soort, wat, vinger) => {
     if (mijd === soort + wat && performance.now() - net < 700) return; // de tik die hem net weghaalde
-    toon({ soort, wat }, soort !== 'veld');
+    const muis = soort === 'veld' && !vinger; if (muis && sleutel(nu) === soort + wat) return;
+    toon({ soort, wat, muis }, soort !== 'veld');
     if (soort === 'veld' && vinger) klok = setTimeout(weg, TIKTIJD);
   };
 
+  /* het kaartje van een aangeklikt gebied blijft zolang de muis op dat gebied of op het kaartje staat, of ernaartoe op weg is */
+  const blijf = e => {
+    const d = doelVan(e.target);
+    if (bij(e, '#info') || sleutel(d) === sleutel(nu)) { clearTimeout(klok); klok = 0; dichtst = 0; return; }
+    const r = $$('info').getBoundingClientRect(), ver = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
+    if (klok && ver >= dichtst - 2) return;
+    dichtst = ver; clearTimeout(klok); klok = setTimeout(weg, ADEM);
+  };
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || nu && nu.vast) return;
-    const d = e.buttons ? null : doelVan(e.target), s = sleutel(d);
+    if (nu && nu.muis) { blijf(e); return; }
+    const o = e.buttons ? null : doelVan(e.target), d = o && o.soort !== 'veld' ? o : null, s = sleutel(d);
     if (s !== mijd) mijd = '';
     if (s && s === sleutel(nu)) { clearTimeout(wacht); straks = null; return; }
     if (s && s === sleutel(straks)) return;

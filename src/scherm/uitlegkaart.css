@@ -1,6 +1,6 @@
 /* UITLEGKAART · het kaartje met uitleg (uitlegkaart.js). --u is de maat: 1 op een scherm van 900 hoog. */
 #info{position:fixed;z-index:61;margin:0;width:calc(272px*var(--u,1));pointer-events:none;color:#18121e;font:500 calc(17.5px*var(--u,1))/1.12 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-#info.vast{pointer-events:auto}
+#info.vast,#info.muis{pointer-events:auto}
 .kaartje{box-sizing:border-box;background:#e9e0cf;border-radius:calc(13px*var(--u));padding:calc(10px*var(--u));box-shadow:0 0 0 2px #18121e,0 14px 30px #000b}
 .kaartje .kader{border:2px solid #18121e}
 .kaartje .prent,.kaartje .beeld{display:block;width:100%;height:calc(158px*var(--u));border-bottom:2px solid #18121e;overflow:hidden;background:#123a63}

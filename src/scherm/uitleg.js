@@ -6,7 +6,7 @@
    Dit is los van de stand en van ui: er verandert nooit iets aan het spel. */
 const UITLEG = (() => {
   const $$ = i => document.getElementById(i), RUST = 350, VLOT = 90, TIKTIJD = 8000;
-  let nu = null, straks = null, wacht = 0, klok = 0, mijd = '', slik = 0, net = 0, gelicht = '', inhoud = '';
+  let nu = null, straks = null, wacht = 0, klok = 0, mijd = '', slik = 0, net = 0, gelicht = '', inhoud = '', open = null;
   const sleutel = d => d ? d.soort + d.wat : '';
   const bij = (e, waar) => !!(e.target && e.target.closest && e.target.closest(waar));
   const speelt = () => typeof S !== 'undefined' && S && !S.einde;
@@ -18,7 +18,7 @@ const UITLEG = (() => {
   };
   /* bij een zegel wordt alles donker, behalve de gebieden waar het om gaat. Een los gebied krijgt alleen een witte rand */
   const licht = () => {
-    const k = $$('kaart'), z = nu && nu.soort === 'zegel' && openZ(S).includes(nu.wat) ? zegel(S, nu.wat)[4] : null, los = nu && nu.soort === 'veld' ? nu.wat : -1, s = z ? nu.wat + z.join() : los >= 0 ? 'veld' + los : '';
+    const k = $$('kaart'), d = nu || open && speelt() && { soort: 'zegel', wat: open }, z = d && d.soort === 'zegel' && openZ(S).includes(d.wat) ? zegel(S, d.wat)[4] : null, los = d && d.soort === 'veld' ? d.wat : -1, s = z ? d.wat + z.join() : los >= 0 ? 'veld' + los : '';
     let g = $$('w-uitleg');
     if (s === gelicht && (g || !s)) return;
     gelicht = s; if (g) g.remove();
@@ -45,6 +45,8 @@ const UITLEG = (() => {
   };
   /* het kaartje valt naast het gebied, zo kort dat je er nooit op wacht */
   const val = () => { const k = $$('info').firstElementChild; if (k && ANI.aan()) gsap.from(k, { y: -14, rotation: -2, opacity: 0, duration: .16, ease: 'power2.out', clearProps: 'all' }); };
+  /* hetzelfde licht zonder uitleg erbij, voor een zegel dat opengaat (zegelopen.js) */
+  const belicht = k => { open = k; if ($$('kaart')) licht(); };
   const stop = () => { clearTimeout(wacht); clearTimeout(klok); straks = null; };
   const toon = (d, vast) => { stop(); nu = { ...d, vast: !!vast }; mijd = ''; teken(); val(); };
   const weg = () => { stop(); if (!nu) return; mijd = sleutel(nu); net = performance.now(); nu = null; teken(); };
@@ -84,5 +86,5 @@ const UITLEG = (() => {
   /* in volledig scherm houdt de browser Esc voor zichzelf */
   for (const s of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(s, weg);
   addEventListener('resize', () => { if (nu) UITLEGKAART.leg($$('info'), nu); });
-  return { teken, tik, weg, nu: () => nu };
+  return { teken, belicht, tik, weg, nu: () => nu };
 })();

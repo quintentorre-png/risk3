@@ -31,6 +31,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/` | Wat je ziet en aantikt: `scherm.js`, `praat.js` (het dealscherm) en het getekende bord De Wereld: `wereld.js` tekent alles wat op het bord ligt, `wereld-data.js` zegt waar elk gebied ligt, `wereld-leven.js` is de kleine beweging op de kaart. |
 | `assets/` | Het beeld dat het spel laadt: het bord, de stukken, de steden en de zegels. |
 | `src/scherm/uitleg.js` | De uitleg bij een gebied, zegel of speler: komt bij aanwijzen of tikken en gaat vanzelf weer weg. Los van de stand. Test: `node test/uitleg.js`. |
+| `src/scherm/zegelopen.js`, `zegelopen.css` | Gaat er een zegel open, dan vliegt het naar voren en zegt een kaartje wat de missie is. Op één scherm wacht het spel tot je op Begrepen klikt. |
 | `src/scherm/uitlegkaart.js`, `uitlegkaart.css` | Het kaartje van die uitleg (Q koos ontwerp Kaartje): wat erop staat en waar het ligt. Het plaatje is een levend stukje van het bord. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |

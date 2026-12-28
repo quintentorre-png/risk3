@@ -35,35 +35,6 @@
       return SCHETSLAAG.speel('wiA', 10.5, { p: e.p, zet: { wz, wp: z.length ? z.map(k => zegelPlaats(N.zs.indexOf(k))) : null } });
     } } });
 
-  /* een nieuw zegel (zegels B): het zegel draait groot om boven het bord, de gebieden waar het om gaat komen omhoog,
-     en het zegel landt op zijn cirkel rechts op het bord */
-  const zegelKnop = k => document.querySelector(`#zegels [data-k="${k}"]`);
-  const zegelOpen = (z, F, naam, plek) => ({ d: 5.6, f(t) {
-    const { P, io, sn, veer, mix, gloed, stofring, lijn, omdraai, meld, schrift, vol, wereld, met } = SCHETSLAAG.h, VELD = SCHETS.VELD;
-    const W = SCHETSLAAG.W, H = SCHETSLAAG.H, cx = W / 2 - 80, cy = H / 2 - 40, q = sn(P(t, 0, .5)), opzij = io(P(t, 1.9, 2.6));
-    const [zx, zy] = plek, x = mix(cx, zx, opzij), y = mix(cy, zy, opzij), R = mix(mix(60, 170, veer(P(t, .1, .7))), 62, opzij), weg = P(t, 5.0, 5.6);
-    wereld(() => {
-      vol('#080b20', .62 * q * (1 - P(t, 2.0, 2.5)));
-      if (F.length) meld('B', F, P(t, 2.2, 3.4), t, P(t, 4.4, 5.0));
-      /* lichtdraad van het zegel naar de gebieden */
-      const u = P(t, 2.5, 3.1), a = 1 - P(t, 3.1, 3.8);
-      if (u > 0 && a > 0) F.forEach(f => { const [vx, vy] = VELD[f].c, e = [mix(x, vx, u), mix(y, vy, u) - Math.sin(u * Math.PI) * 60]; gloed(e[0], e[1], 40, '#ffe08a', a); const c = ANI.ctx; c.save(); c.globalAlpha *= a * .8; lijn(`M${x} ${y}Q${(x + vx) / 2} ${(y + vy) / 2 - 120} ${e[0]} ${e[1]}`, '#fff1c0', 3, 0); c.restore(); });
-      gloed(x, y, R * 2.2, '#ffe08a', .55 * (1 - weg) * P(t, .6, 1.2));
-      met(() => omdraai('B', z, 0, 0, R, P(t, .45, 1.35), t), x, y, 1, 0, 1 - weg);
-      schrift(naam, x, y + R + 46, 46, { a: P(t, 1.2, 1.5) * (1 - P(t, 1.8, 2.1)), b: .18 });
-      if (t > 2.6) stofring(t, 2.6, zx, zy, 10, 160, '#ffe7a0', 8);
-    });
-  } });
-  ANI.scene('zegel-open', { titel: 'Een nieuw zegel gaat open', code: 'z-open', lang: true, versies: {
-    A(e) {
-      const tl = gsap.timeline(), N = e.ctx && e.ctx.N, b = zegelKnop(e.k), z = N ? zegel(N, e.k) : [e.k, '', 0, null, []];
-      const naam = z[0].replace(/:.*$/, ''), plek = zegelPlaats(e.i);
-      tl.add(SCHETSLAAG.speel(zegelOpen(SCHETSLAAG.zegelSleutel(e.k), z[4] || [], naam, plek), 4.6), 0);
-      /* het zegel in de strook draait mee om als het op het bord geland is */
-      if (b) { const m = SC.middenVan(b); tl.fromTo(b, { rotationY: 90, scale: 1.4 }, { rotationY: 0, scale: 1, duration: .5, ease: 'back.out(2)', clearProps: 'all' }, 2.2).call(() => ANI.burst(m.x, m.y, 14, ANI.KL.goud, 4, { soort: 'gloed', s: 5, life: .6 }), null, 2.35); }
-      return tl;
-    } } });
-
   /* lopen (schets wanA, mars): de stukken marcheren met een vaandel over een boog naar het andere gebied en laten voetstappen achter.
      Tussen twee mijnen (schets tuA): ze lopen met een fakkel de ene mijn in en komen de andere uit. */
   const mond = f => { const n = WERELD_VELD[f].nat; return [n[0] - 1, n[1] - 2]; };

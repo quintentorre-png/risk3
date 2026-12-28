@@ -1,0 +1,108 @@
+/* ZEGELOPEN · gaat er een zegel open, dan vliegt het van zijn plek, draait om en wordt een kaartje dat zegt wat de missie is
+   (vraag van Q 27-12 19:06 UTC, akkoord 28-12 00:40 UTC). Je klikt het zelf weg met Begrepen; daarna vliegt het zegel terug.
+   Speel je op één scherm, dan wacht het spel daarop (verder() in scherm.js vraagt het aan houdt()). Online leest ieder het op zijn
+   eigen scherm en wacht niemand op een ander; op de tv kan niemand klikken, dus daar gaat het vanzelf weg.
+   Hoeveel zegels je al gelezen hebt staat in de browser, niet in de stand. De tekst en het plaatje komen van UITLEGKAART. */
+const ZEGELOPEN = (() => {
+  const $$ = i => document.getElementById(i), TVTIJD = 5500, OPSLAG = 'risk3-zegel', klem = (x, a, b) => Math.max(a, Math.min(b, x));
+  let laag = null, nu = null, rij = [], potje = '', gepland = 0, klok = 0, tl = null;
+  /* wie kijkt er: een mens aan dit scherm, of de tv. In het lab speelt alleen de scène */
+  const kijkt = () => typeof S !== 'undefined' && !!S && !S.einde && !$$('lab') && (ONLINE.aan ? ONLINE.tv || !ONLINE.lobby && ONLINE.plek() >= 0 : S.mens.length > 0);
+  const lees = () => { try { return JSON.parse(localStorage.getItem(OPSLAG)) || {}; } catch { return {}; } };
+  const onthoud = n => { try { localStorage.setItem(OPSLAG, JSON.stringify({ potje, n })); } catch {} };
+
+  /* ---------- het kaartje en waar het ligt ---------- */
+  const breed = () => innerWidth >= 700 && !document.body.classList.contains('telefoon');
+  const maak = (k, knop) => {
+    const l = document.createElement('div'); l.id = 'zegelopen'; l.classList.toggle('breed', breed()); l.classList.toggle('dicht', document.body.classList.contains('telefoon') && !document.body.classList.contains('half'));
+    l.innerHTML = `<div class="zo-vel" role="dialog" aria-modal="true" aria-label="Nieuw zegel">${UITLEGKAART.html({ soort: 'zegel', wat: k })}</div><div class="zo-vlieg" hidden><div><img src="assets/zegel/achter.webp" alt=""><img class="voor" src="${SCHETSLAAG.zegelUrl(k)}" alt=""></div></div>`;
+    if (knop) l.querySelector('.kader').insertAdjacentHTML('beforeend', '<button type="button" class="go" id="zo-ok">Begrepen</button>');
+    document.body.appendChild(l); return l;
+  };
+  /* breed: onder het midden van het bord, of hoger als daar juist de gebieden liggen waar het om gaat */
+  const leg = (l, k) => {
+    const el = l.firstElementChild, B = innerWidth, H = innerHeight, maat = u => el.style.setProperty('--u', u.toFixed(3));
+    if (!breed()) {
+      if (document.body.classList.contains('half')) { UITLEGKAART.leg(el, { soort: 'zegel', wat: k }); return; }
+      maat(Math.min(1.2, (B - 24) / 272)); const h = el.offsetHeight; if (h > H - 20) maat(Math.min(1.2, (B - 24) / 272) * (H - 20) / h);
+      el.style.left = (B - el.offsetWidth) / 2 + 'px'; el.style.top = (H - el.offsetHeight) / 2 + 'px'; return;
+    }
+    const s = Math.min(H / 900, B / 1600); maat(Math.max(.72, s * 1.1));
+    const p = $$(ONLINE.tv ? 'tv-perkament' : 'z-perkament'), pr = p && p.getBoundingClientRect(), x0 = pr && pr.width ? pr.left : B, w = el.offsetWidth, h = el.offsetHeight, x = Math.max(8, x0 / 2 - w / 2);
+    const vakken = zegel(S, k)[4].map(f => document.querySelector(`#kaart path[data-i="${f}"]`)).filter(Boolean).map(e => e.getBoundingClientRect());
+    const last = y => vakken.reduce((n, r) => n + Math.max(0, Math.min(r.right, x + w) - Math.max(r.left, x)) * Math.max(0, Math.min(r.bottom, y + h) - Math.max(r.top, y)), 0);
+    const y = [H - h - 14 * s, (H - h) / 2, 14 * s].map(y => [y, last(y)]).reduce((a, b) => b[1] < a[1] * .8 ? b : a)[0];
+    el.style.left = x + 'px'; el.style.top = klem(y, 8, H - h - 8) + 'px';
+  };
+
+  /* ---------- de vlucht ---------- */
+  /* het zegel zelf is nu verborgen; zet het even terug om te meten waar het hoort */
+  const plekRij = i => { const e = $$('w-zegel-' + i), was = e && e.style.display; if (e) e.style.display = ''; const r = e && e.getBoundingClientRect(); if (e) e.style.display = was; return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, b: r.width } : null; };
+  const plekKaart = l => { const r = l.querySelector('.beeld img').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, b: r.width }; };
+  /* dicht: het lag nog omgekeerd, dus het begint met de achterkant; anders draait het een heel rondje */
+  const heen = (l, i, dicht) => {
+    const v = l.querySelector('.zo-vlieg'), d = v.firstElementChild, vel = l.firstElementChild, b = plekKaart(l), a = plekRij(i) || b, m = b.b / 200;
+    v.hidden = false; vel.style.visibility = 'hidden'; gsap.set(v, { x: a.x, y: a.y, scale: a.b / 200 }); gsap.set(d, { rotationY: dicht ? 0 : 180 });
+    return gsap.timeline()
+      .to(v, { scale: a.b / 200 * 1.3, duration: .18, ease: 'power2.out' })
+      .to(v, { x: b.x, duration: .85, ease: 'power2.inOut' }, .18).to(v, { y: b.y, duration: .85, ease: 'back.inOut(1.2)' }, .18)
+      .to(v, { scale: m * 1.25, duration: .5, ease: 'power2.out' }, .18).to(v, { scale: m, duration: .35, ease: 'power2.in' }, .68)
+      .to(d, { rotationY: 540, duration: .85, ease: 'power2.inOut' }, .18)
+      .set(vel, { visibility: 'visible' }).set(v, { autoAlpha: 0 }).fromTo(vel, { scale: .97 }, { scale: 1, duration: .2, ease: 'back.out(3)', clearProps: 'transform' });
+  };
+  const terug = (l, i) => {
+    const v = l.querySelector('.zo-vlieg'), van = plekKaart(l), r = plekRij(i), t = gsap.timeline(); if (!r) return t.to(l.firstElementChild, { opacity: 0, duration: .15 });
+    v.hidden = false;
+    return t.set(v.firstElementChild, { rotationY: 180 }).set(v, { x: van.x, y: van.y, scale: van.b / 200, autoAlpha: 1 }).set(l.firstElementChild, { visibility: 'hidden' })
+      .to(v, { x: r.x, y: r.y, scale: r.b / 200, duration: .4, ease: 'power2.inOut' });
+  };
+
+  /* ---------- één voor één laten zien ---------- */
+  const ruim = () => { clearTimeout(klok); if (tl) tl.kill(); tl = null; if (laag) laag.remove(); laag = null; UITLEG.belicht(null); };
+  const volgende = () => {
+    ruim(); const i = rij.shift(), k = S.zs[i]; nu = { i, k, weg: false }; UITLEG.weg();
+    /* wat nog komt ligt er nog niet open bij */
+    for (const j of [i, ...rij]) WERELD.verberg('zegel', j, true);
+    teken(); if (OSCHERM.telefoon !== document.body.classList.contains('telefoon')) OSCHERM.teken(); // eerst de indeling die bij dit scherm hoort
+    laag = maak(k, !ONLINE.tv); leg(laag, k);
+    const open = () => { UITLEG.belicht(k); const b = $$('zo-ok'); if (b) b.focus({ preventScroll: true }); else klok = setTimeout(sluit, TVTIJD); };
+    laag.addEventListener('click', e => {
+      if (tl && tl.isActive()) { tl.progress(1); return; }
+      if (e.target.closest('#zo-ok')) sluit(); else if (ANI.aan() && $$('zo-ok')) gsap.fromTo('#zo-ok', { scale: 1 }, { scale: 1.1, duration: .12, yoyo: true, repeat: 1, clearProps: 'transform' });
+    });
+    if (ANI.aan()) tl = heen(laag, i, !S.rd).call(open); else open();
+  };
+  const sluit = () => {
+    if (!nu || nu.weg) return; const { i } = nu; nu.weg = true; clearTimeout(klok); onthoud(i + 1); UITLEG.belicht(null);
+    const klaar = () => { WERELD.verberg('zegel', i, false); if (rij.length) { volgende(); return; } nu = null; ruim(); if (ONLINE.aan) teken(); else verder(); };
+    if (ANI.aan()) { if (tl) tl.kill(); tl = terug(laag, i).call(klaar); } else klaar();
+  };
+  const stop = () => { if (!nu && !rij.length) return; for (const j of [nu ? nu.i : -1, ...rij]) if (j >= 0) WERELD.verberg('zegel', j, false); rij = []; nu = null; ruim(); };
+
+  /* verder() vraagt: moet er nog iets gelezen worden? Alleen zonder kamer wacht het spel daarop */
+  const houdt = () => {
+    if (!kijkt()) { stop(); return false; }
+    const p = [S.zs, S.stijl[0]].join();
+    /* een potje dat al liep toen je erbij kwam begint niet alsnog met uitleg */
+    if (p !== potje) { stop(); potje = p; const l = lees(); gepland = l.potje === p ? l.n : S.rd ? S.open : 0; }
+    while (gepland < S.open) rij.push(gepland++);
+    if (!nu && rij.length) {
+      /* een bewaard potje gaat al open terwijl de rest van het spel nog laadt: wacht daar even op */
+      if (document.readyState === 'loading') { addEventListener('load', () => { if (!nu && rij.length) volgende(); }, { once: true }); return !ONLINE.aan; }
+      volgende();
+    }
+    return !!nu && !ONLINE.aan;
+  };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && nu && !ONLINE.tv && !(tl && tl.isActive())) { e.preventDefault(); sluit(); } });
+  addEventListener('resize', () => { if (laag && nu) { laag.classList.toggle('breed', breed()); leg(laag, nu.k); } });
+
+  /* in het lab, en als er alleen computers spelen: heen, even lezen, en terug */
+  ANI.scene('zegel-open', { titel: 'Een nieuw zegel gaat open', code: 'z-open', lang: true, versies: {
+    A(e) {
+      const l = maak(e.k, false); leg(l, e.k); WERELD.verberg('zegel', e.i, true); l.style.visibility = 'hidden'; let u = null;
+      const t = gsap.timeline().set(l, { visibility: 'visible' }).add(heen(l, e.i, true)).call(() => UITLEG.belicht(e.k)).to({}, { duration: 2.2 }).call(() => { UITLEG.belicht(null); u = terug(l, e.i); }).to({}, { duration: .42 })
+        .call(() => { if (u) u.kill(); l.remove(); WERELD.verberg('zegel', e.i, false); });
+      return t;
+    } } });
+  return { houdt, kijkt, nu: () => nu };
+})();

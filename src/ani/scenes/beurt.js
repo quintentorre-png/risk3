@@ -98,13 +98,6 @@
         .to(o, { t: 0, duration: .5, onComplete: () => ANI.weg(l) }, '<');
       return tl;
     } } });
-  ANI.scene('zegel-open', { titel: 'Een nieuw zegel gaat open', code: 'z-open', versies: {
-    A(e) {
-      const tl = gsap.timeline(), b = zegelKnop(e.k); if (!b) return tl; const m = SC.middenVan(b);
-      return tl.fromTo(b, { rotationY: 90, scale: 1.4 }, { rotationY: 0, scale: 1, duration: .5, ease: 'back.out(2)', clearProps: 'all' })
-        .call(() => ANI.burst(m.x, m.y, 14, K.goud, 4, { soort: 'gloed', s: 5, life: .6 }), null, .15);
-    } } });
-
   /* ronde: een banier over het bord */
   ANI.scene('ronde', { titel: 'Een nieuwe ronde', code: 'b-ronde', versies: {
     A(e) {

@@ -236,6 +236,8 @@ const REGIE = (() => {
     stop();
     if (!ANI.aan() || (opties && opties.vlug)) { sync(N); return Promise.resolve(0); }
     let ev; try { ev = verschil(O, N, v, a); } catch (e) { console.error(e); ev = []; }
+    /* kijkt er iemand mee, dan draait het zegel straks om in zijn eigen kaartje (ZEGELOPEN), niet ook nog hier */
+    if (ZEGELOPEN.kijkt()) ev = ev.filter(e => e.t !== 'zegel-open');
     if (!ev.length) { sync(N); return Promise.resolve(0); }
     BORD.laag();
     let wacht = null, extra = 0;   // wacht: de gespeelde kaart van een ander, die blijft liggen tot je hem wegklikt

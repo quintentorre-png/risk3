@@ -3,14 +3,14 @@
 (() => {
   const basis = document.currentScript.src.replace(/laad\.js.*$/, ''), v = '';
   const lijst = [
-    '../lib/gsap/gsap.min.js', '../lib/gsap/MotionPathPlugin.min.js', '../lib/gsap/DrawSVGPlugin.min.js', '../lib/gsap/CustomEase.min.js',
+    'scherm/draai.js', '../lib/gsap/gsap.min.js', '../lib/gsap/MotionPathPlugin.min.js', '../lib/gsap/DrawSVGPlugin.min.js', '../lib/gsap/CustomEase.min.js',
     'regels/kaart.js', 'regels/engine.js',
     'scherm/wereld-data.js', 'scherm/wereld-kelk.js', 'scherm/bezit.js', 'scherm/nevel.js', 'scherm/wereld-leven.js', 'scherm/huis.js', 'scherm/uren.js', 'scherm/arend.js', 'scherm/staan.js', 'scherm/wereld.js',
     'bots/brein.js', 'bots/ai.js', 'bots/politiek.js', 'bots/vooruit.js', 'bots/dealidee.js',
     'ani/kern.js', 'ani/bord.js', 'ani/scenes/hulp.js', 'ani/leger.js', 'ani/geluid.js', 'ani/regie.js', 'ani/scenes/deals.js',
     'ani/scenes/gevecht.js', 'ani/scenes/legers.js', 'ani/scenes/bouw.js', 'ani/scenes/oordeel.js', 'ani/scenes/beurt.js', 'ani/schets.js', 'ani/schetslaag.js', 'ani/volgorde.js', 'ani/scenes/ronde2.js', 'ani/scenes/ronde2b.js', 'ani/scenes/ronde3.js', 'ani/scenes/huisstijl.js', 'ani/scenes/arend.js', 'ani/manapot.js',
     'online/instelling.js', 'online/lijn.js', 'online/kamer.js', 'online/beeld.js', 'online/wijs.js', 'online/bod.js',
-    'scherm/praat.js', 'scherm/veldnaam.js', 'scherm/uitlegkaart.js', 'scherm/uitleg.js', 'scherm/zegelopen.js', 'scherm/kaartkeus.js', 'scherm/winnaar.js', 'scherm/manakeus.js', 'scherm/slagtoneel.js', 'scherm/slagveld.js', 'scherm/legerblad.js', 'scherm/scherm.js', 'ani/kijkdoos.js', 'ani/speelkaarten.js', 'scherm/titel.js', 'scherm/zijkant.js', 'scherm/vaandel.js', 'scherm/tafel.js', 'deal/regel.js', 'deal/teken.js', 'deal/voorstel.js', 'deal/dealscherm.js', 'deal/idee.js', 'deal/seinen.js', 'scherm/toren.js', 'scherm/logboek.js', 'scherm/kaartblad.js', 'scherm/menublad.js', 'ani/hand.js', 'ani/rust.js', 'ani/menu.js', 'ani/terugblik.js', 'ani/lab-schermen.js', 'ani/lab.js',
+    'scherm/praat.js', 'scherm/veldnaam.js', 'scherm/uitlegkaart.js', 'scherm/uitleg.js', 'scherm/zegelopen.js', 'scherm/kaartkeus.js', 'scherm/winnaar.js', 'scherm/manakeus.js', 'scherm/slagtoneel.js', 'scherm/slagveld.js', 'scherm/legerblad.js', 'scherm/scherm.js', 'ani/kijkdoos.js', 'ani/speelkaarten.js', 'scherm/titel.js', 'scherm/zijkant.js', 'scherm/vaandel.js', 'scherm/kaartrand.js', 'scherm/tafel.js', 'deal/regel.js', 'deal/teken.js', 'deal/voorstel.js', 'deal/dealscherm.js', 'deal/idee.js', 'deal/seinen.js', 'scherm/toren.js', 'scherm/logboek.js', 'scherm/kaartblad.js', 'scherm/menublad.js', 'ani/hand.js', 'ani/rust.js', 'ani/menu.js', 'ani/terugblik.js', 'ani/lab-schermen.js', 'ani/lab.js',
     '../lib/qr/qrcode.js', 'online/tv.js', 'online/telefoon-kaart.js', 'online/telefoon-vraag.js', 'online/alleen.js', 'online/telefoon.js', 'online/oscherm.js', 'online/lobby.js',
   ];
   for (const f of lijst) document.write(`<script src="${basis}${f}${v}"><\/script>`);

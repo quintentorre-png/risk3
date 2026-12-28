@@ -164,11 +164,11 @@ ${POL?`<h3>Deals en dreigen</h3><ul><li>In je eigen beurt kun je hooguit 3 keer 
 const stopPotje=()=>dialoog(`<h2>Potje stoppen?</h2><p>Dit potje ben je dan kwijt.</p><div class="rij" style="margin-top:16px">${B('ja','Ja, begin opnieuw','go')}${B('dicht','Speel door')}</div>`,{ja:()=>{$('dlg').close();naarBegin()}});
 
 // volledig scherm: alleen waar de browser het toelaat, op een iPhone dus niet
-const opVol=()=>document.fullscreenElement||document.webkitFullscreenElement,VOLK=['vol','vol0'];
+const opVol=()=>DRAAI.blad.fullscreenElement||DRAAI.blad.webkitFullscreenElement,VOLK=['vol','vol0'];
 const volTekst=()=>VOLK.forEach(i=>$(i).textContent=opVol()?'Verklein':'Volledig scherm');
-const volKnop=async()=>{const d=document,e=d.documentElement;try{await(opVol()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e))}catch{dialoog(`<h2>Volledig scherm lukt hier niet</h2><p>Open het spel in je browser en probeer het daar, of druk op F11.</p><div class="rij" style="margin-top:14px">${B('dicht','Sluit','go')}</div>`)}};
+const volKnop=async()=>{const d=DRAAI.blad,e=d.documentElement;try{await(opVol()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e))}catch{dialoog(`<h2>Volledig scherm lukt hier niet</h2><p>Open het spel in je browser en probeer het daar, of druk op F11.</p><div class="rij" style="margin-top:14px">${B('dicht','Sluit','go')}</div>`)}};
 if(document.fullscreenEnabled||document.webkitFullscreenEnabled)VOLK.forEach(i=>{$(i).hidden=false;$(i).addEventListener('click',volKnop)});
-for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,volTekst);
+for(const e of ['fullscreenchange','webkitfullscreenchange'])DRAAI.blad.addEventListener(e,volTekst);
 
 /* je begint met vier computers en kiest wie je zelf bent; de computer speelt altijd op zijn sterkst (Q, 28-12) */
 let keuze={mens:[],soort:'dobbel',sterkte:2};

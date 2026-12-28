@@ -1,0 +1,103 @@
+/* KAARTRAND · het speelscherm als tarotkaart (kaartrand.js). Alles ligt op de tafel van 1600 bij 900 uit tafel.js; hoeken blijven hoeken als het scherm breder of hoger is */
+body.kaartrand{--papier:#f1e7cf;--inkt:#18121e}
+body.kaartrand:not(.tv):not(.telefoon) #spel:not([hidden]){background:#17121f}
+.kr{letter-spacing:0}.kr em,.kr-ronde,.kr #menu{font-family:Kaartletter,Caudex,serif;font-weight:400;font-style:normal;line-height:1;white-space:nowrap}.kr b{font-family:Caudex,serif;font-weight:700}
+#kr-lijst{position:absolute;inset:0;border:14px solid var(--papier);border-radius:28px;box-shadow:0 0 0 2000px #17121f,inset 0 0 0 3.5px var(--inkt);pointer-events:none!important;z-index:36}
+#kr-spelers{position:absolute;inset:0;pointer-events:none!important}
+
+/* ---------- alles wat je vastpakt is een kaartje: licht papier, plaatje met inktlijn, naamstrook ---------- */
+#tafel .z-naam,.kr-kaartje{position:relative;pointer-events:auto}
+#tafel.kr .z-naam,#tafel .kr-kaartje{display:block;width:var(--b);min-height:0;margin:0;background:var(--papier);color:var(--inkt);border:2px solid var(--inkt);border-radius:8px;padding:5px 5px 0;font-size:16px;box-shadow:none;transition:translate .15s;filter:none}
+#tafel.kr .z-naam i,.kr-kaartje i{display:block;height:var(--h);border:2px solid var(--inkt);background-size:cover;background-position:center var(--p,10%)}
+#tafel.kr .z-naam em,.kr-kaartje em{display:block;text-align:center;font-size:var(--n);padding:.34em 0 .16em}
+
+/* ---------- de vier hoeken: speler met zijn zegels ---------- */
+.kr-hoek{position:absolute;display:flex;gap:16px;pointer-events:none;z-index:8}.kr-hoek.links{left:24px}.kr-hoek.rechts{right:24px;flex-direction:row-reverse}.kr-hoek.boven{top:24px;align-items:flex-start}
+.kr-hoek.onder{bottom:24px;flex-direction:column-reverse;align-items:flex-start}.kr-hoek.onder.rechts{align-items:flex-end}
+#tafel.kr .z-speler{position:relative;inset:auto;--b:96px;--h:78px;--n:min(18.5px,calc(112px/var(--l)))}#tafel.kr .z-speler.ik{--b:124px;--h:98px;--n:min(24px,calc(146px/var(--l)))}
+#tafel.kr .z-naam em{margin:-2px -5px 0;background:var(--k);color:var(--t);border-top:2px solid var(--inkt);border-bottom:2px solid var(--inkt)}
+#tafel .kr-st{display:flex;align-items:center;justify-content:center;gap:.38em;font-size:21px;line-height:1;padding:5px 0}#tafel .kr-st span{display:flex;align-items:center;gap:.26em}#tafel .kr-st svg{height:1em;width:auto;display:block;overflow:visible}.ik .kr-st{font-size:27px!important}
+#tafel.kr .z-speler.nu .z-naam{box-shadow:0 0 0 6px var(--k),0 0 0 8.5px var(--inkt)}
+#tafel.kr .z-speler.past .z-naam{filter:grayscale(1);background:#b9b2a2}#tafel.kr .z-speler.past .z-naam i{opacity:.55}#tafel.kr .z-speler.past .z-naam em{background:#77727e;color:#18121e}
+#tafel.kr .z-naam:hover{background:var(--papier);translate:0 -3px}#tafel.kr .z-naam::after{content:none!important}
+
+/* ---------- zegels ---------- */
+.kr-zegels{display:flex;gap:16px;padding:7px;--z:58px}.kr-hoek.rechts .kr-zegels{flex-direction:row-reverse}
+#tafel.kr .z-rij{position:relative;display:block;width:var(--z);height:var(--z);flex:none}#tafel.kr .z-eig{position:absolute;inset:0;width:auto;border:0;background:none;border-radius:50%}#tafel.kr .z-eig[style]{background:var(--k);box-shadow:0 0 0 7px var(--k),0 0 0 9.5px var(--inkt)}
+#tafel.kr .z-zegel{position:absolute;inset:0;width:100%;height:100%;transition:scale .15s;filter:none;pointer-events:auto}#tafel.kr .z-zegel:hover{scale:1.1}#tafel.kr .z-zegel svg{display:block;width:100%;height:100%}
+#kr-tablet{position:absolute;left:50%;top:0;translate:-50% 0;z-index:37;display:flex;align-items:center;gap:12px;background:var(--papier);border:3.5px solid var(--inkt);border-top:0;border-radius:0 0 34px 34px;padding:10px 16px 7px;--z:52px}
+.kr-ronde{font-size:42px;padding:7px 8px 0;color:var(--inkt)}#tafel .kr-ronde{font-family:Kaartletter,Caudex,serif;font-weight:400}
+
+/* ---------- Deal, Pas en Menu ---------- */
+#kr-daden{position:absolute;right:270px;bottom:26px;display:flex;gap:12px;align-items:flex-end;pointer-events:none!important;z-index:9}
+#tafel .kr-kaartje{--b:80px;--h:74px;--n:20px;--p:22%}#kr-deal i{background-image:url(../../assets/rand/deal.webp)}#kr-pas i{background-image:url(../../assets/rand/pas.webp)}#tafel #kr-pas{--p:3%}
+#tafel .kr-kaartje[hidden]{display:block;visibility:hidden}#tafel .kr-kaartje:not(:disabled):hover{translate:0 -8px;background:var(--papier)}#tafel .kr-kaartje:disabled{opacity:1;background:#cfc6b1}#tafel .kr-kaartje:disabled i{filter:grayscale(.8) brightness(.85)}
+#tafel #kr-pas.zeker{background:var(--inkt);color:var(--papier);translate:0 -8px}#tafel #kr-pas.zeker em{font-size:18px}
+.kr.taak #kr-daden{visibility:hidden}
+.kr #t-knoppen{right:140px;bottom:31px;width:auto;display:block;z-index:9}.kr #t-knoppen button:not(#menu){display:none}
+#tafel.kr #t-knoppen #menu{width:auto;height:auto;min-height:0;background:var(--papier);color:var(--inkt);border:2.5px solid var(--inkt);border-radius:8px;box-shadow:none;padding:11px 12px 6px;font:400 25px/1 Kaartletter,Caudex,serif}#tafel.kr #t-knoppen #menu:hover{background:#fff8e4}
+.kr #t-stapels{display:none}
+/* een laatste bericht ligt onderaan op de bergen */
+.kr #t-bericht{top:auto;bottom:22px;left:auto;right:510px;translate:none;width:500px}.kr #t-bericht>*{background:var(--papier);color:var(--inkt);border:2.5px solid var(--inkt);border-radius:8px;box-shadow:none;padding:7px 14px;font-size:17px;text-align:center}
+
+/* ---------- je hand: een waaier linksonder. Het vlak van de kaart blijft liggen, alleen het plaatje komt omhoog; anders raakt de muis hem kwijt ---------- */
+#tafel.kr #hand,#tafel.kr #hand.als-kaarten{left:170px;bottom:auto;top:auto;bottom:0;height:194px;width:384px;max-width:none;translate:none;transform:none!important;display:block;padding:0;perspective:none;z-index:12;--kb:126px;pointer-events:none}
+#tafel.kr #hand.als-kaarten button[data-c]{position:absolute;left:var(--x);top:var(--y);width:var(--kb);max-width:none;height:216px;rotate:var(--d);transform:none;translate:none!important;scale:none!important;z-index:auto;cursor:grab;pointer-events:auto;transition:none}
+#tafel.kr #hand .hk{width:var(--kb);pointer-events:none;transition:translate .18s,scale .18s,rotate .18s;transform-origin:50% 60%}#tafel.kr #hand small{display:none}#tafel.kr #hand .hk .ani-k{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 3px #0006)}
+#tafel.kr #hand button:hover .hk,#tafel.kr #hand button:focus-visible .hk,#tafel.kr #hand [aria-pressed=true] .hk{translate:0 -300px;scale:1.75;rotate:calc(0deg - var(--d))}
+#tafel.kr #hand button[aria-pressed=true]{z-index:3}#tafel.kr #hand button:hover{z-index:4}#tafel.kr.kaart-op #hand button:not([aria-pressed=true]):not(:hover) .hk{filter:brightness(.7)}
+#tafel.kr #hand:not(.t-mag) button[data-c]{filter:none}#tafel.kr #hand:not(.t-mag) button[data-c]:not(:hover) .hk{filter:brightness(.8)}
+
+/* ---------- de vraag van dit moment: een vel papier ---------- */
+#tafel.kr #paneel{left:50%;right:auto;top:50%;translate:-50% -50%;width:440px;max-height:none;overflow:visible;background:var(--papier);color:var(--inkt);border:3px solid var(--inkt);border-radius:14px;box-shadow:0 10px 30px #0008;padding:20px 22px;font-size:20px}
+#tafel.kr #paneel h3{font:400 32px/1.1 Kaartletter,Caudex,serif}#tafel.kr #paneel button{font-size:20px;min-height:48px}
+/* je beurt zonder gekozen kaart: alleen Terug, als dat kan. Passen en dealen doe je met de kaartjes */
+#tafel.kr #paneel[data-t^="beurt"]{background:none;border:0;box-shadow:none;padding:0}#tafel.kr #paneel[data-t="beurt"],#tafel.kr #paneel[data-t="beurt-pas"]{left:auto;top:auto;right:270px;bottom:156px;translate:none;width:auto}
+#tafel.kr #paneel[data-t="beurt"]>:not(.rij),#tafel.kr #paneel[data-t="beurt-pas"]>:not(.rij),#tafel.kr #paneel #k-praat,#tafel.kr #paneel #k-pas{display:none}
+#tafel.kr #paneel[data-t="beurt"] button,#tafel.kr #paneel[data-t="beurt-pas"] button{background:var(--papier);color:var(--inkt);border:2.5px solid var(--inkt);border-radius:8px;box-shadow:none;min-height:0;padding:9px 11px 5px;font:400 20px/1 Kaartletter,Caudex,serif}
+/* een gekozen kaart: hij ligt groot omhoog, en ernaast staat wat je ermee kunt */
+#tafel.kr #paneel[data-t="beurt-kaart"]{left:var(--px);top:auto;bottom:calc(50% - 60px);bottom:236px;translate:none;width:268px;display:flex;flex-direction:column;gap:10px}
+#tafel.kr #paneel[data-t="beurt-kaart"]>.kaart,#tafel.kr #paneel[data-t="beurt-kaart"]>p:not([style]){display:none}#tafel.kr #paneel[data-t="beurt-kaart"]>p[style]{order:2;margin:0;background:var(--papier);color:var(--inkt)!important;border:2px solid var(--inkt);border-radius:8px;padding:6px 12px;font-size:17px!important}
+#tafel.kr #paneel[data-t="beurt-kaart"] .rij{display:contents}#tafel.kr #paneel[data-t="beurt-kaart"] button{display:grid;grid-template-columns:62px 1fr;gap:14px;align-items:center;text-align:left;width:100%;height:92px;padding:6px 14px 6px 8px;margin:0;background:var(--papier);color:var(--inkt);border:3px solid var(--inkt);border-radius:12px;box-shadow:0 5px 14px #0007;font:700 23px/1.1 "Alegreya Sans",sans-serif;transition:translate .15s}
+#tafel.kr #paneel[data-t="beurt-kaart"] button::before{content:"";height:76px;background:center/contain no-repeat url(../../assets/tafel/raam-breed.webp)}#tafel.kr #paneel[data-t="beurt-kaart"] #k-aanval::before{background-image:url(../../assets/tel/raam-aanval.webp)}#tafel.kr #paneel[data-t="beurt-kaart"] #k-loop::before{background-image:url(../../assets/tel/raam-loop.webp)}
+#tafel.kr #paneel[data-t="beurt-kaart"] button:not(:disabled):hover{translate:8px 0;background:#fff8e4}#tafel.kr #paneel[data-t="beurt-kaart"] button:disabled{background:#cfc6b1;color:#6a6170;opacity:1}#tafel.kr #paneel[data-t="beurt-kaart"] button:disabled::before{filter:grayscale(1)}
+
+/* ---------- wat je op het bord doet (legerblad.js), op de plek van Deal en Pas ---------- */
+#legerblad.rand{height:auto;gap:9px;padding:14px 14px 13px;background:#f1e7cf;color:#18121e;border:4px solid #18121e;border-radius:14px;box-shadow:none}
+#legerblad.rand h3{font:400 35px/1.05 Kaartletter,Caudex,serif;color:#18121e;text-wrap:balance}#legerblad.rand .lb-zin{font-size:25px;line-height:1.12;text-wrap:balance}#legerblad.rand .lb-zin b{color:#a3172a}
+#legerblad.rand .lb-mid{flex:none;gap:6px;justify-content:flex-start}#legerblad.rand .lb-mid:empty{display:none}#legerblad.rand .lb-legers{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0}
+#legerblad.rand .lb-legers button{width:calc(100%/var(--b));max-width:64px;height:min(84px,calc(720px/var(--b)))}#legerblad.rand .lb-legers img{inset:4% 0 auto;height:92%;transform:none;filter:grayscale(1) opacity(.4)}#legerblad.rand .lb-legers.vast img,#legerblad.rand .lb-legers .gaat img{filter:none}#legerblad.rand .lb-legers .gaat{background:none}#legerblad.rand .lb-legers .gaat img{transform:translateY(-6%)}
+#legerblad.rand .lb-tel{gap:16px}#legerblad.rand .lb-tel p{white-space:nowrap;display:flex;align-items:baseline;gap:6px;font-size:23px;line-height:1;opacity:1}#legerblad.rand .lb-tel .gaat{color:#18121e}#legerblad.rand .lb-tel b{display:inline;font:700 46px/1 Caudex,serif}
+#legerblad.rand .lb-tegen{font-size:24px}#legerblad.rand .lb-tegen b{font:700 46px/1 Caudex,serif}#legerblad.rand .lb-tegen img{height:56px}#legerblad.rand .lb-prent{display:none}
+#legerblad.rand .lb-doel img{height:64px}#legerblad.rand .lb-doel b{font:700 56px/1 Caudex,serif}#legerblad.rand .lb-doel p{flex:0 1 auto;font-size:27px}
+#legerblad.rand .lb-knop{min-height:66px;padding:8px 10px 4px;background:none;border:3px solid #18121e;border-radius:10px;font:400 29px/1 Kaartletter,Caudex,serif}#legerblad.rand .lb-knop.goud{min-height:80px;font-size:36px;background:#18121e;color:#f1e7cf;border-color:#18121e}#legerblad.rand .lb-knop:hover,#legerblad.rand .lb-bouw button:hover{background:#e3b440;color:#18121e;border-color:#18121e}#legerblad.rand .lb-knop small{font-size:23px}
+#legerblad.rand .lb-bouw{height:auto;gap:8px;grid-auto-rows:auto}#legerblad.rand .lb-bouw button{grid-template-columns:86px 1fr;padding:4px 10px;background:none;border:3px solid #18121e;border-radius:10px;font-size:22px}#legerblad.rand .lb-bouw img{width:86px;height:92px}#legerblad.rand .lb-bouw b{white-space:nowrap;font:400 22px/1 Kaartletter,serif;color:#18121e}
+#legerblad.rand .lb-verder{height:96px;background:#cfc2a0;border:4px solid #18121e;border-radius:12px;color:#18121e}#legerblad.rand .lb-verder i{background:#e3b440}#legerblad.rand .lb-verder b{font:400 46px/1 Kaartletter,serif;text-shadow:none;padding-top:10px}#legerblad.rand .lb-verder span{font:700 42px/1 Caudex,serif;text-shadow:none}
+
+/* het sein ligt boven Deal, zolang het kan */
+body.kaartrand:not(.telefoon) #seinknop{left:calc(var(--krx) - 520px*var(--kr));top:calc(var(--kry) - 246px*var(--kr));width:84px;transform:scale(var(--kr));transform-origin:0 0}body.kaartrand #seinknop img{width:84px;height:84px;animation:none}body.kaartrand #seinknop b{font-size:24px}
+body.kaartrand:has(#tafel.taak) #seinknop{display:none}
+
+/* ================= telefoon op zijn kant: tafel van 1948 breed, alles op vingermaat ================= */
+.smal #kr-lijst{border-radius:44px}
+#tafel.kr.smal .z-speler{--b:138px;--h:92px;--n:min(27px,calc(164px/var(--l)))}#tafel.kr.smal .z-speler.ik{--b:196px;--h:124px;--n:min(38px,calc(230px/var(--l)))}#tafel.kr.smal .z-naam{border-radius:12px}
+.smal .kr-st{font-size:33px!important;padding:7px 0!important}.smal .ik .kr-st{font-size:46px!important}#tafel.kr.smal .z-speler.nu .z-naam{box-shadow:0 0 0 8px var(--k),0 0 0 11px var(--inkt)}
+.smal .kr-zegels{--z:72px;gap:20px}.smal .kr-hoek.onder .kr-zegels{flex-direction:column-reverse}.smal .kr-hoek{gap:18px}#tafel.kr.smal .z-zegel::before{content:"";position:absolute;inset:-12px -9px}
+.smal #kr-tablet{--z:64px;gap:16px;padding:9px 20px 7px}.smal .kr-ronde{font-size:54px}
+.smal #kr-daden{right:322px;bottom:26px;gap:8px}#tafel.smal .kr-kaartje{--b:122px;--h:98px;--n:32px;border-radius:11px}#tafel.smal #kr-pas.zeker em{font-size:27px}
+.kr.smal #t-knoppen{right:174px;bottom:26px}#tafel.kr.smal #t-knoppen #menu{font-size:36px;padding:26px 11px 18px}#tafel.smal #menu::before{content:"";position:absolute;inset:-12px -6px}
+#tafel.kr.smal #hand,#tafel.kr.smal #hand.als-kaarten{left:238px;height:196px;width:500px;--kb:176px;touch-action:none}#tafel.kr.smal #hand.als-kaarten button[data-c]{height:300px;touch-action:none}
+/* een kaart onder je vinger, of gekozen, is bijna zo hoog als het scherm */
+#tafel.kr.smal #hand button .hk,#tafel.kr.smal #hand button:hover .hk,#tafel.kr.smal #hand button:focus-visible .hk{translate:none;scale:1;rotate:none;transform-origin:0 0;transition:none}
+#tafel.kr.smal #hand button.kr-op .hk,#tafel.kr.smal #hand button.kr-kijk .hk,#tafel.kr.smal #hand [aria-pressed=true] .hk{scale:2.72;translate:calc(490px - var(--x)) calc(-670px - var(--y));rotate:calc(0deg - var(--d))}
+#tafel.kr.smal #hand button{z-index:auto!important}#tafel.kr.smal #hand button.kr-op{z-index:6!important}#tafel.kr.smal #hand button.kr-kijk,#tafel.kr.smal #hand button[aria-pressed=true]{z-index:5!important}#tafel.kr.smal #hand:has(.kr-op) [aria-pressed=true]:not(.kr-op) .hk,#tafel.kr.smal #hand:has(.kr-op) .kr-kijk:not(.kr-op) .hk{scale:1;translate:none}
+#tafel.kr.smal #paneel{width:760px;font-size:36px;line-height:1.2;padding:30px 34px;border-radius:22px}#tafel.kr.smal #paneel h3{font-size:52px}#tafel.kr.smal #paneel button{font-size:36px;min-height:92px;border-radius:16px;padding:8px 24px}
+#tafel.kr.smal #paneel[data-t^="beurt"]{padding:0}#tafel.kr.smal #paneel[data-t="beurt"],#tafel.kr.smal #paneel[data-t="beurt-pas"]{right:322px;bottom:204px;width:auto}#tafel.kr.smal #paneel[data-t="beurt"] button,#tafel.kr.smal #paneel[data-t="beurt-pas"] button{font-size:32px;padding:26px 16px 18px;min-height:0;border-radius:11px}
+#tafel.kr.smal #paneel[data-t="beurt-kaart"]{bottom:auto;top:50%;translate:0 -50%;width:470px;gap:20px}#tafel.kr.smal #paneel[data-t="beurt-kaart"] button{height:168px;grid-template-columns:104px 1fr;gap:24px;font-size:42px;padding:10px 20px 10px 16px;border-radius:20px}#tafel.kr.smal #paneel[data-t="beurt-kaart"] button::before{height:140px}#tafel.kr.smal #paneel[data-t="beurt-kaart"]>p[style]{font-size:32px!important;padding:12px 20px}
+.kr.smal #t-bericht{right:690px;bottom:22px;width:510px}.kr.smal #t-bericht>*{font-size:28px;line-height:1.1}
+/* het vel voor zetten, bouwen en lopen is hier laag: er is maar een derde van de hoogte, dus de knoppen staan naast elkaar */
+body.kr-smal #legerblad.rand{gap:7px;padding:11px 12px;border-radius:16px}body.kr-smal #legerblad.rand h3{font-size:30px}body.kr-smal #legerblad.rand .lb-zin{font-size:25px;line-height:1.05}body.kr-smal #legerblad.rand .lb-knoppen{flex-wrap:nowrap;gap:8px}
+body.kr-smal #legerblad.rand .lb-knop,body.kr-smal #legerblad.rand .lb-knop.goud{flex:1 1 0;min-height:82px;font-size:27px;padding:6px 4px 2px}body.kr-smal #legerblad.rand .lb-knop small{font-size:20px}
+body.kr-smal #legerblad.rand .lb-bouw{grid-template-columns:repeat(3,1fr);gap:7px}body.kr-smal #legerblad.rand .lb-bouw button{display:block;text-align:center;padding:4px 2px 6px;font-size:0}body.kr-smal #legerblad.rand .lb-bouw img{width:100%;height:104px}body.kr-smal #legerblad.rand .lb-bouw b{font-size:18px;margin:0}
+body.kr-smal #legerblad.rand .lb-legers button{height:min(76px,calc(600px/var(--b)))}
+body.kaartrand.kr-smal:not(.telefoon) #seinknop{left:calc(var(--krx) - 580px*var(--kr));top:calc(var(--kry) - 370px*var(--kr));width:130px}body.kr-smal #seinknop img{width:130px;height:130px}body.kr-smal #seinknop b{font-size:38px}

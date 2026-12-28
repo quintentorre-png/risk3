@@ -7,7 +7,8 @@ const ALLEEN = (() => {
   const $$ = i => document.getElementById(i), STROOK = 38, rand = { l: 0, r: 0, t: 0, b: 0 };
   let laag = null;
   const half = () => document.body.classList.contains('half');
-  const mag = () => !ONLINE.aan && typeof S !== 'undefined' && !!S && !$$('spel').hidden && !$$('lab') && Math.min(innerWidth, innerHeight) < 600;
+  /* met het bord op de tarotkaart is een telefoon op zijn kant gewoon het speelscherm (kaartrand.js) */
+  const mag = () => !(KAARTRAND.aan() && (DRAAI.binnen || innerWidth > innerHeight)) && !ONLINE.aan && typeof S !== 'undefined' && !!S && !$$('spel').hidden && !$$('lab') && Math.min(innerWidth, innerHeight) < 600;
   /* bord: het vak van het bord met de strook; vak: wat er voor de kaarten overblijft */
   const maten = () => {
     const w = innerWidth, h = innerHeight; if (!half()) return { vak: { x: 0, y: 0, w, h } };

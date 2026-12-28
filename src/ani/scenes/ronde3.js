@@ -35,7 +35,7 @@
     A(e) {
       if (e.i >= 0) zegelNaarBord(e.i);
       const zet = e.i >= 0 ? { zi: e.i, stempel: SCHETSLAAG.zegelSleutel(e.k) } : { zi: 0, stempel: 'achter' };
-      const tl = gsap.timeline().add(SCHETSLAAG.speel('roB', null, { vast: true, geenStuk: true, zet }));
+      const tl = gsap.timeline().add(SCHETSLAAG.speel('roB', null, { vast: true, geenStuk: true, zet })).add(HUISSC.wind(), 0);
       if (e.i >= 0) tl.call(() => WERELD.verberg('zegel', e.i, false), null, 1.9);
       return tl;
     } } });

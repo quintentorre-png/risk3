@@ -14,12 +14,16 @@ const REGIE = (() => {
   /* zo veel sneller speelt een stuk dan, zodat het samen kort blijft; en zo ver na elkaar beginnen de scènes binnen een stuk */
   const VLOT = { ronde: 1.7, mana: 1.3 }, TRAP = { 3: .05, 4: .04 };
 
+  /* loopt dit leger met De Opmars? Dat zegt de laatste kaart die deze speler speelde of aflegde */
+  const metOpmars = (S, p) => { for (let i = S.log.length - 1; i >= 0; i--) { const l = S.log[i]; if (l[1] === p && /^(speelt|legt) /.test(l[2])) return l[2].startsWith('speelt De Opmars'); } return false; };
+
   /* ---------- verschil: wat is er gebeurd tussen O (oud) en N (nu)? v = de vraag, a = het antwoord ---------- */
   const verschil = (O, N, v, a) => {
     const ev = [], klaar = new Set(), zeg = (t, o) => ev.push(Object.assign({ t }, o));
     a = a || {};
     if (v.t === 'beurt' && a.c && a.k !== 'pas') zeg('kaart', { p: v.p, c: a.c, hoe: a.k, sterk: !!a.sterk });
     if (v.t === 'beurt' && a.c && a.k === 'loop' && N.vraag && N.vraag.t === 'loop') zeg('laars', { p: v.p, n: N.vraag.over });
+    if (v.t === 'beurt' && a.k === 'effect' && soortKaart(a.c) === 9) zeg('opmars', { p: v.p });
     /* De Oogst: de legers die erbij komen horen bij één scène over alle boerderijen, niet bij losse plaatsingen */
     if (v.t === 'beurt' && a.c && a.k === 'effect' && soortKaart(a.c) === 11) {
       const velden = []; for (let f = 0; f < 33; f++) if (N.o[f] === v.p && O.o[f] === v.p && N.a[f] > O.a[f]) velden.push(f);
@@ -64,7 +68,7 @@ const REGIE = (() => {
       const n = O.a[a.van] - N.a[a.van];
       /* liep je met een afgelegde kaart, dan telt de laars af: over0 en over1 zijn de beweging ervoor en erna */
       const telt = v.t === 'loop' && !v.strijd && v.over != null;
-      zeg('loop', { p: v.p, van: a.van, naar: a.naar, n, van0: O.a[a.van], naar0: O.a[a.naar], leeg: O.o[a.naar] !== N.o[a.naar], over0: telt ? v.over : null, over1: telt && N.vraag && N.vraag.t === 'loop' && N.vraag.p === v.p ? N.vraag.over : 0 });
+      zeg('loop', { p: v.p, opmars: v.t === 'loop' && !v.strijd && metOpmars(O, v.p), van: a.van, naar: a.naar, n, van0: O.a[a.van], naar0: O.a[a.naar], leeg: O.o[a.naar] !== N.o[a.naar], over0: telt ? v.over : null, over1: telt && N.vraag && N.vraag.t === 'loop' && N.vraag.p === v.p ? N.vraag.over : 0 });
       klaar.add(a.van); klaar.add(a.naar);
       if (O.o[a.naar] !== N.o[a.naar]) zeg('verover', { f: a.naar, uit: a.van, van: O.o[a.naar], naar: N.o[a.naar], n: N.a[a.naar], strijd: false, samen: true });
     }

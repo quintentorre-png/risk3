@@ -73,10 +73,12 @@ const SC = (() => {
   /* ---------- getekende onderdelen met een inktlijn, zoals in de schetsen die Q koos (ontwerp/animaties) ---------- */
   const INK = '#18121e', LN = `stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"`;
   const ster = (R, n = 8, q = .42) => Array.from({ length: n * 2 }, (_, k) => { const a = k * Math.PI / n - Math.PI / 2, r = k % 2 ? R * q : R; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ');
-  /* de klap: een gele ster die openspat en weer weg is */
-  const klap = (plek, kleur = '#ffd84a', R = 44) => {
-    const g = BORD.maak(`<polygon points="${ster(R, 9, .5)}" fill="${kleur}" ${LN} stroke-width="4"/><polygon points="${ster(R * .5, 9, .5)}" fill="#fff"/>`, plek[0], plek[1]); if (!g) return;
-    gsap.timeline().fromTo(g, { scale: .2, rotation: 0, transformOrigin: '50% 50%' }, { scale: 1.15, rotation: 12, duration: .17, ease: 'power2.out' }).to(g, { scale: 1, rotation: 16, opacity: 0, duration: .25 }).call(() => g.remove());
+  /* de klap: een houtsnede die openspat en weer weg is (Q, 28-12). Twee beelden om en om, elke klap een beetje gedraaid */
+  let klapNr = 0;
+  const klap = (plek, kleur, R = 44) => {
+    const n = klapNr++, g = BORD.maak(`<image href="assets/huis/klap${n % 2 ? 2 : ''}.webp" x="${-R * 1.9}" y="${-R * 1.9}" width="${R * 3.8}" height="${R * 3.8}"/>`, plek[0], plek[1]); if (!g) return;
+    const r = (n % 3 - 1) * 13;
+    gsap.timeline().fromTo(g, { scale: .2, rotation: r - 10, transformOrigin: '50% 50%' }, { scale: 1.1, rotation: r, duration: .13, ease: 'power2.out' }).to(g, { scale: 1, duration: .1 }).to(g, { opacity: 0, duration: .22 }, '+=.12').call(() => g.remove());
   };
   /* stofwolkjes met een lijntje erom */
   const wolkjes = (plek, n = 6, kleur = '#f0e4c4', k = 1) => {

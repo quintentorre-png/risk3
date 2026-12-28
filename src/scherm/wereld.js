@@ -64,6 +64,8 @@ const WERELD = (() => {
   /* de omtrek van de kelk in de hoofdstad: ster, schaal en de twee watervallen (bordeenheden) */
   const bordBeeld = () => opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/>' : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/>';
   const KELKVORM = 'M671.9 367.1L676.7 384.8L693.8 390L680.2 396.3L677.5 402.5L697.9 403.5L716.7 409.8L720.4 416L720.8 498.3L726 501.5L725 506.7L620.8 506.7L619.8 501.5L624.6 498.3L624.6 416L627.1 409.8L646.9 403.5L666.3 402.5L663.5 396.3L650 390L667.1 384.8Z';
+  /* het water in de grote kelk stroomt: zes beeldjes in één bewegend beeld, zonder rook (Q, 28-12) */
+  const KELKLOOP = !matchMedia('(prefers-reduced-motion:reduce)').matches ? '<image href="assets/bord/kelkloop.webp" x="610.6" y="385.5" width="132" height="137.1"/>' : '';
   const lagen = k => {
     if (k.querySelector('#w-dyn') && k.dataset.tafel === String(opTafel())) return;
     k.dataset.tafel = opTafel();
@@ -71,7 +73,7 @@ const WERELD = (() => {
     /* op het speelscherm (TAFEL) ligt het eiland in een wijde zee en staan de zegels op de papieren zijkanten; anders het bord met het perkament */
     const bord = opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>'
       : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/><image href="assets/mana/zeehoek.webp" x="1172" y="906" width="220" height="170"/><g id="w-rol"><rect x="1348" y="30" width="40" height="1030" fill="url(#w-rolsch)"/><rect x="1388" y="44" width="228" height="1004" fill="#2a1c18"/><image href="assets/bord/perkament.webp" x="1378" y="20" width="246" height="1050" preserveAspectRatio="none"/></g><defs><linearGradient id="w-rolsch"><stop offset="0" stop-color="#0c0818" stop-opacity="0"/><stop offset="1" stop-color="#0c0818" stop-opacity=".55"/></linearGradient></defs>';
-    k.innerHTML = `${bord}<g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-dyn"></g>`;
+    k.innerHTML = `${bord}<g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-dyn"></g>${UREN.laag()}`;
   };
   const pijl = (a, b, kleur, rand, dik) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], s = [a[0] + u[0] * 34, a[1] + u[1] * 34], e = [b[0] - u[0] * 52, b[1] - u[1] * 52], lijn = `M${s}L${e}`, punt = `M${e[0] + u[0] * 22} ${e[1] + u[1] * 22}L${e[0] - u[1] * 17} ${e[1] + u[0] * 17}L${e[0] + u[1] * 17} ${e[1] - u[0] * 17}Z`;
     return `<path d="${lijn}" stroke="${rand}" stroke-width="${dik + 8}" stroke-linecap="round"/><path d="${lijn}" stroke="${kleur}" stroke-width="${dik}" stroke-linecap="round"/><path d="${punt}" fill="${kleur}" stroke="${rand}" stroke-width="4" stroke-linejoin="round"/>`; };
@@ -91,7 +93,7 @@ const WERELD = (() => {
     if (bezig && op.size < 30) op.forEach(f => q += rand(f, '#fff', 6)); kies1.forEach(f => q += rand(f, '#ecc43e', 11)); if (S.knal != null) q += rand(S.knal, '#ff7a4d', 13);
     if (g) q += rand(g.van, '#fff', 8) + rand(g.naar, '#ff7a4d', 11);
     /* de kelk van de hoofdstad ligt een laag boven de grenzen: het bord wordt daar nog eens getekend, zodat elke lijn achter de kelk door loopt. Pijlen, afspraken, steden en legers komen er weer boven (Q 27-12 19:15 UTC) */
-    q += `<clipPath id="w-kelkknip"><path d="${KELKVORM}"/></clipPath><g clip-path="url(#w-kelkknip)">${bordBeeld()}${isDim(0) ? `<path d="${KELKVORM}" fill="#0f1524" fill-opacity=".5"/>` : ''}</g>`;
+    q += `<clipPath id="w-kelkknip"><path d="${KELKVORM}"/></clipPath><g clip-path="url(#w-kelkknip)">${bordBeeld()}${KELKLOOP}${isDim(0) ? `<path d="${KELKVORM}" fill="#0f1524" fill-opacity=".5"/>` : ''}</g>`;
     for (const f in S.pijl) q += pijl(legerPlek(+f), legerPlek(S.pijl[f]), '#c2281a', '#fff', 8);
     const lijn = g ? [g.van, g.naar] : ui.van !== undefined && ui.naar !== undefined ? [ui.van, ui.naar] : null;
     if (lijn && !g) q += pijl(legerPlek(lijn[0]), legerPlek(lijn[1]), '#ecc43e', '#18121e', 9);
@@ -119,9 +121,9 @@ const WERELD = (() => {
         + (i ? `<text x="${ROLX}" y="${y - 20}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="${i === S.rd ? 38 : 32}" fill="${i === S.rd ? '#a3172a' : '#4a3026'}">${['', 'I', 'II', 'III', 'IV', 'V'][i]}</text>` : '');
       if (open && !weg.zegel.has(String(i))) q += `<image id="w-zegel-${i}" href="${typeof SCHETSLAAG !== 'undefined' ? SCHETSLAAG.zegelUrl(kz) : `assets/zegel/${ZEGEL[kz]}.webp`}" x="${x - 48}" y="${y - 48}" width="96" height="96" class="w-zegel" data-k="${kz}" pointer-events="all" tabindex="0" role="button" aria-label="Zegel ${typeof ZK !== 'undefined' ? ZK[kz] : kz}"/>`;
       if (h >= 0 && !weg.zstuk.has(String(i))) q += `<g id="w-zstuk-${i}" transform="translate(${ROLX} ${y + 34}) scale(.8)">${leger(1, h, true)}</g>`; });
-    /* het licht schuift mee (o-dagnacht): van ochtend in ronde 1 tot rood avondlicht in de laatste ronde (b-slot) */
-    const licht = [null, null, ['#fff0c8', .12], ['#ffe2a8', .18], ['#ffd08a', .24], ['#ffb877', .3], ['#ff9a6a', .36], ['#d9584a', .5]][Math.min(7, S.rd || 0)];
-    k.querySelector('#w-dyn').innerHTML = q + '</g>' + (licht ? `<rect x="-900" y="-400" width="3435" height="1890" fill="${licht[0]}" opacity="${licht[1]}" style="mix-blend-mode:multiply" pointer-events="none"/>` : '');
+    k.querySelector('#w-dyn').innerHTML = q + '</g>';
+    /* het licht van dit uur (uren.js) */
+    UREN.zet(k, S.rd);
   };
 
   /* het beginscherm laat de tekening zien in plaats van de platte kaart */

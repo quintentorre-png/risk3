@@ -7,7 +7,8 @@
   ANI.scene('oogst', { titel: 'De Oogst', code: 'k-oogst', versies: {
     A(e) {
       const sc = SCHETS.S.ogA, duur = eigen(e.p) ? 5 : 4, k = duur / sc.d, tl = gsap.timeline();
-      tl.add(SCHETSLAAG.speel(sc, duur, { p: e.p, zet: { of: e.velden } }), 0);
+      /* onder het graan trekt de rode lucht van de kaart over (Q, 28-12: allebei) */
+      tl.add(SCHETSLAAG.speel(sc, duur, { p: e.p, zet: { of: e.velden } }), 0).add(UREN.lucht('#ee8f78', .8, duur), 0);
       /* het echte aantal springt mee op het moment dat het leger in de schets opstaat */
       const stap = Math.min(.42, 1.5 / Math.max(1, e.velden.length - 1));
       [...e.velden].forEach((f, i) => tl.call(() => e.ctx.tel(f, e.n[e.velden.indexOf(f)], 'land'), null, Math.min(duur - .05, (1 + i * stap + 3.3) * k)));
@@ -60,7 +61,8 @@
         aan = Tm + (k - 1) * Math.min(.15, .7 / k);
         sc = { d: aan + .1, f(t) {
           /* liep je met een afgelegde kaart, dan gaat de laars met de voorste mee en telt af */
-          if (e.over0 != null && ANI.laarsje) { const u = io(P(t, 0, Tm)), [x, y] = langs(pad, u); ANI.laarsje(x, y - 140, .62, Math.round(mix(e.over0, e.over1, u)), Math.exp(-((u * 6) % 1) * 4) * (u > 0 && u < 1 ? 1 : 0)); }
+          if (e.opmars) { const [x, y] = langs(pad, io(P(t, 0, Tm))); HUISSC.vlag(x + 30, y - 6, t, .95 * Math.min(1, t * 6, (aan + .1 - t) * 8)); }
+          else if (e.over0 != null && ANI.laarsje) { const u = io(P(t, 0, Tm)), [x, y] = langs(pad, u); ANI.laarsje(x, y - 140, .62, Math.round(mix(e.over0, e.over1, u)), Math.exp(-((u * 6) % 1) * 4) * (u > 0 && u < 1 ? 1 : 0)); }
         } };
       }
       tl.add(SCHETSLAAG.speel(sc, sc.d, { vast: true, zet }), 0);

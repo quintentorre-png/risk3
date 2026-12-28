@@ -42,6 +42,7 @@ const LAB = (() => {
     einde: O => { const N = kopie(O); N.einde = { p: 2, hoe: 'zegels' }; return N; },
     negeer: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2); N.g.raak[1] = 0; N.g.genegeerd = [false, true]; return [O2, N, { t: 'negeer', p: 0, w: 0 }, { c: 5 }]; },
     heer: O => { const N = VOORBEELD.aanval(O), O2 = kopie(N); N.g.heer = 1; return [O2, N]; },
+    opmars: O => [O, kopie(O), { t: 'beurt', p: 0 }, { c: 9, k: 'effect' }],
     oogst: O => { const N = kopie(O), l = O.o.flatMap((q, f) => q === 0 && (T[f].t === 'F' || O.c[f].includes('boer')) ? [f] : []); (l.length ? l : eigen(O, 0).slice(0, 2)).forEach(f => N.a[f]++); return [O, N, { t: 'beurt', p: 0 }, { c: 11, k: 'effect' }]; },
     pas: O => { const N = kopie(O); N.pas[2] = true; return N; },
     bijna: O => { const O2 = kopie(O), N = kopie(O); openZ(N).slice(0, 3).forEach(k => { N.h[k] = 1; O2.h[k] = -1; }); return [O2, N]; },

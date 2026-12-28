@@ -1,0 +1,99 @@
+/* LEGERBLAD · alles wat je op het bord zelf doet: legers zetten, bouwen, verplaatsen, kiezen wie je aanvalt, een oordeel leggen.
+   Je tikt op het bord en het gebeurt. Ernaast staat groot wat er nog te doen is (Q, 28-12 01:00 UTC: zetten en bouwen door te tikken, verplaatsen per
+   leger, een betere verder-knop met veel meer tijd). Bij verplaatsen en aanvallen staan de legers van een gebied er los: wie naar voren stapt, gaat.
+   Eén blad voor elk scherm, getekend op 390 breed: over het perkament, onder het bord op een telefoon, en met een eigen kaartje als het bord op de tv staat.
+   Het blad leest de stand en ui, en antwoordt met tik(), zeg() en terug(). */
+const LEGERBLAD = (() => {
+  const TYPES = ['aanval', 'loop', 'plaats', 'opzet', 'bouw', 'oogst', 'plaats1', 'terug', 'bom', 'pijl'], TIJD = 15;
+  const el = document.createElement('div'); el.id = 'legerblad'; el.hidden = true; document.body.appendChild(el);
+  let oud = '', veld, vorigVeld, klok = null, klokSleutel = '', knijp = null, wasTik = 0, gekozen = null;   // gekozen: [gebied, aantal] dat je zelf aantikte; dat blijft staan voor de volgende keer lopen
+  const telefoon = () => document.body.classList.contains('telefoon'), los = () => telefoon() && !document.body.classList.contains('half');   // los: het bord staat ergens anders
+  const v_ = () => typeof S !== 'undefined' && S && !S.einde && S.vraag;
+  const mag = () => { const v = v_(); return !!v && TYPES.includes(v.t) && mens(v.p) && v.p === scherm && !ONLINE.tv && !ui.praat && !(S.pol && S.pol.wacht); };
+  const beeldStad = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };
+
+  /* ---------- wat staat er per vraag: kop, uitleg, midden (html) en knoppen ---------- */
+  const knop = (id, t, k = '') => `<button type="button" class="lb-knop ${k}" data-k="${id}">${t}</button>`;
+  /* losse legers. n = zoveel gaan er, van = zoveel staan er, max = zoveel mogen er weg. De voorste stappen naar voren */
+  const rij = (p, van, n, max) => { const br = van <= 3 ? 3 : van <= 8 ? 4 : van <= 15 ? 5 : van <= 24 ? 6 : Math.ceil(Math.sqrt(van * 1.5));
+    return `<div class="lb-legers${max === undefined ? ' vast' : ''}" style="--b:${br};--r:${Math.ceil(van / br)}">${Array.from({ length: van }, (_, i) => `<button type="button" class="${i < n ? 'gaat' : ''}" ${max !== undefined && i < max ? `data-n="${i + 1}"` : 'disabled'} aria-label="${i + 1}">${OBEELD.stuk(p)}</button>`).join('')}</div>`; };
+  const tel = (a, wa, b, wb, c) => `<div class="lb-tel"><p class="gaat"><b>${a}</b>${wa}</p>${b === undefined ? '' : `<p><b>${b}</b>${wb}</p>`}${c === undefined ? '' : `<p><b>${c}</b>beweging over</p>`}</div>`;
+  const prent = (...l) => `<div class="lb-prent">${l.map(x => `<img src="assets/${x}.webp" alt="">`).join('')}</div>`;
+  const terugKnop = () => kanTerug() ? [knop('terug', 'Terug')] : [];
+  const VERDER = () => `<button type="button" class="lb-verder" data-k="klaar"><i></i><b>Verder</b><span></span></button>`;
+  const wat = {
+    plaats: v => v.over ? { kop: 'Zet je legers neer', zin: 'Tik op je gebieden. Elke tik is 1 leger.', html: rij(v.p, v.over, 0) + tel(v.over, 'nog te zetten'), knop: [...(v.over > 1 && ui.laatst !== undefined && S.o[ui.laatst] === v.p ? [knop('rest', `Alle ${v.over} in ${naam(ui.laatst)}`)] : []), ...terugKnop()] } : { kop: 'Alles staat', html: '', knop: terugKnop(), verder: 1 },
+    opzet: v => v.groepen.length ? { kop: `Waar komen er ${v.groepen[0]}?`, zin: 'Tik op een van je gebieden.', html: rij(v.p, v.groepen[0], v.groepen[0]) + (v.groepen.length > 1 ? `<p class="lb-zin">Hierna nog ${v.groepen.slice(1).join(', ').replace(/, (\d+)$/, ' en $1')}.</p>` : ''), knop: terugKnop() } : { kop: 'Alles staat', html: '', knop: terugKnop(), verder: 1 },
+    oogst: v => ({ kop: `Waar komen er ${v.n}?`, zin: 'Tik op een boerderij. Daarna krijgt elke boerderij er nog 1.', html: rij(v.p, v.n, v.n), knop: terugKnop() }),
+    plaats1: v => ({ kop: `Waar komen er ${v.n}?`, zin: v.eigen ? 'Tik op een van je gebieden.' : 'Tik op een gebied. Is het van een ander, dan krijgt die de legers.', html: rij(v.p, v.n, v.n), knop: terugKnop() }),
+    terug: v => ({ kop: 'Waar kom je terug?', zin: 'Je bent alles kwijt. Tik waar je opnieuw begint.', html: rij(v.p, REGELS.terugLegers, REGELS.terugLegers), knop: [] }),
+    bom: v => ({ kop: 'Waar valt het oordeel?', zin: `Na de beurt van de eigenaar gaat daar alles kapot. Met een vesting sterft de helft.${v.zwaar ? ' Je krijgt 1 mana per dood leger, niet voor je eigen legers.' : ''}`, html: ui.f === undefined ? prent('deal/t-dreigO') : `<div class="lb-doel">${S.a[ui.f] ? OBEELD.stuk(S.o[ui.f]) + `<b>${S.a[ui.f]}</b>` : ''}<p>${naam(ui.f)}</p></div>`, knop: [...(ui.f === undefined ? [] : [knop('bom', 'Leg het hier', 'goud')]), ...terugKnop()] }),
+    pijl: v => ({ kop: ui.van === undefined ? 'Waar begint de pijl?' : 'Waar wijst hij heen?', zin: 'Tot het eind van de ronde schuift elk oordeel die kant op.', html: prent('deal/t-wending'), knop: [...(ui.van !== undefined && v.uit.length > 1 ? [knop('anders', 'Ander begin')] : []), knop('niet', 'Geen pijl'), ...terugKnop()] }),
+    bouw: v => { const f = ui.f; if (f === undefined) return { kop: 'Waar bouw je?', zin: 'Tik op een gebied. Is het vol, dan komt het in de plaats van wat er staat.', html: prent('stad/boerderij', 'stad/vesting', 'stad/schutterstoren'), knop: [...(vrijePlek(S, v.p) ? [] : [knop('klaar', 'Niet bouwen')]), ...terugKnop()] };
+      const c = S.c[f], isVol = vol(S, f), soorten = [...new Set(c)], sloop = isVol && ui.weg === undefined && soorten.length > 1; if (isVol && soorten.length === 1) ui.weg = 0;
+      const l = sloop ? soorten : Object.keys(STAD).filter(s => !isVol || c[ui.weg] !== s);
+      return { kop: sloop ? 'Vol. Wat breek je af?' : isVol ? `In plaats van ${{ boer: 'de boerderij', vest: 'de vesting', toren: 'de toren' }[c[ui.weg]]}` : 'Wat bouw je?', html: `<div class="lb-bouw">${l.map(s => `<button type="button" data-k="${sloop ? 'weg' : 'stad'}" data-s="${s}"><img src="assets/stad/${beeldStad[s]}.webp" alt=""><span><b>${STAD[s][0]}</b>${STAD[s][1]}</span></button>`).join('')}</div>`, knop: [knop('anders', 'Ander gebied')] }; },
+    loop: v => { const l = lopers(S, v.p, v), kan = Object.keys(l).length, thuis = v.uit !== undefined ? 'Trek je legers terug' : 'Haal versterking'; if (ui.van !== undefined && !l[ui.van]) ui.van = undefined; if (v.uit !== undefined && ui.van === undefined && l[v.uit]) ui.van = v.uit;
+      const klaar = knop('klaar', 'Klaar', 'goud'), over = (los() ? '' : rij(v.p, v.over, 0)) + tel(v.over, v.over === 1 ? 'mag nog lopen' : 'mogen nog lopen');
+      if (!kan) return { kop: v.over ? 'Niemand kan nog lopen' : 'Iedereen is er', html: '', knop: terugKnop(), verder: 1 };
+      if (ui.van === undefined) return { kop: v.strijd ? thuis : 'Verplaats legers', zin: 'Tik op het gebied waar ze weggaan.', html: over, knop: [klaar, ...terugKnop()] };
+      const max = Math.max(...Object.values(l[ui.van])); ui.max = max; ui.n = Math.max(1, Math.min(max, ui.n || (gekozen && gekozen[0] === ui.van ? gekozen[1] : max)));
+      return { kop: v.strijd ? thuis : 'Wie gaan er?', zin: 'Tik aan hoeveel er gaan, en dan op het bord waarheen.', html: rij(v.p, S.a[ui.van], ui.n, max) + tel(ui.n, ui.n === 1 ? 'gaat' : 'gaan', S.a[ui.van] - ui.n, S.a[ui.van] - ui.n === 1 ? 'blijft' : 'blijven', v.over), knop: [...(v.uit === undefined && kan > 1 ? [knop('anders', 'Ander gebied')] : []), klaar, ...terugKnop()] }; },
+    aanval: v => { const niet = v.nr === 2 || !kanTerug() ? [knop('niet', 'Niet aanvallen')] : [], extra = v.alleen !== undefined ? `Doorvallen met De Heer${v.prijs ? ` kost ${v.prijs} mana` : ' is gratis'}.` : v.heer ? 'Met De Heer raak je op 4, 5 en 6.' : '';
+      if (ui.naar === undefined) return { kop: v.alleen !== undefined ? 'Val je door?' : v.nr === 2 ? 'Je tweede aanval' : 'Wie val je aan?', zin: `Tik op een gebied van een ander. ${extra}`, html: prent('deal/t-aanval'), knop: [...niet, ...terugKnop()] };
+      ui.max = S.a[ui.van] - 1; ui.n = Math.max(1, Math.min(ui.max, ui.n || ui.max)); const vrij = leegVeld(S, ui.naar), q = S.o[ui.naar], w = vrij ? 0 : pct(kans(S.gevechtsoort, ui.n, S.a[ui.naar], bonusA(S, { van: ui.van, naar: ui.naar, heer: v.heer }), bonusV(S, ui.naar))[0]);
+      return { kop: vrij ? 'Daar is niemand' : `Tegen ${q < 0 ? 'de barbaren' : PN[q]}`, zin: bronnen(ui.naar).length > 1 ? 'Je kunt ook vanuit een ander gebied komen: tik het aan.' : extra, html: rij(v.p, S.a[ui.van], ui.n, ui.max) + `<div class="lb-tegen">${OBEELD.stuk(v.p)}<b>${ui.n}</b>${vrij ? '' : `<span>tegen</span><b>${S.a[ui.naar]}</b>${OBEELD.stuk(q)}`}</div>`, knop: [knop('aanval', vrij ? 'Neem het over' : `Val aan!<small>Je wint ${w} van de 100 keer</small>`, 'goud'), knop('anders', 'Ander doel')] }; },
+  };
+
+  /* ---------- aanvallen: je tikt meteen op wie je aanvalt; het sterkste gebied ernaast valt aan ---------- */
+  const vanaf = () => { const v = S.vraag; return v.alleen !== undefined ? [v.alleen] : aanvallers(S, v.p); };
+  const bronnen = f => vanaf().filter(a => doelen(S, S.vraag.p, a).includes(f)).sort((a, b) => S.a[b] - S.a[a]);
+  const kanAanval = () => [...new Set([...vanaf().flatMap(a => doelen(S, S.vraag.p, a)), ...(ui.naar !== undefined ? bronnen(ui.naar) : [])])];
+  const tikAanval = f => { if (ui.naar !== undefined && bronnen(ui.naar).includes(f)) ui.van = f; else { ui.naar = f; ui.van = bronnen(f)[0]; } ui.max = ui.n = S.a[ui.van] - 1; };
+
+  const doe = b => { const v = S.vraag, k = b.dataset.k;
+    if (k === 'terug') terug(); else if (k === 'klaar') zeg({ klaar: 1 }); else if (k === 'niet') zeg({}); else if (k === 'rest') zeg({ f: ui.laatst, n: v.over });
+    else if (k === 'bom') zeg({ f: ui.f }); else if (k === 'anders') { leeg(); scherm_(); } else if (k === 'aanval') zeg({ van: ui.van, naar: ui.naar, n: ui.n });
+    else if (k === 'weg') { ui.weg = S.c[ui.f].indexOf(b.dataset.s); scherm_(); } else if (k === 'stad') zeg({ f: ui.f, s: b.dataset.s, ...(vol(S, ui.f) ? { weg: ui.weg } : {}) });
+    else if (k === 'kijk') { const l = [...opties()].sort((a, c) => T[a].c[0][0] - T[c].c[0][0]); veld = l[(l.indexOf(veld) + +b.dataset.d + l.length) % l.length]; teken(); } };
+  const scherm_ = () => TEKEN();   // het hele scherm: het bord licht dan ook anders op
+  /* tik op het derde leger: drie gaan er. Nog eens op het laatste dat gaat: dat blijft toch thuis. Je mag er ook overheen vegen */
+  const zetN = (n, veeg) => { if (!veeg && n === ui.n) n = Math.max(1, n - 1); if (n === ui.n) return; ui.n = n; gekozen = [ui.van, n]; teken(); };
+  el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-n]'); if (!b) return; knijp = +b.dataset.n; zetN(knijp); wasTik = performance.now(); try { e.target.releasePointerCapture(e.pointerId); } catch {} });
+  addEventListener('pointermove', e => { if (!knijp) return; const b = document.elementFromPoint(e.clientX, e.clientY), q = b && b.closest && b.closest('#legerblad [data-n]'); if (q && +q.dataset.n !== knijp) { knijp = +q.dataset.n; zetN(knijp, true); } }, { passive: true });
+  addEventListener('pointerup', () => { knijp = null; }); addEventListener('pointercancel', () => { knijp = null; });
+  el.addEventListener('click', e => { const land = e.target.closest('#landje'); if (land) { const f = TKAART.raak(opties(), e), pl = S.vraag.t === 'plaats'; veld = f; tik(f); if (pl && S.vraag && S.vraag.t === 'plaats') { ui.laatst = f; teken(); } return; }
+    const n = e.target.closest('[data-n]'); if (n) { if (performance.now() - wasTik > 700 && e.detail === 0) zetN(+n.dataset.n); return; } const b = e.target.closest('[data-k]'); if (b) doe(b); });
+
+  /* ---------- de verder-knop: hij loopt zichtbaar leeg en gaat dan vanzelf. Raak je iets aan, dan begint de tijd opnieuw ---------- */
+  const stop = () => { clearInterval(klok); klok = null; klokSleutel = ''; };
+  const start = () => { const sl = JSON.stringify([S.beurt, S.rd, S.vraag, S.a]); if (klok && klokSleutel === sl) return; stop(); klokSleutel = sl; let over = TIJD * 1000, t0 = performance.now();
+    const loopt = () => { const nu = performance.now(), b = el.querySelector('.lb-verder'); if (!b || !mag()) { stop(); return; } if (!document.hidden && !document.querySelector('dialog[open]')) over -= Math.min(500, nu - t0); t0 = nu;
+      b.querySelector('i').style.transform = `scaleX(${Math.max(0, over / TIJD / 1000)})`; b.querySelector('span').textContent = Math.max(0, Math.ceil(over / 1000)); if (over <= 0) { stop(); zeg({ klaar: 1 }); } };
+    opnieuw = () => { over = TIJD * 1000; }; klok = setInterval(loopt, 100); loopt(); };
+  let opnieuw = () => {}; addEventListener('pointerdown', () => opnieuw(), true);
+
+  /* waar het blad ligt: over het perkament (boven het woord Menu), of onder de kop van het telefoonblad */
+  const plek = () => { let r; if (telefoon()) { const t = document.getElementById('tel').getBoundingClientRect(), k = document.querySelector('#tel .t-kop'), y = k ? k.getBoundingClientRect().bottom : t.top; r = { x: t.left, y, w: t.width, h: t.bottom - y }; }
+    else { const p = document.getElementById('z-perkament'), m = document.getElementById('menu'); if (!p) return false; const a = p.getBoundingClientRect(), o = m && m.getBoundingClientRect().height ? m.getBoundingClientRect().top - 6 : a.bottom; r = { x: a.left + 4, y: Math.max(0, a.top) + 6, w: Math.min(a.right, innerWidth) - a.left - 10, h: o - Math.max(0, a.top) - 6 }; }
+    if (!r.w) return false; const s = r.w / 390; el.style.cssText = `left:${r.x}px;top:${r.y}px;width:390px;height:${Math.floor(r.h / s)}px;transform:scale(${s})`; return Math.floor(r.h / s); };
+
+  const teken = () => {
+    if (!mag() || S.vraag.t !== 'loop') gekozen = null;
+    if (!mag()) { if (!el.hidden) { el.hidden = true; el.innerHTML = oud = ''; stop(); } return; }
+    if (ANI.straks && el.hidden) return;   // eerst zien wat er gebeurde
+    const v = S.vraag, w = wat[v.t](v), kl = [v.t, telefoon() ? 'tel' : 'rol', los() ? 'los' : ''].join(' '); el.hidden = false; const H = plek(); if (!H) { el.hidden = true; return; }
+    let kaart = ''; const kan = los() ? opties() : []; if (kan.length) { if (!kan.includes(veld)) veld = ui.van !== undefined ? dichtbij(kan, ui.van) : kan[0]; const smal = v.t === 'bouw' && ui.f !== undefined || ['loop', 'aanval'].includes(v.t) && ui.van !== undefined;
+      if (!(v.t === 'bouw' && ui.f !== undefined)) kaart = `<div class="lb-kaart">${TKAART.teken(kan, veld, 390, Math.round(H * (smal ? .36 : v.t === 'loop' ? .5 : .56)), { van: ui.van, f: ui.naar ?? ui.f })}${kan.length > 1 ? `<button type="button" class="lb-pijl" data-k="kijk" data-d="-1" aria-label="Vorig gebied">‹</button><button type="button" class="lb-pijl r" data-k="kijk" data-d="1" aria-label="Volgend gebied">›</button>` : ''}</div>`; }
+    const h = kaart + (telefoon() ? '' : `<h3>${w.kop}</h3>`) + (w.zin && !(los() && ['loop', 'aanval'].includes(v.t) && ui.van !== undefined) ? `<p class="lb-zin">${w.zin}</p>` : '') + `<div class="lb-mid">${w.html}</div>` + `<div class="lb-knoppen">${w.verder ? VERDER() : ''}${w.knop.join('')}</div>`;
+    el.className = kl; el.dataset.p = v.p; if (h !== oud) { oud = h; el.innerHTML = h; if (kaart) TKAART.glijd(); }
+    if (w.verder && !ANI.straks) start(); else if (!w.verder) stop();
+  };
+  const dichtbij = (k, van) => { const a = PL[van].leg; return [...k].sort((x, y) => Math.hypot(PL[x].leg[0] - a[0], PL[x].leg[1] - a[1]) - Math.hypot(PL[y].leg[0] - a[0], PL[y].leg[1] - a[1]))[0]; };
+  /* de kop hoort op de telefoon in de kop van het telefoonblad */
+  const kop = v => wat[v.t](v).kop;
+  addEventListener('resize', () => requestAnimationFrame(teken));
+  new MutationObserver(() => teken()).observe(document.body, { attributes: true, attributeFilter: ['class'] });   // het telefoonblad gaat aan of uit
+  return { TYPES, mag, teken, kop, kanAanval, tikAanval, wijst: () => ({ van: ui.van, naar: ui.naar, f: ui.f, n: ui.naar !== undefined ? ui.n : undefined, kan: opties().length > 30 ? undefined : opties() }), get open() { return !el.hidden; } };
+})();
+GROOT.push(...LEGERBLAD.TYPES);

@@ -30,32 +30,10 @@ const TVRAAG = (() => {
 
   const VRAAG = {
     kaartje: v => ({ kop: 'Trek een kaartje', html: `<div class="t-dicht">${S.vrijStuk.map(i => `<button type="button" data-t="k${i}" aria-label="Dicht kaartje"><img src="assets/tel/rug.webp" alt=""></button>`).join('')}</div>`, stil: S.vrijStuk.map(i => knop('k' + i, '', () => zeg({ i }))) }),
-    opzet: v => v.groepen.length ? { kop: `Waar komen er ${v.groepen[0]}?`, kan: v.vrij, ok: f => zeg({ f }), woord: `${v.groepen[0]} hier` } : { kop: 'Alles staat', html: '', knoppen: [knop('ok', 'Klaar', () => zeg({ klaar: 1 }), 'reus')] },
-    plaats: v => v.over ? { kop: `Zet ${leg1(v.over)} neer`, kan: van(S, scherm), ok: f => zeg({ f, n: 1 }), woord: '1 hier', extra: v.over > 1 ? [knop('rest', `Alle ${v.over}`, () => zeg({ f: st.veld, n: v.over }))] : [] } : { kop: 'Alles staat', html: '', knoppen: [knop('ok', 'Klaar', () => zeg({ klaar: 1 }), 'reus')] },
-    terug: v => ({ kop: 'Waar kom je terug?', kan: terugPlek(S), ok: f => zeg({ f }) }),
-    oogst: v => ({ kop: `Waar komen er ${v.n}?`, kan: v.vrij, ok: f => zeg({ f }), woord: `${v.n} hier` }),
-    plaats1: v => ({ kop: `Waar komen er ${v.n}?`, kan: opties(), ok: f => zeg({ f }), woord: `${v.n} hier` }),
-    bom: v => ({ kop: 'Waar valt het oordeel?', kan: T.map((_, i) => i), ok: f => zeg({ f }) }),
     beurt: v => { const p = scherm;
       if (st.stap === 'pas') return { kop: 'Passen?', html: '<p class="t-zin">Je kaarten gebruik je deze ronde dan alleen nog in gevechten.</p>', knoppen: [knop('ok', 'Ja, ik pas', () => { schoon(); zeg({ k: 'pas' }); }, 'reus')] };
       if (st.stap === 'dubbel' && S.hand[p].includes(st.c)) { const c = st.c, a = kost(S, p, c, false), b = kost(S, p, c, true); return { kop: KAART[c][0], html: `<div class="t-dubbel"><img src="${SC.heelPad(c, plus(S, p, c))}" alt=""></div>`, knoppen: [knop('een', `Spelen<small>${mana(a)}</small>`, () => { schoon(); zeg({ k: 'effect', c }); }, 'reus'), knop('twee', `${KAART[c][5].replace(/\.$/, '')}<small>${mana(b)}</small>`, () => { schoon(); zeg({ k: 'effect', c, sterk: true }); }, 'groot')] }; }
       return { kop: 'Jouw beurt', beurt: 1, hand: S.hand[p] }; },
-    aanval: v => { if (vast(v) && ui.van === undefined) ui.van = v.alleen; const niet = v.nr === 2 || !kanTerug() ? [knop('niet', 'Niet', () => zeg({}))] : [];
-      if (ui.naar !== undefined) { const w = kans(S.gevechtsoort, ui.n, S.a[ui.naar], bonusA(S, { van: ui.van, naar: ui.naar, heer: v.heer }), bonusV(S, ui.naar))[0], vrij = leegVeld(S, ui.naar); return hoeveel('Met hoeveel?', vrij ? 'Neem het over' : 'Aanvallen', () => zeg({ van: ui.van, naar: ui.naar, n: ui.n }), `<p class="t-zin">${vrij ? 'Daar is niemand.' : `Daar ${S.a[ui.naar] === 1 ? 'staat 1 leger' : `staan ${S.a[ui.naar]} legers`} van ${S.o[ui.naar] < 0 ? 'de barbaren' : PN[S.o[ui.naar]]}. Je wint ongeveer ${pct(w)} van de 100 keer.`}</p>`); }
-      if (ui.van === undefined) return { kop: 'Van waar val je aan?', kan: aanvallers(S, scherm), ok: f => zetUi({ van: f }), woord: 'Hiervandaan', extra: niet };
-      return { kop: v.prijs ? `Doorvallen voor ${v.prijs} mana?` : v.alleen !== undefined ? 'Doorvallen?' : 'Wie val je aan?', kan: doelen(S, scherm, ui.van), ok: f => zetUi({ naar: f, max: S.a[ui.van] - 1, n: S.a[ui.van] - 1 }), woord: 'Hierheen', extra: niet }; },
-    loop: v => { const l = lopers(S, scherm, v), klaar = [knop('klaar', 'Klaar', () => zeg({ klaar: 1 }))]; if (vast(v) && ui.van === undefined && l[v.uit]) ui.van = v.uit; if (ui.van !== undefined && !l[ui.van]) ui.van = ui.naar = undefined;
-      if (ui.naar !== undefined) return hoeveel('Met hoeveel?', 'Verplaats', () => zeg({ van: ui.van, naar: ui.naar, n: ui.n }));
-      if (!Object.keys(l).length) return { kop: 'Klaar met bewegen', html: '', knoppen: [knop('ok', 'Klaar', () => zeg({ klaar: 1 }), 'reus')] };
-      if (ui.van === undefined) return { kop: v.strijd ? 'Wie komt helpen?' : 'Van waar vertrek je?', sub: `Nog ${v.over} beweging`, kan: Object.keys(l).map(Number), ok: f => zetUi({ van: f }), woord: 'Hiervandaan', extra: klaar };
-      return { kop: 'Waar ga je heen?', sub: `Nog ${v.over} beweging`, kan: Object.keys(l[ui.van]).map(Number), ok: f => zetUi({ naar: f, max: l[ui.van][f], n: l[ui.van][f] }), woord: 'Hierheen', extra: klaar }; },
-    bouw: v => { const f = ui.f; if (f === undefined) return { kop: 'Waar bouw je?', kan: bouwbaar(S, scherm), ok: x => zetUi({ f: x }), extra: vrijePlek(S, scherm) ? [] : [knop('niet', 'Niet', () => zeg({ klaar: 1 }))] };
-      const c = S.c[f], isVol = vol(S, f), oud = [...new Set(c)]; if (isVol && oud.length === 1) ui.weg = 0;
-      const lijst = (kop, l, doe) => ({ kop, html: `<div class="t-bouw">${l.map(s => `<button type="button" data-t="s${s}"><img src="assets/stad/${{ boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' }[s]}.webp" alt=""><span>${STAD[s][0]}<small>${STAD[s][1]}</small></span></button>`).join('')}</div>`, stil: l.map(s => knop('s' + s, '', () => doe(s))) });
-      if (isVol && ui.weg === undefined) return lijst('Vol. Wat breek je af?', oud, s => zetUi({ weg: c.indexOf(s) }));
-      return lijst(isVol ? `Wat komt er in plaats van de ${STAD[c[ui.weg]][0].toLowerCase()}?` : 'Wat bouw je?', Object.keys(STAD).filter(s => !isVol || c[ui.weg] !== s), s => zeg({ f, s, ...(isVol ? { weg: ui.weg } : {}) })); },
-    pijl: v => { const uit = v.uit.filter(f => pijlen(S, f, v.ver).length), niet = [knop('niet', 'Geen', () => zeg({}))]; if (vast(v) && ui.van === undefined) ui.van = uit[0];
-      return ui.van === undefined ? { kop: 'Waar begint de pijl?', kan: uit, ok: f => zetUi({ van: f }), woord: 'Hiervandaan', extra: niet } : { kop: 'Waar wijst de pijl heen?', kan: pijlen(S, ui.van, v.ver), ok: f => zeg({ f: ui.van, naar: f }), woord: 'Hierheen', extra: niet }; },
     bond: v => ({ kop: 'Wie krijgt een kaart?', html: `<div class="t-wie">${[0, 1, 2, 3].filter(q => q !== scherm).map(q => `<button type="button" data-t="q${q}" style="${OBEELD.vak(q)}">${OBEELD.stuk(q)}<b>${PN[q]}</b></button>`).join('')}</div>`, stil: [0, 1, 2, 3].map(q => knop('q' + q, '', () => zeg({ q }))) }),
   };
 
@@ -69,6 +47,7 @@ const TVRAAG = (() => {
     if (S.einde) return { einde: 1, kop: `${PN[S.einde.p]} wint!`, html: `<div class="t-winnaar">${OBEELD.stuk(S.einde.p, 'ruiter')}<p>${aantalZegels(S, S.einde.p)} zegels na ronde ${S.rd}</p></div>`, knoppen: [knop('nieuw', 'Nog een potje', naarBegin, 'reus'), document.body.classList.contains('half') && typeof TERUGBLIK !== 'undefined' && TERUGBLIK.lengte > 3 && knop('terugblik', 'Bekijk het potje terug', TERUGBLIK.speel)].filter(Boolean) };
     if (w) return w.nu && w.nu.geef && w.fase === 0 && mens(w.nu.naar) ? deal(w.nu) : null;
     if (!v || !mens(v.p)) return null; if (v.p !== scherm) return { kop: `Geef door aan ${PN[v.p]}`, paneel: 1 };
+    if (LEGERBLAD.mag()) return { kop: LEGERBLAD.kop(v), html: '', blad: 1 };   // het legerblad ligt eronder
     if (GROOT.includes(v.t)) return null;   // daar ligt een schermvullend blad overheen
     return VRAAG[v.t] ? VRAAG[v.t](v) : { kop: 'Jouw beurt', paneel: 1 }; };
   return { nu, st, schoon, gebruik, mag, terugStap, praat: () => { schoon(); leeg(); DEALS.begin(); } };

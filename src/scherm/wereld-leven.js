@@ -17,7 +17,7 @@ const kelk=D.kelk.map(kelkglans).join('')
 const mijn=D.mijn.map(([x,y],h)=>`<g transform="translate(${x} ${y-15})"><circle class="lamp" r="15" fill="url(#la)" style="animation-delay:-${h*.8}s"/></g>`).join('');
 const vogel=(x,y,k)=>`<path class="slag" style="animation-delay:-${k*.23}s" transform-origin="${x} ${y}" d="M${x-8} ${y-4}q5-2 8 4q3-6 8-4" fill="none" stroke="${I}" stroke-width="2.200" stroke-linecap="round"/>`;
 return `<defs><radialGradient id="gl"><stop offset="0" stop-color="#d6f6f2" stop-opacity=".75"/><stop offset="1" stop-color="#d6f6f2" stop-opacity="0"/></radialGradient><radialGradient id="la"><stop offset="0" stop-color="#f6b040" stop-opacity=".8"/><stop offset="1" stop-color="#f6b040" stop-opacity="0"/></radialGradient><pattern id="w-arc" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M-2 18L18-2M-10 10L10-10M6 26L26 6" stroke="#0e1024" stroke-width="2.1"/></pattern><clipPath id="kader"><rect x="22" y="22" width="1591" height="1046"/></clipPath></defs>
-<g clip-path="url(#kader)">${zee}${mijn}${kelk}${NEVEL.laag(D)}
+<g clip-path="url(#kader)">${zee}${mijn}${kelk}
 <g class="wolk"><path d="${wolk(1.2)}" transform="translate(-60 330)" fill="url(#w-arc)"/></g>
 <g class="wolk later"><path d="${wolk(1.4)}" transform="translate(-160 760)" fill="url(#w-arc)"/></g>
 <g class="zwerm">${[[0,0],[-20,11],[-22,-10],[-41,21],[-44,-19]].map(([x,y],k)=>vogel(x,y,k)).join('')}</g></g>`};

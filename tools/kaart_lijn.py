@@ -3,8 +3,9 @@ Trekt op alle beelden in assets/kaart/heel, sym en rug dezelfde lijnen: om de he
 Ze zijn dikker dan in de eerste tekening (9 van de 630 breed, was 4), zodat je ze ook op een kleine kaart ziet. Het bewegende venster
 (src/ani/speelkaarten.css) ligt precies binnen deze lijnen: verander je hier een maat, pas die dan daar ook aan.
 Draai dit na tools/kaart-stil.cjs of tools/kaart-sym.cjs. Nog een keer draaien mag, de lijnen komen steeds op dezelfde plek.
-   python3 tools/kaart_lijn.py"""
-import glob, math, os, random
+   python3 tools/kaart_lijn.py            alle kaarten
+   python3 tools/kaart_lijn.py sym/5-1    alleen deze"""
+import glob, math, os, random, sys
 from PIL import Image, ImageDraw
 
 INKT, LICHT, S = (24, 18, 30, 255), (232, 240, 238, 255), 3
@@ -36,9 +37,12 @@ def kaart(f, l, r, t, o, dwars, neg):
     vol = Image.new('RGBA', im.size, (20, 30, 42, 255) if neg else (239, 227, 207, 255)); vol.alpha_composite(im); vol.alpha_composite(laag.resize(im.size, Image.LANCZOS)); vol.putalpha(rond.resize(im.size, Image.LANCZOS)); vol.save(f, 'WEBP', quality=88, method=6)
 
 
-for f in sorted(glob.glob('assets/kaart/heel/*.webp')):
+def lijst(m): return [f for f in sorted(glob.glob(f'assets/kaart/{m}/*.webp')) if len(sys.argv) < 2 or f[13:-5] in sys.argv[1:]]
+
+
+for f in lijst('heel'):
     nr, k = map(int, os.path.basename(f)[:-5].split('-')); y = NAAM[nr]; kaart(f, 30, 599, 30, 1022, [y - 84, y + 2], k)
-for f in sorted(glob.glob('assets/kaart/sym/*.webp')):
+for f in lijst('sym'):
     k = int(os.path.basename(f)[:-5].split('-')[1]); kaart(f, 32, 598, 33, 1024, [672, 758], k)
-for f in sorted(glob.glob('assets/kaart/rug/*.webp')):
+for f in lijst('rug'):
     kaart(f, 30, 599, 30, 1048, [], 0)

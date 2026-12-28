@@ -9,9 +9,9 @@ const KAART=[null,
 ["Het Oordeel",0,null,"Leg een oordeel in een gebied. Na de beurt van de eigenaar gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond, en gaat alleen 1 vesting kapot. De vesting van de hoofdstad gaat nooit kapot.","Je krijgt 1 mana voor elk leger dat sterft, behalve voor je eigen legers."],
 ["De Wending",0,null,"Plaats 2 legers in een gebied naar keuze. Ligt daar een oordeel, stuur het dan meteen naar een buurgebied. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers in plaats van 2, en je mag het oordeel ook 2 gebieden ver sturen."],
 ["De Bouwmeester",0,2,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
-["Het Beloofde Land",0,null,"Verplaats met 6 beweging en bouw daarna een stad, ook in een gebied dat je net hebt ingenomen. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Je krijgt 10 beweging in plaats van 6, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
+["Het Beloofde Land",0,null,"Verplaats met 6 beweging. Daarna kies je: val aan, of bouw een stad. Bouwen mag ook in een gebied dat je net hebt ingenomen. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Na het verplaatsen doe je allebei: eerst aanvallen, daarna een stad bouwen."],
 ["De Geliefden",0,3,"Kies een andere speler. Die trekt 1 kaart. Je mag er een belofte voor vragen, maar geen mana.","Zelf een kaart trekken is gratis.","Trek zelf ook 1 kaart."],
-["De Opmars",0,null,"Plaats 3 legers en verplaats met 6 beweging. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Je krijgt 10 beweging in plaats van 6, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
+["De Opmars",0,null,"Plaats 3 legers en verplaats met 6 beweging. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Je krijgt 10 beweging in plaats van 6, ook als je hem aflegt in een gevecht. Na het verplaatsen mag je als laatste nog aanvallen."],
 ["De Heer",0,null,"Val aan. Je raakt dit hele gevecht op 4, 5 en 6. Win je, dan mag je voor 3 mana één keer doorvallen naar een gebied naast het veroverde. Een leeg gebied overnemen telt ook als winst. Je mag hem ook spelen in een gevecht dat al loopt, als aanvaller of als verdediger: dan raak je de rest van dat gevecht op 4, 5 en 6.","Doorvallen is gratis en mag 2 keer."],
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij die je hebt.","Plaats eerst 3 legers op één van je boerderijen, en daarna 1 leger op elke boerderij die je hebt."]];
 const NR=[0,3,10,1,8,2,11,4,9,5,7,6,7]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
@@ -229,6 +229,8 @@ const STAP={
  opzetVerder(S,x){vraag(S,x.v)},
  loop(S,x){const v={t:'loop',...x,gedaan:0};if(Object.keys(lopers(S,x.p,v)).length)vraag(S,v)},
  aanval(S,x){if(aanvallers(S,x.p).length)vraag(S,{t:'aanval',...x})},
+ // Het Beloofde Land zonder upgrade: aanvallen of bouwen. De vraag is een aanval; wie niet aanvalt, bouwt.
+ land(S,{p}){if(aanvallers(S,p).length&&bouwVelden(S,{p}).length)vraag(S,{t:'aanval',p,nr:1,na:1,land:1});else doe(S,aanvallers(S,p).length?{d:'aanval',p,nr:1,na:1}:{d:'bouw',p})},
  bond(S,x){vraag(S,{t:'bond',...x})},
  heer(S,{p}){vraag(S,{t:'heer',p})},
  kiesKaart(S,x){if(kaartKeus(S,x).length)vraag(S,{t:'kiesKaart',...x})},
@@ -252,7 +254,9 @@ const STAP={
   else if(g.n<=0){if(S.a[f]<=0)S.a[f]=1;meld(S,g.p,`verliest het gevecht om ${naam(f)}`);S.g=null;verlaat(S,g.van)}
   else doe(S,{d:'worp'})}};
 // Bewegen in een gevecht kost 1 kaart en mag pas na de eerste worp: versterking halen, of als verdediger legers terugtrekken. De aanvaller mag dan gratis stoppen.
-const loopMet=(S,p,c)=>plus(S,p,c)?{over:REGELS.loopUpgrade,door:1}:{over:REGELS.loop}; // De Opmars en Het Beloofde Land
+// De Opmars loopt met de upgrade verder en valt dan als laatste aan (Q, 28-12 22:39). Het Beloofde Land loopt altijd 6 (Q, 22:44).
+// Door gebieden van anderen heen lopen bestaat niet meer.
+const loopMet=(S,p,c)=>({over:soortKaart(c)===9&&plus(S,p,c)?REGELS.loopUpgrade:REGELS.loop});
 const gevechtLoop=(S,p,c)=>VERLOOP.includes(c)?loopMet(S,p,c):{over:REGELS.gevechtLoop};
 // Met kaart c, of zonder c: met een van de kaarten in je hand
 const kanLoop=(S,p,v,c)=>[...new Set(S.hand[p])].some(k=>(c===undefined||k===c)&&Object.keys(lopers(S,p,{...v,...gevechtLoop(S,p,k)})).length>0);
@@ -278,8 +282,8 @@ const ANTW={
   const st=!!a.sterk;eis(kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);
   ({1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
    4:()=>vraag(S,{t:'bom',p,zwaar:s}),5:()=>doe(S,{d:'plaats1',p,n:s?4:2,ver:s?2:1}),6:()=>doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
-   7:()=>doe(S,{d:'loop',p,...loopMet(S,p,c)},{d:'bouw',p}), // eerst bewegen, dan bouwen, ook in het gebied dat je net innam (Q, 28-12 14:25)
-   8:()=>doe(S,{d:'bond',p,sterk:twee}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,...loopMet(S,p,c)}),
+   7:()=>doe(S,{d:'loop',p,...loopMet(S,p,c)},...(s?[{d:'aanval',p,nr:1,na:1},{d:'bouw',p}]:[{d:'land',p}])), // Q, 28-12 22:44: gewoon aanvallen OF bouwen, met de upgrade allebei; // eerst bewegen, dan bouwen, ook in het gebied dat je net innam (Q, 28-12 14:25)
+   8:()=>doe(S,{d:'bond',p,sterk:twee}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,...loopMet(S,p,c)},...(s?[{d:'aanval',p,nr:1,na:1}]:[])),
    10:()=>doe(S,{d:'aanval',p,heer:1,door:s?REGELS.doorUpgrade:1,gratis:s?1:0}),11:()=>{if(s)doe(S,{d:'oogst',p});for(const f of van(S,p))S.a[f]+=isBoer(S,f)+heeft(S,f,'boer')}})[soortKaart(c)]()},
  kiesKaart(S,v,a){const p=v.p,c=a.c;if(v.wat==='terug'){eis(kaartKeus(S,v).includes(c),'terughalen');const uit=S.af[p].includes(c)?S.af[p]:S.stapel[p];uit.splice(uit.indexOf(c),1);S.hand[p].push(c);if(uit===S.stapel[p])S.stapel[p]=schud(S,S.stapel[p]);meld(S,p,uit===S.af[p]?`haalt ${KAART[c][0]} terug`:`pakt ${KAART[c][0]} uit het deck`)}
   else{if(v.prijs&&a.klaar)return;eis(S.hand[p].includes(c)&&c!==2&&!plus(S,p,c)&&S.mana[p]>=(v.prijs||0),'sterker maken');S.mana[p]-=v.prijs||0;S.up[p].push(c);meld(S,p,`upgradet ${KAART[c][0]} voor de rest van het spel`)}
@@ -300,7 +304,7 @@ const ANTW={
   if(!v.groepen.length)doe(S,{d:'bouw',p:v.p,opzet:1},{d:'opzetVerder',v});else S.vraag=v},
  loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');
   S.a[a.van]-=a.n;if(S.o[a.naar]!==v.p){v.nieuw=(v.nieuw||0)+1;neem(S,v.p,a.naar,a.n);meld(S,v.p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=a.n;v.over-=a.n;v.gedaan+=a.n;S.vraag=v},
- aanval(S,v,a){if(!a.van&&a.van!==0){if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&S.a[a.van]>0&&(v.alleen===undefined||a.van===v.alleen)&&S.mana[v.p]>=(v.prijs||0),'aanvallen');S.mana[v.p]-=v.prijs||0;
+ aanval(S,v,a){if(!a.van&&a.van!==0){if(v.land)doe(S,{d:'bouw',p:v.p});else if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&S.a[a.van]>0&&(v.alleen===undefined||a.van===v.alleen)&&S.mana[v.p]>=(v.prijs||0),'aanvallen');S.mana[v.p]-=v.prijs||0;
   a={...a,n:S.a[a.van]}; /* al je legers gaan mee; hoeveel er blijven kies je erna */
   if(leegVeld(S,a.naar)){S.a[a.van]-=a.n;neem(S,v.p,a.naar,a.n);meld(S,v.p,`neemt ${naam(a.naar)} over`);if(v.heer&&v.door>0)doe(S,{d:'door',p:v.p,f:a.naar,door:v.door,gratis:v.gratis});doe(S,{d:'over',p:v.p,van:a.van,naar:a.naar});return}
   S.a[a.van]-=a.n;S.g={p:v.p,v:S.o[a.naar],van:a.van,naar:a.naar,n:a.n,heer:v.heer?1:0,door:v.door||0,gratis:v.gratis||0,worp:0,tel:[0,0]};meld(S,v.p,`valt ${naam(a.naar)} aan${S.g.v>=0?' van '+PN[S.g.v]:''} met ${a.n} ${a.n===1?'leger':'legers'}`);doe(S,{d:'weer'},{d:'worp'})},

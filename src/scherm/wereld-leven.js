@@ -1,4 +1,4 @@
-/* De kleine beweging op de getekende kaart: golven, glanzende kelken, vogels en molenwieken.
+/* De kleine beweging op de getekende kaart: golven, glanzende kelken en molenwieken.
    Door Q goedgekeurd als onderdeel van het bord (27-12-2026). Dit is sfeer die altijd doorloopt; alles wat
    bij het spel hoort gaat via src/ani. */
 // kleine beweging boven op de getekende kaart, in kaartmaten (1635 bij 1090)
@@ -20,9 +20,7 @@ const kelk=D.kelk.map(kelkglans).join('')
 +(!D.top?'':`<g transform="translate(${D.top[0]} ${D.top[1]-22})">${gloed(23,2)}${vonken(2,18,16)}</g>`
 +[-1,1].map(s=>[41.4,43.6].map((q,k)=>`<path class="val" style="animation-delay:-${k*.6}s" d="M${D.top[0]+s*q} ${D.top[1]+8}l${s} 38 ${s*.4} 38" fill="none" stroke="#f2fffc" stroke-width="1.500" stroke-linecap="round" stroke-dasharray="7 15"/>`).join('')).join(''));
 const mijn=D.mijn.map(([x,y],h)=>`<g transform="translate(${x} ${y-15})"><circle class="lamp" r="15" fill="url(#la)" style="animation-delay:-${h*.8}s"/></g>`).join('');
-const vogel=(x,y,k)=>`<path class="slag" style="animation-delay:-${k*.23}s" transform-origin="${x} ${y}" d="M${x-8} ${y-4}q5-2 8 4q3-6 8-4" fill="none" stroke="${I}" stroke-width="2.200" stroke-linecap="round"/>`;
 return `<defs><radialGradient id="gl"><stop offset="0" stop-color="#d6f6f2" stop-opacity=".75"/><stop offset="1" stop-color="#d6f6f2" stop-opacity="0"/></radialGradient><radialGradient id="la"><stop offset="0" stop-color="#f6b040" stop-opacity=".8"/><stop offset="1" stop-color="#f6b040" stop-opacity="0"/></radialGradient><clipPath id="kader"><rect x="${KADER[0]}" y="${KADER[1]}" width="${KADER[2]}" height="${KADER[3]}"/></clipPath></defs>
-<g clip-path="url(#kader)">${zee}${mijn}${kelk}
-<g class="zwerm">${[[0,0],[-20,11],[-22,-10],[-41,21],[-44,-19]].map(([x,y],k)=>vogel(x,y,k)).join('')}</g></g>`};
+<g clip-path="url(#kader)">${zee}${mijn}${kelk}</g>`};
 const molen=([x,y],k)=>`<g transform="translate(${x} ${y}) scale(1.12)"><image class="wiek" style="animation-delay:-${k*5}s" href="assets/bord/wiek.webp" x="-32" y="-32" width="64" height="64"/></g>`;
 const molens=D=>D.wiek.map(molen).join('');

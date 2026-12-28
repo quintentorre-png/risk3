@@ -43,29 +43,36 @@ const LEGERBLAD = (() => {
     over: v => { ui.max = v.max; ui.n = Math.max(1, Math.min(v.max, ui.n || v.max - 1)); const blijft = v.max - ui.n;
       return { kop: 'Gewonnen! Wie gaan er over?', zin: blijft ? `Tik aan hoeveel er naar ${naam(v.naar)} gaan.` : `Gaat iedereen, dan blijft ${naam(v.van)} leeg achter en is het van niemand meer.`, html: rij(v.p, v.max, ui.n, v.max) + tel(ui.n, ui.n === 1 ? 'gaat over' : 'gaan over', blijft, blijft === 1 ? 'blijft' : 'blijven'), knop: [knop('over', blijft ? 'Ga over' : 'Iedereen gaat over', 'goud')] }; },
     aanval: v => { const niet = v.nr === 2 || v.na || !kanTerug() ? [knop('niet', v.land ? 'Bouw een stad' : 'Niet aanvallen')] : [], extra = v.alleen !== undefined ? `Doorvallen met De Heer${v.prijs ? ` kost ${v.prijs} mana` : ' is gratis'}.` : v.heer ? 'Met De Heer raak je op 4, 5 en 6.' : '';
-      if (ui.naar === undefined) return { kop: v.alleen !== undefined ? (v.prijs ? 'Wie val je nu aan?' : 'Val je door?') : v.nr === 2 ? 'Je tweede aanval' : v.land ? 'Aanvallen of bouwen?' : v.na ? 'Val je nog aan?' : 'Wie val je aan?', zin: `Tik op een gebied dat ${rand() ? 'omhoog staat' : 'oplicht'}. ${extra}`, html: prent('sym/zwaarden-r'), knop: [...niet, ...terugKnop()] };
+      const op = rand() ? 'omhoog staat' : 'oplicht', zwaard = prent('sym/zwaarden-r'), eigen = v.nr === 2 ? 'Je tweede aanval' : v.land ? 'Aanvallen of bouwen?' : v.na ? 'Val je nog aan?' : '';
+      if (vanAanval() === undefined) return { kop: eigen || 'Met welk leger val je aan?', zin: `${eigen ? 'Met welk leger val je aan? ' : ''}Tik op een gebied van jou dat ${op}. ${extra}`, html: zwaard, knop: [...niet, ...terugKnop()] };
+      if (ui.naar === undefined) return { kop: v.alleen !== undefined && !v.prijs ? 'Val je door?' : v.alleen !== undefined ? 'Wie val je nu aan?' : ui.van === undefined && eigen || 'Wie val je aan?', zin: `Tik op een gebied dat ${op}. ${extra}`, html: zwaard, knop: [...(vanaf().length > 1 ? [knop('anders', 'Ander leger')] : []), ...niet, ...terugKnop()] };
       ui.max = ui.n = S.a[ui.van]; /* al je legers vechten mee; hoeveel er overgaan kies je na de winst (Q, 28-12 22:18) */ const vrij = leegVeld(S, ui.naar), q = S.o[ui.naar], w = vrij ? 0 : pct(kans(S.gevechtsoort, ui.n, S.a[ui.naar], bonusA(S, { van: ui.van, naar: ui.naar, heer: v.heer }), bonusV(S, ui.naar))[0]);
-      return { kop: vrij ? 'Daar is niemand' : `Tegen ${q < 0 ? 'de barbaren' : PN[q]}`, zin: bronnen(ui.naar).length > 1 ? 'Je kunt ook vanuit een ander gebied komen: tik het aan.' : extra, html: rij(v.p, S.a[ui.van], ui.n) + `<div class="lb-tegen">${OBEELD.stuk(v.p)}<b>${ui.n}</b>${vrij ? '' : `<span>tegen</span><b>${S.a[ui.naar]}</b>${OBEELD.stuk(q)}`}</div>`, knop: [knop('aanval', vrij ? 'Neem het over' : `Val aan!<small>Je wint ${w} van de 100 keer</small>`, 'goud'), knop('anders', 'Ander doel')] }; },
+      return { kop: vrij ? 'Daar is niemand' : `Tegen ${q < 0 ? 'de barbaren' : PN[q]}`, zin: extra, html: `<div class="lb-tegen">${OBEELD.stuk(v.p)}<b>${ui.n}</b>${vrij ? '' : `<span>tegen</span><b>${S.a[ui.naar]}</b>${OBEELD.stuk(q)}`}</div>`, knop: [knop('aanval', vrij ? 'Neem het over' : `Val aan!<small>Je wint ${w} van de 100 keer</small>`, 'goud'), ...(doelen(S, v.p, ui.van).length > 1 ? [knop('anders', 'Ander doel')] : vanaf().length > 1 ? [knop('anders', 'Ander leger')] : [])] }; },
   };
 
-  /* ---------- aanvallen: je tikt meteen op wie je aanvalt; het sterkste gebied ernaast valt aan ---------- */
+  /* ---------- aanvallen: eerst met welk leger, dan wie (Q, 28-12 22:29 UTC). Kan maar één gebied aanvallen, dan is dat meteen gekozen ---------- */
   const vanaf = () => { const v = S.vraag; return v.alleen !== undefined ? [v.alleen] : aanvallers(S, v.p); };
-  const bronnen = f => vanaf().filter(a => doelen(S, S.vraag.p, a).includes(f)).sort((a, b) => S.a[b] - S.a[a]);
-  const kanAanval = () => [...new Set([...vanaf().flatMap(a => doelen(S, S.vraag.p, a)), ...(ui.naar !== undefined ? bronnen(ui.naar) : [])])];
-  const tikAanval = f => { if (ui.naar !== undefined && bronnen(ui.naar).includes(f)) ui.van = f; else { ui.naar = f; ui.van = bronnen(f)[0]; } ui.max = ui.n = S.a[ui.van]; };
+  const vanAanval = () => { if (ui.van !== undefined) return ui.van; const l = vanaf(); return l.length === 1 ? l[0] : undefined; };
+  /* waar het nu om gaat: je eigen legers, of wie je vanaf het gekozen gebied kunt aanvallen */
+  const nuAanval = () => vanAanval() === undefined ? vanaf() : doelen(S, S.vraag.p, vanAanval());
+  /* aantikken mag meer: een ander eigen leger wisselt meteen, en het gekozen leger nog eens gaat terug naar de eerste vraag */
+  const kanAanval = () => [...new Set([...nuAanval(), ...(vanaf().length > 1 ? vanaf() : [])])];
+  const tikAanval = f => { const van = vanAanval(); if (vanaf().includes(f)) { leeg(); if (f !== van) ui.van = f; } else { ui.van = van; ui.naar = f; ui.max = ui.n = S.a[van]; } };
 
   const doe = b => { const v = S.vraag, k = b.dataset.k;
     if (k === 'terug') terug(); else if (k === 'klaar') zeg({ klaar: 1 }); else if (k === 'niet') zeg({}); else if (k === 'rest') zeg({ f: ui.laatst, n: v.over });
-    else if (k === 'bom') zeg({ f: ui.f }); else if (k === 'anders') { leeg(); scherm_(); } else if (k === 'aanval') zeg({ van: ui.van, naar: ui.naar, n: ui.n }); else if (k === 'over') zeg({ n: ui.n });
+    else if (k === 'bom') zeg({ f: ui.f }); else if (k === 'anders') { const van = v.t === 'aanval' && ui.naar !== undefined && doelen(S, v.p, ui.van).length > 1 ? ui.van : undefined; leeg(); if (van !== undefined) ui.van = van; scherm_(); } else if (k === 'aanval') zeg({ van: ui.van, naar: ui.naar }); else if (k === 'over') zeg({ n: ui.n });
     else if (k === 'weg') { ui.weg = S.c[ui.f].indexOf(b.dataset.s); scherm_(); } else if (k === 'kiesstad') { if (ui.f !== undefined) zeg({ f: ui.f, s: b.dataset.s }); else { ui.stad = b.dataset.s; scherm_(); } } else if (k === 'stad') zeg({ f: ui.f, s: b.dataset.s, ...(vol(S, ui.f) ? { weg: ui.weg } : {}) });
-    else if (k === 'kijk') { const l = [...opties()].sort((a, c) => T[a].c[0][0] - T[c].c[0][0]); veld = l[(l.indexOf(veld) + +b.dataset.d + l.length) % l.length]; teken(); } };
+    else if (k === 'kijk') { const l = [...kiesbaar()].sort((a, c) => T[a].c[0][0] - T[c].c[0][0]); veld = l[(l.indexOf(veld) + +b.dataset.d + l.length) % l.length]; teken(); } };
+  /* wat de telefoon en de tv laten oplichten */
+  const kiesbaar = () => S.vraag && S.vraag.t === 'aanval' && opties().length ? nuAanval() : [...opties()];
   const scherm_ = () => TEKEN();   // het hele scherm: het bord licht dan ook anders op
   /* tik op het derde leger: drie gaan er. Nog eens op het laatste dat gaat: dat blijft toch thuis. Je mag er ook overheen vegen */
   const zetN = (n, veeg) => { if (!veeg && n === ui.n) n = Math.max(1, n - 1); if (n === ui.n) return; ui.n = n; gekozen = [ui.van, n]; teken(); AANVALSTAP.teken(); };
   el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-n]'); if (!b) return; knijp = +b.dataset.n; zetN(knijp); wasTik = performance.now(); try { e.target.releasePointerCapture(e.pointerId); } catch {} });
   addEventListener('pointermove', e => { if (!knijp) return; const b = document.elementFromPoint(e.clientX, e.clientY), q = b && b.closest && b.closest('#legerblad [data-n]'); if (q && +q.dataset.n !== knijp) { knijp = +q.dataset.n; zetN(knijp, true); } }, { passive: true });
   addEventListener('pointerup', () => { knijp = null; }); addEventListener('pointercancel', () => { knijp = null; });
-  el.addEventListener('click', e => { const land = e.target.closest('#landje'); if (land) { const f = TKAART.raak(opties(), e), pl = S.vraag.t === 'plaats'; veld = f; tik(f); if (pl && S.vraag && S.vraag.t === 'plaats') { ui.laatst = f; teken(); } return; }
+  el.addEventListener('click', e => { const land = e.target.closest('#landje'); if (land) { const f = TKAART.raak(kiesbaar(), e), pl = S.vraag.t === 'plaats'; veld = f; tik(f); if (pl && S.vraag && S.vraag.t === 'plaats') { ui.laatst = f; teken(); } return; }
     const n = e.target.closest('[data-n]'); if (n) { if (performance.now() - wasTik > 700 && e.detail === 0) zetN(+n.dataset.n); return; } const b = e.target.closest('[data-k]'); if (b) doe(b); });
 
   /* ---------- de verder-knop: hij loopt zichtbaar leeg en gaat dan vanzelf. Raak je iets aan, dan begint de tijd opnieuw ---------- */
@@ -83,16 +90,22 @@ const LEGERBLAD = (() => {
     else { const p = document.getElementById('z-perkament'), m = document.getElementById('menu'); if (!p) return false; const a = p.getBoundingClientRect(), o = m && m.getBoundingClientRect().height ? m.getBoundingClientRect().top - 6 : a.bottom; r = { x: a.left + 4, y: Math.max(0, a.top) + 6, w: Math.min(a.right, innerWidth) - a.left - 10, h: o - Math.max(0, a.top) - 6 }; }
     if (!r.w) return false; const s = r.w / 390; el.style.cssText = `left:${r.x}px;top:${r.y}px;width:390px;height:${Math.floor(r.h / s)}px;transform:scale(${s})`; return Math.floor(r.h / s); };
 
+  /* het gebied waar je net klikte: daar komt het vel naast (Q, 28-12 22:39 UTC). Zet of verplaats je er meer, dan blijft het bij de laatste. Nog niets aangeklikt: rechtsonder */
+  let klikWas = {};
+  const geklikt = v => { const nu = v.t === 'over' ? v.naar : v.t === 'schuif' ? v.f : v.t === 'plaats' ? ui.laatst : v.t === 'loop' ? ui.van : ui.f, sl = v.t + v.p + S.rd + S.beurt;
+    if (klikWas.sl !== sl) klikWas = { sl }; if (nu !== undefined) klikWas.f = nu; return nu ?? (['plaats', 'loop'].includes(v.t) ? klikWas.f : undefined); };
   const teken = () => {
     if (!mag() || S.vraag.t !== 'loop') gekozen = null;
     if (!mag()) { if (!el.hidden) { el.hidden = true; el.innerHTML = oud = ''; stop(); } return; }
     if (ANI.straks && el.hidden) return;   // eerst zien wat er gebeurde
     const v = S.vraag, w = wat[v.t](v), kl = [v.t, telefoon() ? 'tel' : rand() ? 'rand' : 'rol', los() ? 'los' : '', rand() && OPZETVAK.aan() ? 'opzetvak' : ''].join(' '); el.hidden = false; const H = plek(); if (!H) { el.hidden = true; return; }
-    let kaart = ''; const kan = los() ? opties() : []; if (kan.length) { if (!kan.includes(veld)) veld = ui.van !== undefined ? dichtbij(kan, ui.van) : kan[0]; const smal = v.t === 'bouw' && ui.f !== undefined || ['loop', 'aanval'].includes(v.t) && ui.van !== undefined;
-      if (!(v.t === 'bouw' && ui.f !== undefined)) kaart = `<div class="lb-kaart">${TKAART.teken(kan, veld, 390, Math.round(H * (smal ? .36 : v.t === 'loop' ? .5 : .56)), { van: ui.van, f: ui.naar ?? ui.f })}${kan.length > 1 ? `<button type="button" class="lb-pijl" data-k="kijk" data-d="-1" aria-label="Vorig gebied">‹</button><button type="button" class="lb-pijl r" data-k="kijk" data-d="1" aria-label="Volgend gebied">›</button>` : ''}</div>`; }
-    const h = kaart + (telefoon() ? '' : `<h3>${w.kop}</h3>`) + (w.zin && !(los() && ['loop', 'aanval'].includes(v.t) && ui.van !== undefined) ? `<p class="lb-zin">${w.zin}</p>` : '') + `<div class="lb-mid">${w.html}</div>` + `<div class="lb-knoppen">${w.verder ? VERDER() : ''}${w.knop.join('')}</div>`;
+    let kaart = ''; const kan = los() ? kiesbaar() : []; if (kan.length) { if (!kan.includes(veld)) veld = ui.van !== undefined ? dichtbij(kan, ui.van) : kan[0]; const smal = v.t === 'bouw' && ui.f !== undefined || (v.t === 'loop' ? ui.van : v.t === 'aanval' ? ui.naar : undefined) !== undefined;
+      if (!(v.t === 'bouw' && ui.f !== undefined)) kaart = `<div class="lb-kaart">${TKAART.teken(kan, veld, 390, Math.round(H * (smal ? .36 : v.t === 'loop' ? .5 : .56)), { van: v.t === 'aanval' ? vanAanval() : ui.van, f: ui.naar ?? ui.f })}${kan.length > 1 ? `<button type="button" class="lb-pijl" data-k="kijk" data-d="-1" aria-label="Vorig gebied">‹</button><button type="button" class="lb-pijl r" data-k="kijk" data-d="1" aria-label="Volgend gebied">›</button>` : ''}</div>`; }
+    const h = kaart + (telefoon() ? '' : `<h3>${w.kop}</h3>`) + (w.zin && !(los() && (v.t === 'loop' ? ui.van : v.t === 'aanval' ? ui.naar : undefined) !== undefined) ? `<p class="lb-zin">${w.zin}</p>` : '') + `<div class="lb-mid">${w.html}</div>` + `<div class="lb-knoppen">${w.verder ? VERDER() : ''}${w.knop.join('')}</div>`;
     el.className = kl; el.dataset.p = v.p; if (h !== oud) { oud = h; el.innerHTML = h; if (kaart) TKAART.glijd(); }
-    if (rand() && VECHTVAK.aan()) { const ook = ui.naar === undefined ? kanAanval() : bronnen(ui.naar).filter(f => f !== ui.van), sl = [ui.van, ui.naar, ook, innerWidth, innerHeight, el.offsetHeight].join(); if (sl !== vakSleutel) { vakSleutel = sl; vakStijl = VECHTVAK.stijl(el.offsetHeight, KAARTRAND.taakvak().schaal, ook); } el.style.cssText = vakStijl; } /* vlak bij het gevecht, en groot */
+    if (rand() && !OPZETVAK.aan()) { const strijd = VECHTVAK.aan(), bij = strijd ? undefined : geklikt(v); if (strijd || bij !== undefined) { /* vlak bij waar je klikt of vecht, nooit eroverheen */
+      const ook = strijd ? ui.naar === undefined ? nuAanval() : [] : opties().length < 30 ? opties().filter(f => f !== bij) : [], q = BORD.straks(WERELD.legerPlek(0)), sl = [bij, strijd && vanAanval(), ui.naar, ook, innerWidth, innerHeight, el.offsetHeight, Math.round(q.x), Math.round(q.y)].join();
+      if (sl !== vakSleutel) { const u = KAARTRAND.taakvak().schaal; vakSleutel = sl; vakStijl = strijd ? VECHTVAK.stijl(el.offsetHeight, u, ook) : VECHTVAK.bij(el.offsetHeight, u, bij, v.t === 'over' ? [v.van] : [], ook); } el.style.cssText = vakStijl; } }
     if (w.verder && !ANI.straks) start(); else if (!w.verder) stop();
   };
   const dichtbij = (k, van) => { const a = PL[van].leg; return [...k].sort((x, y) => Math.hypot(PL[x].leg[0] - a[0], PL[x].leg[1] - a[1]) - Math.hypot(PL[y].leg[0] - a[0], PL[y].leg[1] - a[1]))[0]; };
@@ -100,6 +113,6 @@ const LEGERBLAD = (() => {
   const kop = v => wat[v.t](v).kop;
   addEventListener('resize', () => requestAnimationFrame(teken));
   new MutationObserver(() => teken()).observe(document.body, { attributes: true, attributeFilter: ['class'] });   // het telefoonblad gaat aan of uit
-  return { TYPES, mag, teken, kop, kanAanval, tikAanval, wijst: () => ({ van: ui.van, naar: ui.naar, f: ui.f, n: ui.naar !== undefined ? ui.n : undefined, kan: opties().length > 30 ? undefined : opties() }), get open() { return !el.hidden; } };
+  return { TYPES, mag, teken, kop, kanAanval, nuAanval, vanAanval, tikAanval, wijst: () => ({ van: v_() && v_().t === 'aanval' ? vanAanval() : ui.van, naar: ui.naar, f: ui.f, n: ui.naar !== undefined ? ui.n : undefined, kan: kiesbaar().length > 30 ? undefined : kiesbaar() }), get open() { return !el.hidden; } };
 })();
 GROOT.push(...LEGERBLAD.TYPES);

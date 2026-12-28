@@ -13,20 +13,24 @@ const EERSTEHAND = (() => {
     const d = nu && nu.d; if (!d) return; const n = nu.kaarten.length, W = innerWidth, H = innerHeight, kol = W > H ? n : 2, rijen = Math.ceil(n / kol), gat = Math.max(8, Math.min(W, H) * .02), rest = Math.max(118, H * .24);
     d.style.setProperty('--b', Math.floor(Math.min((W - gat * (kol + 3)) / kol, ((H - rest) / rijen - gat) / G, H * .36)) + 'px'); d.style.setProperty('--gat', gat + 'px'); d.style.setProperty('--kol', kol); d.style.setProperty('--s', Math.max(.5, Math.min(W / (W > H ? 1600 : 760), H / 900)));
   };
-  const voor = e => { const c = +e.dataset.c; e.innerHTML = `<img src="${SC.heelPad(c, plus(S, nu.p, c))}" alt="${KAART[c][0]}">`; };
   const maak = (p, na, stand) => {
-    const kaarten = [...stand.hand[p]], d = document.createElement('div'); d.id = 'eerstehand'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Je eerste kaarten');
-    d.innerHTML = `<div class="naamband">${HUIS.woord('JE EERSTE KAARTEN')}</div><div class="eh-rij">${kaarten.map(c => `<div class="eh-k" data-c="${c}"><img src="assets/kaart/rug/${p}.webp" alt=""></div>`).join('')}</div><button type="button" id="eh-ok">Verder</button>`;
+    const draait = ANI.aan() && !ANI.RM, kaarten = [...stand.hand[p]], d = document.createElement('div'); d.id = 'eerstehand'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Je eerste kaarten');
+    d.innerHTML = `<div class="naamband">${HUIS.woord('JE EERSTE KAARTEN')}</div><div class="eh-rij">${kaarten.map(c => `<div class="eh-k" data-c="${c}"><div class="eh-om"${draait ? ' data-rust' : ''}>${KAARTLEEF.kaart(c, plus(stand, p, c), KAART[c][0])}${draait ? KAARTDRAAI.rug(p) : ''}</div></div>`).join('')}</div><button type="button" id="eh-ok">Verder</button>`;
     nu = { d, p, na, S: stand, kaarten, weg: false }; document.body.append(d); document.body.classList.add('eerste-hand'); pas(); UITLEG.weg();
-    const k = [...d.querySelectorAll('.eh-k')], knop = d.querySelector('#eh-ok'), klaar = () => { k.forEach(e => { if (e.querySelector('[alt=""]')) voor(e); }); knop.focus({ preventScroll: true }); };
-    d.addEventListener('click', e => { if (nu && !nu.weg && tl && tl.isActive()) { tl.progress(1); return; } if (e.target.closest('#eh-ok')) { sluit(); return; } const q = e.target.closest('.eh-k'), was = d.querySelector('.op'); if (was) groot(was, false); if (q && q !== was && q.offsetWidth < 230) groot(q, true); });
-    if (!ANI.aan() || ANI.RM) { klaar(); return; }
+    const k = [...d.querySelectorAll('.eh-k')], knop = d.querySelector('#eh-ok'), klaar = () => { k.forEach(e => { const r = e.querySelector('.kd-rug'), o = e.firstChild; if (r) r.remove(); delete o.dataset.rust; gsap.set(o, { clearProps: 'transform' }); }); KIJKDOOS.wek(); knop.focus({ preventScroll: true }); };
+    d.addEventListener('click', e => { if (nu && !nu.weg && d.classList.contains('wacht')) { d.classList.remove('wacht'); klaar(); return; } if (nu && !nu.weg && tl && tl.isActive()) { tl.progress(1); return; } if (e.target.closest('#eh-ok')) { sluit(); return; } const q = e.target.closest('.eh-k'), was = d.querySelector('.op'); if (was) groot(was, false); if (q && q !== was && q.offsetWidth < 230) groot(q, true); });
+    if (!draait) { klaar(); return; }
     const naam = document.querySelector(`.z-speler[data-p="${p}"]`), r = naam && naam.getBoundingClientRect(), van = r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : hand();
-    tl = gsap.timeline({ onComplete: klaar }).from(d, { backgroundColor: '#0d0a1400', duration: .4 }, 0).from(d.querySelector('.naamband'), { opacity: 0, y: -30, duration: .35 }, .5);
-    k.forEach((e, i) => { const q = e.getBoundingClientRect(), t = 1.35 + i * .3;
+    /* de kaarten komen pas als beide kanten helemaal klaarstaan. Lukt dat niet op tijd, dan liggen ze meteen open */
+    gsap.from(d, { backgroundColor: '#0d0a1400', duration: .4 }); gsap.from(d.querySelector('.naamband'), { opacity: 0, y: -30, duration: .35, delay: .2 });
+    d.classList.add('wacht'); KAARTDRAAI.klaar(d, kaarten).then(goed => { if (!nu || nu.d !== d || nu.weg || !d.classList.contains('wacht')) return; d.classList.remove('wacht'); if (goed) speel(); else klaar(); });
+    const speel = () => {
+    tl = gsap.timeline({ onComplete: klaar });
+    k.forEach((e, i) => { const q = e.getBoundingClientRect(), t = 1.35 + i * .38;
       tl.from(e, { x: van.x - q.left - q.width / 2, y: van.y - q.top - q.height / 2, scale: .25, rotation: -40, duration: .6, ease: 'power3.out' }, .1 + i * .11)
-        .to(e, { scaleX: 0, duration: .15, ease: 'power2.in' }, t).call(() => { voor(e); GELUID.speel('pas'); }, null, t + .15).to(e, { scaleX: 1, duration: .2, ease: 'power2.out', clearProps: 'transform' }, t + .16); });
+        .set(e, { clearProps: 'transform' }); KAARTDRAAI.om(tl, e.firstChild, t, () => GELUID.speel('pas')); });
     tl.from(knop, { opacity: 0, duration: .3 }, '>');
+    };
   };
   /* op een klein scherm: tik op een kaart en hij komt groot in het midden, nog een tik legt hem terug */
   const groot = (e, aan) => {

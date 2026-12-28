@@ -20,7 +20,7 @@
         L.forEach((q, i) => { q.nr = i; q.kant = q.s.plek[0] < sx ? -1 : 1; q.gaat = !e.was && i < 3 && !q.s.ruiter && q.ver < 170; });
         /* ieder krijgt de plek op de bouwplaats aan zijn eigen kant */
         const vrij = [...OP]; L.filter(q => q.gaat).forEach(q => { vrij.sort((a, b) => Math.hypot(sx + a[0] - q.s.plek[0], a[1]) - Math.hypot(sx + b[0] - q.s.plek[0], b[1])); const [a, b] = vrij.shift(); q.dx = sx + a - q.s.plek[0]; q.dy = sy + b - q.s.plek[1]; });
-        sch = GRENS.maak('<ellipse rx="54" ry="18" fill="#18121e" opacity="0"/>'); val = BORD.maak(`<g>${WERELD.stad(e.soort)}</g>`, sx, sy); if (val) val.setAttribute('visibility', 'hidden'); if (e.ctx) [sch, val].forEach(q => q && e.ctx.tmp(q));
+        sch = GRENS.maak('<ellipse rx="54" ry="18" fill="#18121e" opacity="0"/>'); val = DIEPTE.maak(`<g>${WERELD.stad(e.soort)}</g>`, sy0 + .1, sx, sy); if (val) val.setAttribute('visibility', 'hidden'); if (e.ctx) [sch, val].forEach(q => q && e.ctx.tmp(q));
       };
       const houding = (q, t) => {
         const h = { dx: 0, dy: 0, z: 0, r: 0, sx: 1 }, i = q.nr;

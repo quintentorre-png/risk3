@@ -32,7 +32,9 @@ const stil=(t,...st)=>{let q=t;for(const [a,d] of st){if(t>a)q-=Math.min(d,t-a)*
 const met=(f,x=0,y=0,s=1,r=0,a=1,sy=s)=>{if(a<=.003)return;c.save();c.translate(x,y);if(r)c.rotate(r);if(s!==1||sy!==1)c.scale(s||1e-4,sy||1e-4);c.globalAlpha*=kl(a);f();c.restore()};
 const camera=(x,y,z=1,vrij=0)=>{if(!vrij){x=kl(x,W/2/z,W-W/2/z);y=kl(y,H/2/z,H-H/2/z)}c.translate(W/2,H/2);c.scale(z,z);c.translate(-x,-y)};
 const wereld=(f,[x,y,z,vrij]=[W/2,H/2,1],[k=0,t=0]=[])=>{if(HAAK.vast){f();return}c.save();if(k>.05){z=Math.max(z,1+k/500);c.translate(hz(Math.floor(t*40),1)*k,hz(Math.floor(t*40),2)*k)}camera(x,y,z,vrij);HAAK.cam&&HAAK.cam(x,y,z,vrij);f();c.restore()};
-const vol=(kleur,a=1)=>{if(a<=0)return;c.save();c.setTransform(BASIS);c.globalAlpha=kl(a);c.fillStyle=kleur;c.fillRect(-900,-400,W+1800,H+800);c.restore()};
+/* Q 28-12 13:28: het bord is altijd de achtergrond. Een donkere waas over het hele scherm wordt dus nooit dichter dan half; een lichtflits mag wel vol. */
+const somber=k=>{const [r,g,b]=rgb(k);return r+g+b<300};
+const vol=(kleur,a=1)=>{if(a<=0)return;if(somber(kleur))a=Math.min(a,.5);c.save();c.setTransform(BASIS);c.globalAlpha=kl(a);c.fillStyle=kleur;c.fillRect(-900,-400,W+1800,H+800);c.restore()};
 const meng=(m,f)=>{c.save();c.globalCompositeOperation=m;f();c.restore()};
 const pl=k=>B[k]&&B[k].width?B[k]:null;
 const prent=(k,x,y,b,{r=0,a=1,sx=1,sy=1,ax=.5,ay=.5,f=''}={})=>{const i=pl(k);if(!i||a<=0)return;const hh=b*i.height/i.width;c.save();c.translate(x,y);if(r)c.rotate(r);c.scale(sx,sy);c.globalAlpha*=kl(a);if(f)c.filter=f;c.drawImage(i,-b*ax,-hh*ay,b,hh);c.restore()};
@@ -50,7 +52,7 @@ const gloed=(x,y,r,k='#ffe7a0',a=1,sy=1)=>{if(a<=.004||r<=0)return;c.save();c.gl
 const donkerVlek=(x,y,r,k='#000000',a=1,sy=1)=>{if(a<=.004)return;c.save();c.globalAlpha*=kl(a);c.drawImage(gloedB(k),x-r,y-r*sy,r*2,r*2*sy);c.restore()};
 const ring=(x,y,r,b,k='#ffffff',a=1,sy=1)=>{if(a<=0||r<=0)return;c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.scale(1,sy);const q=rgb(k).join(),g=c.createRadialGradient(0,0,Math.max(0,r-b),0,0,r+b);g.addColorStop(0,`rgba(${q},0)`);g.addColorStop(.6,`rgba(${q},${.8*a})`);g.addColorStop(.72,`rgba(255,255,255,${.6*a})`);g.addColorStop(1,`rgba(${q},0)`);c.fillStyle=g;c.beginPath();c.arc(0,0,r+b,0,TAU);c.fill();c.restore()};
 // het hele bord donker, met een lichte plek
-const nacht=(a,x,y,r,k=NACHT,sy=.75)=>{if(a<=0)return;const q=rgb(k).join();c.save();c.translate(x??W/2,y??H/2);c.scale(1,sy);const g=c.createRadialGradient(0,0,r*.25||1,0,0,r||1);g.addColorStop(0,`rgba(${q},${r?0:a})`);g.addColorStop(1,`rgba(${q},${a})`);c.fillStyle=g;c.fillRect(-4000,-4000,8000,8000);c.restore()};
+const nacht=(a,x,y,r,k=NACHT,sy=.75)=>{if(a<=0)return;a=Math.min(a,.55);const q=rgb(k).join();c.save();c.translate(x??W/2,y??H/2);c.scale(1,sy);const g=c.createRadialGradient(0,0,r*.25||1,0,0,r||1);g.addColorStop(0,`rgba(${q},${r?0:a})`);g.addColorStop(1,`rgba(${q},${a})`);c.fillStyle=g;c.fillRect(-4000,-4000,8000,8000);c.restore()};
 const rand=(k='#000000',a=.6)=>{const g=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95),q=rgb(k).join();g.addColorStop(0,`rgba(${q},0)`);g.addColorStop(1,`rgba(${q},${a})`);c.fillStyle=g;c.fillRect(-900,-400,W+1800,H+800)};
 
 // ---------- inkt: dikke zwarte lijn, vlakke kleur, net als het bord ----------
@@ -1388,7 +1390,7 @@ S.laC=beloofd(4,()=>{},t=>{const v=io(P(t,.3,1.75)),p=[[640,560],[820,585],[970,
 // ---------- De Geliefden: jij en je bondgenoot trekken allebei, zonder mensen ----------
 const trek=(t,s,van,naar,p,b=170)=>{const u=P(t,s,s+.6);if(u<=0)return;const e=uit(u),x=mix(van[0],naar[0],e),y=mix(van[1],naar[1],e)-Math.sin(u*PI)*120;gloed(x,y,b*1.1,KL[p],.6);kaart3('rug','rug',x,y,mix(40,b,e),u<1?u*TAU:0);if(u>=1){ring(...naar,uit(P(t,s+.6,s+1))*b*1.2,20,KL[p],1-P(t,s+.6,s+1));stuk(p,naar[0]+b*.52,naar[1]+b*.86,{s:mix(.1,2.2,veer(P(t,s+.55,s+.8)))})}};
 const weg8=(t,d,f)=>{c.save();c.globalAlpha*=1-io(P(t,d-.4,d-.05));f();c.restore()};
-S.geB={d:3,f(t){wereld(()=>bordN(t));weg8(t,3,()=>{vol('#1a0a1e',.5*io(P(t,0,.3))*(1-io(P(t,2.6,2.95))));const e=inn(P(t,.15,.62)),X=W/2,Y=450,na=t>.62?Math.exp(-(t-.62)*7):0,op=uit(P(t,.85,1.2));gloed(X,Y,480,'#ff7a6a',.6*P(t,.6,.7)*(1-op*.5));
+S.geB={d:3,f(t){wereld(()=>bordN(t));weg8(t,3,()=>{vol('#1a0a1e',.3*io(P(t,0,.3))*(1-io(P(t,2.6,2.95))));const e=inn(P(t,.15,.62)),X=W/2,Y=450,na=t>.62?Math.exp(-(t-.62)*7):0,op=uit(P(t,.85,1.2));gloed(X,Y,480,'#ff7a6a',.6*P(t,.6,.7)*(1-op*.5));
  if(t>.62)ring(X,Y,uit(P(t,.62,1.2))*620,46,'#ffb0a0',1-P(t,.62,1.2));
  const i=pl('hart');if(i)for(const z of [-1,1]){const d=(1-e)*900+op*62,b=430,g=b*i.height/i.width;met(()=>{const p=new Path2D,T=[[0,-260],[16,-120],[-16,-60],[16,0],[-16,60],[16,120],[0,260]];p.moveTo(z*400,-260);T.forEach(([a,o])=>p.lineTo(a,o));p.lineTo(z*400,260);p.closePath();c.save();c.clip(p);c.drawImage(i,-b/2,-g/2,b,g);c.restore();if(e<1||op>0)lijn('M0-150L16-120L-16-60L16 0L-16 60L16 120L6 150',z<0?KL[0]:KL[1],5,4)},X+z*d,Y,1+na*.16,z*((1-e)*.5+op*.12))}
  vonken(t,.62,X,Y,40,640,['#fff6dc','#ff9aa8','#ffd36b']);trek(t,.95,[X,Y],[X-440,640],0);trek(t,1.05,[X,Y],[X+440,640],1)})}};
@@ -1507,7 +1509,7 @@ const rol=(t,{n=2,zonder=-1}={})=>{const X=1378,b=246,g=c.createLinearGradient(X
 const stempelR=(i,t,s)=>{const u=t-s,[x,y]=ZR[i];if(u<-.3)return;const e=inn(P(u,-.3,0));met(()=>zegelB(STEMPEL,45),x,y-(1-e)*150,mix(2.1,1,e)*(1-(u>0?Math.exp(-u*10)*.12:0)),(1-e)*-.4,Math.min(1,(u+.3)*8));if(u>0){ring(x,y,uit(P(u,0,.45))*120,14,'#fff1c0',1-P(u,0,.45));gloed(x,y,150,'#ffcf7a',env(u,0,1,.05,.6)*.6)}};
 
 // De Geliefden als je zelf niet betaalt: alleen je bondgenoot trekt, jouw helft blijft leeg achter
-S.geE={d:3,f(t){wereld(()=>bordN(t));weg8(t,3,()=>{vol('#1a0a1e',.5*io(P(t,0,.3))*(1-io(P(t,2.6,2.95))));const e=inn(P(t,.15,.62)),X=W/2,Y=450,na=t>.62?Math.exp(-(t-.62)*7):0,op=uit(P(t,.85,1.2)),dof=io(P(t,1.0,1.45)),zak=inn(P(t,1.2,2.3));gloed(X,Y,480,'#ff7a6a',.6*P(t,.6,.7)*(1-op*.6));
+S.geE={d:3,f(t){wereld(()=>bordN(t));weg8(t,3,()=>{vol('#1a0a1e',.3*io(P(t,0,.3))*(1-io(P(t,2.6,2.95))));const e=inn(P(t,.15,.62)),X=W/2,Y=450,na=t>.62?Math.exp(-(t-.62)*7):0,op=uit(P(t,.85,1.2)),dof=io(P(t,1.0,1.45)),zak=inn(P(t,1.2,2.3));gloed(X,Y,480,'#ff7a6a',.6*P(t,.6,.7)*(1-op*.6));
  if(t>.62)ring(X,Y,uit(P(t,.62,1.2))*620,46,'#ffb0a0',1-P(t,.62,1.2));
  // de lege plek waar jouw kaart had gelegen
  const lp=env(t,1.35,2.8,.3,.4);if(lp>0){c.save();c.globalAlpha*=lp*.85;c.setLineDash([16,13]);inkt(rrect(X-440-85,640-146,170,292,12),'rgba(16,10,28,.45)',4,'#8f9ab8');c.restore();stuk(0,X-440+88,640+146,{s:2.2*veer(P(t,1.35,1.65))})}

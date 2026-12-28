@@ -33,9 +33,11 @@ const HUIS = (() => {
   /* elke haal wordt een vorm die dikker is waar hij omlaag gaat, zoals met een pen */
   const PEN={};
   const pen=l=>PEN[l]||(PEN[l]=(()=>{let p='';let sd=l.charCodeAt(0)*7+3;const R=()=>(sd=(sd*16807+7)%2147483647)/2147483647,H=40,dik=.185;
-   for(const pts of LETTER[l][1]){if(pts.length===17&&Math.abs(pts[0][0]-pts[8][0])<.1){const mx=(pts[0][0]+pts[8][0])/2,my=pts[0][1];p+=`M${(mx-.075).toFixed(3)} ${my}a.075 .075 0 1 0 .15 0a.075 .075 0 1 0-.15 0`;continue}
+   for(let pts of LETTER[l][1]){if(pts.length===17&&Math.abs(pts[0][0]-pts[8][0])<.1){const mx=(pts[0][0]+pts[8][0])/2,my=pts[0][1];p+=`M${(mx-.075).toFixed(3)} ${my}a.075 .075 0 1 0 .15 0a.075 .075 0 1 0-.15 0`;continue}
+   /* een haal met meer dan twee punten loopt vloeiend door de punten heen (Catmull-Rom) */
+   if(pts.length>2){const v=[],P=i=>pts[Math.max(0,Math.min(pts.length-1,i))];for(let i=0;i<pts.length-1;i++)for(let k=0;k<6;k++){const u=k/6,[a,b,c,d]=[P(i-1),P(i),P(i+1),P(i+2)];v.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*u+(2*a[j]-5*b[j]+4*c[j]-d[j])*u*u+(3*b[j]-a[j]-3*c[j]+d[j])*u*u*u)))}v.push(pts.at(-1));pts=v}
    let q=[];for(let i=0;i<pts.length-1;i++){const [a,b]=pts[i],[e,d]=pts[i+1],N=Math.max(1,Math.ceil(Math.hypot(e-a,d-b)*H/1.2));for(let k=0;k<N;k++)q.push([(a+(e-a)*k/N)*H,(b+(d-b)*k/N)*H])}q.push(pts.at(-1).map(z=>z*H));
-   const f=[R()*6,R()*6],a=[],b=[];q.forEach(([x,y],i)=>{const o=q[Math.max(0,i-1)],r=q[Math.min(q.length-1,i+1)];let dx=r[0]-o[0],dy=r[1]-o[1],d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;const w=H*dik*(.42+.58*Math.abs(dy)**1.3)*(1+.07*Math.sin(i*.9+f[0])+.03*Math.sin(i*2+f[1]))/2;a.push([(x-dy*w)/H,(y+dx*w)/H]);b.unshift([(x+dy*w)/H,(y-dx*w)/H])});
+   const f=[R()*6,R()*6],a=[],b=[];q.forEach(([x,y],i)=>{const o=q[Math.max(0,i-1)],r=q[Math.min(q.length-1,i+1)];let dx=r[0]-o[0],dy=r[1]-o[1],d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;const w=H*dik*(.42+.58*Math.abs(dy)**1.3)*(1+.05*Math.sin(i*.16+f[0])+.02*Math.sin(i*.37+f[1]))/2;a.push([(x-dy*w)/H,(y+dx*w)/H]);b.unshift([(x+dy*w)/H,(y-dx*w)/H])});
    [...a,...b].forEach(([x,y],i)=>p+=(i?'L':'M')+x.toFixed(3)+' '+y.toFixed(3));p+='Z'}return p})());
   const GAT = .13, tel = s => [...s.toUpperCase()].filter(l => LETTER[l]), breedte = s => tel(s).reduce((a, l) => a + LETTER[l][0] + GAT, -GAT);
   /* woord(tekst, klas): het woord als <svg>, zo hoog als 1em van de omgeving. Elke letter is een los stuk (.hl), zodat een scène ze een voor een kan laten komen */

@@ -1,0 +1,7 @@
+// hoe krap is mana? node mana.js '<stoel>' N : mana per speler bij het begin van elke ronde, kaartgebruik en wat er wordt bijbetaald
+const G=require('./spel.js');exports.doe=t=>{const u={n:0,rd:{},mana:{},inkomen:{},aantal:{},nul:{},kaart:{},plek:[0,0,0,0],hoofd:[0,0]};const plus=(o,k,n=1)=>o[k]=(o[k]||0)+n;
+ for(let i=0;i<t.n;i++){let rd=0;const S=G.speel({zaad:t.van+i,stoelen:[0,1,2,3].map(()=>({...t.s})),op:(S,a)=>{const v=S.vraag;if(S.rd!==rd&&v.t==='beurt'){rd=S.rd;if(rd===3){const h=S.o[0];if(h>=0)u.r3=(u.r3||[]).concat([[t.van+i,h]])}for(let p=0;p<4;p++){plus(u.mana,rd,S.mana[p]);plus(u.aantal,rd);if(S.mana[p]<2)plus(u.nul,rd)}}
+  if(a&&v.t==='beurt')plus(u.kaart,a.k==='effect'?G.KAART[a.c][0]+(a.sterk?' (bijbetaald)':''):a.k)}});
+  u.n++;plus(u.rd,S.rd);u.plek[S.orde.indexOf(S.einde.p)]++;const l=(u.r3||[]).find(x=>x[0]===t.van+i);if(l){u.hoofd[1]++;if(l[1]===S.einde.p)u.hoofd[0]++}}delete u.r3;return u};
+if(require.main===module){const [,,s,N,start=5e6]=process.argv,T=[];for(let i=0;i<N/10;i++)T.push({s:JSON.parse(s),van:+start+i*10,n:10});const tel=(a,b)=>{for(const k in b)if(typeof b[k]==='object'){a[k]=a[k]||(Array.isArray(b[k])?[]:{});tel(a[k],b[k])}else a[k]=(a[k]||0)+b[k];return a};
+ require('./pool.js')(__filename,T).then(r=>{const u={};r.forEach(x=>tel(u,x));for(const k in u.mana){u.mana[k]=+(u.mana[k]/u.aantal[k]).toFixed(1);u.nul[k]=Math.round(100*(u.nul[k]||0)/u.aantal[k])+'%'}for(const k in u.kaart)u.kaart[k]=+(u.kaart[k]/u.n).toFixed(2);delete u.aantal;console.log(JSON.stringify(u))})}

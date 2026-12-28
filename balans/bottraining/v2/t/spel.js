@@ -8,6 +8,7 @@ rep("const houder=(S,k)=>{","const houder=(S,k)=>{const [q,N]=tellers(S,k);retur
 // proeven met andere regels, alleen om te meten: VAR=achter,open2,vanaf3
 const VAR=(process.env.VAR||'').split(',');
 if(VAR.includes('achter'))rep("S.orde=[0,1,2,3].map(i=>(S.start+S.rd-1+i)%4);","S.orde=[0,1,2,3].map(i=>(S.start+S.rd-1+i)%4);if(S.rd>1){const r=S.orde.slice(),z=[0,1,2,3].map(p=>aantalZegels(S,p));S.orde.sort((a,b)=>z[b]-z[a]||r.indexOf(a)-r.indexOf(b))}");
+if(VAR.includes("oudmana")){rep("zegelMana:0","zegelMana:2");rep("hoofdMana:2","hoofdMana:1")}
 if(VAR.includes('open2'))rep("startOpen:3","startOpen:2");
 if(VAR.includes('vanaf3'))rep("vanafRonde:1","vanafRonde:3");
 if(!process.env.LOG)rep("const meld=(S,p,t)=>{","const meld=(S,p,t)=>{return;");

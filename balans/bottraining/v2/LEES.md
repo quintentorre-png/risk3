@@ -10,3 +10,4 @@ Werkmap maken: kopieer deze map naar `~/bot5` en draai `haal.sh`. Die haalt de r
 Potjes van 3 rondes leren per rekenminuut meer dan hele potjes; het beste werkt een mengsel.
 
 Proeven met andere regels: `VAR=achter node t/vest.js '<stoel>' 400` (zie VAR in `t/spel.js`).
+- `t/mana.js`: hoeveel mana spelers hebben per ronde en welke kaarten ze spelen.

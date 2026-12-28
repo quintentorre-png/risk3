@@ -162,7 +162,7 @@ const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}=
  meld(S,S.start,'begint: de hoogste worp');
  /* Q 28-12 13:20: je trekt geen kaartje meer voor je extra land. Het spel loot het zelf, en iedereen ziet meteen waar hij begint. */
  for(const p of S.ord0){const l=S.los?S.los[p]:STUK[S.lot[p]];for(const f of l){S.o[f]=p;S.a[f]=REGELS.startMin}meld(S,p,`begint ook in ${l.map(naam).join(' en ')}`)}S.vrijStuk=[];
- doe(S,...S.ord0.map(p=>({d:'opzet',p})),{d:'zegelsKlaar'},{d:'ronde'});
+ doe(S,{d:'samen'},{d:'zegelsKlaar'},{d:'ronde'}); /* samen = iedereen zet tegelijk op (Q, 28-12 19:24); daarna gaan de zegels open en begint ronde I */
  loop(S);return S};
 
 // Na een ronde, als de bommen ontploft zijn: wie 3 zegels heeft wint, na elke ronde (Q, 27-12 19:18). Lukt dat niemand, dan wint na de laatste ronde wie de meeste heeft. Bij gelijk bovenaan wint de eigenaar van de hoofdstad, ook als die minder zegels heeft.
@@ -170,11 +170,24 @@ const winnaar=S=>{const z=[0,1,2,3].map(p=>aantalZegels(S,p)),l=[0,1,2,3].filter
  return l.sort((a,b)=>van(S,b).length-van(S,a).length||S.mana[b]-S.mana[a])[0]};
 const kijkWinst=S=>{const p=winnaar(S),n=aantalZegels(S,p),drie=n>=REGELS.winZegels;if(S.rd<REGELS.vanafRonde||!drie&&S.rd<REGELS.rondes)return false;S.einde={p,hoe:drie?'zegels':'telling'};S.todo=[];meld(S,p,`wint na ronde ${S.rd} met ${n} ${n===1?'zegel':'zegels'}`);return true};
 const vraag=(S,v)=>S.vraag=v;
+/* DE OPZET DOET IEDEREEN TEGELIJK (Q, 28-12 19:24). Elke speler heeft een eigen spoor: zijn vraag, wat daarna nog komt en wat hij al neerzette.
+   Eén spoor ligt voor (S.spoor.p): diens vraag staat in S.vraag en diens legers en stad staan op het bord. Van de anderen zit alles ingepakt in hun spoor,
+   zodat niemand ziet wat een ander neerzet. draai(S,p) legt het spoor van p voor (p = -1: niemand, voor een scherm dat alleen meekijkt); dat verandert niets aan het spel.
+   Is een spoor klaar, dan komt vanzelf de volgende voor. Is iedereen klaar, dan komt alles tegelijk op het bord en gaat het spel verder. */
+const opzetNog=S=>S.spoor?[...S.mens,...S.ord0.filter(p=>!S.mens.includes(p))].filter(p=>!S.spoor.w[p].klaar):[];
+const pakIn=(S,p)=>{const t=S.spoor.w[p];t.a={};t.c={};for(const f of van(S,p)){t.a[f]=S.a[f];t.c[f]=S.c[f];S.a[f]=REGELS.startMin;S.c[f]=[]}};
+const pakUit=(S,p)=>{const t=S.spoor.w[p];if(!t.a)return;for(const f in t.a){S.a[f]=t.a[f];S.c[f]=t.c[f]}t.a=t.c=null};
+const draai=(S,p)=>{const s=S.spoor;if(!s)return false;if(s.p===p)return true;if(s.p>=0){const o=s.w[s.p];o.vraag=S.vraag;o.todo=S.todo;pakIn(S,s.p)}
+ if(p>=0){const t=s.w[p];S.vraag=t.vraag;S.todo=t.todo||[];t.vraag=t.todo=null;pakUit(S,p)}else{S.vraag=null;S.todo=[]}s.p=p;return true};
+// het spoor dat voor ligt heeft geen vraag meer: het is klaar. Geeft waar als de hele opzet klaar is.
+const spoorKlaar=S=>{const s=S.spoor;if(s.p>=0)s.w[s.p].klaar=1;const nog=opzetNog(S);if(nog.length){draai(S,nog[0]);return false}
+ draai(S,-1);for(let p=0;p<4;p++)pakUit(S,p);S.todo=s.hoofd;delete S.spoor;return true};
 const STAP={
  kaartje(S,{p}){vraag(S,{t:'kaartje',p})},
  zegelsKlaar(S){for(let i=0;i<REGELS.startOpen;i++)openZegel(S)},
  plaats(S,x){if(x.n>0&&van(S,x.p).length)vraag(S,{t:'plaats',p:x.p,over:x.n,n:x.n,waarom:x.waarom,gezet:{}})},
  opzet(S,{p}){vraag(S,{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)})},
+ samen(S){const w=[0,1,2,3].map(p=>({vraag:{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)},todo:[],klaar:0,n:0,a:null,c:null}));S.spoor={p:-1,hoofd:S.todo,w};S.todo=[];draai(S,opzetNog(S)[0])},
  ronde(S){S.fase='ronde';S.rd++;S.orde=[0,1,2,3].map(i=>(S.start+S.rd-1+i)%4);S.pas.fill(false);S.gekeken.fill(false);
   const z=[0,1,2,3].map(p=>aantalZegels(S,p)); // een zegel dat nu opengaat geeft pas volgende ronde mana
   if(S.rd>1&&openZ(S).includes('arend'))vliegArend(S); // eerst verhuizen (niet in ronde 1: dan zit hij er net): gaat het zegel nu pas open, dan kiest openZegel de eerste plek
@@ -273,7 +286,7 @@ const ANTW={
  oogst(S,v,a){eis(v.vrij.includes(a.f),'oogst');S.a[a.f]+=v.n;meld(S,v.p,`zet ${v.n} legers op ${naam(a.f)}`)},
  bouw(S,v,a){if(a.klaar){eis(v.alleen!==undefined||!v.opzet&&!vrijePlek(S,v.p),'niet bouwen');return}const c=S.c[a.f];eis(bouwVelden(S,v).includes(a.f)&&STAD[a.s],'bouwen');
   if(vol(S,a.f)){eis(c[a.weg],'welke stad weg');meld(S,v.p,`breekt een ${STAD[c[a.weg]][0].toLowerCase()} af in ${naam(a.f)}`);c.splice(a.weg,1)}
-  c.push(a.s);meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`);if(v.legers)S.a[a.f]+=v.legers},
+  c.push(a.s);if(!S.spoor)meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`);if(v.legers)S.a[a.f]+=v.legers},
  heer(S,v,a){const p=v.p;if(a.n===1)doe(S,{d:'aanval',p,heer:1,nr:1});else doe(S,{d:'aanval',p,nr:1},{d:'aanval',p,nr:2})},
  opzet(S,v,a){if(a.klaar){eis(!v.groepen.length,'nog groepen over');return}eis(v.vrij.includes(a.f)&&v.groepen.length,'opzet');S.a[a.f]+=v.groepen.shift();
   /* elke groep mag op elk eigen gebied, ook meer groepen op hetzelfde (Q, 28-12 18:04) */
@@ -305,5 +318,5 @@ Object.assign(STAP,{
  naHaal(S,{f,w,basis}){const n=S.a[f]-basis;if(w===0){S.a[f]=basis;S.g.n+=n}if(n<0)meld(S,S.g.v,`trekt ${-n} ${n===-1?'leger':'legers'} terug uit ${naam(f)}`);if(n>0)meld(S,w?S.g.v:S.g.p,`haalt ${n} ${n===1?'leger':'legers'} versterking`);if(w===0)vraag(S,{t:'vecht',p:S.g.p})}});
 const terugPlek=S=>{const l=S.o.flatMap((q,i)=>i&&q<0&&!S.a[i]?[i]:[]);if(l.length)return l;const m=Math.min(...S.a.slice(1));return S.a.flatMap((n,i)=>i&&n===m?[i]:[])};
 const kaartKeus=(S,v)=>v.wat==='terug'?[...new Set([...S.af[v.p],...(plus(S,v.p,1)?S.stapel[v.p]:[])])].filter(c=>c!==1):[...new Set(S.hand[v.p])].filter(c=>c!==2&&!plus(S,v.p,c)).sort((a,b)=>a-b);
-function loop(S){let n=0;while(!S.vraag&&S.todo.length&&!S.einde){if(n++>5000)throw Error('lus');const x=S.todo.pop();STAP[x.d](S,x);hertel(S)}}
-const antwoord=(S,a)=>{const v=S.vraag;if(!v)throw Error('geen vraag');const t0=JSON.stringify(S);S.vraag=null;S.knal=null;try{ANTW[v.t](S,v,a);hertel(S);loop(S)}catch(e){const o=JSON.parse(t0);for(const k in S)delete S[k];Object.assign(S,o);throw e}return S};
+function loop(S){let n=0;for(;;){while(!S.vraag&&S.todo.length&&!S.einde){if(n++>5000)throw Error('lus');const x=S.todo.pop();STAP[x.d](S,x);hertel(S)}if(!S.spoor||S.vraag||S.einde||!spoorKlaar(S))return}}
+const antwoord=(S,a)=>{const v=S.vraag;if(!v)throw Error('geen vraag');const t0=JSON.stringify(S);S.vraag=null;S.knal=null;try{if(S.spoor)S.spoor.w[S.spoor.p].n++;ANTW[v.t](S,v,a);hertel(S);loop(S)}catch(e){const o=JSON.parse(t0);for(const k in S)delete S[k];Object.assign(S,o);throw e}return S};

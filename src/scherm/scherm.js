@@ -57,17 +57,18 @@ const tik=f=>{const v=S.vraag;if(ui.praat){ui.praat.gekozen(f);teken();return}
  else {ui.f=ui.f===f?undefined:f;ui.weg=undefined}
  teken()};
 
-const zeg=a=>{const v=S.vraag,mensen=mens(v.p),oud=vlug||typeof REGIE==='undefined'||!ANI.aan()?null:JSON.parse(JSON.stringify(S));if(mensen){stapelTerug.push({s:JSON.stringify(S),tv:S.toeval})}else stapelTerug=[];
+const zeg=a=>{const v=S.vraag,mensen=mens(v.p),oud=vlug||typeof REGIE==='undefined'||!ANI.aan()?null:JSON.parse(JSON.stringify(S));if(mensen){stapelTerug.push({s:JSON.stringify(S),tv:S.toeval})}else stapelTerug=[];if(S.spoor&&mensen)SAMEN.noteer(a);
  try{(POL?zet2:antwoord)(S,a)}catch(e){console.error(e);if(mensen)stapelTerug.pop();else{ // een computerspeler mag het spel nooit laten vastlopen
    try{antwoord(S,v.t==='beurt'?{k:'pas'}:v.t==='vecht'?{k:'gooi'}:{klaar:1})}catch{S.vraag=null;loop(S)}}}
+ SAMEN.richt();
  if(!S.vraag||S.vraag.p!==v.p)stapelTerug=stapelTerug.filter(x=>x.tv===S.toeval);
  const pas=ui.van;leeg();if(v.t==='loop'&&!a.klaar&&S.vraag?.t==='loop'&&S.a[pas]>1&&lopers(S,v.p,S.vraag)[pas])ui.van=pas;
- if(mensen)logVan=Math.min(logVan,S.log.length);bewaar(v,a);naAni(oud,v,a)};
+ if(mensen)logVan=Math.min(logVan,S.log.length);bewaar(v,a);naAni(SAMEN.zonder(oud,S),v,a)};
 // ANI: eerst de nieuwe stand tekenen, dan laten zien wat er gebeurde, dan pas verder. Een nieuw antwoord breekt de animatie af.
 let aniNr=0,aniMs=0;const naAni=(O,v,a)=>{if(!O){verder();return}if(ZEGELOPEN.eerst(O,()=>naAni(O,v,a)))return; /* na de opzet eerst de zegels, dan pas ronde 1 */clearTimeout(klok);ANI.straks=true;teken();ANI.straks=false; /* straks: eerst de animatie, dan pas een scherm met een keuze */const n=++aniNr;REGIE.speel(O,S,v,a,{door:vlug,snel:900/tempo*(mens(v.p)?1:1.3)*(v.t==='opzet'||v.t==='kaartje'?1.8:1)}).then(ms=>{if(n!==aniNr||!S)return;aniMs=ms||0;try{verder()}finally{aniMs=0}})};
-const terug=()=>{const x=stapelTerug.pop();if(!x)return;aniNr++;if(typeof REGIE!=='undefined')REGIE.stop();S=JSON.parse(x.s);leeg();bewaar();verder()};
+const terug=()=>{const x=stapelTerug.pop();if(!x)return;aniNr++;if(typeof REGIE!=='undefined')REGIE.stop();S=JSON.parse(x.s);SAMEN.kort();leeg();bewaar();verder()};
 const kanTerug=()=>stapelTerug.length>0&&stapelTerug.at(-1).tv===S.toeval;
-const verder=()=>{clearTimeout(klok);if(typeof DEALS!=='undefined'&&DEALS.houdt())return;if(ZEGELOPEN.houdt())return;if(ONLINE.aan&&!ONLINE.door())return;const v=S.vraag;if(POL&&S.pol.wacht&&!S.einde){speelPraat();return}
+const verder=()=>{clearTimeout(klok);if(typeof DEALS!=='undefined'&&DEALS.houdt())return;if(ZEGELOPEN.houdt())return;if(ONLINE.aan&&!ONLINE.door())return;SAMEN.doe(); /* de opzet doet iedereen tegelijk: de computers zetten hier ongezien op */const v=S.vraag;if(POL&&S.pol.wacht&&!S.einde){speelPraat();return}
  if(!S.einde&&v){if(!mens(v.p)){const w={kaartje:50,plaats:35,zien:tempo*1.7,vecht:tempo*.8,steun:80,weer:80,negeer:tempo*.7,verdeel:60,loop:tempo*.6}[v.t]??tempo;const met=S.g&&(mens(S.g.p)||mens(S.g.v));if(POL&&praatBeurt())return;klok=setTimeout(()=>zeg(bedenk(S)),vlug&&!met?12:Math.max(Math.min(w,tempo*.3),(v.t==='zien'&&met?w:w)-aniMs))}
   else{if(v.t==='zien'){zeg({});return}
    if(!veel()||['zien'].includes(v.t))scherm=veel()?scherm:v.p;vlug=false}}
@@ -134,7 +135,7 @@ const zet=(W,h,f)=>{const a=document.activeElement?.id;W.innerHTML=mv(h);if(W.id
 
 // op een telefoon: schuif zo ver dat de knoppen en je kaarten in beeld zijn, maar houd de kaart zichtbaar
 const zichtbaar=()=>{if(innerWidth>820||!S.vraag||!mens(S.vraag.p))return;const o=Math.max($('paneel').getBoundingClientRect().bottom,$('hand').dataset.mag?$('hand').getBoundingClientRect().bottom:0)+8-innerHeight,m=$('kaart').getBoundingClientRect().top;if(o>0&&m>0)scrollBy({top:Math.min(o,m),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-const teken=()=>{const v=S.vraag,p=scherm;$('begin').hidden=true;$('spel').hidden=false;
+const teken=()=>{const v=S.vraag,p=scherm;$('begin').hidden=true;$('spel').hidden=false;SAMEN.briefje();
  $('ronde').textContent=S.rd?`Ronde ${S.rd} van ${REGELS.rondes}`:'Opstelling';
  $('wie').innerHTML=[0,1,2,3].map(q=>`<button type="button" data-p="${q}" style="--c:${PC[q]}" class="${v&&v.p===q&&!S.einde?'nu':''} ${S.pas[q]?'weg':''}"><b>${PN[q]}<span aria-label="zegels">${aantalZegels(S,q)}★</span></b><span>${S.mana[q]} mana</span><span>${S.pas[q]&&S.rd?'gepast, ':''}${S.hand[q].length} ${S.hand[q].length===1?'kaart':'kaarten'}</span>${POL?`<span class="woord" aria-label="${S.pol.trouw[q]} beloften gehouden, ${S.pol.breuk[q]} gebroken">${ic('vriend')}${S.pol.trouw[q]} ${ic('breuk')}${S.pol.breuk[q]}</span>`:''}</button>`).join('');
  $('zegels').hidden=!S.open;$('zegels').innerHTML=S.zs.map((k,i)=>i<S.open?`<button type="button" data-k="${k}" aria-label="Zegel ${ZK[k]}, ${S.h[k]<0?'van niemand':'van '+PN[S.h[k]]}">${zegelSvg(icoon(k),S.h[k])}${ZK[k]}</button>`:`<button type="button" data-k="dicht${i}" class="dicht" aria-label="Dicht zegel, gaat open in ronde ${zegelRonde(i)}">${zegelSvg('dicht',-1)}Ronde ${zegelRonde(i)}</button>`).join('');

@@ -36,9 +36,13 @@ const ONLINE = (() => {
     return l.filter(x => x.tv || x.zit).sort((a, b) => b.z - a.z || !!b.tv - !!a.tv || (a.id < b.id ? -1 : 1)).map(x => x.id);
   };
   /* wie is er aan zet: een plek, of -1 voor een computerspeler */
-  const aanZet = () => { if (!S || S.einde) return null; const w = S.pol && S.pol.wacht; if (w) return w.nu && w.nu.geef && w.fase === 0 && echt(w.nu.naar) ? w.nu.naar : -1; return S.vraag ? (echt(S.vraag.p) ? S.vraag.p : -1) : null; };
+  const aanZet = () => { if (!S || S.einde) return null; const w = S.pol && S.pol.wacht; if (w) return w.nu && w.nu.geef && w.fase === 0 && echt(w.nu.naar) ? w.nu.naar : -1; if (S.spoor) { const nog = opzetNog(S), ik = plek(); return nog.includes(ik) && echt(ik) ? ik : nog.some(p => !echt(p)) ? -1 : nog.length ? nog[0] : null; } /* de opzet doet iedereen tegelijk: je bent zelf aan zet zolang je niet klaar bent */
+    return S.vraag ? (echt(S.vraag.p) ? S.vraag.p : -1) : null; };
   const magDoen = () => {
-    const p = aanZet(); if (p === null) return false; if (p >= 0) return p === plek();
+    const p = aanZet(); if (p === null) return false; if (p >= 0) return p === plek(); return magBots();
+  };
+  /* bedient dit scherm nu de computerspelers? */
+  const magBots = () => {
     if (!lijn || !lijn.binnen) return false; const l = bediener(), i = l.indexOf(id); if (i < 0) return false;
     return i === 0 || Date.now() - laatst > 14000 + 5000 * i;   // de bediener doet niets: de volgende neemt het over
   };
@@ -101,11 +105,12 @@ const ONLINE = (() => {
   /* ---------- de stand tonen ---------- */
   const namen = () => { for (let p = 0; p < 4; p++) PN[p] = aan && stoel[p].id && stoel[p].naam ? stoel[p].naam : KLEUR[p]; };
   const toon = x => {
-    clearTimeout(klok); aniNr++; const oud = S, nr = S && S.pol ? S.pol.nr : 0, volgt = x.volgt && oud && x.v && x.a && !document.hidden && typeof REGIE !== 'undefined' && ANI.aan();
-    if (!volgt && typeof REGIE !== 'undefined') REGIE.stop();
-    if (!oud) logVan = 1e9; S = JSON.parse(x.j); logVan = Math.min(logVan, S.log.length); stapelTerug = []; vlug = false; scherm = plek(); ui = {}; laatst = Date.now();
+    const nieuw = JSON.parse(x.j), stil = !!(nieuw.spoor && S && S.spoor && S.zaad === nieuw.zaad);   // midden in de opzet: ieder is met zijn eigen opzet bezig, dus niets afspelen en je eigen keuze laten staan
+    clearTimeout(klok); aniNr++; const oud = S, nr = S && S.pol ? S.pol.nr : 0, volgt = !stil && x.volgt && oud && x.v && x.a && !document.hidden && typeof REGIE !== 'undefined' && ANI.aan();
+    if (!volgt && !stil && typeof REGIE !== 'undefined') REGIE.stop();
+    if (!oud) logVan = 1e9; S = nieuw; if (S.spoor) draai(S, plek()); logVan = Math.min(logVan, S.log.length); if (!stil) { stapelTerug = []; ui = {}; } vlug = false; scherm = plek(); laatst = Date.now();
     for (const m of S.pol ? S.pol.praat : []) if (oud && m.nr > nr && m.van === plek() && m.ja !== undefined) meld_(`${PN[m.naar]} zegt ${m.ja ? 'ja' : 'nee'} tegen je voorstel.`);
-    bezig = Date.now(); naAni(volgt ? oud : null, x.v || { t: 'x', p: 0 }, x.a || {});
+    bezig = Date.now(); naAni(volgt ? SAMEN.zonder(oud, S) : null, x.v || { t: 'x', p: 0 }, x.a || {});
   };
   const volgende = () => { const x = rij.shift(); if (!x) return false; if (rij.length > 2) { x.volgt = false; } toon(x); return true; };
   /* verder() in scherm.js vraagt: mag dit scherm nu zelf iets doen? */
@@ -176,6 +181,6 @@ const ONLINE = (() => {
   return { get aan() { return aan; }, get tv() { return tv; }, get code() { return code; }, get stoel() { return stoel; }, get lobby() { return lobby; }, get geladen() { return geladen; }, get bekend() { return bekend; }, get potje() { return !!nu && !nu.e; }, get n() { return nu ? nu.n : 0; },
     get verbonden() { return !!lijn && lijn.binnen; }, get melding() { return melding && melding.tot > Date.now() ? melding.t : ''; }, get kleur() { return KLEUR; },
     get tvs() { let n = 0; for (const [, e] of er) if (e.tv && Date.now() - e.t < WEG) n++; return n; },
-    mens: mijn, echt, erIs, wegSinds, plek, aanZet, magDoen, door, stuur, zit, opstaan, laatComputer, wijs, roep, ikBenEr, naamIk, zetNaam, meld: meld_, open, maak, start, weg, naarLobby, vanLink, bij: f => luister.push(f),
+    mens: mijn, echt, erIs, wegSinds, plek, aanZet, magDoen, magBots, door, stuur, zit, opstaan, laatComputer, wijs, roep, ikBenEr, naamIk, zetNaam, meld: meld_, open, maak, start, weg, naarLobby, vanLink, bij: f => luister.push(f),
     kamers: () => Object.entries(opslag('thuis', 'risk3-kamers') || {}).filter(([, k]) => Date.now() - k.t < 864e5).sort((a, b) => b[1].t - a[1].t).map(([c, k]) => ({ code: c, tv: k.tv })), _lijn: () => lijn };
 })();

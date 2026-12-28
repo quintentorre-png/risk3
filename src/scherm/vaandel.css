@@ -1,4 +1,4 @@
-/* het vaandel en de schermrand in de kleur van wie aan de beurt is (vaandel.js) */
+/* het vaandel in de kleur van wie aan de beurt is (vaandel.js) */
 .vaandelplek{pointer-events:none}
 .vaandel{position:absolute;inset:0;transform-origin:50% 0;text-align:center;font:700 16px/1 "Grenze Gotisch",serif;filter:drop-shadow(0 6px 4px #0007)}
 .vaandel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -8,14 +8,9 @@
 #tv-vaandel{position:absolute;right:18px;top:18px;width:calc(var(--k) - 40px);height:186px}
 .t-kop>.t-vaandel{position:relative;align-self:flex-start;height:92px;margin:2px 4px 0}
 
-/* de rand: de kleur, een dun lijntje zodat zwart ook te zien is, en een zachte gloed naar binnen */
-#beurtrand{--b:clamp(6px,1.4vmin,20px);position:fixed;inset:0;z-index:71;pointer-events:none;border:var(--b) solid var(--c);transition:border-color .35s;box-shadow:inset 0 0 0 2px var(--r),inset 0 0 calc(var(--b)*2.5) var(--c)}
-#beurtrand[hidden]{display:none}body.tv #beurtrand{z-index:82}
 /* ruimte voor het vaandel op het perkament */
 #z-perkament .z-ronde,#tv-perkament .z-ronde{top:212px}#z-perkament .z-lijst{top:252px;bottom:calc(var(--rol) + 34px)}#tv-perkament .z-lijst{top:252px;bottom:calc(var(--rol) + 8px)}
-@media(prefers-reduced-motion:reduce){#beurtrand{transition:none}}
 /* klein op de telefoon: de twee regels onder de naam naar verhouding groter */
 .t-vaandel .vaandel span{font-size:calc(var(--h)*.17)}.t-vaandel .vaandel small{font-size:calc(var(--h)*.145)}
-body.half .h-strook{padding:0 14px}
 /* het grote doek dat aan het begin van een beurt voor het bord valt */
 .vaandel.groot{inset:auto;transform-origin:0 0;filter:drop-shadow(0 22px 14px #0009)}

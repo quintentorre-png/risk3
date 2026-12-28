@@ -66,7 +66,7 @@ const TAFEL = (() => {
     meet(laag);
     /* het woord Menu ligt op de onderste rol van het papier. Geluid en volledig scherm blijven in de kop: die staan in het menu zelf (menublad.js) */
     for (const k of [...document.querySelectorAll('#kop button:not(#geluid,#vol,#labknop)')]) knoppen.append(k);
-    /* het vel met de vraag: alleen als er iets te kiezen of te weten valt. Speelt de computer, dan zie je dat aan het vaandel, de schermrand en op het bord. */
+    /* het vel met de vraag: alleen als er iets te kiezen of te weten valt. Speelt de computer, dan zie je dat aan het vaandel en op het bord. */
     const p = $$('paneel');
     p.hidden = !S.einde && !wacht && (!v || !mens(v.p) || v.p === scherm && GROOT.includes(v.t));
     p.dataset.t = !v || S.einde ? 'einde' : v.t + (ui.praat || wacht ? '-praat' : ui.kaart ? '-kaart' : ui.pas ? '-pas' : '');

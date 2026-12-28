@@ -10,7 +10,7 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 
 /* ---------- de spelers in de hoeken: een strookje in hun kleur met naam, mana en kaarten ---------- */
 #z-kelken{position:absolute;left:0;top:0;width:var(--r);height:900px;pointer-events:none!important}#z-kelken>*{pointer-events:auto}
-.z-speler{position:absolute}.z-speler.links{left:20px}.z-speler.rechts{right:14px}.z-speler.boven{top:20px}.z-speler.onder{bottom:20px}
+.z-speler{position:absolute}.z-speler.links{left:8px}.z-speler.rechts{right:14px}.z-speler.boven{top:8px}.z-speler.onder{bottom:8px}
 .z-naam{display:flex;align-items:center;gap:11px;white-space:nowrap;background:var(--k);color:var(--t);border:2.5px solid #18121e;border-radius:6px;box-shadow:0 0 0 1.5px #efe3c4,0 3px 0 #18121eaa;padding:3px 10px 5px;font:700 23px/1 "Grenze Gotisch",serif;min-height:0;margin:0}
 .z-naam:not(:disabled):hover{background:var(--k);filter:brightness(1.12)}
 .z-naam em{font-style:normal}.z-naam span{display:flex;align-items:center;gap:3px}.z-naam svg{width:16px;height:22px}.z-naam img{width:1.15em;height:1.15em}.z-naam b{font-weight:700}

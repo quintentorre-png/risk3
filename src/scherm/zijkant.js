@@ -1,7 +1,7 @@
 /* ZIJ · wat er op het speelscherm om het bord heen staat (Q koos voorstel 1, 27-12 18:29 UTC: "alleen kelken, geen van de abc dingen").
    In elke hoek van de zee staat een strookje in de kleur van een speler, met zijn naam, zijn mana en zijn aantal kaarten.
    Rechts ligt één perkament met de ronde en de zes zegels; naast elk zegel staat het stuk van wie het nu heeft.
-   Wie er aan de beurt is zie je aan het vaandel en de schermrand (vaandel.js); wie gepast heeft wordt hier grijs.
+   Wie er aan de beurt is zie je aan het vaandel (vaandel.js); wie gepast heeft wordt hier grijs.
    Dit onderdeel leest alleen de stand en tekent in het element dat je meegeeft (ik = -1: niemand is 'jij'). */
 const ZIJ = (() => {
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];

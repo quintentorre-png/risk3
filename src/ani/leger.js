@@ -28,29 +28,25 @@ const LEGER = (() => {
   const NUL = { dx: 0, dy: 0, z: 0, r: 0, sx: 1, sy: 1 };
 
   const maak = (n, p, x, y, f) => {
-    const g = BORD.maak(`<g class="w-stukken"></g>${f === undefined ? '' : `<g transform="translate(${-x} ${-y})">${WERELD.voor(f, n)}</g>`}<g class="w-schild"></g>`, x, y); if (!g) return null;
-    const vak = g.firstChild, bord = g.lastChild, tw = new Set();
+    /* g draagt het schildje, boven alle legers; elk stuk ligt los op zijn eigen diepte tussen de legers en gebouwen (DIEPTE) */
+    const g = DIEPTE.maak('<g class="w-schild"></g>', 4000 + y, x, y); if (!g) return null;
+    const bord = g.firstChild, tw = new Set();
     const L = { g, p, st: [], doel: 0, toont: 0, schild: { x: 0, y: 2, s: 1 }, tot: 0, volg: false };
     const klaarOver = s => { L.tot = Math.max(L.tot, nu() + s); };
     const tween = (o, v) => { const t = gsap.to(o, v); tw.add(t); klaarOver((v.delay || 0) + v.duration * (1 + (v.repeat || 0))); return t; };
     const straks = (s, f) => { if (s <= 0) return f(); const t = gsap.delayedCall(s, f); tw.add(t); klaarOver(s); };
-    const nieuw = (ruiter, s) => { const el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); vak.appendChild(el); const q = { ruiter: ruiter ? 1 : 0, el, s: Object.assign({ x: 0, y: 0, m: 1, a: 1 }, NUL, s), land: -9 }; kleed(q); return q; };
+    const nieuw = (ruiter, s) => { const vak = DIEPTE.maak('<g></g>', y, x, y), el = vak.firstChild, q = { ruiter: ruiter ? 1 : 0, vak, el, s: Object.assign({ x: 0, y: 0, m: 1, a: 1 }, NUL, s), land: -9 }; kleed(q); return q; };
     const kleed = q => { q.el.innerHTML = WERELD.stuk(q.ruiter, L.p); };
     const toon = n => { L.toont = n; bord.innerHTML = n > 0 ? WERELD.schild(n, L.p) : ''; };
     const tik = n => { toon(n); L.schild.s = 1.3; tween(L.schild, { s: 1, duration: D(.25), ease: 'power2.out' }); };
-    /* een gebouw waar een lopend stuk achterlangs gaat, wordt zo lang ervoor getekend; behalve als er een leger voor staat, want dan zou dat verdwijnen */
-    const bouwsel = new Map(), G = () => [gsap.getProperty(g, 'x'), gsap.getProperty(g, 'y')];
-    const dek = (q, lijst) => { q.dekt = lijst; };
-    const dekken = () => { const nodig = new Set(); L.st.forEach(q => (q.dekt || q.vast || []).forEach(b => { const [x, y] = abs(q); if (y < b.y && STAAN.raakt(b, x, y) > .02) nodig.add(b); }));
-      bouwsel.forEach((e, b) => { if (!nodig.has(b)) { e.remove(); bouwsel.delete(b); } });
-      nodig.forEach(b => { if (bouwsel.has(b) || S.a.some((n, k) => n > 0 && b.y < BORD.plek(k)[1] && Math.abs(BORD.plek(k)[0] - b.x) < b.w + 50 && BORD.plek(k)[1] - b.y < 90)) return; const [x, y] = G(), e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.setAttribute('transform', `translate(${-x} ${-y})`); e.innerHTML = WERELD.gebouw(b); vak.after(e); bouwsel.set(b, e); }); };
+    const G = () => [gsap.getProperty(g, 'x'), gsap.getProperty(g, 'y')];
     /* van zijn plek naar plek p schuiven, om een gebouw heen als dat in de weg staat */
-    const stop = q => { gsap.killTweensOf(q.s); if (q.om) { q.om.kill(); q.om = null; } q.dekt = null; };
+    const stop = q => { gsap.killTweensOf(q.s); if (q.om) { q.om.kill(); q.om = null; } };
     const schuif = (q, p, duur, na) => {
-      const [x, y] = G(), W = OMWEG.pad([x + q.s.x, y + q.s.y], [x + p.x, y + p.y]), v = { duration: D(duur / GANG), delay: D(na), ease: 'power2.inOut' }; if (q.om) { q.om.kill(); q.om = null; q.dekt = null; }
+      const [x, y] = G(), W = OMWEG.pad([x + q.s.x, y + q.s.y], [x + p.x, y + p.y]), v = { duration: D(duur / GANG), delay: D(na), ease: 'power2.inOut' }; if (q.om) { q.om.kill(); q.om = null; }
       if (W.recht) return tween(q.s, { x: p.x, y: p.y, m: p.m, ...v, overwrite: 'auto' });
-      gsap.killTweensOf(q.s, 'x,y,m'); const o = { u: 0 }, m0 = q.s.m; dek(q, W.achter);
-      q.om = tween(o, { u: 1, ...v, duration: D(Math.max(duur, Math.min(.8, W.lang / 260)) / GANG), onUpdate: () => { const [a, b] = W.op(o.u); q.s.x = a - x; q.s.y = b - y; q.s.m = m0 + (p.m - m0) * o.u; }, onComplete: () => { q.om = q.dekt = null; } });
+      gsap.killTweensOf(q.s, 'x,y,m'); const o = { u: 0 }, m0 = q.s.m;
+      q.om = tween(o, { u: 1, ...v, duration: D(Math.max(duur, Math.min(.8, W.lang / 260)) / GANG), onUpdate: () => { const [a, b] = W.op(o.u); q.s.x = a - x; q.s.y = b - y; q.s.m = m0 + (p.m - m0) * o.u; }, onComplete: () => { q.om = null; } });
     };
     /* iedereen naar zijn plek in de rij; paarden staan vooraan in de lijst */
     const schik = (duur = .3, na = 0) => {
@@ -59,8 +55,7 @@ const LEGER = (() => {
       if (f === undefined) { const [x, y] = G(); P.forEach(p => { const [a, b] = OMWEG.opzij([x + p.x, y + p.y]); p.x = a - x; p.y = b - y; }); }
       /* elke plek krijgt het stuk dat er het dichtst bij staat, zodat er zo min mogelijk gelopen wordt */
       L.st = P.map(p => { let k = -1, b = 1e9; vrij.forEach((q, i) => { const d = q.plek ? Math.hypot(q.plek.x - p.x, q.plek.y - p.y) : 999; if (q.ruiter === p.ruiter && d < b) { b = d; k = i; } }); return vrij.splice(k, 1)[0]; });
-      L.st.forEach((q, i) => { q.plek = P[i]; vak.appendChild(q.el); if (q.loopt) return; const v = { x: P[i].x, y: P[i].y, m: P[i].m };
-        if (f === undefined) { const [x, y] = G(); q.vast = OMWEG.achter([x + P[i].x, y + P[i].y]); /* het aanvalsleger kan achter een gebouw staan */ }
+      L.st.forEach((q, i) => { q.plek = P[i]; if (q.loopt) return; const v = { x: P[i].x, y: P[i].y, m: P[i].m };
         if (!duur) Object.assign(q.s, v); else schuif(q, v, duur, na); });
       if (!duur) Object.assign(L.schild, { x: sx, y: sy }); else tween(L.schild, { x: sx, y: sy, duration: D(duur / GANG), delay: D(na), ease: 'power2.inOut', overwrite: 'auto' });
     };
@@ -71,7 +66,7 @@ const LEGER = (() => {
       const los = L.st.filter(q => !q.ruiter && !q.loopt); if (los.length < STAAN.PAARD) return false;
       const samen = los.slice(0, STAAN.PAARD), r = nieuw(1, { a: 0 }); L.st = L.st.filter(q => !samen.includes(q)); L.st.push(r); schik(.26); Object.assign(r.s, r.plek);
       stop(r); tween(r.s, { duration: D(.01), x: r.plek.x, y: r.plek.y, m: r.plek.m, overwrite: true });
-      samen.forEach(q => { stop(q); tween(q.s, { x: r.plek.x, y: r.plek.y, z: 22, duration: D(.26), ease: 'power2.in', onComplete: () => q.el.remove() }); wezen.add(q); });
+      samen.forEach(q => { stop(q); tween(q.s, { x: r.plek.x, y: r.plek.y, z: 22, duration: D(.26), ease: 'power2.in', onComplete: () => DIEPTE.weg(q.vak) }); wezen.add(q); });
       straks(D(.26), () => { r.s.a = 1; /* het paard draait open als een kaart */ r.s.sx = -.9; tween(r.s, { sx: 1, duration: D(.36), ease: 'power2.out', onComplete: () => { r.land = nu(); } }); samen.forEach(q => wezen.delete(q)); stofje(abs(r), 7, .8); if (!paarden()) return; });
       return true;
     };
@@ -94,13 +89,13 @@ const LEGER = (() => {
           /* in de pas: waggelend van de ene rand van de voet op de andere, langs een boog, van waar het stuk stond tot zijn eigen plek */
           const [gx, gy] = G(), A = [q.van[0] - gx, q.van[1] - gy], W = OMWEG.pad(q.van, [gx + P.x, gy + P.y]), af = W.lang, X = P.x, Y = P.y, T = Math.max(kort ? .5 : .75, Math.min(1.6, af / 230)) / GANG, n = Math.max(4, Math.round(af / 30)), t0 = i * stap, o = { u: 0 };
           eind = Math.max(eind, t0 + T); Object.assign(q.s, { x: A[0], y: A[1], a: 1, m: 1 }); const kijk = P.x < A[0] - 20 ? -1 : 1 /* naar links draait hij zich om, en bij aankomst weer terug */; let vorig = 0;
-          dek(q, W.achter); tween(o, { u: 1, duration: D(T), delay: D(t0), ease: 'sine.inOut', onUpdate: () => {
+          tween(o, { u: 1, duration: D(T), delay: D(t0), ease: 'sine.inOut', onUpdate: () => {
             const u = o.u, Z = q.plek, [wx, wy] = W.op(u), s = u * n, b = u < 1 ? Math.abs(Math.sin(s * Math.PI)) : 0, voet = Math.floor(s);
             /* schuift zijn plek intussen op, dan buigt hij op het eind mee */ q.s.x = wx - gx + (Z.x - X) * u; q.s.y = wy - gy + (Z.y - Y) * u; q.s.m = 1 + (Z.m - 1) * u;
             q.s.z = b * (q.ruiter ? 7 : 4); q.s.r = (voet % 2 ? 1 : -1) * (q.ruiter ? .13 : .19) * b; q.s.sx = kijk > 0 ? 1 : Math.cos(Math.PI * (Math.min(1, u / .1) - Math.max(0, (u - .9) / .1)));
             if (voet > vorig && u < .98) { vorig = voet; if (voet % 2 && ps.length < 7) stofje([abs(q)[0], abs(q)[1] + 3], 2, .32); }
           } });
-          straks(D(t0 + T), () => { q.dekt = null; geland(q, q.telt); });
+          straks(D(t0 + T), () => { geland(q, q.telt); });
         } else { q.s.a = 1; q.loopt = false; if (hoe !== 'stil') { q.land = nu(); stofje(abs(q), 4, .6); } }
       });
       if (hoe === 'val' || hoe === 'loop') straks(D(eind + .2), paarden); else { tik(L.doel); if (hoe === 'stil') L.schild.s = 1; else straks(D(.3), paarden); }
@@ -113,7 +108,7 @@ const LEGER = (() => {
         if (k >= STAAN.PAARD && paard.length) { const q = paard.at(-1); L.st.splice(L.st.indexOf(q), 1); weg.push(q); k -= STAAN.PAARD; L.doel -= STAAN.PAARD; }
         else if (los.length >= k || !paard.length) { los.slice(-k).forEach(q => { L.st.splice(L.st.indexOf(q), 1); weg.push(q); L.doel--; }); k = 0; }
         else { /* het paard springt uiteen in vijf losse stukken */
-          const q = paard.at(-1), i0 = L.st.indexOf(q); L.st.splice(i0, 1); stop(q); q.el.remove();
+          const q = paard.at(-1), i0 = L.st.indexOf(q); L.st.splice(i0, 1); stop(q); DIEPTE.weg(q.vak);
           for (let i = 0; i < STAAN.PAARD; i++) { const s = nieuw(0, { x: q.s.x + (i - (STAAN.PAARD - 1) / 2) * 14, y: q.s.y, m: q.s.m }); L.st.push(s); tween(s.s, { z: 14, duration: D(.15), yoyo: true, repeat: 1, ease: 'power1.out' }); }
           stofje(abs(q), 6, .7);
         }
@@ -125,32 +120,35 @@ const LEGER = (() => {
         q.el.style.visibility = ''; stop(q); wezen.add(q); const [ax] = abs(q), k = vanaf && Math.abs(vanaf[0] - ax) > 12 ? Math.sign(ax - vanaf[0]) : q.s.x > 2 ? 1 : q.s.x < -2 ? -1 : i % 2 ? -1 : 1, w = D(i * Math.min(.12, .5 / weg.length)), [vx, , vb] = BORD.vbTekst().split(' ').map(Number);
         const o = { u: 0 }, { x, y, m } = q.s, ver = Math.min(620, (k > 0 ? vx + vb - ax : ax - vx) + 80) + i % 3 * 30, hoog = 105 + i * 37 % 60, rond = (2.2 + i * .7 % 1.3) * Math.PI * 2, T = .55 + ver / 900;
         q.s.wit = 1; Object.assign(q.s, { z: 0, r: 0, sx: 1, sy: 1 }); tween(q.s, { wit: 0, duration: D(.16), delay: w }); straks(w, () => stofje(abs(q), 6, .8));
-        tween(o, { u: 1, duration: D(T), delay: w, ease: 'none', onUpdate: () => { const u = o.u; Object.assign(q.s, { x: x + k * ver * u, y: y + 46 * u, z: 4 * hoog * u * (1 - u * .78), tol: k * rond * u, m: m * (1 + u * .35), a: u > .86 ? (1 - u) / .14 : 1 }); }, onComplete: () => { q.el.remove(); wezen.delete(q); } });
+        tween(o, { u: 1, duration: D(T), delay: w, ease: 'none', onUpdate: () => { const u = o.u; Object.assign(q.s, { x: x + k * ver * u, y: y + 46 * u, z: 4 * hoog * u * (1 - u * .78), tol: k * rond * u, m: m * (1 + u * .35), a: u > .86 ? (1 - u) / .14 : 1 }); }, onComplete: () => { DIEPTE.weg(q.vak); wezen.delete(q); } });
       }); else if (hoe === 'waai') weg.forEach((q, i) => {
         /* weggeblazen door Het Oordeel (Q, 28-12 19:09 UTC): als losse kaarten tollen ze om hun as over de rand van het beeld */
         q.el.style.visibility = ''; stop(q); wezen.add(q); const [vx, , vb] = BORD.vbTekst().split(' ').map(Number), [ax] = abs(q), k = q.s.x > 2 ? 1 : q.s.x < -2 ? -1 : i % 2 ? -1 : 1, los = n => ((Math.sin(n * 127.1 + 9.7) * 43758.5453) % 1 + 1) % 1;
         const o = { u: 0 }, { x, y, m, r } = q.s, ver = (k > 0 ? vx + vb - ax : ax - vx) + 90 + los(i + 3) * 120, hoog = 190 + los(i + 7) * 120, tol = 2 + Math.floor(los(i + 5) * 2);
-        tween(o, { u: 1, duration: D(1.5 + los(i) * .35), delay: D(Math.min(.3, i * .04)), ease: 'power1.out', onUpdate: () => { const u = o.u; Object.assign(q.s, { x: x + k * ver * u, y: y + (i % 2 ? 90 : 20) * u, z: Math.sin(u * Math.PI * .62) * hoog, r: r * (1 - u) + k * .9 * u, sx: k * Math.cos(u * Math.PI * 2 * tol), m: m * (1 + u * .9) }); }, onComplete: () => { q.el.remove(); wezen.delete(q); } });
-      }); else weg.forEach(q => { stop(q); q.el.remove(); });
+        tween(o, { u: 1, duration: D(1.5 + los(i) * .35), delay: D(Math.min(.3, i * .04)), ease: 'power1.out', onUpdate: () => { const u = o.u; Object.assign(q.s, { x: x + k * ver * u, y: y + (i % 2 ? 90 : 20) * u, z: Math.sin(u * Math.PI * .62) * hoog, r: r * (1 - u) + k * .9 * u, sx: k * Math.cos(u * Math.PI * 2 * tol), m: m * (1 + u * .9) }); }, onComplete: () => { DIEPTE.weg(q.vak); wezen.delete(q); } });
+      }); else weg.forEach(q => { stop(q); DIEPTE.weg(q.vak); });
       if (L.doel > 0) tik(L.doel); else toon(0);
       if (L.st.length) schik(.3, hoe === 'val' ? .5 : 0);
       return uit;
     };
     /* van eigenaar wisselen kan alleen als er niemand staat */
     L.kleur = q => { L.p = q; };
-    L.weg = () => { levend.delete(L); tw.forEach(t => t.kill()); g.remove(); };
+    L.weg = () => { levend.delete(L); tw.forEach(t => t.kill()); [...L.st, ...wezen].forEach(q => DIEPTE.weg(q.vak)); DIEPTE.weg(g); };
+    /* wie op zijn plek staat ligt waar zijn leger ligt, net als het getekende leger; wie loopt ligt waar zijn voet staat. Vliegt hij door de lucht, dan zit er geen gebouw voor */
+    const diep = (q, los) => { const [ax, ay] = abs(q), p = q.plek, s = q.s, thuis = !los && f !== undefined && p && Math.hypot(s.x + s.dx - p.x, s.y + s.dy - p.y) < 4;
+      DIEPTE.zet(q.vak, DIEPTE.poppetje(ax, ay, thuis ? y : undefined), los && s.z > 20 ? null : [ax, ay]); };
     L.teken = () => {
       const t = nu(); let mx = 0, my = 0, k = 0;
       const hid = q => q.dicht && BORDKEUS.aan('een');
       const zet = q => { const s = q.s, v = inveer(t - q.land); q.el.setAttribute('transform', `translate(${(s.x + s.dx).toFixed(2)} ${(s.y + s.dy).toFixed(2)}) scale(${s.m.toFixed(3)})`); pas(q.el, { z: s.z, r: s.r + (v ? v.r : 0), sx: s.sx, sy: s.sy, tol: s.tol }, q.ruiter); q.el.setAttribute('opacity', s.a.toFixed(3)); if (s.wit !== undefined) q.el.style.filter = s.wit > .02 ? `brightness(${(1 + s.wit * 1.6).toFixed(2)})` : ''; };
       /* één poppetje per leger (BORDKEUS): wie op dezelfde plek staat als de voorste zie je niet. Wie loopt, valt of weggeschopt wordt zie je wel */
       if (BORDKEUS.aan('een')) { const er = L.st.filter(q => !q.loopt && q.s.a > .5), v = er.find(q => q.ruiter) || er[0]; L.st.forEach(q => { q.dicht = !!v && q !== v && !q.loopt && Math.hypot(q.s.x + q.s.dx - v.s.x - v.s.dx, q.s.y + q.s.dy - v.s.y - v.s.dy) < 5; }); }
-      L.st.forEach(q => { zet(q); if (q.el.style.visibility !== (hid(q) ? 'hidden' : '')) q.el.style.visibility = hid(q) ? 'hidden' : ''; mx += q.s.dx; my += q.s.dy; k++; }); wezen.forEach(zet); dekken();
+      L.st.forEach(q => { zet(q); if (q.el.style.visibility !== (hid(q) ? 'hidden' : '')) q.el.style.visibility = hid(q) ? 'hidden' : ''; mx += q.s.dx; my += q.s.dy; k++; }); wezen.forEach(zet); L.st.forEach(q => diep(q)); wezen.forEach(q => diep(q, true));
       if (!L.volg || !k) mx = my = 0; else { mx /= k; my /= k; }
       bord.setAttribute('transform', `translate(${(L.schild.x + mx).toFixed(2)} ${(L.schild.y + my).toFixed(2)}) scale(${L.schild.s.toFixed(3)})`);
     };
-    /* route(q, A, B): de weg van A naar B om gebouwen heen, in bordmaten; zolang q loopt gaat hij achter gebouwen langs */
-    L.route = (q, A, B) => { const W = OMWEG.pad(A, B); dek(q, W.achter); return W; };
+    /* route(q, A, B): de weg van A naar B om gebouwen heen, in bordmaten */
+    L.route = (q, A, B) => OMWEG.pad(A, B);
     /* een beweging van alle stukken samen: f(q, i, tween) */
     L.elk = f => L.st.forEach((q, i) => f(q, i, tween)); L.straks = straks; L.stof = stofje; L.abs = abs; L.geland = q => { q.land = nu(); };
     for (let i = 0; i < Math.floor(n / STAAN.PAARD); i++) L.st.push(nieuw(1)); for (let i = 0; i < n % STAAN.PAARD; i++) L.st.push(nieuw(0));

@@ -64,14 +64,14 @@ const BORD = (() => {
   const schaal = () => { const m = kaart().getScreenCTM(); return m ? m.a : 1; };
   const kleur = p => p < 0 ? '#b9b3bf' : PC[p];
 
-  /* een los onderdeel in de laag; `html` is SVG-tekst, het staat met zijn midden op (x, y) */
+  /* een los onderdeel in de laag, dus boven het hele bord (poppetjes en andere dingen die op het bord staan: DIEPTE); `html` is SVG-tekst, het staat met zijn midden op (x, y) */
   const maak = (html, x, y) => {
     const L = laag(); if (!L) return null;
     const g = document.createElementNS(NS, 'g'); g.innerHTML = html; L.appendChild(g);
     if (x != null) gsap.set(g, { x, y });
     return g;
   };
-  const ruim = () => { GRENS.ruim(); if (fx) fx.replaceChildren(); spotEl = null; };
+  const ruim = () => { GRENS.ruim(); DIEPTE.ruim(); if (fx) fx.replaceChildren(); spotEl = null; };
 
   const vorm = f => T[f].d;
 

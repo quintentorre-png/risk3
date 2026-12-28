@@ -13,6 +13,9 @@ BORD, LEVEN, VELD = lees(data, 'WERELD_BORD'), lees(data, 'WERELD_LEVEN'), lees(
 B, H = BORD['maat']
 im = Image.open(BORD['hoog']).convert('RGBA'); a = np.asarray(im); kaal = np.asarray(Image.open(BORD['kaal']).convert('RGB')); z = im.width / B
 
+# de rotsrand van een hoofdstad hoort bij de stad en blijft plat liggen; een erf of boom die eroverheen steekt niet. stad.png zegt wat bij de stad hoort
+STAD = '/mnt/project-files/bordspel-stijlen/de-slang/gekozen/stad.png'
+a = a.copy(); a[np.asarray(Image.open(STAD).convert('L').resize((a.shape[1], a.shape[0]))) > 100] = 0
 los, _ = nd.label(nd.binary_dilation(a[..., 3] > 100, iterations=3))
 stuk, top = [], []
 for i, (vy, vx) in enumerate(nd.find_objects(los), 1):

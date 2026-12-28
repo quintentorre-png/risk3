@@ -7,14 +7,15 @@
 const TAFEL = (() => {
   const B = document.body, $$ = i => document.getElementById(i);
   const actief = () => B.classList.contains('tafel') && !B.classList.contains('tv') && !B.classList.contains('telefoon');
-  const plek = {};
+  const plek = {}, rand = () => KAARTRAND.aan(); // rand: het bord op een tarotkaart, zonder perkament (kaartrand.js)
   let laag = null, kelken, perk, ramen, knoppen, maat = '', schaal = 1, sleep = null, sleepKlaar = 0;
   const maak = (tag, id, ouder) => { const e = document.createElement(tag); e.id = id; ouder.appendChild(e); return e; };
 
   const bouw = () => {
     if (laag) return;
     laag = maak('div', 'tafel', $$('spel'));
-    kelken = maak('div', 'z-kelken', laag); perk = maak('div', 'z-perkament', laag); maak('div', 't-vaandel', laag).className = 'vaandelplek';
+    if (rand()) KAARTRAND.bouw(laag);
+    else { kelken = maak('div', 'z-kelken', laag); perk = maak('div', 'z-perkament', laag); maak('div', 't-vaandel', laag).className = 'vaandelplek'; }
     const bericht = maak('div', 't-bericht', laag); bericht.append($$('let'));
     knoppen = maak('div', 't-knoppen', laag);
     ramen = maak('div', 't-ramen', laag); ramen.setAttribute('aria-hidden', 'true');
@@ -24,12 +25,12 @@ const TAFEL = (() => {
     /* een zegel of een naam op het papier aantikken doet hetzelfde als de oude knop */
     laag.addEventListener('click', e => {
       const z = e.target.closest('.z-zegel[data-i]'), n = e.target.closest('.z-naam[data-p]');
+      if (rand() && KAARTRAND.tik(e)) return;
       if (z) { const k = $$('zegels').children[+z.dataset.i]; if (k) k.click(); }
       else if (n) {
         /* in je eigen beurt begin je een deal door op de naam van een ander te tikken (Q, 18:07 UTC: het moet vanzelf duidelijk zijn) */
         const q = +n.dataset.p;
-        if (typeof DEALS !== 'undefined' && q !== scherm && DEALS.begin()) return;
-        if (kanDeal() && q !== scherm) { leeg(); ui.praat = { soort: 'deal', geef: [], vraag: [], naar: q }; teken(); return; }
+        if (q !== scherm && deal(q)) return;
         const k = $$('wie').querySelector(`[data-p="${q}"]`); if (k) k.click();
       }
     });
@@ -41,8 +42,12 @@ const TAFEL = (() => {
   /* mag je nu een deal voorstellen of dreigen? Dat is zo als het scherm de knop daarvoor laat zien */
   const kanDeal = () => typeof DEALS !== 'undefined' && DEALS.kan() ? !DEALS.open() : !!$$('k-praat') && !ui.praat;
 
+  /* begin een deal, met wie je aantikte of nog met niemand */
+  const deal = q => { if (typeof DEALS !== 'undefined' && DEALS.begin()) return true; if (!kanDeal()) return false; leeg(); ui.praat = { soort: 'deal', geef: [], vraag: [], naar: q }; teken(); return true; };
+
   /* de tafel is 900 hoog en zo breed als het venster toelaat; het bord krijgt het venster dat daarbij hoort */
   const pas = () => {
+    if (rand()) { const sl = [innerWidth, innerHeight].join(); if (sl === maat) return; maat = sl; schaal = KAARTRAND.pas(laag); return; }
     let s0 = innerHeight / 900, b = innerWidth / s0; if (b < 1000) { b = 1000; s0 = innerWidth / 1000; }
     const top = Math.max(0, (innerHeight - 900 * s0) / 2), m = ZIJ.maten(b), sl = [innerWidth, innerHeight].join();
     schaal = s0;
@@ -61,7 +66,7 @@ const TAFEL = (() => {
     if (!actief() || typeof S === 'undefined' || !S) return;
     bouw(); pas();
     const v = S.vraag, ik = S.mens && mens(scherm) ? scherm : -1, wacht = typeof POL !== 'undefined' && POL && S.pol && S.pol.wacht;
-        ZIJ.kelken(kelken, S, { ik }); ZIJ.perkament(perk, S);
+    if (rand()) KAARTRAND.teken(S, ik); else { ZIJ.kelken(kelken, S, { ik }); ZIJ.perkament(perk, S); }
     /* waar elk zegel nu ligt (voor de animaties) */
     meet(laag);
     /* het woord Menu ligt op de onderste rol van het papier. Geluid en volledig scherm blijven in de kop: die staan in het menu zelf (menublad.js) */
@@ -72,14 +77,14 @@ const TAFEL = (() => {
     p.dataset.t = !v || S.einde ? 'einde' : v.t + (ui.praat || wacht ? '-praat' : ui.kaart ? '-kaart' : ui.pas ? '-pas' : '');
     $$('hand').classList.toggle('t-mag', !!$$('hand').dataset.mag);
     $$('hand').classList.toggle('t-laag', opties().length > 0);
-    laag.classList.toggle('kan-deal', kanDeal());
+    laag.classList.toggle('kan-deal', kanDeal()); if (rand()) KAARTRAND.na(S);
   };
 
   /* ---------- slepen ---------- */
   const raak = e => [...ramen.children].findIndex(d => { const r = d.getBoundingClientRect(); return e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 30 && e.clientY <= r.bottom + 30; });
   const pak = e => {
     const b = e.target.closest('button[data-c]'), v = typeof S !== 'undefined' && S && S.vraag;
-    if (!b || !$$('hand').dataset.mag || !v || v.t !== 'beurt' || ui.praat) return;
+    if (!b || !$$('hand').dataset.mag || !v || v.t !== 'beurt' || ui.praat || KAARTRAND.smal()) return;
     sleep = { b, c: +b.dataset.c, x: e.clientX, y: e.clientY, id: e.pointerId, bezig: false, geest: null };
   };
   const beweeg = e => {
@@ -110,5 +115,5 @@ const TAFEL = (() => {
   if (typeof S !== 'undefined' && S && S.vraag !== undefined) try { teken(); } catch (e) { console.error(e); }
   /* voor de animaties: het midden van zegel i op het scherm, en de plek waar het lag voor het van eigenaar wisselde (eenmalig) */
   const zegelPlek = i => plek[i] ? { x: plek[i].left + plek[i].width / 2, y: plek[i].top + plek[i].height / 2, b: plek[i].width } : null;
-  return { teken: tekenTafel, actief, naast, meet, zegelPlek, schaal: () => schaal };
+  return { deal, kanDeal, teken: tekenTafel, actief, naast, meet, zegelPlek, schaal: () => schaal };
 })();

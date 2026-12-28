@@ -3,6 +3,8 @@
    de stukken die er staan, net als op tafel. Dit bestand zet de 33 gebieden op hun plek op de tekening
    (omtrek, legers, bouwplekken) en tekent alles wat op het bord ligt. */
 const WERELD = (() => {
+  /* WB: wat bij een ander bord dan Kruisvuur hoort (maat, beelden, opening). Zonder WB is alles zoals het was */
+  const WB = typeof WERELD_BORD !== 'undefined' ? WERELD_BORD : null, [BB, BH] = WB ? WB.maat : [1635, 1090], VB0 = `0 0 ${BB} ${BH}`;
   const V = WERELD_VELD, KLEUR = ['#2f86f0', '#d3202f', '#f4c20d', '#1d1822'], NAAM = ['Blauw', 'Rood', 'Geel', 'Zwart']; // Q 27-12 19:29 UTC: wit is geel geworden, de barbaren zijn groen (BEZIT.BARBAAR)
   /* leesbaarheid per speler: PT = tekst óp een vlak in de spelerskleur, PR = het randje eromheen (licht om zwart, donker om de rest),
      PH = de spelerskleur als tekst op een donkere ondergrond, PD = als tekst op perkament */
@@ -14,11 +16,11 @@ const WERELD = (() => {
   /* de gebieden krijgen de omtrek en het midden van de tekening */
   V.forEach((v, i) => { T[i].d = v.d; T[i].l = ''; T[i].x = v.c[0]; T[i].y = v.c[1]; });
   /* waar de legers van een gebied staan */
-  const legerPlek = f => f === 0 ? [676, 596] /* in de stad zelf, niet ervoor (Q 27-12 20:29 UTC) */ : STAAN.anker(f) /* naast, voor of achter de gebouwen, nooit erop (staan.js) */;
+  const legerPlek = f => f === 0 && !WB ? [676, 596] /* in de stad zelf, niet ervoor (Q 27-12 20:29 UTC) */ : STAAN.anker(f) /* naast, voor of achter de gebouwen, nooit erop (staan.js) */;
   const plekken = (PL, PC) => {
     KLEUR.forEach((k, i) => { PC[i] = k; });
     V.forEach((v, i) => { const l = legerPlek(i); T[i].c = [v.c]; PL[i] = { leg: l, s: v.sl || [], k: v.nat || l, vest: l, bron: v.nat || l }; });
-    const k = document.getElementById('kaart'); if (k) k.setAttribute('viewBox', '0 0 1635 1090');
+    const k = document.getElementById('kaart'); if (k) k.setAttribute('viewBox', VB0);
   };
 
   /* ---------- stukken ---------- */
@@ -52,6 +54,8 @@ const WERELD = (() => {
   /* een gebouw van het bord zelf nog eens los getekend, voor een leger dat erachter langs staat. De wieken draaien verder waar ze op het bord zijn */
   const gebouw = (g, stil) => {
     if (g.soort === 'stad') { const c = S.c[g.f][g.j]; return c ? `<g transform="translate(${g.x} ${V[g.f].sl[g.j][1] + 14})">${stad(c)}</g>` : ''; }
+    /* een ander bord: elk gebouw is een stukje van de laag met alles wat omhoog steekt */
+    if (WB) { const x = g.x - g.w - 8, y = g.y - g.h - 8, b = 2 * g.w + 16, h = g.h + g.ry + 14; return `<svg x="${x}" y="${y}" width="${b}" height="${h}" viewBox="${x} ${y} ${b} ${h}"><image href="${WB.hoog}" width="${BB}" height="${BH}"/></svg>`; }
     if (g.soort === 'kelk') { const [x, y] = WERELD_LEVEN.kelk[g.j]; return `<image href="assets/bord/kelk.webp" x="${x - 60}" y="${y - 122}" width="120" height="150"/>${stil ? '' : kelkglans([x, y], g.j)}`; }
     if (g.soort !== 'hoeve') return '';
     const x = g.x - 60, y = g.y - 74, k = WERELD_LEVEN.wiek.findIndex(w => Math.hypot(w[0] - g.x, w[1] - g.y) < 90), e = document.querySelectorAll('#w-molens .wiek')[k], a = e && e.getAnimations()[0];
@@ -74,18 +78,18 @@ const WERELD = (() => {
   /* ---------- tekenen ---------- */
   const opTafel = () => typeof TAFEL !== 'undefined' ? TAFEL.naast() : document.body.classList.contains('tafel'), isWeg = (soort, sleutel) => weg[soort].has(String(sleutel));
   /* de omtrek van de kelk in de hoofdstad: ster, schaal en de twee watervallen (bordeenheden) */
-  const bordBeeld = () => opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/>' : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/>';
+  const bordBeeld = () => WB ? `<image href="${WB.kaal}" width="${BB}" height="${BH}"/>` : opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/>' : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/>';
   const KELKVORM = 'M671.9 367.1L676.7 384.8L693.8 390L680.2 396.3L677.5 402.5L697.9 403.5L716.7 409.8L720.4 416L720.8 498.3L726 501.5L725 506.7L620.8 506.7L619.8 501.5L624.6 498.3L624.6 416L627.1 409.8L646.9 403.5L666.3 402.5L663.5 396.3L650 390L667.1 384.8Z';
   /* het water in de grote kelk stroomt: zes beeldjes in één bewegend beeld, zonder rook (Q, 28-12) */
   const KELKLOOP = !matchMedia('(prefers-reduced-motion:reduce)').matches ? '<image href="assets/bord/kelkloop.webp" x="610.6" y="385.5" width="132" height="137.1"/>' : '';
   /* alles wat omhoog steekt (bergtoppen, stad, hoeven, kelken, mijnen) ligt nog eens boven de grenslijn, zodat die er achterlangs loopt (Q, 28-12 13:43 UTC) */
-  const HOOG = '<image class="w-hoog" href="assets/bord/hoog.webp" width="1400" height="1090" pointer-events="none"/>';
+  const HOOG = WB ? `<image class="w-hoog" href="${WB.hoog}" width="${BB}" height="${BH}" pointer-events="none"/>` : '<image class="w-hoog" href="assets/bord/hoog.webp" width="1400" height="1090" pointer-events="none"/>';
   const lagen = k => {
     if (k.querySelector('#w-dyn') && k.dataset.tafel === String(opTafel())) return;
     k.dataset.tafel = opTafel();
-    k.setAttribute('viewBox', typeof BORD !== 'undefined' ? BORD.vbTekst() : '0 0 1635 1090');
+    k.setAttribute('viewBox', typeof BORD !== 'undefined' ? BORD.vbTekst() : VB0);
     /* op het speelscherm (TAFEL) ligt het eiland in een wijde zee en staan de zegels op de papieren zijkanten; anders het bord met het perkament */
-    const bord = opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>' + HOOG
+    const bord = WB ? `${bordBeeld()}<image id="w-bezit" width="${BB}" height="${BH}" pointer-events="none"/>${HOOG}` : opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>' + HOOG
       : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>' + HOOG + '<image href="assets/mana/zeehoek.webp" x="1172" y="906" width="220" height="170"/><g id="w-rol"><rect x="1348" y="30" width="40" height="1030" fill="url(#w-rolsch)"/><rect x="1388" y="44" width="228" height="1004" fill="#2a1c18"/><image href="assets/bord/perkament.webp" x="1378" y="20" width="246" height="1050" preserveAspectRatio="none"/></g><defs><linearGradient id="w-rolsch"><stop offset="0" stop-color="#0c0818" stop-opacity="0"/><stop offset="1" stop-color="#0c0818" stop-opacity=".55"/></linearGradient></defs>';
     k.innerHTML = `${bord}<g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-dyn"></g><g class="leven" id="w-wolken" clip-path="url(#kader)" pointer-events="none">${NEVEL.laag(WERELD_LEVEN)}</g>${UREN.laag()}`; /* de wolken, de sneeuw en de rook drijven altijd vóór de legers langs (Q, 28-12 14:56); de volgorde ligt hier vast, voor elk bord */
   };
@@ -107,7 +111,7 @@ const WERELD = (() => {
     if (bezig && op.size < 30) op.forEach(f => q += rand(f, '#fff', 6)); kies1.forEach(f => q += rand(f, '#ecc43e', 11)); if (S.knal != null) q += rand(S.knal, '#ff7a4d', 13);
     if (g) q += rand(g.van, '#fff', 8) + rand(g.naar, '#ff7a4d', 11);
     /* de kelk van de hoofdstad ligt een laag boven de grenzen: het bord wordt daar nog eens getekend, zodat elke lijn achter de kelk door loopt. Pijlen, afspraken, steden en legers komen er weer boven (Q 27-12 19:15 UTC) */
-    q += `<clipPath id="w-kelkknip"><path d="${KELKVORM}"/></clipPath><g clip-path="url(#w-kelkknip)">${bordBeeld()}${KELKLOOP}${isDim(0) ? `<path d="${KELKVORM}" fill="#0f1524" fill-opacity=".5"/>` : ''}</g>`;
+    if (!WB) q += `<clipPath id="w-kelkknip"><path d="${KELKVORM}"/></clipPath><g clip-path="url(#w-kelkknip)">${bordBeeld()}${KELKLOOP}${isDim(0) ? `<path d="${KELKVORM}" fill="#0f1524" fill-opacity=".5"/>` : ''}</g>`;
     for (const f in S.pijl) q += pijl(legerPlek(+f), legerPlek(S.pijl[f]), '#c2281a', '#fff', 8);
     const lijn = g ? [g.van, g.naar] : ui.van !== undefined && ui.naar !== undefined ? [ui.van, ui.naar] : null;
     if (lijn && !g) q += pijl(legerPlek(lijn[0]), legerPlek(lijn[1]), '#ecc43e', '#18121e', 9);
@@ -133,7 +137,7 @@ const WERELD = (() => {
     q += ding.sort((a, b) => a[0] - b[0]).map(d => d[1]).join('');
     /* het perkament rechts (Q koos het perkament, niet de toren): per ronde een kring. Een zegel dat open is ligt erop,
        de plek ernaast heeft de kleur van de eigenaar met zijn stuk erin. Het cijfer van deze ronde is rood. */
-    if (S.zs && !opTafel()) S.zs.forEach((kz, i) => { const [x, y] = WERELD_LEVEN.zeg[i], open = i < (S.open || 0), h = open ? S.h[kz] : -1;
+    if (S.zs && !opTafel() && !WB) S.zs.forEach((kz, i) => { const [x, y] = WERELD_LEVEN.zeg[i], open = i < (S.open || 0), h = open ? S.h[kz] : -1;
       q += `<circle cx="${x}" cy="${y}" r="44" fill="rgba(120,84,50,.13)" stroke="#5a3a29" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="36" fill="none" stroke="#8a6a4a" stroke-width="1.8" stroke-dasharray="5 8"/>`
         + `<circle id="w-zplek-${i}" cx="${ROLX}" cy="${y + 16}" r="27" fill="${h >= 0 ? ROLKLEUR[h] : 'rgba(120,84,50,.15)'}" stroke="#5a3a29" stroke-width="2.6"/>`
         + (i ? `<text x="${ROLX}" y="${y - 20}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="${i === S.rd ? 38 : 32}" fill="${i === S.rd ? '#a3172a' : '#4a3026'}">${['', 'I', 'II', 'III', 'IV', 'V'][i]}</text>` : '');
@@ -144,5 +148,5 @@ const WERELD = (() => {
     UREN.zet(k, S.rd);
   };
 
-  return { HOOG, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
+  return { ...(WB && WB.opening ? { opening: WB.opening } : {}), HOOG, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
 })();

@@ -25,7 +25,7 @@ const mix=(c,k,m=255)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)
 const zegelSvg=(ic,p)=>`<svg viewBox="-34 -34 68 68" aria-hidden="true"><path d="${Array.from({length:24},(_,j)=>{const a=j/24*6.283,r=j%2?31:27;return(j?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${p<0?'#48686d':PC[p]}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>${IC[ic]}</svg>`;
 const icoon=k=>k.replace(/\d$/,''),ZK={kroon:'Hoofdstad',stad:'Steden',land:'Gebieden',holy1:'Heilige Grond',holy2:'Heilige Grond 2',hs1:'2e hoofd&shy;stad',hs2:'3e hoofd&shy;stad',graan:'Boerderijen',heide:'Heide',arend:"Eagle's Flight",ring:'Rond hoofd&shy;stad'};
 // waar staat wat in een veld
-const PL=T.map((t,i)=>{const c=t.c;if(t.t==='C')return {leg:[0,14],s:[],vest:[70,2],bron:[-65,2]};if(t.t==='W')return {leg:c[0],s:[]};
+const PL=T.map((t,i)=>{const c=t.c;if(typeof WERELD_BORD!=='undefined')return {leg:[0,0],s:[]}; /* een getekend bord vult dit zelf in (WERELD.plekken) */if(t.t==='C')return {leg:[0,14],s:[],vest:[70,2],bron:[-65,2]};if(t.t==='W')return {leg:c[0],s:[]};
  if(t.t==='D'){const b=i===1?[243,0]:i===2?[-243,0]:[-14,i===5?112:-112];return {leg:b,k:i<3?[b[0]-52,0]:[46,i===5?82:-82],s:[]}}
  if(t.t==='3'){const m=[0,1].map(k=>c.reduce((n,q)=>n+q[k],0)/4),uit=(q,f)=>[m[0]+(q[0]-m[0])*f,m[1]+(q[1]-m[1])*f];return {leg:m,bron:uit(c[0],1.3),s:[uit(c[3],1.3),uit(c[1],1.08),uit(c[2],1.08)]}}
  const m=[(c[0][0]+c[1][0])/2,(c[0][1]+c[1][1])/2],uit=q=>[q[0]+(q[0]-m[0])*.22,q[1]+(q[1]-m[1])*.22];
@@ -164,11 +164,11 @@ ${POL?`<h3>Deals en dreigen</h3><ul><li>In je eigen beurt kun je hooguit 3 keer 
 const stopPotje=()=>dialoog(`<h2>Potje stoppen?</h2><p>Dit potje ben je dan kwijt.</p><div class="rij" style="margin-top:16px">${B('ja','Ja, begin opnieuw','go')}${B('dicht','Speel door')}</div>`,{ja:()=>{$('dlg').close();naarBegin()}});
 
 // volledig scherm: alleen waar de browser het toelaat, op een iPhone dus niet
-const opVol=()=>document.fullscreenElement||document.webkitFullscreenElement,VOLK=['vol'];
+const opVol=()=>DRAAI.blad.fullscreenElement||DRAAI.blad.webkitFullscreenElement,VOLK=['vol'];
 const volTekst=()=>VOLK.forEach(i=>$(i).textContent=opVol()?'Verklein':'Volledig scherm');
-const volKnop=async()=>{const d=document,e=d.documentElement;try{await(opVol()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e))}catch{dialoog(`<h2>Volledig scherm lukt hier niet</h2><p>Open het spel in je browser en probeer het daar, of druk op F11.</p><div class="rij" style="margin-top:14px">${B('dicht','Sluit','go')}</div>`)}};
+const volKnop=async()=>{const d=DRAAI.blad,e=d.documentElement;try{await(opVol()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e))}catch{dialoog(`<h2>Volledig scherm lukt hier niet</h2><p>Open het spel in je browser en probeer het daar, of druk op F11.</p><div class="rij" style="margin-top:14px">${B('dicht','Sluit','go')}</div>`)}};
 if(document.fullscreenEnabled||document.webkitFullscreenEnabled)VOLK.forEach(i=>{$(i).hidden=false;$(i).addEventListener('click',volKnop)});
-for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,volTekst);
+for(const e of ['fullscreenchange','webkitfullscreenchange'])DRAAI.blad.addEventListener(e,volTekst);
 
 /* je begint met vier computers en kiest wie je zelf bent; de computer speelt altijd op zijn sterkst (Q, 28-12) */
 let keuze={mens:[],soort:'dobbel',sterkte:2};

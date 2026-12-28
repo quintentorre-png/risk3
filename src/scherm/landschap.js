@@ -15,12 +15,12 @@ const LANDSCHAP = (() => {
   /* een stuk dat overeind kan: hetzelfde plaatje, met zijn voet op het land. Molens en de stromende kelk gaan mee omhoog */
   const stuk = ([x, y, b, h, vx, vy]) => {
     const in_ = (px, py) => px > x - 20 && px < x + b + 20 && py > y - 20 && py < y + h + 20, P = (px, py, pb) => `left:${(px - x) / b * 100}%;top:${(py - y) / h * 100}%;width:${pb / b * 100}%`;
-    const erbij = WERELD_LEVEN.wiek.filter(w => in_(...w)).map(([wx, wy]) => `<img src="assets/bord/wiek.webp" alt="" class="l-wiek" style="${P(wx - 35.8, wy - 35.8, 71.7)}">`).join('') + (b > 300 && !ANI.RM ? `<img src="assets/bord/kelkwater.webp" alt="" style="${P(610.6, 385.5, 132)}">` : '');
+    const erbij = LANDWIEK.filter(w => in_(...w)).map(([wx, wy]) => `<img src="assets/bord/wiek.webp" alt="" class="l-wiek" style="${P(wx - 35.8, wy - 35.8, 71.7)}">`).join('') + (b > 300 && !ANI.RM ? `<img src="assets/bord/kelkwater.webp" alt="" style="${P(610.6, 385.5, 132)}">` : '');
     return `<i class="l-stuk" style="left:${X(x)};top:${Y(y)};width:${B(b)};height:${H(h)}"><u style="${vel(b * LANDVEL[2], h * LANDVEL[2], vx, vy)}"></u>${erbij}</i>`;
   };
   const laag = document.createElement('div'); laag.id = 'land'; laag.setAttribute('aria-hidden', 'true');
   laag.innerHTML = `<div class="l-lucht"></div><div class="l-bank ver"><i></i><i></i></div><div class="l-bank"><i></i><i></i></div>
-    <div class="l-vlak"><b class="l-zee links"></b><b class="l-zee rechts"></b><b class="l-zee achter"></b><b class="l-zee voor"></b>${plaat('zee', -700, -205, 2800)}${ANI.RM ? '' : plaat('kelkloop', 610.6, 385.5, 132)}${WERELD_LEVEN.wiek.map(w => wiek(...w)).join('')}
+    <div class="l-vlak"><b class="l-zee links"></b><b class="l-zee rechts"></b><b class="l-zee achter"></b><b class="l-zee voor"></b>${plaat('zee', -700, -205, 2800)}${ANI.RM ? '' : plaat('kelkloop', 610.6, 385.5, 132)}${LANDWIEK.map(w => wiek(...w)).join('')}
     <div class="l-op">${LANDSTUK.filter(s => !klein || s[2] * s[3] > 2000).map(stuk).join('')}</div></div>`;
   begin.prepend(laag);
   const vlak = laag.querySelector('.l-vlak'), op = laag.querySelector('.l-op'), kim = laag.querySelector('.l-zee.achter'), stukken = [...laag.querySelectorAll('.l-stuk')];
@@ -61,7 +61,7 @@ const LANDSCHAP = (() => {
     if (p === undefined) { op.querySelectorAll('.l-volk').forEach(e => e.remove()); return; }
     op.querySelectorAll(`.l-volk[data-p="${p}"]`).forEach(e => { if (ja) return; if (stil()) return e.remove(); gsap.to(e, { z: 260, opacity: 0, duration: .3, ease: 'power2.in', onComplete: () => e.remove() }); });
     if (!ja || op.querySelector(`.l-volk[data-p="${p}"]`)) return;
-    THUIS[p].forEach((f, i) => { const [x, y] = WERELD.legerPlek(f); [[-34, 6, 'leger'], [0, -6, 'ruiter'], [36, 8, 'leger']].forEach(([dx, dy, n], j) => {
+    LANDTHUIS[p].forEach(([x, y], i) => { [[-34, 6, 'leger'], [0, -6, 'ruiter'], [36, 8, 'leger']].forEach(([dx, dy, n], j) => {
       const b = n === 'ruiter' ? 78 : 50, e = document.createElement('i'); e.className = 'l-stuk l-volk'; e.dataset.p = p; e.style.cssText = `left:${X(x + dx - b / 2)};top:${Y(y + dy - b * 1.2)};width:${B(b)};height:${H(b * 1.2)}`; e.innerHTML = `<img src="assets/stuk/${n}${p}.webp" alt="">`; op.append(e);
       gsap.set(e, { rotationX: -KANTEL }); if (!stil()) gsap.from(e, { z: 420, opacity: 0, duration: .42, delay: .12 + i * .09 + j * .05, ease: 'bounce.out' }); }); });
   };

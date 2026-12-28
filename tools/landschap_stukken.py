@@ -26,8 +26,10 @@ vel = np.zeros((y + rij, W, 4), np.uint8)
 for (px, py), (*_, p) in zip(plek, stuk): vel[py:py + p.shape[0], px:px + p.shape[1]] = p
 Image.fromarray(vel).save('assets/bord/rechtop.webp', quality=88, method=6)
 uit = sorted(([*(round(v, 1) for v in s[:4]), *q] for q, s in zip(plek, stuk)), key=lambda r: r[1] + r[3])
+# de molens en beginlanden (LANDWIEK, LANDTHUIS) zijn met de hand ingevuld en blijven staan
+oud = open('src/scherm/landschap-data.js').read(); vast = oud[oud.index('/* Van de tekening'):]
 open('src/scherm/landschap-data.js', 'w').write('/* gemaakt door tools/landschap_stukken.py: wat op het bord overeind kan, van achter naar voren: [x, y, breedte, hoogte] in bordmaten en dan de plek op assets/bord/rechtop.webp */\n'
-    + f'const LANDSTUK = {json.dumps(uit, separators=(",", ":"))}, LANDVEL = {json.dumps([W, vel.shape[0], z])};\n')
+    + f'const LANDSTUK = {json.dumps(uit, separators=(",", ":"))}, LANDVEL = {json.dumps([W, vel.shape[0], z])};\n' + vast)
 k = Image.open('assets/bord/kelkloop.webp'); fr, duur = [], []
 x0, y0 = KELK[0] * z, KELK[1] * z; m = im.getchannel('A').crop((round(x0), round(y0), round(x0 + KELK[2] * z), round(y0 + KELK[2] * z * k.height / k.width))).resize(k.size)
 for f in ImageSequence.Iterator(k):

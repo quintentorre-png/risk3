@@ -13,7 +13,7 @@ const TITEL = (() => {
   if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {
     const k = document.createElement('button'); k.type = 'button'; k.id = 'b-vol'; k.className = 'b-icoon'; k.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path/><path/></svg>'; begin.append(k); k.addEventListener('click', volKnop);
     const icoon = () => { const vol = opVol(); k.title = vol ? 'Verklein' : 'Volledig scherm'; k.setAttribute('aria-label', k.title); k.querySelectorAll('path').forEach(p => p.setAttribute('d', ICOON[vol ? 1 : 0])); };
-    icoon(); for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, icoon);
+    icoon(); for (const e of ['fullscreenchange', 'webkitfullscreenchange']) DRAAI.blad.addEventListener(e, icoon);
   }
 
   const kop = laag.querySelector('h1'), kaarten = () => [...laag.querySelectorAll('.titel-kaart')], stil = () => ANI.RM || !ANI.aan();

@@ -48,7 +48,7 @@ const KAARTRAND = (() => {
     return s;
   };
 
-  /* een dicht zegel: de nachtsteen met de ronde waarin het opengaat */
+  /* een dicht zegel: de Volle maan met de ronde waarin het opengaat */
   const dicht = i => `<img src="assets/zegel/achter.webp" alt=""><b>${ROM[zegelRonde(i)] || ''}</b>`;
   /* een zegel ligt half over de rand van de kaart van wie het heeft. Klassen en id's zijn die van zijkant.js, zodat de animaties ze vinden */
   const zegel_ = (S, i) => { const z = S.zs[i], open = i < (S.open || 0);

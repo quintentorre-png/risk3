@@ -1,5 +1,5 @@
 /* AANVALSTAP · kies je wie je aanvalt, dan stapt je leger alvast naar de grens (Q keurde dit goed in het animatielab, 28-12 18:09 UTC:
-   geen pijl, het bord blijft licht, het doel krijgt een rode rand). Wie thuisblijft staat nog op zijn plek. Kies je een ander doel, dan loopt het leger
+   geen pijl, het bord blijft licht, het doel krijgt een rode rand). Iedereen gaat mee (Q, 28-12 22:18 UTC). Kies je een ander doel, dan loopt het leger
    daarheen; kies je niets meer, dan loopt het terug. Val je echt aan, dan neemt de regie het over op de plek waar de stukken staan.
    Dit is alleen wat je ziet: de stand verandert niet. */
 const AANVALSTAP = (() => {
@@ -7,8 +7,8 @@ const AANVALSTAP = (() => {
   /* wat er gekozen is: op dit scherm, of door iemand op een ander scherm (WIJS) */
   const keus = () => {
     if (typeof S === 'undefined' || !S || S.einde || S.g || !S.vraag || S.vraag.t !== 'aanval' || !ANI.aan() || !BORD.kaart() || BORD.kaart().closest('[hidden]')) return null;
-    const w = ui.naar !== undefined ? ui : typeof WIJS !== 'undefined' && WIJS.ziet() || {}, { van, naar } = w; if (van === undefined || naar === undefined || van === naar || S.o[van] !== S.vraag.p || S.a[van] < 2) return null;
-    return { van, naar, p: S.o[van], n: Math.max(1, Math.min(S.a[van] - 1, w.n || S.a[van] - 1)) };
+    const w = ui.naar !== undefined ? ui : typeof WIJS !== 'undefined' && WIJS.ziet() || {}, { van, naar } = w; if (van === undefined || naar === undefined || van === naar || S.o[van] !== S.vraag.p || S.a[van] < 1) return null;
+    return { van, naar, p: S.o[van], n: S.a[van] };
   };
   const groep = f => document.getElementById('w-leger-' + f);
   /* waar elk stuk van een gebied nu op het bord staat */
@@ -17,9 +17,9 @@ const AANVALSTAP = (() => {
   const loop = (L, n, van) => L.voeg(WERELD.stuks(n).map((ruiter, i, l) => ({ ruiter, van: van[i % van.length] })), 'loop', true);
   const klaarThuis = () => { if (!thuis) return; thuis.L.weg(); if (thuis.klok) thuis.klok.kill(); thuis = null; };
   /* het gebied zelf toont wie er blijft */
-  const blijft = () => { const e = nu && groep(nu.van), n = nu && S.a[nu.van] - nu.n; if (e && e.dataset.blijft !== String(n)) { e.innerHTML = WERELD.leger(n, nu.p, false, nu.van); e.dataset.blijft = n; WERELD.getalBij(nu.van); } };
+  const blijft = () => { const e = nu && groep(nu.van), n = nu && S.a[nu.van] - nu.n; if (e && e.dataset.blijft !== String(n)) { e.innerHTML = n ? WERELD.leger(n, nu.p, false, nu.van) : ''; e.dataset.blijft = n; WERELD.getalBij(nu.van); } };
   const terug = () => {
-    const { L, van, p, n } = nu, P = plekken(L); nu = null; L.weg(); klaarThuis(); const e = groep(van); if (!e || S.a[van] <= n || S.o[van] !== p) return;
+    const { L, van, p, n } = nu, P = plekken(L); nu = null; L.weg(); klaarThuis(); const e = groep(van); if (!e || S.a[van] < n || S.o[van] !== p) return;
     const [x, y] = WERELD.legerPlek(van), H = LEGER.maak(S.a[van] - n, p, x, y, van); if (!H) return; loop(H, n, P); thuis = { L: H, van }; e.style.display = 'none'; WERELD.getalBij(van);
     const wacht = () => { if (thuis && thuis.L === H) { if (LEGER.rest() > .01) thuis.klok = gsap.delayedCall(.1, wacht); else { klaarThuis(); teken(); } } }; thuis.klok = gsap.delayedCall(.4, wacht);
   };

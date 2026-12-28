@@ -32,7 +32,8 @@ const MENUBLAD = (() => {
     if (!$$('deals').hidden && $$('deals').innerHTML) l.push(['afspraken', 'AFSPRAKEN', () => { dicht(); dialoog(`<h2>Afspraken</h2>${$$('deals').innerHTML}<div class="rij" style="margin-top:14px">${B('dicht', 'Sluit', 'go')}</div>`); }, true]);
     l.push(zelf.tempo, zelf.gevecht, zelf.regels);
     if (ONLINE.aan) l.push(['kamer', 'KAMER', () => { dicht(); MENUBLAD.kamer(); }, true, ONLINE.code]);
-    else l.push(['stoppen', 'STOPPEN', () => { dicht(); stopPotje(); }, true, '', 'Stop dit potje']);
+    else if (MENUBLAD.vrienden && S.mens.length === 1 && !S.einde) l.push(['kamer', 'VRIENDEN', () => { dicht(); MENUBLAD.vrienden(); }, true, '', 'Haal vrienden erbij']);
+    if (!ONLINE.aan) l.push(['stoppen', 'STOPPEN', () => { dicht(); stopPotje(); }, true, '', 'Stop dit potje']);
     return l;
   };
   const kruis = '<button type="button" class="plaat m-dicht" data-m="dicht" aria-label="Sluiten">' + HUIS.woord('X') + '</button>';

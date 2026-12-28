@@ -41,7 +41,7 @@ const KAARTLEEF = (() => {
       + `${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}${nr === 3 && !st ? `<b style="background-image:url(${SC.heelPad(c, false)})"></b>` : ''}<span class="nr">${HUIS.woord(ROM[nr])}</span></span>`;
   };
   /* een hele kaart als plaatje met het venster eroverheen */
-  const kaart = (c, up) => `<span class="lk-kaart"><img src="${SC.heelPad(c, up)}" alt="" draggable="false">${laag(c, up)}</span>`;
+  const kaart = (c, up, alt = '') => `<span class="lk-kaart"><img src="${SC.heelPad(c, up)}" alt="${alt}" draggable="false">${laag(c, up)}</span>`;
   const laad = l => KIJKDOOS.laad([...new Set(l.filter(c => c > 0).map(c => 'kaart-' + NR[c]))]);
   return { laag, kaart, laad };
 })();

@@ -38,7 +38,7 @@ const UITLEGKAART = (() => {
     if (t === 'D') r.push([IC.aanval, 'Aanval vanaf hier: 1 steen extra, en je raakt 1 lager']);
     if (t === 'M') r.push([IC.berg, 'Verdedigen: 1 steen extra, en de ander raakt 1 hoger']);
     if (boer) r.push([IC.boer, `+${meer(boer, 'leger', 'legers')} per ronde`]);
-    if (hoofd(S, f) || DRIE.includes(f)) r.push([IC.mana, `+${REGELS.bronMana} mana per ronde`]);
+    if (hoofd(S, f) || DRIE.includes(f)) r.push([IC.mana, `+${hoofd(S, f) ? REGELS.hoofdMana : REGELS.bronMana} mana per ronde`]);
     if (t === 'W') r.push([IC.mijn, 'Grenst aan de andere drie mijnen']);
     if (vest) r.push([IC.vest, `Vesting${keer(vest)}: 1 steen extra, en de ander raakt 1 hoger`]);
     if (toren) r.push([IC.toren, `Toren${keer(toren)}: 1 steen extra, en je raakt 1 lager`]);

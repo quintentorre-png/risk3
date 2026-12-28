@@ -25,12 +25,12 @@ const LANDSCHAP = (() => {
   const mist_ = (n, y, b, x, w, soort = '') => `<b class="l-mist${soort}" data-n="${n}" data-w="${w}" style="left:${X(x)};width:${B(w)};top:${Y(y)};height:${H(b * .41)};background-size:${b / w * 100}% auto;background-position-x:${-(((x + 430) % b) / (w - b)) * 100}%"></b>`;
   const laag = document.createElement('div'); laag.id = 'land'; laag.setAttribute('aria-hidden', 'true');
   laag.innerHTML = `<div class="l-lucht"></div><div class="l-bank ver"><i></i><i></i></div><div class="l-bank"><i></i><i></i></div>
-    <div class="l-vlak">${plaat(LANDBORD.beeld, 0, 0, BW)}${LANDBORD.wiek.map(w => wiek(...w)).join('')}
+    <div class="l-vlak">${plaat(LANDBORD.beeld, 0, 0, BW)}${LANDBORD.wiek.map(w => wiek(...w)).join('')}${/* de vlammen liggen plat op het land zolang je er recht boven hangt; in het landschap staan ze zelf overeind (LANDSTUK) */(LANDBORD.vlam || []).map(([x, y], n) => plaat(`assets/bord/vlam${ANI.RM ? '-stil' : n % 4}.webp`, x - 22, y - 59.5, 44, 'class="l-vlam"')).join('')}
     <b class="l-kim"></b><canvas class="l-schaduw"></canvas>
     <div class="l-op">${LANDSTUK.filter(s => !klein || s[2] * s[3] > 2000).map(stuk).join('')}${MIST.flatMap(([y, b], n) => [-430, 170, 770, 1370, 1970].map(x => mist_(n, y, b, x, 1200)).concat(mist_(n, y, b, -430, 3300, ' plat'))).join('')}</div></div>`;
   begin.prepend(laag);
   const vlak = laag.querySelector('.l-vlak'), op = laag.querySelector('.l-op'), kim = laag.querySelector('.l-kim'), stukken = [...laag.querySelectorAll('.l-stuk:not(.karton)')], karton = [...laag.querySelectorAll('.karton')];
-  const mist = [...laag.querySelectorAll('.l-mist')], schaduw = laag.querySelector('.l-schaduw');
+  const mist = [...laag.querySelectorAll('.l-mist')], schaduw = laag.querySelector('.l-schaduw'), vlammen = [...laag.querySelectorAll('.l-vlam')];
   /* alles wat overeind staat werpt een schaduw op het land: in één keer getekend op één doek */
   const beeld = new Image(); beeld.onload = () => {
     const f = klein ? .5 : .75, c = schaduw.getContext('2d'); schaduw.width = BW * f; schaduw.height = BH * f;
@@ -52,6 +52,7 @@ const LANDSCHAP = (() => {
     laag.style.perspective = P + 'px';
     vlak.style.transform = `translate(-50%,-50%) translateY(${(m(0, S ? .1 : .1) * h + cam.schok).toFixed(2)}px) rotateX(${(KANTEL * o * (1 - cam.duik * .55) - cam.my * o).toFixed(3)}deg) rotateZ(${(deint * .8 - cam.mx * 1.2 * o).toFixed(3)}deg) scale(${s.toFixed(4)}) translate(${x.toFixed(3)}%,${y.toFixed(3)}%)`;
     schaduw.style.opacity = (o * .45).toFixed(3);
+    vlammen.forEach(e => e.style.opacity = (1 - o).toFixed(3));
     if (o) mist.forEach(e => { const [, b, v] = MIST[e.dataset.n], w = ((t * v + cam.mx * 8 + (1 - o) * (v > 0 ? -900 : 900)) % b + b) % b - b;
       e.style.transform = `translateX(${(w / e.dataset.w * 100).toFixed(3)}%) ` + (e.classList.contains('plat') ? `translateY(${(70 * o * o).toFixed(2)}%) scaleY(${(-.7 * o * o).toFixed(3)})` : `rotateX(${(-KANTEL * Math.min(1, o * 1.2)).toFixed(2)}deg)`); });
     if (o) laag.style.setProperty('--kim', kim.getBoundingClientRect().top.toFixed(1) + 'px'); /* de horizon: waar het bord ophoudt */

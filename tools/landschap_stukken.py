@@ -109,5 +109,5 @@ j = lambda f: max([VELD[f]['c'], *VELD[f]['sl']], key=lambda q: np.hypot(*(voet 
 j = lambda o: json.dumps(o, separators=(',', ':'))
 open('src/scherm/landschap-data.js', 'w').write('''/* gemaakt door tools/landschap_stukken.py, niet met de hand bewerken. LANDBORD: de maat van het bord, het plaatje, het hart (de hoofdstad), de molens en per speler zijn beginlanden.
    LANDSTUK: wat overeind kan, van achter naar voren: [x, y, breedte, hoogte] in bordmaten, dan de plek op assets/bord/rechtop.webp eventueel hoeveel groter, en voor karton van wie (-1 = een gebouw, 4 = barbaren). */
-''' + f"const LANDBORD = {j({'maat': [B, H], 'beeld': BORD['kaal'], 'hart': VELD[0]['c'], 'wiek': LEVEN['wiek'], 'thuis': thuis})},\n  LANDSTUK = {j(uit)}, LANDVEL = {j([W, vel.shape[0], z])};\n")
+''' + f"const LANDBORD = {j({'maat': [B, H], 'beeld': BORD['kaal'], 'hart': VELD[0]['c'], 'wiek': LEVEN['wiek'], 'vlam': LEVEN.get('fakkel', []), 'thuis': thuis})},\n  LANDSTUK = {j(uit)}, LANDVEL = {j([W, vel.shape[0], z])};\n")
 print(len(uit), 'stukken,', n, 'toppen erbij, vel', vel.shape)

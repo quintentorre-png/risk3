@@ -13,18 +13,16 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
     let q = p; const kijkIn = async () => { if (tel) q = await (await p.waitForSelector('#draai')).contentFrame(); };
     const foto = async n => { if (beeld) await p.screenshot({ path: `${beeld}/${wie} ${n}.jpg`, type: 'jpeg', quality: 85 }); };
     const klaar = () => q.waitForFunction(() => { const v = document.querySelector('.zo-vel'); return v && getComputedStyle(v).visibility === 'visible' && document.querySelector('#w-uitleg'); });
+    const samen = async () => { await q.waitForFunction(() => document.activeElement && document.activeElement.id === 'zo-ok' && document.querySelector('.zr-vel'), null, { timeout: 40000 }); await wacht(200); };
     const past = () => q.evaluate(() => { const r = document.querySelector('.zo-vel').getBoundingClientRect(), k = document.getElementById('zo-ok').getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && k.bottom <= r.bottom && k.height >= 34; });
     await p.goto(`http://localhost:${poort}/`); await kijkIn(); await q.waitForSelector('#start', { state: 'attached' });
-    /* na de opzet gaan er drie open, na elkaar, en pas daarna begint ronde 1 */
+    /* na de opzet gaan er drie open, samen op een vel, en pas daarna begint ronde 1 */
     await q.evaluate(() => { let z = 5; do S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: z++ })); while (!S.zs.slice(0, 3).includes('arend')); scherm = 0; for (;;) { const O = JSON.parse(JSON.stringify(S)), v = S.vraag, a = bedenk(S); if (S.open) throw Error('zegel open tijdens de opzet'); zet2(S, a); if (S.rd) { leeg(); bewaar(v, a); naAni(O, v, a); return; } } });
-    eis(await q.evaluate(() => S.open === 3 && ZEGELOPEN.nu().i === 0 && !document.querySelector('.kr-ronde')), 'de zegels gaan open voordat ronde 1 begint');
-    await wacht(850); await foto('0 vlucht'); let n = 0;
-    for (; n < 3; n++) {
-      await klaar(); await wacht(250); if (!await past()) throw Error(`${wie}: past niet`); await foto(`${n + 1}`);
-      const voor = await q.evaluate(() => JSON.stringify(S)); if (!n) { await p.mouse.click(5, h - 5); await wacht(900); eis(await q.evaluate(v => !!ZEGELOPEN.nu() && JSON.stringify(S) === v, voor), 'het spel wacht en ernaast klikken sluit niet'); }
-      if (n === 1) { await p.reload(); await kijkIn(); await q.waitForFunction(() => typeof S !== 'undefined' && !!S && ZEGELOPEN.nu()); eis(await q.evaluate(() => ZEGELOPEN.nu().i === 1), 'verversen begint bij het zegel dat je nog niet gelezen had'); await klaar(); }
-      if (n === 2) await p.keyboard.press('Enter'); else await q.click('#zo-ok'); await q.waitForFunction(i => !ZEGELOPEN.nu() || ZEGELOPEN.nu().i > i, n);
-    }
+    eis(await q.evaluate(() => S.open === 3 && ZEGELOPEN.nu().rij.length === 3 && !document.querySelector('.kr-ronde')), 'de zegels gaan open voordat ronde 1 begint');
+    await wacht(1900); await foto('0 vlucht'); await wacht(3600); await foto('0 omdraaien'); await samen(); eis(await past(), 'het vel past in beeld'); await foto('1 vel');
+    const voor = await q.evaluate(() => JSON.stringify(S)); await p.mouse.click(5, h - 5); await wacht(900); eis(await q.evaluate(v => !!ZEGELOPEN.nu() && JSON.stringify(S) === v, voor), 'het spel wacht en ernaast klikken sluit niet');
+    await p.reload(); await kijkIn(); await q.waitForFunction(() => typeof S !== 'undefined' && !!S && ZEGELOPEN.nu()); eis(await q.evaluate(() => ZEGELOPEN.nu().rij.length === 3), 'verversen laat het vel opnieuw zien'); await wacht(600); await q.evaluate(() => document.getElementById('zegelopen').click()); await samen(); eis(await past(), 'een klik slaat de animatie over'); await foto('2 vel');
+    await (tel ? q.click('#zo-ok') : p.keyboard.press('Enter')); await wacht(350); await foto('3 terug'); await q.waitForFunction(() => !ZEGELOPEN.nu());
     eis(await q.evaluate(() => !document.getElementById('zegelopen') && !document.getElementById('w-uitleg') && [0, 1, 2].every(i => !WERELD.isWeg('zegel', i))), 'na drie zegels is alles weer gewoon');
     const s1 = await q.evaluate(() => JSON.stringify(S)); await q.waitForFunction(s => JSON.stringify(S) !== s, s1); eis(true, 'en het spel gaat verder');
     /* een nieuwe ronde: het vierde zegel, met de animaties van een ronde ervoor */

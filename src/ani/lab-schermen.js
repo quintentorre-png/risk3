@@ -12,6 +12,7 @@ const LABSCHERMEN = (() => {
       const V = LAB.VOORBEELD, B = L.basis();
       await L.stap(B, V.aanval(B)); for (const n of ['worp', 'doden', 'verover']) { const [O, N] = V[n](L.basis()); await L.stap(O, N); }
     }],
+    zegelrij: ['De eerste drie zegels gaan open, na de opzet', async L => { toon(L.basis(), N => { N.open = 3; N.rd = 0; N.vraag = { t: 'zegels', p: -1 }; N.hand = [[], [], [], []]; for (const k of N.zs) N.h[k] = -1; }); await wacht(400); await ZEGELOPEN.toonRij(); }],
     hand: ['Je hand wordt gedeeld', async L => { toon(L.basis(), N => { N.hand[0] = []; }); await wacht(300); toon(L.basis()); await wacht(1600); }],
     winnaar: ['Het scherm van de winnaar', L => toon(L.basis(), N => { N.einde = { p: 2, hoe: 'zegels' }; })],
     terugblik: ['Terugblik: het potje in tien tellen', async () => { TERUGBLIK.speel(); await wacht(11000); TERUGBLIK.stop(); }],

@@ -2,10 +2,11 @@
    (vraag van Q 27-12 19:06 UTC, akkoord 28-12 00:40 UTC). Je klikt het zelf weg met Begrepen; daarna vliegt het zegel terug.
    Speel je op één scherm, dan wacht het spel daarop (verder() in scherm.js vraagt het aan houdt()). Online leest ieder het op zijn
    eigen scherm en wacht niemand op een ander; op de tv kan niemand klikken, dus daar gaat het vanzelf weg.
+   Gaan er meer tegelijk open (de eerste drie na de opzet), dan staan ze samen op één vel: zegelrij.js.
    Hoeveel zegels je al gelezen hebt staat in de browser, niet in de stand. De tekst en het plaatje komen van UITLEGKAART. */
 const ZEGELOPEN = (() => {
-  const $$ = i => document.getElementById(i), TVTIJD = 5500, OPSLAG = 'risk3-zegel', klem = (x, a, b) => Math.max(a, Math.min(b, x));
-  let straks = null, laag = null, nu = null, rij = [], potje = '', gepland = 0, klok = 0, tl = null;
+  const $$ = i => document.getElementById(i), TVTIJD = 5500, TVRIJ = 9000, OPSLAG = 'risk3-zegel', klem = (x, a, b) => Math.max(a, Math.min(b, x));
+  let straks = null, laag = null, vel = null, nu = null, rij = [], potje = '', gepland = 0, klok = 0, tl = null;
   /* wie kijkt er: een mens aan dit scherm, of de tv. In het lab speelt alleen de scène */
   const kijkt = () => typeof S !== 'undefined' && !!S && !S.einde && !$$('lab') && (ONLINE.aan ? ONLINE.tv || !ONLINE.lobby && ONLINE.plek() >= 0 : S.mens.length > 0);
   const lees = () => { try { return JSON.parse(localStorage.getItem(OPSLAG)) || {}; } catch { return {}; } };
@@ -63,26 +64,36 @@ const ZEGELOPEN = (() => {
   const arend = (j, weg) => { if (S.zs[j] === 'arend' && S.z.arend != null) WERELD.verberg('arend', S.z.arend, weg); };
 
   /* ---------- één voor één laten zien ---------- */
-  const ruim = () => { clearTimeout(klok); if (tl) tl.kill(); tl = null; if (laag) laag.remove(); laag = null; UITLEG.belicht(null); };
+  const ruim = () => { clearTimeout(klok); if (tl) tl.kill(); tl = null; if (laag) laag.remove(); laag = vel = null; UITLEG.belicht(null); };
+  const samen = () => {
+    ruim(); const l = rij.splice(0, 3); nu = { i: l[l.length - 1], rij: l, weg: false }; UITLEG.weg();
+    for (const j of [...l, ...rij]) { WERELD.verberg('zegel', j, true); arend(j, true); }
+    beeld(); vel = ZEGELRIJ.maak(l, { knop: ONLINE.tv ? '' : straks ? 'Ronde 1' : 'Begrepen', plek: plekRij, om: j => arend(j, false) }); laag = vel.el;
+    const open = () => { l.forEach(j => arend(j, false)); vel.vast(); const b = $$('zo-ok'); if (b) b.focus({ preventScroll: true }); else klok = setTimeout(sluit, TVRIJ); };
+    laag.addEventListener('click', tikLaag); if (ANI.aan()) tl = vel.heen().call(open); else open();
+  };
+  /* ergens tikken slaat de animatie over; daarna sluit alleen de knop */
+  const tikLaag = e => {
+    if (tl && tl.isActive()) { tl.progress(1); return; }
+    if (e.target.closest('#zo-ok')) sluit(); else if (ANI.aan() && $$('zo-ok')) gsap.fromTo('#zo-ok', { scale: 1 }, { scale: 1.1, duration: .12, yoyo: true, repeat: 1, clearProps: 'transform' });
+  };
   const volgende = () => {
+    if (rij.length > 1) { samen(); return; }
     ruim(); const i = rij.shift(), k = S.zs[i]; nu = { i, k, weg: false }; UITLEG.weg();
     /* wat nog komt ligt er nog niet open bij */
     for (const j of [i, ...rij]) { WERELD.verberg('zegel', j, true); arend(j, true); }
     beeld(); // eerst de indeling die bij dit scherm hoort
     laag = maak(k, !ONLINE.tv); leg(laag, k);
     const open = () => { arend(i, false); UITLEG.belicht(k); const b = $$('zo-ok'); if (b) b.focus({ preventScroll: true }); else klok = setTimeout(sluit, TVTIJD); };
-    laag.addEventListener('click', e => {
-      if (tl && tl.isActive()) { tl.progress(1); return; }
-      if (e.target.closest('#zo-ok')) sluit(); else if (ANI.aan() && $$('zo-ok')) gsap.fromTo('#zo-ok', { scale: 1 }, { scale: 1.1, duration: .12, yoyo: true, repeat: 1, clearProps: 'transform' });
-    });
+    laag.addEventListener('click', tikLaag);
     if (ANI.aan()) tl = heen(laag, i, !!straks).call(open); else open();
   };
   const sluit = () => {
-    if (!nu || nu.weg) return; const { i } = nu; nu.weg = true; clearTimeout(klok); onthoud(i + 1); UITLEG.belicht(null);
-    const klaar = () => { WERELD.verberg('zegel', i, false); if (rij.length) { volgende(); return; } nu = null; ruim(); if (straks) verderNa(); else if (ONLINE.aan) teken(); else verder(); };
-    if (ANI.aan()) { if (tl) tl.kill(); tl = terug(laag, i).call(klaar); } else klaar();
+    if (!nu || nu.weg) return; const { i, rij: l = [i] } = nu; nu.weg = true; clearTimeout(klok); onthoud(i + 1); UITLEG.belicht(null);
+    const thuis = j => WERELD.verberg('zegel', j, false), klaar = () => { l.forEach(thuis); if (rij.length) { volgende(); return; } nu = null; ruim(); if (straks) verderNa(); else if (ONLINE.aan) teken(); else verder(); };
+    if (ANI.aan()) { if (tl) tl.kill(); tl = (vel ? vel.terug(thuis) : terug(laag, i)).call(klaar); } else klaar();
   };
-  const stop = () => { if (!nu && !rij.length) return; for (const j of [nu ? nu.i : -1, ...rij]) if (j >= 0) { WERELD.verberg('zegel', j, false); arend(j, false); } straks = null; rij = []; nu = null; ruim(); };
+  const stop = () => { if (!nu && !rij.length) return; for (const j of [...(nu ? nu.rij || [nu.i] : []), ...rij]) { WERELD.verberg('zegel', j, false); arend(j, false); } straks = null; rij = []; nu = null; ruim(); };
 
   /* de opzet is klaar: eerst gaan de zegels open, dan pas begint ronde 1 (Q, 28-12 19:26). naAni() in scherm.js vraagt dit; daarna roept het
      zelf na() aan. In een kamer begint de ronde na 25 tellen toch, ook als iemand nog leest: niemand houdt de anderen op */
@@ -115,7 +126,7 @@ const ZEGELOPEN = (() => {
     return !!nu && !ONLINE.aan;
   };
   addEventListener('keydown', e => { if (e.key === 'Escape' && nu && !ONLINE.tv && !(tl && tl.isActive())) { e.preventDefault(); sluit(); } });
-  addEventListener('resize', () => requestAnimationFrame(() => { if (laag && nu) { if (tl && tl.isActive()) tl.progress(1); laag.classList.toggle('lig', breed()); leg(laag, nu.k); } }));
+  addEventListener('resize', () => requestAnimationFrame(() => { if (laag && nu) { if (nu.weg) return; if (tl && tl.isActive()) tl.progress(1); if (vel) { vel.vast(); return; } laag.classList.toggle('lig', breed()); leg(laag, nu.k); } }));
 
   /* in het lab, en als er alleen computers spelen: heen, even lezen, en terug */
   ANI.scene('zegel-open', { titel: 'Een nieuw zegel gaat open', code: 'z-open', lang: true, versies: {
@@ -125,5 +136,10 @@ const ZEGELOPEN = (() => {
         .call(() => { if (u) u.kill(); l.remove(); WERELD.verberg('zegel', e.i, false); });
       return t;
     } } });
-  return { houdt, eerst, kijkt, nu: () => nu };
+  /* de eerste drie samen, los in het lab: het vel gaat open, blijft even staan en gaat weer dicht */
+  const toonRij = async () => {
+    const wacht = ms => new Promise(k => setTimeout(k, ms)), l = [0, 1, 2], hang = (j, weg) => { WERELD.verberg('zegel', j, weg); arend(j, weg); }; l.forEach(j => hang(j, true));
+    const v = ZEGELRIJ.maak(l, { knop: 'Ronde 1', plek: plekRij, om: j => arend(j, false) }); try { await v.heen(); v.vast(); await wacht(2500); await v.terug(j => hang(j, false)); } finally { v.el.remove(); l.forEach(j => hang(j, false)); }
+  };
+  return { toonRij, houdt, eerst, kijkt, nu: () => nu };
 })();

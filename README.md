@@ -33,6 +33,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `assets/` | Het beeld dat het spel laadt: het bord, de stukken, de steden en de zegels. |
 | `src/scherm/uitleg.js` | De uitleg bij een gebied, zegel of speler: komt bij aanwijzen of tikken en gaat vanzelf weer weg. Los van de stand. Test: `node test/uitleg.js`. |
 | `src/scherm/zegelopen.js`, `zegelopen.css` | Gaat er een zegel open, dan vliegt het naar voren en zegt een kaartje wat de missie is. De eerste drie gaan open na de opzet, vlak voor ronde 1 (`eerst()`). Op één scherm wacht het spel tot je op Begrepen klikt. |
+| `src/scherm/zegelrij.js`, `zegelrij.css` | Gaan er meer zegels tegelijk open (de eerste drie), dan rolt er één vel open met alle missies naast elkaar; één klik en je speelt. |
 | `src/scherm/uitlegkaart.js`, `uitlegkaart.css` | Het kaartje van die uitleg (Q koos ontwerp Kaartje): wat erop staat en waar het ligt. Het plaatje is een levend stukje van het bord. |
 | `src/scherm/groot.css` | De klasse `.grootblad`: de basis voor grote keuzes over het hele scherm (`--u` = 1 maat, liggend 1600 bij 900, staand 390 bij 780). `GROOT` in `kaartkeus.js` zegt voor welke vragen zo'n blad er is; het gewone vel en het telefoonblad blijven dan weg. |
 | `src/scherm/kaartkeus.js` | Een kaart kiezen: De Magiër en De Herinnering. |

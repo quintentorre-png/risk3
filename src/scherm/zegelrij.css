@@ -1,0 +1,12 @@
+/* ZEGELRIJ · het vel met de eerste drie zegels (zegelrij.js). --zh is de maat: de hoogte van het scherm, of minder als het anders niet past */
+.zo-vel.zr-vel{width:calc(var(--zh)*1.26);box-sizing:border-box;padding:calc(var(--zh)*.028) calc(var(--zh)*.024) calc(var(--zh)*.03);text-align:center;background:var(--stippel);border:calc(var(--zh)*.004 + 1px) solid #18121e;border-radius:calc(var(--zh)*.012);box-shadow:inset 0 0 0 calc(var(--zh)*.008) #ece0c4,inset 0 0 0 calc(var(--zh)*.008 + 2px) #18121e,calc(var(--zh)*.008) calc(var(--zh)*.012) 0 #0007}
+.zr-vel h2,.zr-vel h3{margin:0;font:400 calc(var(--zh)*.066)/1.1 Kaartletter,Caudex,serif;text-transform:uppercase;color:#18121e}.zr-vel h3{font-size:calc(var(--zh)*.036);text-wrap:balance}
+.zr-vel p{margin:.25em auto 0;font:700 calc(var(--zh)*.034)/1.2 "Alegreya Sans",sans-serif;text-wrap:balance}.zr-vel .zr-les{font-size:calc(var(--zh)*.038)}
+.zr-rij{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:calc(var(--zh)*.012);margin-top:calc(var(--zh)*.02)}
+.zr-een i{display:block;width:calc(var(--zh)*.23);aspect-ratio:1;margin:0 auto calc(var(--zh)*.018)}
+.zr-stand{display:flex;justify-content:center;gap:calc(var(--zh)*.014);margin-top:calc(var(--zh)*.012)}.zr-stand span{display:flex;align-items:center;gap:.2em;font:800 calc(var(--zh)*.036)/1 "Alegreya Sans",sans-serif}.zr-stand img{height:calc(var(--zh)*.054)}
+#zegelopen.rij #zo-ok{display:block;width:auto;min-height:max(40px,calc(var(--zh)*.075));margin:calc(var(--zh)*.022) auto 0;padding:0 1.5em .1em;font:800 max(16px,calc(var(--zh)*.036))/1 "Alegreya Sans",sans-serif;color:#18121e;background:#e9b63c;border:3px solid #18121e;border-radius:calc(var(--zh)*.01);box-shadow:0 calc(var(--zh)*.005) 0 #18121e}
+.rij .zo-vlieg{filter:drop-shadow(5px 8px 0 #0006)}
+/* staand scherm: het zegel links en de tekst ernaast, onder elkaar */
+.staand .zr-vel{width:calc(var(--zh)*.86)}.staand .zr-rij{grid-template-columns:1fr;gap:calc(var(--zh)*.03)}.staand .zr-een{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:calc(var(--zh)*.02)}.staand .zr-een i{margin:0}
+.staand .zr-vel h3{font-size:calc(var(--zh)*.045)}.staand .zr-vel p{font-size:calc(var(--zh)*.042)}

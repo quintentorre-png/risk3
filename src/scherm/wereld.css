@@ -14,7 +14,7 @@
 .val{animation:val 1.3s linear infinite}@keyframes val{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
 .wiek{animation:wiek 26s linear infinite;transform-origin:0 0}@keyframes wiek{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.leven{display:none}.wiek{animation:none}}
-#kaart .w-kan{cursor:pointer}#kaart .w-n{font-family:"Alegreya Sans",sans-serif;font-weight:800;font-variant-numeric:lining-nums;text-anchor:middle}
+#kaart .w-kan{cursor:pointer}:is(#kaart,#kaart-fx) .w-n{font-family:"Alegreya Sans",sans-serif;font-weight:800;font-variant-numeric:lining-nums;text-anchor:middle}
 #kaart{background:#0f1524;border-radius:10px}
 
 /* Breed scherm: het bord krijgt de ruimte. Titel erboven, spelers en zegels in een strook eronder, vragen rechts. */

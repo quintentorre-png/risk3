@@ -101,15 +101,6 @@ const SC = (() => {
       .fromTo(g.querySelector('.punt').firstChild, { scale: 0, transformOrigin: '0% 50%' }, { scale: 1, duration: .16, ease: 'back.out(3)' }, .26);
     tl.g = g; return tl;
   };
-  /* een stuk dat omvalt, grijs wordt en in een stofwolkje verdwijnt */
-  const val = (p, plek, kant = 1) => {
-    const g = BORD.maak(BORD.soldaat(p), plek[0], plek[1]); if (!g) return;
-    gsap.timeline().to(g, { rotation: 88 * kant, y: plek[1] + 10, duration: .22, ease: 'power2.in', transformOrigin: '50% 90%' })
-      .to(g, { filter: 'grayscale(1) brightness(.8)', duration: .12 }, .1)
-      .call(() => wolkjes([plek[0], plek[1] + 8], 5, '#f0e4c4', .8))
-      .to(g, { opacity: 0, duration: .22 }, '+=.12').call(() => g.remove());
-  };
-
   /* ---------- de kaart zoals in de animatielijst: perkament, plaat, naam en Romeins nummer; de rug is donkerblauw met goud ---------- */
   /* de plaatjes staan los in assets/kaart/: een nieuw plaatje is alleen het bestand vervangen */
   const PLAAT = { 'De Geliefden': 'geliefden', 'De Wending': 'wending', 'De Bouwmeester': 'kolonisten', 'Het Beloofde Land': 'land', 'De Opmars': 'opmars', 'De Oogst': 'oogst', 'De Heer': 'heer', 'Het Oordeel': 'bom', 'De Volle Kelk': 'kelk', 'De Magiër': 'magier', 'De Herinnering': 'herinnering' };
@@ -131,5 +122,5 @@ const SC = (() => {
       + `<text y="${o.onder ? 114 : 107}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-size="16" fill="${INK}">${nr}</text></svg>`;
   };
 
-  return { INK, LN, ster, klap, wolkjes, vlag, pijl, val, kaartSvg, HEEL, heelPad, NS, sch, sc, sprong, schot, inslag, zweef, rand, vlak, wegMet, el, middenVan, naarBord, fiche, letters, domLaag };
+  return { INK, LN, ster, klap, wolkjes, vlag, pijl, kaartSvg, HEEL, heelPad, NS, sch, sc, sprong, schot, inslag, zweef, rand, vlak, wegMet, el, middenVan, naarBord, fiche, letters, domLaag };
 })();

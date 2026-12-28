@@ -44,7 +44,7 @@
       if (z) tl.fromTo(z, { rotation: -3, transformOrigin: '50% 0%' }, { rotation: 3, duration: .08, yoyo: true, repeat: 5 }, 0)
         .to(z, { y: q[1] + 175, duration: .16, ease: 'power3.in' }, .56).set(z, { opacity: 0 }, .72);
       tl.add(SCHETSLAAG.speel(klap, 3.5, { zet: { doel: e.f, alles: alles ? 1 : 0 }, geenStuk: true }), .72)
-        .call(() => { ANI.hitstop(110); ANI.schud(BORD.kaart(), 14, 600); e.ctx.tel(e.f, e.n, '#c2281a'); }, null, .74);
+        .call(() => { ANI.hitstop(110); ANI.schud(BORD.kaart(), 14, 600); e.ctx.tel(e.f, e.n, 'dood'); }, null, .74);
       if (e.doden) tl.add(SC.zweef('−' + e.doden, b, '#ff9079', { maat: 58, duur: 1 }), .9);
       return tl;
     } } });

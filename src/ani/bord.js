@@ -71,11 +71,7 @@ const BORD = (() => {
   };
   const ruim = () => { if (fx) fx.replaceChildren(); spotEl = null; };
 
-  /* een leger met zijn aantal, precies zoals het spel het tekent (p = de speler, -1 = barbaren) */
-  const fiche = (n, p) => WERELD.leger(n, p);
-  /* een klein leger onderweg: één stuk in de kleur van de speler */
-  const soldaat = p => WERELD.leger(1, p, true);
   const vorm = f => T[f].d;
 
-  return { thuis, thuisVb, cam, camUit, ingezoomd, spot, vbTekst, laag, leg, plek, midden, scherm, schaal, kleur, maak, ruim, fiche, soldaat, vorm, kaart };
+  return { thuis, thuisVb, cam, camUit, ingezoomd, spot, vbTekst, laag, leg, plek, midden, scherm, schaal, kleur, maak, ruim, vorm, kaart };
 })();

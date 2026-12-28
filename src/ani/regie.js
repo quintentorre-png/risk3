@@ -128,32 +128,32 @@ const REGIE = (() => {
   };
 
   /* ---------- dekjes: het oude aantal blijft staan tot de animatie het nieuwe laat zien ---------- */
+  /* een dekje is een LEGER: losse stukken die zelf naar hun plek lopen (src/ani/leger.js) */
   const dekjes = {};
   const dek = (f, n, O, N) => {
     if (dekjes[f]) return dekjes[f];
     /* het echte leger gaat even uit beeld; een kopie met het oude aantal staat op zijn plek */
-    const [x, y] = BORD.plek(f);
-    WERELD.verberg('leger', f, true);
-    const g = BORD.maak(n > 0 ? BORD.fiche(n, O.o[f]) : '', x, y);
-    return dekjes[f] = { g, n, f, p: O.o[f], nu: N.o[f] };
+    const [x, y] = BORD.plek(f), L = LEGER.maak(n, O.o[f], x, y); if (!L) return null;
+    WERELD.verberg('leger', f, true); L.nu = N.o[f]; return dekjes[f] = L;
   };
-  /* tel(f, n): het fiche springt naar het nieuwe aantal. Meteen aan te roepen of in een tijdlijn te zetten. */
-  const tel = (f, n, kleur) => {
-    const d = dekjes[f]; if (!d || !d.g) return;
-    if (n > 0 && d.n === n && d.p === d.nu) return; /* het staat er al: niet nog eens opspringen */
-    if (!d.n) d.p = d.nu; d.n = n;
-    d.g.innerHTML = n > 0 ? BORD.fiche(n, d.p) : '';
-    if (n > 0) gsap.fromTo(d.g, { scale: 1.3, filter: kleur ? 'brightness(1.9)' : 'brightness(1)' }, { scale: 1, filter: 'brightness(1)', duration: .3, ease: 'back.out(3)', transformOrigin: '50% 100%', overwrite: 'auto' });
+  /* erbij: een leeg gebied krijgt de kleur van de nieuwe eigenaar */
+  const erbij = (f, lijst, hoe) => { const d = dekjes[f]; if (!d) return; if (!d.st.length) d.kleur(d.nu); d.voeg(lijst, hoe); };
+  /* tel(f, n, hoe): het leger gaat naar het nieuwe aantal. hoe bij meer: 'val', 'land' of 'stil'; bij minder: 'dood' (omvallen) of niets (vertrokken) */
+  const tel = (f, n, hoe) => {
+    const d = dekjes[f]; if (!d || d.doel === n) return;
+    if (n > d.doel) erbij(f, WERELD.stuks(n - d.doel).map(ruiter => ({ ruiter })), hoe === 'val' || hoe === 'stil' ? hoe : 'land'); else d.haal(d.doel - n, hoe === 'dood' ? 'val' : 'weg');
   };
+  /* neem(f, n): n legers vertrekken; geeft terug welke stukken dat zijn en waar ze stonden, zodat ze ergens anders kunnen aankomen */
+  const neem = (f, n) => dekjes[f] ? dekjes[f].haal(n, 'weg') : [];
   const tmps = [];
-  const ruimDekjes = () => { for (const f in dekjes) { dekjes[f].g && dekjes[f].g.remove(); delete dekjes[f]; } tmps.splice(0).forEach(e => e && e.remove && e.remove()); if (typeof WERELD !== 'undefined') WERELD.toonAlles(); polTerug(); };
+  const ruimDekjes = () => { for (const f in dekjes) { dekjes[f].weg(); delete dekjes[f]; } tmps.splice(0).forEach(e => e && e.remove && e.remove()); if (typeof WERELD !== 'undefined') WERELD.toonAlles(); polTerug(); };
 
   /* ---------- blijvend: het aanvalsleger en de stenen, afgeleid uit de stand ---------- */
-  const strijd = { g: null, sleutel: '', stenen: null, worp: '' };
+  const strijd = { l: null, sleutel: '', stenen: null, worp: '' };
   /* waar staat wat bij een gevecht van `van` naar `naar` */
   const opstelling = (van, naar) => {
     const a = BORD.plek(van), b = BORD.plek(naar), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
-    const afst = Math.min(l * .52, 100), leger = [b[0] - u[0] * afst, b[1] - u[1] * afst];
+    const afst = Math.min(l * .56, 140), leger = [b[0] - u[0] * afst, b[1] - u[1] * afst];
     const m = [(leger[0] + b[0]) / 2, (leger[1] + b[1]) / 2];
     /* de stenen liggen naast de lijn, aan de kant van het midden van het bord */
     let n = [-u[1], u[0]]; if (m[0] * n[0] + m[1] * n[1] > 0) n = [-n[0], -n[1]];
@@ -177,7 +177,6 @@ const REGIE = (() => {
     return { groep, lijst, o };
   };
   const worpSleutel = g => g && g.st ? JSON.stringify([g.van, g.naar, g.st, g.raak, g.genegeerd, g.keus]) : '';
-  const legerHtml = (n, p) => BORD.fiche(n, p);
   /* wat van de politiek op het bord blijft liggen: het groene koord van een vrede (d-vrede) en het zwaard van een dreigement */
   const pol = { g: null, sl: '' };
   const zwaardHtml = p => `<path d="M0-300V0" stroke="#f0e4c4" stroke-width="2" stroke-dasharray="5 4"/><g transform="rotate(180)"><path d="M-5-46H5L7 4H-7Z" fill="#f4ead0" stroke="#18121e" stroke-width="3.5" stroke-linejoin="round"/><path d="M-17 4H17" stroke="${BORD.kleur(p)}" stroke-width="8" stroke-linecap="round"/><path d="M-17 4H17" fill="none" stroke="#18121e" stroke-width="2"/><path d="M0 8V22" stroke="#18121e" stroke-width="7" stroke-linecap="round"/></g>`;
@@ -211,8 +210,8 @@ const REGIE = (() => {
     if (!S.g && !bezig && BORD.ingezoomd()) { BORD.camUit(); BORD.spot(null); }
     const g = S.g, sl = g ? `${g.van}>${g.naar}:${g.n}` : '';
     if (sl !== strijd.sleutel && !bezig) {
-      if (strijd.g) strijd.g.remove(); strijd.g = null; strijd.sleutel = sl;
-      if (g && g.n > 0) { const o = opstelling(g.van, g.naar); strijd.g = BORD.maak(legerHtml(g.n, g.p), o.leger[0], o.leger[1]); }
+      if (strijd.l) strijd.l.weg(); strijd.l = null; strijd.sleutel = sl;
+      if (g && g.n > 0) { const o = opstelling(g.van, g.naar); strijd.l = LEGER.maak(g.n, g.p, o.leger[0], o.leger[1]); }
     }
     const ws = worpSleutel(g);
     if (ws !== strijd.worp && !bezig) {
@@ -222,12 +221,14 @@ const REGIE = (() => {
   };
   /* scènes zetten het aanvalsleger en de stenen zelf neer; de sleutel zorgt dat sync ze daarna met rust laat */
   const zetLeger = (van, naar, p, n) => {
-    if (strijd.g) strijd.g.remove(); strijd.g = null; strijd.sleutel = n > 0 ? `${van}>${naar}:${n}` : '';
-    if (n > 0) { const o = opstelling(van, naar); strijd.g = BORD.maak(legerHtml(n, p), o.leger[0], o.leger[1]); }
-    return strijd.g;
+    if (strijd.l) strijd.l.weg(); strijd.l = null; strijd.sleutel = n > 0 ? `${van}>${naar}:${n}` : '';
+    if (n > 0) { const o = opstelling(van, naar); strijd.l = LEGER.maak(n, p, o.leger[0], o.leger[1]); }
+    return strijd.l;
   };
+  /* slaLeger(n): het aanvalsleger gaat naar n, en wie wegvalt valt om (of vertrekt). Geeft terug wie dat waren */
+  const slaLeger = (n, hoe = 'val') => { if (!strijd.l) return []; strijd.sleutel = strijd.sleutel.replace(/:.*/, ':' + n); return strijd.l.haal(strijd.l.doel - n, hoe); };
   const zetStenen = (g, soort) => { if (strijd.stenen) strijd.stenen.groep.remove(); strijd.stenen = legStenen(g, soort); strijd.worp = worpSleutel(g); return strijd.stenen; };
-  const ruimStrijd = () => { if (strijd.g) strijd.g.remove(); if (strijd.stenen) strijd.stenen.groep.remove(); strijd.g = strijd.stenen = null; strijd.sleutel = strijd.worp = ''; };
+  const ruimStrijd = () => { if (strijd.l) strijd.l.weg(); if (strijd.stenen) strijd.stenen.groep.remove(); strijd.l = strijd.stenen = null; strijd.sleutel = strijd.worp = ''; };
 
   /* ---------- speel: alle gebeurtenissen achter elkaar, en dan verder ---------- */
   let bezig = null, beurtNr = 0;
@@ -241,7 +242,7 @@ const REGIE = (() => {
     if (!ev.length) { sync(N); return Promise.resolve(0); }
     BORD.laag();
     let wacht = null, extra = 0;   // wacht: de gespeelde kaart van een ander, die blijft liggen tot je hem wegklikt
-    const tl = gsap.timeline({ paused: true }), ctx = { O, N, dek: (f, n) => dek(f, n == null ? O.a[f] : n, O, N), tel, strijd, opstelling, legStenen, legerHtml, veldKleur, worpSleutel, zetLeger, zetStenen, tmp: e => { tmps.push(e); return e; } };
+    const tl = gsap.timeline({ paused: true }), ctx = { O, N, dek: (f, n) => dek(f, n == null ? O.a[f] : n, O, N), tel, strijd, opstelling, legStenen, neem, erbij, slaLeger, veldKleur, worpSleutel, zetLeger, zetStenen, tmp: e => { tmps.push(e); return e; } };
     /* dekjes eerst: overal waar het aantal verandert blijft het oude aantal staan */
     for (const e of ev) {
       if (e.t === 'plaats' || e.t === 'sterf') dek(e.f, e.n0, O, N);
@@ -252,7 +253,7 @@ const REGIE = (() => {
       if (e.t === 'oordeel-valt') dek(e.f, e.n0, O, N);
       if (e.t === 'oordeel-leg') WERELD.verberg('zwaard', e.f, true);
       if (e.t === 'oordeel-schuift') WERELD.verberg('zwaard', e.naar, true);
-      if (e.t === 'verover' && e.strijd) dek(e.f, 0, O, N);
+      if (e.t === 'verover' && e.strijd) dek(e.f, O.a[e.f], O, N);
       if (e.t === 'mana' && typeof MANAPOT !== 'undefined') MANAPOT.houd(e.p, N.mana[e.p] - e.d);
       if (e.t === 'ronde' && e.i >= 0) WERELD.verberg('zegel', e.i, true);
       if (e.t === 'zegel' && e.naar >= 0) WERELD.verberg('zstuk', e.i, true);
@@ -274,7 +275,7 @@ const REGIE = (() => {
     /* een scène die `lang` heet (het einde, een nieuw zegel) krijgt de tijd die hij nodig heeft */
     const lang = ev.some(e => ANI.scenes[e.t] && ANI.scenes[e.t].lang);
     const ts = lang ? 1 : Math.max(1, (duur - extra) / 4.5) * Math.min(2.4, Math.max(.7, (opties && opties.snel) || 1));
-    tl.timeScale(ts);
+    tl.timeScale(ts); LEGER.tempo(ts);
     const nr = ++beurtNr;
     return new Promise(res => {
       let af = false;
@@ -294,9 +295,11 @@ const REGIE = (() => {
         tl.call(() => { if (!wacht) return; tl.pause(); clearTimeout(grens);
           const kijkt = !ONLINE.aan && !document.getElementById('lab') && typeof S !== 'undefined' && S && S.mens.length; if (kijkt) wacht.hint.textContent = matchMedia('(hover:none)').matches ? 'Tik om verder te gaan' : 'Klik om verder te gaan'; else vanzelf = setTimeout(weg, 3500); }, null, wacht.tot);
       }
-      const klaar = () => { if (af) return; af = true; clearTimeout(grens); los(); removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); if (typeof RUST !== 'undefined') RUST.groot(O, N); res(duur / ts * 1000 / ANI.inst.tempo); };
+      const klaar = () => { if (af) return; af = true; clearTimeout(grens); los(); removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); res(duur / ts * 1000 / ANI.inst.tempo); };
       bezig = { tl, klaar, nr, los };
-      tl.eventCallback('onComplete', klaar); tl.play();
+      /* wie nog omvalt of naar zijn plek loopt mag dat afmaken */
+      const uitlopen = () => { const r = af ? -9 : LEGER.rest(); if (r > -.06) gsap.delayedCall(Math.max(0, r) + .02, uitlopen); else klaar(); };
+      tl.eventCallback('onComplete', uitlopen); tl.play();
       zetGrens();
     });
   };

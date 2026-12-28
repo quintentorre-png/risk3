@@ -28,27 +28,23 @@ const WERELD = (() => {
      dus reken met de inkt: LV en RV zijn de lucht links en rechts van elk cijfer 0 tot 9, in duizendsten van de lettergrootte */
   const LV = [31, 0, 31, 16, 16, 16, 16, 0, 31, 16], RV = [33, 85, 17, 23, 26, 22, 17, 24, 33, 16];
   const getal = (n, g) => { const t = String(n), dx = (RV[t.at(-1)] - LV[t[0]]) / 2000 * g; return `<text class="w-n" x="${dx.toFixed(2)}" y="${(.3 * g).toFixed(2)}" font-size="${g}" fill="#fff" text-anchor="middle">${t}</text>`; };
+  /* welke stukken er bij n legers horen (1 = paard, 0 = los), en waar ze staan: rijen van hooguit vier, en bij veel stukken worden ze iets kleiner */
+  const stuks = n => [...Array(Math.floor(n / 4)).fill(1), ...Array(n % 4).fill(0)];
+  const rij = l => {
+    const m = l.length > 12 ? .62 : l.length > 8 ? .72 : l.length > 4 ? .84 : 1, rijen = Math.ceil(l.length / 4);
+    return l.map((ruiter, k) => { const r = k >> 2, breed = Math.min(4, l.length - r * 4); return { ruiter, m, x: ((k & 3) - (breed - 1) / 2) * 33 * m + (r % 2 ? 10 * m : 0), y: (r - rijen + 1) * 18 * m }; });
+  };
+  /* één stuk met zijn voet op 0,0. De buitenste groep (w-stuk) heeft de plek in de rij, daarbinnen bewegen animaties (LEGER.pas) */
+  const stuk = (ruiter, p) => { const [w, h, voet] = ruiter ? [76, 79, 164 / 184] : [48, 65, 141 / 158];
+    return `<g><ellipse cx="2" cy="1.5" rx="${(w * .36).toFixed(1)}" ry="6" fill="#18121e" opacity=".34"/><image href="assets/stuk/${ruiter ? 'ruiter' : 'leger'}${p < 0 ? 'b' : p}.webp" x="${-w / 2}" y="${(3 - h * voet).toFixed(1)}" width="${w}" height="${h}"/></g>`; };
+  const schildX = P => Math.min(84, P.reduce((b, q) => Math.max(b, Math.abs(q.x) + (q.ruiter ? 38 : 24) * q.m), 0)) + 6;
+  const schild = (n, p) => `<circle r="14" fill="#18121e" stroke="${p < 0 ? '#b9b3bf' : KLEUR[p]}" stroke-width="3"/>${getal(n, n > 9 ? 18 : 21)}`;
   const leger = (n, p, klein) => {
-    const k = p < 0 ? 'b' : p;
-    if (klein) return `<image href="assets/stuk/leger${k}.webp" x="-19" y="-44" width="38" height="52"/>`;
-    const paarden = Math.floor(n / 4), los = n % 4, stuks = [];
-    for (let i = 0; i < paarden; i++) stuks.push(1);
-    for (let i = 0; i < los; i++) stuks.push(0);
-    /* rijen van hooguit vier; veel stukken worden iets kleiner zodat het gebied niet volloopt */
-    const rijen = []; for (let i = 0; i < stuks.length; i += 4) rijen.push(stuks.slice(i, i + 4));
-    const m = stuks.length > 12 ? .62 : stuks.length > 8 ? .72 : stuks.length > 4 ? .84 : 1, stap = 33 * m, hoog = 18 * m;
-    let uit = '', breed = 0;
-    rijen.forEach((rij, r) => {
-      const y = (r - (rijen.length - 1)) * hoog, x0 = -(rij.length - 1) / 2 * stap + (r % 2 ? stap * .3 : 0);
-      rij.forEach((paard, i) => {
-        const [w, h] = paard ? [76 * m, 79 * m] : [48 * m, 65 * m], x = x0 + i * stap;
-        breed = Math.max(breed, Math.abs(x) + w / 2);
-        uit += `<ellipse cx="${x.toFixed(1)}" cy="${(y + 5).toFixed(1)}" rx="${(w * .36).toFixed(1)}" ry="${(6 * m).toFixed(1)}" fill="#18121e" opacity=".3"/><image href="assets/stuk/${paard ? 'ruiter' : 'leger'}${k}.webp" x="${(x - w / 2).toFixed(1)}" y="${(y - h + 7).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
-      });
-    });
-    /* de stukken staan in een eigen groep (w-stukken): animaties bewegen die, nooit de buitenste groep, want daar staat de plek op het bord in.
-       Zo kan een leger niet meer van zijn plek raken en blijft het schildje met het getal stil en leesbaar. */
-    return `<g class="w-stukken">${uit}</g><g class="w-schild" transform="translate(${(Math.min(breed, 62) + 4).toFixed(1)} 2)"><circle r="14" fill="#18121e" stroke="${p < 0 ? '#b9b3bf' : KLEUR[p]}" stroke-width="3"/>${getal(n, n > 9 ? 18 : 21)}</g>`;
+    if (klein) return `<image href="assets/stuk/leger${p < 0 ? 'b' : p}.webp" x="-19" y="-44" width="38" height="52"/>`;
+    /* de stukken staan in een eigen groep (w-stukken), los van het schildje met het getal, en hun plek op het bord staat op de groep eromheen.
+       Animaties bewegen alleen binnen een stuk: zo kan een leger niet van zijn plek raken en blijft het getal stil en leesbaar. */
+    const P = rij(stuks(n));
+    return `<g class="w-stukken">${P.map(q => `<g class="w-stuk" data-r="${q.ruiter}" transform="translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) scale(${q.m})">${stuk(q.ruiter, p)}</g>`).join('')}</g><g class="w-schild" transform="translate(${schildX(P).toFixed(2)} 2)">${schild(n, p)}</g>`;
   };
   const stad = soort => `<image href="assets/stad/${STAD[soort] || 'vesting'}.webp" x="-44" y="-108" width="88" height="121.6"/>`;
   const zon = `<circle r="22" fill="#18121e" stroke="#ecc43e" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M0-26L4-38L-4-38Z" fill="#ecc43e"/>`).join('')}<circle cx="-7" cy="-4" r="3" fill="#ecc43e"/><circle cx="7" cy="-4" r="3" fill="#ecc43e"/><path d="M-8 9Q0 3 8 9" stroke="#ecc43e" stroke-width="2.5" fill="none"/>`;
@@ -135,5 +131,5 @@ const WERELD = (() => {
     new MutationObserver(zet).observe(b, { childList: true }); zet();
   });
 
-  return { getal, aan: true, kelkvorm: KELKVORM, isWeg, plekken, teken, leger, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
+  return { getal, aan: true, kelkvorm: KELKVORM, isWeg, plekken, teken, leger, stuks, rij, stuk, schildX, schild, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
 })();

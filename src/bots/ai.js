@@ -116,6 +116,8 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'heer':return {n:uit('heer')||2};
  case 'oogst':return {f:besteVeld(S,p,v.n,v.vrij).f};
  case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};
+ case 'over':return {n:Math.max(1,v.max-1)}; // na een gewonnen aanval (Q, 28-12 22:18): één leger blijft thuis, zodat het oude gebied niet leeg raakt. Nog niet getraind
+
  case 'plaats1':{const f=uit('zet1');return {f:f!==undefined&&(v.eigen?S.o[f]===p:S.o[f]>=0)?f:besteVeld(S,p,v.n).f}}
  case 'schuif':{const n=uit('schuif'),l=wendDoel(S,v.f,v.ver);if(l.includes(n))return {naar:n};let b=null;for(const m of l){const L=licht(S);L.bom=L.bom.map(b=>b.f===v.f?{...b,f:m}:b);const x=waarde(L,p);if(!b||x>b.x)b={x,m}}return {naar:b.m}}
  case 'bom':return uit('bom')||{f:besteBom(S,p,v.zwaar)?.f??HS.find(f=>S.o[f]!==p)};

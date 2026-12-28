@@ -64,6 +64,7 @@ const LEGER = (() => {
         if (!duur) Object.assign(q.s, v); else schuif(q, v, duur, na); });
       if (!duur) Object.assign(L.schild, { x: sx, y: sy }); else tween(L.schild, { x: sx, y: sy, duration: D(duur / GANG), delay: D(na), ease: 'power2.inOut', overwrite: 'auto' });
     };
+    L.schik = schik;
     const abs = q => [gsap.getProperty(g, 'x') + q.s.x + q.s.dx, gsap.getProperty(g, 'y') + q.s.y + q.s.dy];
     /* vijf losse stukken worden een paard */
     const paarden = () => {
@@ -121,13 +122,13 @@ const LEGER = (() => {
       if (hoe === 'val') weg.forEach((q, i) => {
         /* van het bord geschopt (Q, 28-12 19:34 UTC: "gewoon meer als vroeger dat ze ervaf worden geschopt"): een trap, en dan tolt hij met een boog het beeld uit.
            Weg van waar de klap vandaan kwam (vanaf), anders naar de kant waar hij staat */
-        stop(q); wezen.add(q); const [ax] = abs(q), k = vanaf && Math.abs(vanaf[0] - ax) > 12 ? Math.sign(ax - vanaf[0]) : q.s.x > 2 ? 1 : q.s.x < -2 ? -1 : i % 2 ? -1 : 1, w = D(i * Math.min(.12, .5 / weg.length)), [vx, , vb] = BORD.vbTekst().split(' ').map(Number);
+        q.el.style.visibility = ''; stop(q); wezen.add(q); const [ax] = abs(q), k = vanaf && Math.abs(vanaf[0] - ax) > 12 ? Math.sign(ax - vanaf[0]) : q.s.x > 2 ? 1 : q.s.x < -2 ? -1 : i % 2 ? -1 : 1, w = D(i * Math.min(.12, .5 / weg.length)), [vx, , vb] = BORD.vbTekst().split(' ').map(Number);
         const o = { u: 0 }, { x, y, m } = q.s, ver = Math.min(620, (k > 0 ? vx + vb - ax : ax - vx) + 80) + i % 3 * 30, hoog = 105 + i * 37 % 60, rond = (2.2 + i * .7 % 1.3) * Math.PI * 2, T = .55 + ver / 900;
         q.s.wit = 1; Object.assign(q.s, { z: 0, r: 0, sx: 1, sy: 1 }); tween(q.s, { wit: 0, duration: D(.16), delay: w }); straks(w, () => stofje(abs(q), 6, .8));
         tween(o, { u: 1, duration: D(T), delay: w, ease: 'none', onUpdate: () => { const u = o.u; Object.assign(q.s, { x: x + k * ver * u, y: y + 46 * u, z: 4 * hoog * u * (1 - u * .78), tol: k * rond * u, m: m * (1 + u * .35), a: u > .86 ? (1 - u) / .14 : 1 }); }, onComplete: () => { q.el.remove(); wezen.delete(q); } });
       }); else if (hoe === 'waai') weg.forEach((q, i) => {
         /* weggeblazen door Het Oordeel (Q, 28-12 19:09 UTC): als losse kaarten tollen ze om hun as over de rand van het beeld */
-        stop(q); wezen.add(q); const [vx, , vb] = BORD.vbTekst().split(' ').map(Number), [ax] = abs(q), k = q.s.x > 2 ? 1 : q.s.x < -2 ? -1 : i % 2 ? -1 : 1, los = n => ((Math.sin(n * 127.1 + 9.7) * 43758.5453) % 1 + 1) % 1;
+        q.el.style.visibility = ''; stop(q); wezen.add(q); const [vx, , vb] = BORD.vbTekst().split(' ').map(Number), [ax] = abs(q), k = q.s.x > 2 ? 1 : q.s.x < -2 ? -1 : i % 2 ? -1 : 1, los = n => ((Math.sin(n * 127.1 + 9.7) * 43758.5453) % 1 + 1) % 1;
         const o = { u: 0 }, { x, y, m, r } = q.s, ver = (k > 0 ? vx + vb - ax : ax - vx) + 90 + los(i + 3) * 120, hoog = 190 + los(i + 7) * 120, tol = 2 + Math.floor(los(i + 5) * 2);
         tween(o, { u: 1, duration: D(1.5 + los(i) * .35), delay: D(Math.min(.3, i * .04)), ease: 'power1.out', onUpdate: () => { const u = o.u; Object.assign(q.s, { x: x + k * ver * u, y: y + (i % 2 ? 90 : 20) * u, z: Math.sin(u * Math.PI * .62) * hoog, r: r * (1 - u) + k * .9 * u, sx: k * Math.cos(u * Math.PI * 2 * tol), m: m * (1 + u * .9) }); }, onComplete: () => { q.el.remove(); wezen.delete(q); } });
       }); else weg.forEach(q => { stop(q); q.el.remove(); });
@@ -140,8 +141,11 @@ const LEGER = (() => {
     L.weg = () => { levend.delete(L); tw.forEach(t => t.kill()); g.remove(); };
     L.teken = () => {
       const t = nu(); let mx = 0, my = 0, k = 0;
+      const hid = q => q.dicht && BORDKEUS.aan('een');
       const zet = q => { const s = q.s, v = inveer(t - q.land); q.el.setAttribute('transform', `translate(${(s.x + s.dx).toFixed(2)} ${(s.y + s.dy).toFixed(2)}) scale(${s.m.toFixed(3)})`); pas(q.el, { z: s.z, r: s.r + (v ? v.r : 0), sx: s.sx, sy: s.sy, tol: s.tol }, q.ruiter); q.el.setAttribute('opacity', s.a.toFixed(3)); if (s.wit !== undefined) q.el.style.filter = s.wit > .02 ? `brightness(${(1 + s.wit * 1.6).toFixed(2)})` : ''; };
-      L.st.forEach(q => { zet(q); mx += q.s.dx; my += q.s.dy; k++; }); wezen.forEach(zet); dekken();
+      /* één poppetje per leger (BORDKEUS): wie op dezelfde plek staat als de voorste zie je niet. Wie loopt, valt of weggeschopt wordt zie je wel */
+      if (BORDKEUS.aan('een')) { const er = L.st.filter(q => !q.loopt && q.s.a > .5), v = er.find(q => q.ruiter) || er[0]; L.st.forEach(q => { q.dicht = !!v && q !== v && !q.loopt && Math.hypot(q.s.x + q.s.dx - v.s.x - v.s.dx, q.s.y + q.s.dy - v.s.y - v.s.dy) < 5; }); }
+      L.st.forEach(q => { zet(q); if (q.el.style.visibility !== (hid(q) ? 'hidden' : '')) q.el.style.visibility = hid(q) ? 'hidden' : ''; mx += q.s.dx; my += q.s.dy; k++; }); wezen.forEach(zet); dekken();
       if (!L.volg || !k) mx = my = 0; else { mx /= k; my /= k; }
       bord.setAttribute('transform', `translate(${(L.schild.x + mx).toFixed(2)} ${(L.schild.y + my).toFixed(2)}) scale(${L.schild.s.toFixed(3)})`);
     };
@@ -170,6 +174,6 @@ const LEGER = (() => {
   const stukken = (f, L) => { const plek = el => { const m = BORD.kaart().getScreenCTM().inverse().multiply(el.getScreenCTM()); return [m.e, m.f]; };
     if (L) return L.st.map(q => ({ ruiter: q.ruiter, plek: plek(q.el), pas: h => Object.assign(q.s, NUL, h) }));
     const e = document.getElementById('w-leger-' + f); return e ? [...e.querySelectorAll('.w-stuk')].map(s => { const r = s.dataset.r === '1'; return { ruiter: r ? 1 : 0, plek: plek(s), pas: h => pas(s, h, r) }; }) : []; };
-  return { maak, pas, stukken, inveer, PLAT, schrik, spring, SPRONG, D, GANG, tempo: s => { snel = s || 1; }, /* hoe lang er nog iets beweegt; net onder nul kan er in dit beeld nog iets landen */
+  return { herschik: () => levend.forEach(L => { L.schik(0); L.teken(); }), maak, pas, stukken, inveer, PLAT, schrik, spring, SPRONG, D, GANG, tempo: s => { snel = s || 1; }, /* hoe lang er nog iets beweegt; net onder nul kan er in dit beeld nog iets landen */
     rest: () => { let r = -9; levend.forEach(L => { r = Math.max(r, L.tot - nu()); }); return r; } };
 })();

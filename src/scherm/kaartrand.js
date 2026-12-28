@@ -23,7 +23,7 @@ const KAARTRAND = (() => {
     maak('kr-lijst'); spelers = maak('kr-spelers'); tablet = maak('kr-tablet');
     daden = maak('kr-daden', '<button type="button" class="kr-kaartje" id="kr-deal"><i></i><em>Deal.</em></button><button type="button" class="kr-kaartje" id="kr-pas"><i></i><em></em></button>');
     /* telefoon: veeg over de hand en de kaart onder je vinger is groot te zien; loslaten kiest hem, of laat hem liggen om te lezen als je niet aan de beurt bent */
-    HANDPLEK.bouw(l);
+    HANDPLEK.bouw(l); BORDBLAD.bouw(l);
     const hand = $$('hand'); let veegt = null, eerst = null;
     const onder = e => document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('#hand button[data-c]')).find(Boolean);
     const groot = b => { if (veegt === b) return; if (veegt) veegt.classList.remove('kr-op'); veegt = b; b.classList.add('kr-op'); };

@@ -33,6 +33,7 @@ const LABSCHERMEN = (() => {
       document.getElementById('start').click(); while (!document.getElementById('begin').hidden) await wacht(200); await wacht(3000);
       clearTimeout(klok); REGIE.stop();
     }],
+    beeld: ['De knop Beeld: schakelaars voor een rustiger bord', async L => { toon(L.basis()); await wacht(300); BORDBLAD.open(); }],
     menu: ['Het menu', () => { MENUBLAD.open(); }],
     logboek: ['Het logboek in plaatjes', () => { LOGBOEK.open(); }],
     deal: ['Deal maken: de weegschaal', L => { toon(L.basis()); DEALS.begin(); }],

@@ -147,7 +147,9 @@ const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}=
  S.lot=kies(S,LOTEN);S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
  S.vrijStuk=[0,1,2,3];
  meld(S,S.start,'begint: de hoogste worp');
- doe(S,...[...mens,...S.ord0.filter(p=>!mens.includes(p))].map(p=>({d:'kaartje',p})),{d:'zegelsKlaar'},...S.ord0.map(p=>({d:'opzet',p})),{d:'ronde'});
+ /* Q 28-12 13:20: je trekt geen kaartje meer voor je extra land. Het spel loot het zelf, en iedereen ziet meteen waar hij begint. */
+ for(const p of S.ord0){for(const f of STUK[S.lot[p]]){S.o[f]=p;S.a[f]=REGELS.startMin}meld(S,p,`begint ook in ${STUK[S.lot[p]].map(naam).join(' en ')}`)}S.vrijStuk=[];
+ doe(S,{d:'zegelsKlaar'},...S.ord0.map(p=>({d:'opzet',p})),{d:'ronde'});
  loop(S);return S};
 
 // Na een ronde, als de bommen ontploft zijn: wie 3 zegels heeft wint, na elke ronde (Q, 27-12 19:18). Lukt dat niemand, dan wint na de laatste ronde wie de meeste heeft. Bij gelijk bovenaan wint de eigenaar van de hoofdstad, ook als die minder zegels heeft.

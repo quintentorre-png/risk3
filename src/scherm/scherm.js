@@ -35,7 +35,7 @@ let S=null,ui={},stapelTerug=[],klok=null,vlug=false,scherm=0,tempo=900,logVan=0
 const leeg=()=>ui={};
 // ONLINE (src/online/kamer.js): bij samen spelen op afstand is alleen de speler op dit scherm een 'mens', en gaat elke nieuwe stand naar de anderen
 const mens=p=>ONLINE.aan?ONLINE.mens(p):S.mens.includes(p),veel=()=>!ONLINE.aan&&S.mens.length>1;
-const bewaar=(v,a)=>{if(document.getElementById('lab'))return;/* het lab laat het bewaarde potje met rust */if(ONLINE.aan){ONLINE.stuur(v,a);return}try{localStorage.setItem('risk3-potje',JSON.stringify({S,scherm,tempo,logVan}))}catch{}};
+const bewaar=(v,a)=>{if(document.getElementById('lab'))return;/* het lab laat het bewaarde potje met rust */if(ONLINE.aan){ONLINE.stuur(v,a);return}BEWAARD.schrijf({S,scherm,tempo,logVan})};
 const kl=(p,t=PN[p])=>`<b style="--c:${p<0?'#fff':PC[p]}">${t}</b>`,leg1=n=>n+(n===1?' leger':' legers');
 const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
 
@@ -125,7 +125,8 @@ const paneel=()=>{const v=S.vraag,W=$('paneel');let h='',f={};
   h=`<h3>Jij bent aan de beurt</h3><p>Tik op een kaart om hem te spelen. Je hebt ${S.mana[p]} mana en nog ${S.hand[p].length} ${S.hand[p].length===1?'kaart':'kaarten'}.</p>${S.rd>1&&S.rd<REGELS.zegels&&!S.gekeken[p]?`<p>Nieuw zegel deze ronde: <b>${zegel(S,S.zs[S.rd])[0]}</b>.</p>`:''}<div class="rij">${ter}${POL?B('praat','Sluit een deal of dreig'):''}${B('pas',ui.pas?'Ja, ik pas deze ronde':'Pas',ui.pas?'go':'')}</div>${ui.pas?'<p style="font-size:15px">Daarna gebruik je je kaarten deze ronde alleen nog in gevechten.</p>':''}`;
   f.praat=()=>{leeg();if(typeof DEALS!=='undefined'&&DEALS.begin())return;ui.praat={soort:'deal',geef:[],vraag:[]};teken()};f.pas=()=>{if(ui.pas)zeg({k:'pas'});else{ui.pas=1;teken()}};break}
  case 'meteen':h=`<h3>${KAART[v.c][0]} meteen spelen?</h3>${kaartVak(v.c)}<p>Je hebt hem nu op hand. Voor ${manat(v.prijs)} speel je hem meteen.</p><div class="rij">${B('ja',`Speel meteen, betaal ${v.prijs} mana`,'go')}${B('nee','Houd op hand')}</div>`;f.ja=meth({ja:1});f.nee=meth({});break;
- case 'heer':h=`<h3>Hoe valt De Heer aan?</h3><div class="rij">${B('een','1 keer, met bonus','go')}${B('twee','2 keer, zonder bonus','go')}</div><p>De bonus is ${S&&S.gevechtsoort==='klap'?'+1 op je klap':'1 extra steen'} in elke worp${S&&S.gevechtsoort==='klap'?'':', maar je gooit er nooit meer dan 5'}.</p><div class="rij">${ter}</div>`;f.een=meth({n:1});f.twee=meth({n:2});break;
+ case 'dank':h=`<h3>Je kreeg een kaart van ${PN[v.aan]}</h3><p>Betaal je ${v.prijs} mana, dan krijgt ${PN[v.aan]} ook een kaart. Het hoeft niet. Je hebt ${S.mana[p]} mana.</p><div class="rij">${B('ja',`Betaal ${v.prijs} mana`,'go')}${B('nee','Nee, dank je')}</div>`;f.ja=meth({ja:1});f.nee=meth({});break;
+ case 'heer':h=`<h3>Hoe valt De Heer aan?</h3><div class="rij">${B('een','1 keer, raak op 4, 5 en 6','go')}${B('twee','2 keer, gewoon','go')}</div><p>Een gewone aanval raakt op 5 en 6.</p><div class="rij">${ter}</div>`;f.een=meth({n:1});f.twee=meth({n:2});break;
  case 'bond':h=`<h3>Wie krijgt een kaart van je?</h3><p>Je mag er iets voor afspreken, bijvoorbeeld dat die speler jou met rust laat. Mana geven mag niet, en niemand hoeft zich aan zijn woord te houden.</p><div class="rij">${[0,1,2,3].filter(q=>q!==p).map(q=>B('q'+q,PN[q],'go')).join('')}</div><div class="rij">${ter}</div>`;[0,1,2,3].forEach(q=>f['q'+q]=()=>zeg({q}));break;
  case 'verdeel':{const l=S.g.st[v.w];h=`<h3>Met welke steen sla je?</h3>${gevecht()}<p>De andere steen is je dekking. Doden zijn jouw klap min de dekking van de ander.</p><div class="rij st2">${l.map((d,i)=>B('i'+i,`${d}<small>klap, dekking ${l[1-i]}</small>`)).join('')}</div>`;l.forEach((_,i)=>f['i'+i]=meth({i}));break}
  case 'negeer':h=`<h3>${S.g.raak[1-v.w]===1?'Je verliest 1 leger':`Je verliest ${S.g.raak[1-v.w]} legers`} door deze worp</h3>${gevecht()}<p>Tik op een kaart om de worp te negeren, of laat hem gaan. Negeren kost ook ${manat(REGELS.negeerMana)}, en je hebt er ${S.mana[p]}.</p><div class="rij">${ui.kaart?B('ok','Negeer met '+KAART[ui.kaart][0],'go'):''}${B('niet','Laat gaan',ui.kaart?'':'go')}</div>`;f.niet=meth({});f.ok=()=>zeg({c:ui.kaart});break;
@@ -165,7 +166,7 @@ const spelregels=()=>dialoog(`<h2>Spelregels</h2><h3>Zo werkt een ronde</h3><ul>
 ${POL?`<h3>Deals en dreigen</h3><ul><li>In je eigen beurt kun je hooguit 3 keer een deal voorstellen of dreigen. Dat kost geen beurt, behalve als je een kaart of legers geeft.</li><li>Een kaart geven doe je met De Geliefden, 2 legers geven met De Wending. Die geef je echt weg.</li><li>Vrede en een aanval zijn beloften. Die mag je breken, maar dan vertrouwen de anderen je minder.</li><li>Bij elke speler zie je hoeveel beloften hij hield en brak.</li></ul>`:''}
 <h3>Winnen</h3><ul><li>Tik op een zegel om te zien wat je ervoor nodig hebt.</li><li>Heb je na een ronde 3 zegels, dan win je meteen.</li><li>Heeft na ronde ${REGELS.rondes} niemand er 3, dan wint wie de meeste heeft.</li><li>Staat het bovenaan gelijk, dan wint wie de hoofdstad heeft, ook als die minder zegels heeft.</li><li>Je speelt met 6 van de 9 zegels. Na het neerzetten van de legers gaan er ${REGELS.startOpen} open, en daarna elke ronde gaat er 1 bij open.</li><li>Bij gelijk houdt wie het zegel al had.</li></ul>
 <p style="margin:16px 0">Alle regels staan in <a href="https://claude.ai/artifact/GxD2LXNS2zNZACSD7WRSXz">Spelregels TAROT III</a>.</p><div class="rij">${B('dicht','Sluit','go')}</div>`);
-const stopPotje=()=>dialoog(`<h2>Potje stoppen?</h2><p>Dit potje ben je dan kwijt.</p><div class="rij" style="margin-top:16px">${B('ja','Ja, begin opnieuw','go')}${B('dicht','Speel door')}</div>`,{ja:()=>{$('dlg').close();naarBegin()}});
+const stopPotje=()=>naarBegin(); // zonder vraag vooraf: je bent niets kwijt, het potje ligt klaar onder de kaart Verder (bewaard.js)
 
 // volledig scherm: alleen waar de browser het toelaat, op een iPhone dus niet
 const opVol=()=>DRAAI.blad.fullscreenElement||DRAAI.blad.webkitFullscreenElement,VOLK=['vol'];
@@ -176,7 +177,9 @@ for(const e of ['fullscreenchange','webkitfullscreenchange'])DRAAI.blad.addEvent
 
 /* je begint met vier computers en kiest wie je zelf bent; de computer speelt altijd op zijn sterkst (Q, 28-12) */
 let keuze={mens:[],soort:'dobbel',sterkte:2};
-const naarBegin=()=>{WINNAAR.weg();if(ONLINE.aan){ONLINE.naarLobby();return}clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}try{localStorage.removeItem('risk3-potje')}catch{}S=null;keuze={...keuze,mens:[],sterkte:2};$('spel').hidden=true;$('begin').hidden=false;toonBegin();TITEL.toon();scrollTo(0,0)};
+/* alles wat nog open ligt gaat dicht voor je het potje verlaat; anders ligt zo'n vel straks over het beginscherm */
+const ruimOp=()=>{if(!S)return;ZEGELOPEN.stop();EERSTEHAND.stop();for(const d of document.querySelectorAll('dialog[open]'))d.close();ANI.straks=true;try{teken()}catch(e){console.warn('opruimen',e)}finally{ANI.straks=false}SLAGVELD.weg()};
+const naarBegin=()=>{WINNAAR.weg();if(ONLINE.aan){ONLINE.naarLobby();return}clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}if(S&&!document.getElementById('lab')){if(S.einde)BEWAARD.wis();else bewaar()}BEWAARD.bezig=false;ruimOp();S=null;keuze={...keuze,mens:[],sterkte:2};$('spel').hidden=true;$('begin').hidden=false;toonBegin();TITEL.toon();scrollTo(0,0)};
 /* eigen naam bij het starten (Q 27-12 19:19 UTC): hooguit 10 tekens, alleen voor mensen. Online regelt de kamer de namen. */
 const KLEURNAAM=[...PN],nette=n=>String(n||'').replace(/[^\p{L}\p{N} .-]/gu,'').trim().slice(0,10);
 const zetNamen=l=>{if(typeof ONLINE!=='undefined'&&ONLINE.aan)return;KLEURNAAM.forEach((k,p)=>{PN[p]=l&&nette(l[p])||k})};
@@ -189,9 +192,13 @@ $('b-wie').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(
 $('b-terug').addEventListener('click',()=>MENU.terug());
 $('start').addEventListener('click',()=>{S=nieuwSpel(keuze);S.namen=KLEURNAAM.map((k,p)=>keuze.mens.includes(p)?nette(keuze.naam&&keuze.naam[p]):'');zetNamen(S.namen);if(POL)nieuwePol(S);scherm=keuze.mens[0];logVan=0;stapelTerug=[];ui={};bewaar();verder();scrollTo(0,0)});
 // oudere potjes krijgen de nieuwe zegels; drie vragen bestaan niet meer
-const oudPotje=()=>{delete S.pijl;const v=S.vraag;for(let q=0;q<4;q++)if(![S.hand[q],S.stapel[q],S.af[q]].some(l=>l.includes(12)))S.stapel[q].unshift(12);S.c[0]=S.c[0].slice(0,SLOTS.C);S.todo=S.todo.filter(x=>STAP[x.d]);if(!S.zs){const n=S.z.terr?Math.min(REGELS.zegels,Math.max(2,S.rd+1)):0;kiesZegels(S);S.stijl=S.stijl.map(()=>CAT.map(()=>.75+rnd(S)*.6));for(let i=0;i<n;i++)openZegel(S);hertel(S);bewaar()}if(v?.t==='deal'){S.vraag={t:'bond',p:v.van,sterk:v.v.sterk};return}if(v?.t==='sloop')S.c[v.f]=[];else if(v?.t==='stad'){S.vraag={t:'bouw',p:v.p};return}else if(!['verhuisNaar','pijl'].includes(v?.t))return;S.vraag=null;loop(S)};
-const begin=d=>{if(ONLINE.vanLink())return;let x=d&&d.S?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('risk3-potje'))}catch{}
- if(x&&x.S&&x.S.v===1){({S,scherm,tempo=900,logVan=0}=x);keuze={mens:S.mens,soort:'dobbel',sterkte:S.sterkte,naam:S.namen};zetNamen(S.namen);leeg();oudPotje();if(POL&&!S.pol)nieuwePol(S);
-  // na verversen: pas tekenen als alle bestanden er zijn, anders blijven je hand en het menu weg
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>verder(),{once:true});else verder()}else{$('begin').hidden=false;toonBegin();if(typeof TITEL!=='undefined')TITEL.toon()}};
+const oudPotje=S=>{delete S.pijl;const v=S.vraag;S.c[0]=S.c[0].slice(0,SLOTS.C);S.todo=S.todo.filter(x=>STAP[x.d]);if(!S.zs){const n=S.z.terr?Math.min(REGELS.zegels,Math.max(2,S.rd+1)):0;kiesZegels(S);S.stijl=S.stijl.map(()=>CAT.map(()=>.75+rnd(S)*.6));for(let i=0;i<n;i++)openZegel(S);hertel(S)}if(v?.t==='deal'){S.vraag={t:'bond',p:v.van,sterk:v.v.sterk};return}if(v?.t==='sloop')S.c[v.f]=[];else if(v?.t==='stad'){S.vraag={t:'bouw',p:v.p};return}else if(!['verhuisNaar','pijl'].includes(v?.t))return;S.vraag=null;loop(S)};
+/* verder met een bewaard potje, precies waar je was. Lukt dat toch niet, dan terug naar het beginscherm in plaats van een spel dat stilstaat */
+const hervat=x=>{const mis=e=>{console.error('verder spelen lukt niet',e);BEWAARD.wis();S=null;naarBegin()},door=()=>{try{verder()}catch(e){mis(e)}};
+ try{({S,scherm,tempo=900,logVan=0}=x);keuze={mens:S.mens,soort:'dobbel',sterkte:S.sterkte,naam:S.namen};zetNamen(S.namen);leeg();stapelTerug=[];oudPotje(S);if(POL&&!S.pol)nieuwePol(S);BEWAARD.bezig=!document.getElementById('lab')}catch(e){mis(e);return}
+ // na verversen: pas tekenen als alle bestanden er zijn, anders blijven je hand en het menu weg
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',door,{once:true});else door()};
+/* wie ververst midden in een potje speelt meteen door; wie later terugkomt ziet het beginscherm, met de kaart Verder */
+const begin=d=>{if(ONLINE.vanLink())return;const x=d&&d.S?d:BEWAARD.bezig?BEWAARD.lees(true):null;if(x&&x.S.v===1)return hervat(x);
+ BEWAARD.bezig=false;tempo=BEWAARD.lees()?.tempo||tempo;$('begin').hidden=false;toonBegin();if(typeof TITEL!=='undefined')TITEL.toon()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S?{S,scherm,tempo,logVan}:{});if(hot?.ready)hot.ready(begin);else begin(hot?.data);

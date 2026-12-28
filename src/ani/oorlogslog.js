@@ -15,7 +15,12 @@ const OORLOGSLOG = (() => {
     const O = L.oud, e = L.e, start = e.length, klaar = new Set(), og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
     const d = f => N.a[f] - O.a[f];
     /* het oordeel */
-    for (const b of O.bom) { const n = N.bom.find(x => x.id === b.id); if (n) { if (n.f !== b.f) e.push(['m', b.f, n.f, b.id]); } else { e.push(['O', b.f, b.id, Math.max(0, -d(b.f)), N.o[b.f], N.c[b.f]]); klaar.add(b.f); } }
+    for (const b of O.bom) { const n = N.bom.find(x => x.id === b.id); if (n) { if (n.f !== b.f) e.push(['m', b.f, n.f, b.id]); } else { 
+      if (klaar.has(b.f)) { e.push(['O', b.f, b.id, 0, N.o[b.f], N.c[b.f]]); continue; }   // twee oordelen op één gebied: de doden zijn al geteld
+      /* liepen er in dezelfde zet nog legers naar binnen (na een gewonnen aanval, of als laatste beweging), dan komen die eerst aan en valt het oordeel daarna */
+      const uit = O.a.map((_, f) => f).filter(f => d(f) < 0 && f !== b.f && !klaar.has(f) && !O.bom.some(x => x.f === f) && !(og && og.naar === f)), n = uit.length === 1 && !(ng && ng.van === uit[0]) ? -d(uit[0]) : 0, erin = n > 0 && n >= d(b.f) && O.o[uit[0]] >= 0;
+      if (erin) { e.push(['l', O.o[uit[0]], uit[0], b.f, n]); klaar.add(uit[0]); } else if (d(b.f) > 0) e.push(['+', N.o[b.f], b.f, d(b.f)]);
+      e.push(['O', b.f, b.id, Math.max(0, (erin ? n : 0) - d(b.f)), N.o[b.f], N.c[b.f]]); klaar.add(b.f); } }
     for (const b of N.bom) if (!O.bom.some(x => x.id === b.id)) e.push(['o', b.f, b.p, b.id]);
     /* het gevecht */
     if (og && !zelfde) { const f = og.naar;
@@ -32,7 +37,7 @@ const OORLOGSLOG = (() => {
     if (min.length === 1 && plus.length === 1 && d(min[0]) === -d(plus[0])) { const [f] = min, [t] = plus; e.push([O.o[t] !== N.o[t] ? 'n' : 'l', O.o[f], f, t, d(t)]); }
     else { min.forEach(f => e.push(['-', f, -d(f)])); plus.forEach(f => e.push(['+', N.o[f], f, d(f)])); }
     /* steden */
-    O.c.forEach((c, f) => { if (klaar.has(f) && N.o[f] < 0) return; const n = N.c[f]; if (JSON.stringify(c) !== JSON.stringify(n) && !e.some((x, i) => i >= start && x[0] === 'O' && x[1] === f)) e.push([n.length < c.length ? 'k' : 'b', f, n]); });
+    O.c.forEach((c, f) => { const n = N.c[f]; if (JSON.stringify(c) !== JSON.stringify(n) && !e.some((x, i) => i >= start && x[0] === 'O' && x[1] === f)) e.push([n.length < c.length ? 'k' : 'b', f, n]); });
     for (const k of S.zs) if (N.h[k] !== O.h[k]) e.push(['z', k, N.h[k]]);
     if (N.open > O.open) e.push(['q', N.open]);
     if (N.rd !== O.rd) e.push(['r', N.rd]);

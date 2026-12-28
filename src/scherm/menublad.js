@@ -12,7 +12,7 @@ const MENUBLAD = (() => {
     return {
       geluid: ['geluid', 'GELUID', () => { $$('geluid').click(); teken(); }, true, aan ? 'aan' : 'uit'],
       vol: heeftVol() && ['vol', opVol() ? 'KLEINER' : 'VOL SCHERM', () => { dicht(); volKnop(); }, true, '', opVol() ? 'Verklein' : 'Volledig scherm'],
-      tempo: [['rustig', 'tempo', 'snel'][snel] || 'tempo', 'TEMPO', () => { tempo = TEMPO[(snel + 1) % TEMPO.length][1]; if (S) bewaar(); teken(); if (S) verder(); }, true, (TEMPO[snel] || TEMPO[1])[0].toLowerCase()],
+      tempo: [['rustig', 'tempo', 'snel'][snel] || 'tempo', 'TEMPO', () => { tempo = TEMPO[(snel + 1) % TEMPO.length][1]; if (S) bewaar(); else BEWAARD.tempo(tempo); teken(); if (S) verder(); }, true, (TEMPO[snel] || TEMPO[1])[0].toLowerCase()],
       /* hoe je gevechten van anderen ziet (Q, 28-12 21:10): alleen inzoomen, volledig met stenen als er een mens meevecht, of altijd volledig */
       gevecht: ['gevecht', 'GEVECHT', () => { const l = ['zoom', 'mens', 'altijd']; ANI.inst.gevecht = l[(l.indexOf(ANI.inst.gevecht) + 1) % 3]; ANI.bewaar(); teken(); }, true, { zoom: 'inzoomen', mens: 'vol bij mensen', altijd: 'altijd vol' }[ANI.inst.gevecht] || 'inzoomen', 'Gevechten van anderen'],
       regels: ['regels', 'REGELS', () => { dicht(); spelregels(); }, true, '', 'Spelregels'],
@@ -33,7 +33,7 @@ const MENUBLAD = (() => {
     l.push(zelf.tempo, zelf.gevecht, zelf.regels);
     if (ONLINE.aan) l.push(['kamer', 'KAMER', () => { dicht(); MENUBLAD.kamer(); }, true, ONLINE.code]);
     else if (MENUBLAD.vrienden && S.mens.length === 1 && !S.einde) l.push(['kamer', 'VRIENDEN', () => { dicht(); MENUBLAD.vrienden(); }, true, '', 'Haal vrienden erbij']);
-    if (!ONLINE.aan) l.push(['stoppen', 'STOPPEN', () => { dicht(); stopPotje(); }, true, '', 'Stop dit potje']);
+    if (!ONLINE.aan) l.push(['stoppen', 'STOPPEN', () => { dicht(); stopPotje(); }, true, S.einde ? '' : 'bewaard', 'Terug naar het beginscherm']);
     return l;
   };
   const kruis = '<button type="button" class="plaat m-dicht" data-m="dicht" aria-label="Sluiten">' + HUIS.woord('X') + '</button>';

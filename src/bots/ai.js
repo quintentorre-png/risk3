@@ -101,7 +101,7 @@ const beurtplan=(S,p,alle=null,alleen=0)=>{const M=licht(S);if(!alleen)M.pas[p]=
   if(c===4){const z=besteBom(L,p,s);if(z)kan(z.x,a,{bom:{f:z.f}})}
   if(c===2){const z=besteVeld(L,p,2);L.a[z.f]+=2;let n=st?2:1,x=z.x;const P=[];while(n--){let y=null;for(const d of kaartKeus(L,{p,wat:'sterk'})){const u=L.up[p];L.up[p]=[...u,d];const v=waarde(L,p);L.up[p]=u;if(!y||v>y.x)y={x:v,d}}if(!y)break;x=y.x;P.push(y.d);L.up[p]=[...L.up[p],y.d]}kan(x,a,{kies:P,zet1:z.f})}
   if(c===1){let y=null;for(const d of new Set([...S.af[p],...(s?S.stapel[p]:[])]))if(d!==1){const h=L.hand[p];L.hand[p]=[...h,d];const x=waarde(L,p);L.hand[p]=h;if(!y||x>y.x)y={x,d}}if(y)kan(y.x,a,{kies:[y.d]})}
-  if(c===8){let y=null;if(st||s)L.hand[p]=[...L.hand[p],besteTrek(S,p)];for(let q=0;q<4;q++)if(q!==p){const h=L.hand[q];L.hand[q]=[...h,13];const x=waarde(L,p);L.hand[q]=h;if(!y||x>y.x)y={x,q}}kan(y.x,a,{bond:y.q})}}
+  if(c===8){let y=null;for(let q=0;q<4;q++)if(q!==p){const h=L.hand[q];L.hand[q]=[...h,13];const x=waarde(L,p);L.hand[q]=h;if(!y||x>y.x)y={x,q}}kan(y.x,a,{bond:y.q})}}
  return b};
 // een gemiddelde kaart om op te rekenen: de middelste uit wat er nog in de stapel kan zitten
 const besteTrek=(S,p)=>{const l=(S.stapel[p].length?S.stapel[p]:S.af[p]).slice().sort((a,b)=>NUT[a]-NUT[b]);return l.length?l[l.length>>1]:13};
@@ -126,7 +126,8 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
   if(v.strijd){const b=strijdStap(S,p,v);return b?b.a:{klaar:1}}
   const q=P.loop;if(q&&q.length){const s=q.shift();if((lopers(S,p,v)[s.van]?.[s.naar]||0)>=s.n)return s}delete P.loop;if(q)return {klaar:1};const [l]=looplan(S,p,v,1);return l[0]||{klaar:1}}
  case 'bouw':{const x=uit('bouw');if(x&&(x.klaar?!vrijePlek(S,p):bouwbaar(S,p).includes(x.f)&&vol(S,x.f)===(x.weg!==undefined)))return x;if(v.alleen!==undefined||v.opzet)return besteBouw(S,p,0,bouwVelden(S,v)).a;return besteBouw(S,p,v.legers||0).a}
- case 'heer':return {n:uit('heer')||2};
+ case 'heer':return {n:1}; // 1 keer met bonus; 2 gewone aanvallen weegt hij nog niet af (Q, 28-12 23:41). Niet getraind
+ case 'dank':{const D=S.pol&&S.pol.deals||[],maat=D.some(d=>d.a===p&&d.b===v.aan||d.b===p&&d.a===v.aan);return {ja:maat&&S.mana[p]>=v.prijs+3?1:0}} // De Geliefden: alleen voor wie hij een deal mee heeft
  case 'oogst':return {f:besteVeld(S,p,v.n,v.vrij).f};
  case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};
  // De Herinnering: de gepakte kaart voor 2 mana meteen spelen als dat meer oplevert dan hem bewaren (Q, 28-12 22:51)

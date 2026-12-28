@@ -78,7 +78,7 @@ const GELUID = (() => {
   if (typeof addEventListener === 'function') addEventListener('load', () => {
     const k = document.getElementById('kop'); if (!k) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'geluid';
-    const zet = () => { b.textContent = aan() ? 'Geluid aan' : 'Geluid uit'; b.setAttribute('aria-pressed', aan()); };
+    const zet = () => { if (typeof HANDPLEK !== 'undefined') HANDPLEK.knoppen();  b.textContent = aan() ? 'Geluid aan' : 'Geluid uit'; b.setAttribute('aria-pressed', aan()); };
     b.addEventListener('click', () => { ANI.inst.geluid = !aan(); ANI.bewaar(); zet(); if (aan()) { wek(); setTimeout(() => speel('zegel', { naar: -1 }), 60); } });
     zet(); k.appendChild(b);
   });

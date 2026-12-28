@@ -110,3 +110,7 @@ body.kaartrand.kr-smal:not(.telefoon) #seinknop{left:calc(var(--krx) - 580px*var
 #tafel.kr #paneel[data-t$="-praat"] .rij{margin:0}#tafel.kr #paneel[data-t$="-praat"] .rij button{width:100%;font-size:18px;min-height:44px}
 #tafel.kr.smal #paneel[data-t$="-praat"]{right:322px;bottom:214px;width:640px;padding:26px 28px;gap:18px}#tafel.kr.smal #paneel[data-t$="-praat"] h3{font-size:42px}#tafel.kr.smal #paneel[data-t$="-praat"] .rij button{font-size:32px;min-height:84px}
 #tafel.kr #paneel[data-t$="-praat"] .zin.dreig{box-shadow:none}#tafel.kr.smal #paneel[data-t$="-praat"] .zin{zoom:1.9}
+/* deals op een telefoon op zijn kant: symbolen en knoppen op vingermaat, de weegschaal schuift daarvoor iets omhoog */
+#tafel.kr.smal #deal .la{zoom:1.42}#tafel.kr.smal #deal .stuk small{font-size:17px}#tafel.kr.smal #deal .uitleg{display:none}#tafel.kr.smal #deal .midden{translate:0 -76px}
+#tafel.kr.smal #deal .acties{min-height:76px;gap:20px}#tafel.kr.smal #deal .acties .kn{font-size:30px;padding:16px 28px 18px}#tafel.kr.smal #deal .acties span{font-size:28px;max-width:760px}#tafel.kr.smal #deal .onder small{font-size:26px}
+#tafel.kr.smal>#dealidee{zoom:1.28;top:168px;left:18px}#tafel.kr.smal #deal .onder{translate:0 -72px}#tafel.kr.smal #deal .duur button{font-size:24px;padding:16px 18px}

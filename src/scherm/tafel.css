@@ -89,7 +89,7 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 #tafel #paneel:has(.tegels) h3{font-size:21px}#tafel #paneel:has(.tegels) h4{margin:0 0 -5px}#tafel #paneel:has(.tegels) .zin{margin:2px 0}
 
 /* kant-en-klare deals in het dealscherm (src/deal/idee.js): een rij knoppen tussen de schalen en de symbolen */
-#dealidee{position:absolute;left:0;right:0;top:526px;z-index:91;display:flex;justify-content:center;align-items:stretch;gap:12px;padding:0 150px;pointer-events:none;font:700 15px/1.25 "Alegreya Sans",system-ui,sans-serif;color:#f4ead0}
+#dealidee{position:absolute;left:0;right:0;top:566px;z-index:91;display:flex;justify-content:center;align-items:stretch;gap:12px;padding:0 150px;pointer-events:none;font:700 15px/1.25 "Alegreya Sans",system-ui,sans-serif;color:#f4ead0}
 #dealidee[hidden]{display:none}
 #dealidee>b{align-self:center;font-size:17px;opacity:.85}
 #dealidee button{pointer-events:auto;cursor:pointer;max-width:330px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 12px 9px;border-radius:10px;border:2px solid var(--c);background:rgba(16,14,26,.86);color:#f4ead0;font:inherit;min-height:0;box-shadow:0 3px 10px rgba(0,0,0,.45)}

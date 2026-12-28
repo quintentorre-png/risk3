@@ -75,6 +75,8 @@ const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdst
 const arendPlekken=S=>{const l=T.map((_,f)=>f).filter(f=>f!==S.z.arend),b=l.filter(f=>S.o[f]<0&&S.a[f]>0),leeg=l.filter(f=>leegVeld(S,f)),m=Math.min(...l.map(f=>S.a[f]));return b.length?b:leeg.length?leeg:l.filter(f=>S.a[f]===m)};
 const vliegArend=S=>{S.z.arend=kies(S,arendPlekken(S));meld(S,-1,`De adelaar vliegt naar ${naam(S.z.arend)}`)};
 const openZ=S=>S.zs.slice(0,S.open);
+/* zegel i ligt bij het begin dicht: in welke ronde gaat het open? In ronde 2 het eerste, daarna elke ronde een */
+const zegelRonde=i=>i-REGELS.startOpen+2;
 const houder=(S,k)=>{const i=zegel(S,k),n=[0,1,2,3].map(i[3]),m=Math.max(...n),h=S.h[k];if(m<i[2])return -1;if(h>=0&&n[h]===m)return h;return n.filter(x=>x===m).length===1?n.indexOf(m):-1};
 const aantalZegels=(S,p)=>openZ(S).filter(k=>S.h[k]===p).length;
 const hertel=S=>{for(const k of openZ(S)){const w=houder(S,k);if(w!==S.h[k]){if(S.fase==='ronde'&&w>=0)meld(S,w,`pakt het zegel ${zegel(S,k)[0]}`);S.h[k]=w}}};

@@ -43,7 +43,7 @@ const MENUBLAD = (() => {
   /* de zes zegels groot, met wie ze heeft; tikken laat op het bord zien wat je ervoor nodig hebt */
   const zegels = () => {
     lijst = S.zs.map((k, i) => [0, 0, () => { dicht(); UITLEG.tik('zegel', i < S.open ? k : 'dicht' + i); }]);
-    zet(S.zs.map((k, i) => { const e = i < S.open ? S.h[k] : -1; return vak(i < S.open ? SCHETSLAAG.zegelUrl(k) : 'assets/zegel/achter.webp', i < S.open ? `${ZK[k]}<small>${e < 0 ? 'van niemand' : `<i style="background:${PC[e]}"></i>${PN[e]}`}</small>` : `Dicht<small>open in ronde ${i}</small>`, i); }).join(''));
+    zet(S.zs.map((k, i) => { const e = i < S.open ? S.h[k] : -1; return vak(i < S.open ? SCHETSLAAG.zegelUrl(k) : 'assets/zegel/achter.webp', i < S.open ? `${ZK[k]}<small>${e < 0 ? 'van niemand' : `<i style="background:${PC[e]}"></i>${PN[e]}`}</small>` : `Dicht<small>open in ronde ${zegelRonde(i)}</small>`, i); }).join(''));
     gsap.fromTo(blad.querySelectorAll('.m-rooster>*'), { opacity: 0 }, { opacity: 1, duration: .2, clearProps: 'opacity' });
   };
 

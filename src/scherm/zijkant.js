@@ -36,9 +36,9 @@ const ZIJ = (() => {
     if (!el || !S) return; o = Object.assign({}, o);
     const k = el.offsetWidth || 290, d = Math.min(k * .36, 78), open = S.open || 0;
     const rij = (z, i) => { const is = i < open, e = is ? S.h[z] : -1, weg = verborgen('zegel', i), toon = e >= 0 && !verborgen('zstuk', i);
-      return `<div class="z-rij${is ? '' : ' dicht'}${i === S.rd + 1 ? ' straks' : ''}">
-        <button type="button" class="z-zegel" id="w-zegel-${i}" data-i="${i}" aria-pressed="${o.zegel === (is ? z : 'dicht' + i)}" aria-label="${is ? 'Zegel' + (e >= 0 ? ' van ' + PN[e] : ', nog van niemand') : 'Dicht zegel, gaat open in ronde ' + i}" style="width:${d}px;height:${d}px${weg ? ';visibility:hidden' : ''}"><img src="${is ? zegelBeeld(z) : 'assets/zegel/achter.webp'}" alt=""></button>
-        <span class="z-wie"><em>${ROM[i] || ''}</em><i class="z-eig" data-i="${i}" style="${toon ? `background:${PC[e]};border-color:${PR[e]}` : ''}">${toon ? `<img src="assets/stuk/leger${e}.webp" alt="">` : ''}</i></span></div>`; };
+      return `<div class="z-rij${is ? '' : ' dicht'}${zegelRonde(i) === S.rd + 1 ? ' straks' : ''}">
+        <button type="button" class="z-zegel" id="w-zegel-${i}" data-i="${i}" aria-pressed="${o.zegel === (is ? z : 'dicht' + i)}" aria-label="${is ? 'Zegel' + (e >= 0 ? ' van ' + PN[e] : ', nog van niemand') : 'Dicht zegel, gaat open in ronde ' + zegelRonde(i)}" style="width:${d}px;height:${d}px${weg ? ';visibility:hidden' : ''}"><img src="${is ? zegelBeeld(z) : 'assets/zegel/achter.webp'}" alt=""></button>
+        <span class="z-wie"><em>${i < open ? '' : ROM[zegelRonde(i)] || ''}</em><i class="z-eig" data-i="${i}" style="${toon ? `background:${PC[e]};border-color:${PR[e]}` : ''}">${toon ? `<img src="assets/stuk/leger${e}.webp" alt="">` : ''}</i></span></div>`; };
     el.classList.add('z-kant'); el.style.setProperty('--rol', k * .29 + 'px');
     el.innerHTML = `<div class="z-perk" style="border-width:${k * .29}px 0"></div><div class="z-ronde">${S.rd ? `Ronde<b>${S.rd}</b>van ${REGELS.rondes}` : 'Opstelling'}</div><div class="z-lijst">${(S.zs || []).map(rij).join('')}</div>`;
   };

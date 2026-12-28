@@ -1,5 +1,5 @@
 /* TERUGBLIK · de film van het hele potje (terugblik.js): alleen het bord, de zegels en de hoeken blijven staan */
-.tf-aan :is(#kr-daden,#hand,#let,.kr-beurt,#w-wolken,#w-bezit,#paneel){opacity:0!important;pointer-events:none}.tf-aan .kr-st{display:none!important}
+.tf-aan :is(#kr-daden,#hand,#let,.kr-beurt,#w-bezit,#paneel){opacity:0!important;pointer-events:none}.tf-aan .kr-st{display:none!important}
 .tf-balk{position:fixed;z-index:70;display:flex;gap:3px;padding:3px;background:#18121e;border-radius:4px;outline:2px solid #f4ead0;touch-action:none;cursor:pointer;pointer-events:auto}
 .tf-balk button{all:unset;position:relative;box-sizing:border-box;height:100%;overflow:hidden;background:#4b4152;cursor:pointer;min-width:0}.tf-balk button i{position:absolute;inset:0;background:#ecc25e;transform-origin:0 50%;transform:scaleX(0)}
 .tf-balk button b{position:absolute;inset:0;display:grid;place-items:center;font:700 calc(var(--h)*.62)/1 Kopletter,serif;color:#f4ead0;text-shadow:0 0 3px #18121e,0 0 3px #18121e,0 0 2px #18121e}

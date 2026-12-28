@@ -33,3 +33,4 @@
 #kaart .w-zwaard{transform-box:fill-box;transform-origin:50% 0;animation:w-zwaard 3.6s ease-in-out infinite alternate}
 @keyframes w-zwaard{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
 @media(prefers-reduced-motion:reduce){#kaart .w-zwaard{animation:none}}
+#w-dyn [id^="w-leger-"]>.w-schild{display:none} /* het getal staat in #w-getal-…, boven alles (WERELD.getalBij) */

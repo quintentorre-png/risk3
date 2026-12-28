@@ -34,7 +34,7 @@ const POPPEN = (() => {
 
   /* ---------- een stukje spelen ---------- */
   const echte = f => { const e = document.getElementById('w-leger-' + f); return e ? [...e.querySelectorAll('.w-stuk')] : []; };
-  const plekken = f => { const [x, y] = WERELD.legerPlek(f); return WERELD.rij(WERELD.stuks(S.a[f]), f).map(q => ({ x: x + q.x, y: y + q.y, m: q.m, ruiter: q.ruiter ? 1 : 0 })); };
+  const plekken = f => { const [x, y] = WERELD.legerPlek(f); return WERELD.rij(WERELD.zicht(S.a[f]), f).map(q => ({ x: x + q.x, y: y + q.y, m: q.m, ruiter: q.ruiter ? 1 : 0 })); };
   const stil = () => !ANI.aan() || document.body.classList.contains('begint') || ANI.RM || typeof S === 'undefined' || !S || !!S.einde || !document.getElementById('w-dyn') || !!BORD.kaart().closest('[hidden]');
   const vrij = f => !WERELD.isWeg('leger', f) && ui.van !== f && ui.naar !== f && !(S.g && (S.g.van === f || S.g.naar === f));
   /* velden: de legers die meespelen. rest: hoeveel van hun echte stukken blijven staan (alleen bij klimmen) */
@@ -58,10 +58,10 @@ const POPPEN = (() => {
 
   /* ---------- wanneer ---------- */
   const buren = f => T[f].n.filter(b => b !== undefined && S.a[b] > 0 && vrij(b)), kies = l => l[Math.random() * l.length | 0];
-  const stuks = f => WERELD.stuks(S.a[f]).length;
+  const stuks = f => WERELD.zicht(S.a[f]).length;
   let laatst = -99;
   const rust = f => {
-    if (nu || stil() || S.g || REGIE.bezig || gsap.globalTimeline.time() - laatst < 14 || !vrij(f)) return false;
+    if (BORDKEUS.aan('een') || nu || stil() || S.g || REGIE.bezig || gsap.globalTimeline.time() - laatst < 14 || !vrij(f)) return false;
     const kan = Object.keys(STUKJE).filter(k => STUKJE[k].rust).map(k => [k, STUKJE[k].rust({ f, n: S.a[f], p: S.o[f], stuks: stuks(f), buren: buren(f) })]).filter(q => q[1]); if (!kan.length) return false;
     const [naam, velden] = kies(kan); if (!speel(naam, velden)) return false; laatst = gsap.globalTimeline.time(); return true;
   };

@@ -44,7 +44,7 @@ const SAMEN = (() => {
   };
   /* de opzet is net voorbij: wat de anderen neerzetten spelen we niet één voor één af (Q): het valt in één keer (val, hieronder). De oude stand krijgt daarom de legers en steden van de nieuwe */
   const zonder = (oud, nieuw) => { if (oud && oud.spoor && !nieuw.spoor) {
-    vallen = nieuw.a.flatMap((n, f) => n > oud.a[f] && nieuw.o[f] >= 0 && (ONLINE.tv || nieuw.o[f] !== scherm) ? [[f, WERELD.stuks(oud.a[f]).length]] : []);
+    vallen = nieuw.a.flatMap((n, f) => n > oud.a[f] && nieuw.o[f] >= 0 && (ONLINE.tv || nieuw.o[f] !== scherm) ? [[f, BORDKEUS.aan('een') ? 0 : WERELD.stuks(oud.a[f]).length]] : []);
     oud.a = [...nieuw.a]; oud.c = nieuw.c.map(c => [...c]); } return oud; };
   /* de legers van de anderen vallen allemaal tegelijk neer; daarna roept het na(). Geeft true als er iets te spelen is */
   let vallen = [];

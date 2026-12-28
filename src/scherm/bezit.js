@@ -3,7 +3,7 @@
    Alles komt uit de omtrek van de gebieden, dus het werkt op elk bord. Het beeld wordt alleen opnieuw gemaakt als er iets van eigenaar wisselt.
    De andere voorstellen (pennenstreepjes, blokjes, perkament) staan in de projectmap grenslijnen. */
 const BEZIT = (() => {
-  const [BB, BH] = typeof WERELD_BORD !== 'undefined' ? WERELD_BORD.maat : [1635, 1090], M = .5, B = Math.ceil(BB * M), H = Math.ceil(BH * M), DIEP = 9;
+  const [BB, BH] = typeof WERELD_BORD !== 'undefined' ? WERELD_BORD.maat : [1635, 1090], M = .5, B = Math.ceil(BB * M), H = Math.ceil(BH * M), DIEP = 7.7; /* zo ver ligt het hart van de lijn binnen de rand; mee versmald, zodat de buitenkant blijft waar hij lag */
   /* drukinkt, gemeten aan het bord en de poppetjes: blauw, rood, geel, zwart en 4 = de barbaren. De schermkleuren (PC) vloeken op het bord */
   const VERF = ['#3f76ab', '#a32e40', '#d9a62e', '#2a2430', '#3f8a52'];
   /* zwart heeft een lichte rand nodig, de andere kleuren een donkere */
@@ -50,7 +50,7 @@ const BEZIT = (() => {
     if (omtrek !== WERELD_VELD) { omtrek = WERELD_VELD; paden = WERELD_VELD.map(v => new Path2D(v.lijn || v.d)); }
     x.scale(M, M); x.lineJoin = 'round'; x.lineWidth = 4;
     const lijn = (pad, k, w) => `<path d="${pad}" fill="none" stroke="${k}" stroke-width="${w}" stroke-linejoin="round"/>`;
-    const g = [4, 0, 1, 2, 3].filter(p => o.includes(p)).map(p => kringen(diep(vlak(x, o, p)), DIEP).map(glad).map(q => lijn(q, om(p), 13) + lijn(q, VERF[p], 8.5)).join('')).join('');
+    const g = [4, 0, 1, 2, 3].filter(p => o.includes(p)).map(p => kringen(diep(vlak(x, o, p)), DIEP).map(glad).map(q => lijn(q, om(p), 10.4) + lijn(q, VERF[p], 6.8) /* 0,8 keer zo dik als eerst (Q, 28-12 15:31) */).join('')).join('');
     return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${BB}" height="${BH}" viewBox="0 0 ${BB} ${BH}">${g}</svg>`); };
 
   /* het beeld voor deze verdeling van het land, als adres voor een <image> op het bord. Een gebied zonder eigenaar waar legers staan is van de barbaren. */

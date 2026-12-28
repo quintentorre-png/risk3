@@ -1,6 +1,6 @@
 /* VELDNAAM op het scherm (Q 27-12 20:39 UTC): staat er in een tekst een gebied, dan kun je zien welk gebied dat is.
    metVelden(html) maakt van elke gebiedsnaam in gewone tekst een aanwijsbaar woord. Ga je erover of tik je erop,
-   dan krijgt dat gebied op het bord een lichte rand. De rand is een los lijntje boven het bord en verandert niets aan het spel. */
+   dan krijgt dat gebied op het bord een lichte rand. De rand is een los lijntje op het bord, onder de legers, en verandert niets aan het spel. */
 const VELDWIJS = (() => {
   /* langste namen eerst, zodat "de westelijke heide van Noord" niet als een korter stuk wordt herkend */
   const lijst = VELDNAAM.map((n, f) => [n, f]).sort((a, b) => b[0].length - a[0].length);
@@ -15,7 +15,7 @@ const VELDWIJS = (() => {
   /* wat er nu een rand heeft: het gebied dat je aanwijst (dik), de gebieden uit het laatste nieuws (even) en die uit de vraag die openstaat (dun) */
   const trek = f => {
     const k = document.getElementById('kaart'); if (!k) return;
-    if (!lijn || lijn.parentNode !== k) { lijn = document.createElementNS('http://www.w3.org/2000/svg', 'g'); lijn.id = 'w-wijs'; lijn.setAttribute('pointer-events', 'none'); k.appendChild(lijn); }
+    lijn = GRENS.vast('w-wijs'); if (!lijn) return;
     const h = f >= 0 ? rand(f, 7, 1) : [...new Set(nieuws)].map(g => rand(g, 6, .95)).join('') + vraag.filter(g => !nieuws.includes(g)).map(g => rand(g, 4, .8)).join('');
     if (lijn.innerHTML !== h) lijn.innerHTML = h;
     if (hoort) hoort(vast >= 0 ? [vast] : [...new Set(nieuws)], vast >= 0);

@@ -69,7 +69,7 @@ const BORD = (() => {
     if (x != null) gsap.set(g, { x, y });
     return g;
   };
-  const ruim = () => { if (fx) fx.replaceChildren(); spotEl = null; };
+  const ruim = () => { GRENS.ruim(); if (fx) fx.replaceChildren(); spotEl = null; };
 
   const vorm = f => T[f].d;
 

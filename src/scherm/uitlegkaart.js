@@ -25,7 +25,7 @@ const UITLEGKAART = (() => {
   const prent = f => {
     const k = $$('kaart'), g = k.querySelector(`path[data-i="${f}"]`), zee = k.firstElementChild; if (!g || !zee) return '';
     const b = g.getBBox(), w = klem(Math.max(b.width, b.height * 250 / 158) * 1.02, 215, 330), h = w * 158 / 250;
-    return `<svg class="prent" viewBox="${b.x + b.width / 2 - w / 2} ${b.y + b.height / 2 - h / 2} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${zee.outerHTML}<use href="#w-bezit"/><use href="#w-dyn"/></svg>`;
+    return `<svg class="prent" viewBox="${b.x + b.width / 2 - w / 2} ${b.y + b.height / 2 - h / 2} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${zee.outerHTML}<use href="#w-bezit"/><use href="#w-vlak"/><use href="#w-dyn"/></svg>`;
   };
   const oordeel = f => {
     const b = S.bom.find(b => b.f === f), o = S.o[f]; if (!b) return [];

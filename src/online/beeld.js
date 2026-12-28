@@ -21,6 +21,7 @@ const OBEELD = (() => {
     if (w.kan) q += w.kan.filter(f => f !== doel && f !== w.van).map(f => omtrek(f, '#fff', 6, 'o-puls')).join('');
     if (w.van !== undefined) q += omtrek(w.van, p < 0 ? '#fff' : kleur(p), 11);
     if (doel !== undefined && doel !== w.van) q += `<path d="${T[doel].d}" fill="#ffe08a" fill-opacity=".3"/>` + omtrek(doel, '#ffd23f', 13); else if (doel !== undefined) q += omtrek(doel, '#ffd23f', 13);
+    q = GRENS.achter(q); /* de lijnen achter de gebouwen; de pijl en het getal erboven */
     if (w.van !== undefined && doel !== undefined && doel !== w.van) { q += pijl(w.van, doel, p);
       if (w.n) { const a = PL[w.van].leg, b = PL[doel].leg; q += `<g transform="translate(${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2})"><circle r="27" fill="${INKT}" stroke="#ffd23f" stroke-width="4"/>${WERELD.getal(w.n, 34)}</g>`; } }
     return q;
@@ -30,7 +31,7 @@ const OBEELD = (() => {
     const l = []; T.forEach((t, i) => { S.c[i].forEach((c, j) => { const p = PL[i].s[j]; if (p) l.push([p[1], `<g transform="translate(${p[0]} ${p[1] + 14})">${WERELD.stad(c)}</g>`]); });
       const [x, y] = PL[i].leg; if (S.a[i]) l.push([y, `<g transform="translate(${x} ${y})">${WERELD.leger(S.a[i], S.o[i], false, i)}</g>`]);
       if (S.bom.some(b => b.f === i)) { const [a, b] = WERELD.bomPlek(i); l.push([y + 1, `<g transform="translate(${a} ${b})">${WERELD.zon}</g>`]); } });
-    l.push(...WERELD.ervoor(true)); if (S.z.arend != null) l.push([-1, AREND.rand(S.z.arend)], [4000, AREND.opBord(S.z.arend)]);
+    l.push(...WERELD.ervoor(true)); if (S.z.arend != null) l.push([-1, GRENS.achter(AREND.rand(S.z.arend))], [4000, AREND.opBord(S.z.arend)]);
     return l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('');
   };
   const stenen = (l, p, vanaf = 5) => `<div class="o-stenen" style="${vak(p)}">${l.map(n => `<span class="${n >= vanaf ? 'r' : ''}">${n}</span>`).join('')}</div>`;

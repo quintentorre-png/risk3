@@ -23,7 +23,7 @@ const TVRAAG = (() => {
   /* soms ligt het begin al vast: doorvallen vanuit één gebied, of een pijl uit het gebied waar je legers kwamen */
   const vast = v => v.t === 'aanval' ? v.alleen !== undefined : v.t === 'pijl' ? v.uit.length === 1 : v.t === 'loop' && v.uit !== undefined;
 
-  const hoeveel = (kop, woord, doe, onder = '') => ({ kop, html: `<div class="t-hoeveel"><button type="button" class="t-rond" data-t="min" aria-label="Minder">−</button><div>${OBEELD.stuk(scherm, ui.n > 3 ? 'ruiter' : 'leger')}<b>${ui.n}</b></div><button type="button" class="t-rond" data-t="meer" aria-label="Meer">+</button></div>${onder}`,
+  const hoeveel = (kop, woord, doe, onder = '') => ({ kop, html: `<div class="t-hoeveel"><button type="button" class="t-rond" data-t="min" aria-label="Minder">−</button><div>${OBEELD.stuk(scherm, ui.n >= STAAN.PAARD ? 'ruiter' : 'leger')}<b>${ui.n}</b></div><button type="button" class="t-rond" data-t="meer" aria-label="Meer">+</button></div>${onder}`,
     knoppen: [knop('ok', woord, doe, 'reus')] });
   const strijd = () => { const g = S.g, x = OBEELD.worp(g); return `<div class="t-strijd"><div>${OBEELD.stuk(g.p)}<b>${g.n}</b></div><div>${OBEELD.stuk(g.v)}<b>${S.a[g.naar]}</b></div></div>${x ? `<div class="t-worpen">${OBEELD.stenen(x.st[0], g.p, x.vanaf[0])}${OBEELD.stenen(x.st[1], g.v, x.vanaf[1])}</div>` : `<p class="t-zin">${wieIs(g.p)} valt ${naam(g.naar)} aan.</p>`}`; };
   const kiesHand = (kop, knoppen, l = S.hand[scherm]) => ({ kop, hand: l, knoppen });

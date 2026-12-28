@@ -27,7 +27,7 @@ const TONEEL = (() => {
   /* n legers bij kant w; de voorste staan het dichtst bij de vijand. klap: er viel er een. Zonder klap ploffen nieuwe stukken neer */
   const stel = (w, n, klap) => {
     const q = kant[w], doel = WERELD.stuks(n).slice(0, 9).map(r => r ? 1 : 0), rust = stil(), eerst = !q.st.length; vuil = true;
-    if (klap && !rust) { /* het voorste losse stuk valt; is er geen, dan springt een paard uiteen en valt er een van die vier */
+    if (klap && !rust) { /* het voorste losse stuk valt; is er geen, dan springt een paard uiteen en valt er een van die vijf */
       let v = q.st.filter(s => !s.ruiter).sort((a, b) => Math.abs(a.x) - Math.abs(b.x))[0]; if (v) q.st.splice(q.st.indexOf(v), 1); else { const r = q.st[0]; v = nieuw(w, 0); if (r) Object.assign(v, { x: r.x, y: r.y }); else Object.assign(v, plek(w, 0, 1)); } val(v, q.k); }
     const over = [...q.st], st = doel.map(r => { const i = over.findIndex(s => s.ruiter === r); return i < 0 ? null : over.splice(i, 1)[0]; }); let uit = over[0];
     over.forEach(s => stofje(s.x, s.y, 1.2));

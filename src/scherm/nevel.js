@@ -3,7 +3,9 @@
    boerderij komt iets anders: een dun lint rook dat omhoog kringelt. Hoort bij de sfeer die altijd doorloopt (wereld-leven.js);
    de beweging zelf staat in nevel.css. */
 const NEVEL = (() => {
-  const HEIDE = [9, 10, 11, 12], BERG = [3, 4, 7, 8];
+  /* Kruisvuur: vaste landen. Een ander bord (WERELD_BORD): de manavelden en de bergen van dat bord */
+  const ANDER = typeof WERELD_BORD !== 'undefined', soort = s => WERELD_VELD.flatMap((v, f) => v.t === s ? [f] : []);
+  const HEIDE = ANDER ? soort('Manaveld') : [9, 10, 11, 12], BERG = ANDER ? soort('Berg') : [3, 4, 7, 8];
   const r = (a, b, k) => a + (b - a) * ((Math.sin(k * 127.1 + 9.7) * 43758.5453 % 1 + 1) % 1);
   const beeld = (n, b, h) => `<image href="assets/nevel/${n}.webp" x="${-b / 2}" y="${-h / 2}" width="${b}" height="${h}"/>`;
   const op = (x, y, s) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${s}</g>`;

@@ -28,7 +28,7 @@ const REGIE = (() => {
     if (v.t === 'beurt' && a.k === 'effect' && soortKaart(a.c) === 9) zeg('opmars', { p: v.p });
     /* De Oogst: de legers die erbij komen horen bij één scène over alle boerderijen, niet bij losse plaatsingen */
     if (v.t === 'beurt' && a.c && a.k === 'effect' && soortKaart(a.c) === 11) {
-      const velden = []; for (let f = 0; f < 33; f++) if (N.o[f] === v.p && O.o[f] === v.p && N.a[f] > O.a[f]) velden.push(f);
+      const velden = []; for (let f = 0; f < NV; f++) if (N.o[f] === v.p && O.o[f] === v.p && N.a[f] > O.a[f]) velden.push(f);
       if (velden.length) { zeg('oogst', { p: v.p, velden, n0: velden.map(f => O.a[f]), n: velden.map(f => N.a[f]) }); velden.forEach(f => klaar.add(f)); }
     }
     for (let p = 0; p < 4; p++) if (N.pas && O.pas && N.pas[p] && !O.pas[p]) zeg('pas', { p });
@@ -88,7 +88,7 @@ const REGIE = (() => {
     }
 
     /* steden */
-    for (let f = 0; f < 33; f++) {
+    for (let f = 0; f < NV; f++) {
       if (klaar.has('c' + f)) continue; const oc = O.c[f], nc = N.c[f];
       for (let j = 0; j < Math.max(oc.length, nc.length); j++) {
         if (oc[j] === nc[j]) continue;
@@ -99,12 +99,12 @@ const REGIE = (() => {
 
     /* legers die erbij komen of verdwijnen zonder dat iets hierboven het verklaart */
     let k = 0;
-    for (let f = 0; f < 33; f++) {
+    for (let f = 0; f < NV; f++) {
       const d = N.a[f] - O.a[f]; if (!d || klaar.has(f)) continue;
       if (d > 0) zeg('plaats', { f, n: d, n0: O.a[f], p: N.o[f], samen: k++ > 0 });
       else zeg('sterf', { f, n: -d, n0: O.a[f], samen: k++ > 0 });
     }
-    for (let f = 0; f < 33; f++) if (O.o[f] !== N.o[f] && !ev.some(e => e.t === 'verover' && e.f === f) && !klaar.has(f)) zeg('verover', { f, van: O.o[f], naar: N.o[f], n: N.a[f], strijd: false, samen: true });
+    for (let f = 0; f < NV; f++) if (O.o[f] !== N.o[f] && !ev.some(e => e.t === 'verover' && e.f === f) && !klaar.has(f)) zeg('verover', { f, van: O.o[f], naar: N.o[f], n: N.a[f], strijd: false, samen: true });
 
     /* pijlen, mana, zegels, upgrades */
     for (const f in N.pijl) if (O.pijl[f] !== N.pijl[f]) zeg('pijl', { van: +f, naar: N.pijl[f] });

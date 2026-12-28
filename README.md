@@ -1,4 +1,6 @@
-# Risk 3
+# TAROT III
+
+(Heette tot 28-12 Risk 3. De repo, het webadres en de opslagsleutels `risk3-…` houden die naam, anders breken links en lopende potjes.)
 
 Een fantasy-bordspel over gebieden, mana en zegels, voor 4 spelers op de kaart Kruisvuur. Dit is de online versie: alleen, samen op één scherm, of ieder op een eigen scherm (zie Online samen spelen). De rest speelt de computer.
 
@@ -39,7 +41,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/uitlegkaart.js`, `uitlegkaart.css` | Het kaartje van die uitleg (Q koos ontwerp Kaartje): wat erop staat en waar het ligt. Het plaatje is een levend stukje van het bord. |
 | `src/scherm/groot.css` | De klasse `.grootblad`: de basis voor grote keuzes over het hele scherm (`--u` = 1 maat, liggend 1600 bij 900, staand 390 bij 780). `GROOT` in `kaartkeus.js` zegt voor welke vragen zo'n blad er is; het gewone vel en het telefoonblad blijven dan weg. |
 | `src/scherm/kaartkeus.js` | Een kaart kiezen: De Magiër en De Herinnering. |
-| `src/scherm/manakeus.js`, `manakeus.css` | Mana bijbetalen (`MANAKEUS`): je kaart valt uiteen in twee kaarten, zonder en met mana. Voor De Bouwmeester, De Geliefden, De Herinnering en doorvallen met De Heer. Test: `node test/manakeus.js`. |
+| `src/scherm/manakeus.js`, `manakeus.css` | Mana bijbetalen (`MANAKEUS`): je kaart gaat uit elkaar in twee kaarten met zijn eigen tekening, zonder en met mana; betaal je, dan springen de druppels uit je hoek erop. Voor De Bouwmeester, De Geliefden, De Herinnering en doorvallen met De Heer. Test: `node test/manakeus.js`. |
 | `src/scherm/slagveld.js`, `slagtoneel.js` | Het grote gevecht. Het echte bord blijft de achtergrond en wordt alleen donkerder. `SLAGVELD` doet de namen, aantallen, knoppen en het lint; `TONEEL` tekent wat beweegt op één doek: de stukken die van hun gebied naar voren springen, de stenen (echte kubussen, lijnwerk), de klap en het stof. Rake stenen vliegen zelf naar de overkant. De grote stukken staan in `assets/gevecht/` en komen uit `tools/mantels.py`, scherp genoeg voor een 4K-tv. De scènes in `gevecht.js` roepen `SLAGVELD` aan. Een gevecht waar niemand op dit scherm bij hoort, speelt kort op het bord. |
 | `src/scherm/vaandel.js`, `vaandel.css` | Wie er aan de beurt is (`VAANDEL`): het doek met de naam, in de kleur van die speler. Een element met de klasse `vaandelplek` krijgt vanzelf een doek. De scène `beurt` laat het doek eerst groot voor het bord vallen (`VAANDEL.val(p)`), daarna springen de legers van die speler op (`LEGER.spring`). |
 | `src/scherm/legerblad.js` | Alles wat je op het bord doet (`LEGERBLAD`): zetten, bouwen, verplaatsen, een aanval kiezen, een oordeel leggen of wegsturen. Per vraag één regel in `wat`. Het ligt over het perkament, onder het bord op een telefoon, en krijgt een eigen kaartje als het bord op de tv staat. `TIJD` is hoe lang de verder-knop wacht. |
@@ -57,7 +59,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/ani/kijkdoos.js` | Een tekening in losse lagen met diepte, wind en stromende lucht (`KIJKDOOS.doek(naam, voor, negatief)`). Met een muis kijk je zelf rond, op een telefoon volgt de kijker een vast pad. Een nieuwe doos is een regel in `dozen`, beelden in `assets/doos/`. |
 | `src/ani/speelkaarten.js`, `speelkaarten.css` | De elf speelkaarten als kijkdoos (`KAARTDOOS`) en het bewegende venster over een kaart (`KAARTLEEF.kaart(c, sterk)`). Elke speelkaart beweegt altijd, ook klein in je hand; eronder ligt het stilstaande beeld uit `assets/kaart/heel/`. Verander je een laag, maak die beelden dan opnieuw met `tools/kaart-stil.cjs`. |
 | `src/scherm/arend.js` | De adelaar van het zegel Eagle's Flight (`AREND`): hij staat als een kartonnen stuk naast het leger in het gebied `S.z.arend`. De vlucht aan het begin van een ronde is de scène `arend`. Beeld: `assets/bord/arend-staat.webp` en `arend-vliegt.webp`. |
-| `assets/zegel/`, `tools/zegel_prent.py` | De zegels zijn ronde tarotprenten met een kartonnen rand, elk met een eigen kleur en nooit die van een speler (Q, 28-12). Overal in het spel komt het beeld uit `SCHETSLAAG.zegelUrl(k)`; `achter.webp` is een dicht zegel, de nachtsteen. Van wie een zegel is zie je aan de kaart waar het half op ligt. Het script maakt de beelden uit `ontwerp/zegels-prent/`. |
+| `assets/zegel/`, `tools/zegel_prent.py` | De zegels zijn ronde tarotprenten met een kartonnen rand, elk met een eigen kleur en nooit die van een speler (Q, 28-12). Overal in het spel komt het beeld uit `SCHETSLAAG.zegelUrl(k)`; `achter.webp` is een dicht zegel, de Volle maan (Q, 28-12 22:16). Van wie een zegel is zie je aan de kaart waar het half op ligt. Het script maakt de beelden uit `ontwerp/zegels-prent/`. |
 | `src/scherm/inkt.js` | Tijdens de opzet is het bord een inkttekening en hebben alleen jouw landen kleur (`INKT`); in ronde I stroomt de kleur eroverheen. |
 | `src/scherm/til.js` | Mag je iets neerzetten, dan komen die gebieden een stukje omhoog (`TIL`). Ook wie je kunt aanvallen; niet bij bewegen. |
 | `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
@@ -77,6 +79,8 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/symbool.js` | Alle symbolen (SYM): elk plaatje komt uit `assets/sym/`, gemaakt met `tools/symbolen.py`. Nergens anders losse tekentjes gebruiken. |
 | `src/scherm/samenopzet.js`, `src/ani/scenes/opzetval.js` | Na de opzet vallen de legers van de anderen tegelijk op het bord. |
 | `src/ani/scenes/groot.js`, `src/ani/groot.css` | Grote aankondigingen over het hele scherm (`AANKONDIG`): de middelste hoofdstad is veroverd, een speler is verslagen, en de banier van het begin. Schaduwen van de legers in `assets/groot/`. |
+| `src/ani/scenes/geliefden.js`, `buig.js`, `bouw.js` | De Geliefden (twee groepen legers gooien elkaar een kaart toe), de buiging na de veroverde hoofdstad, en een stad die van boven op zijn plek valt. `LEGER.stukken(f)` geeft de echte stukken van een gebied, zodat ze los kunnen bewegen. |
+| `kr-lak` in `src/scherm/kaartrand.js` | Het lakzegel met PAS op het portret van wie gepast heeft. |
 | `src/ani/scenes/herinnering.js` | De Herinnering: de lantaarn schijnt over je oude kaarten. |
 | `tools/kopletter.py` | Maakt Kopletter, de letter van de speelkaarten voor alle koppen en knoppen. |
 | `src/ani/melding.js` | Een klein bericht met een portret, voor deals van anderen. |

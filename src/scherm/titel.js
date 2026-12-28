@@ -7,7 +7,7 @@ const TITEL = (() => {
   const kaart = ([woorden, naam, eigen, beeld]) => `<button type="button" class="titel-kaart ${beeld}" aria-label="${naam}" ${eigen}><span class="titel-raam">${KIJKDOOS.doek(beeld, beeld.length * 3)}</span><b>${woorden.split(' ').map(w => `<span>${w}</span>`).join(' ')}</b></button>`;
   const ICOON = ['M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6', 'M3 9h6V3M21 9h-6V3M3 15h6v6M21 15h-6v6'];
   const laag = document.createElement('div'); laag.id = 'titel';
-  laag.innerHTML = `<h1 aria-label="Risk 3"><span aria-hidden="true">RISK III.</span></h1>
+  laag.innerHTML = `<h1 aria-label="Tarot 3"><span aria-hidden="true">TAROT III.</span></h1>
     <nav>${kaart(['NIEUW SPEL', 'Nieuw spel', 'data-titel="nieuw"', 'titel-nieuw'])}<i hidden></i>${kaart(['OPTIES', 'Opties', 'data-titel="opties"', 'titel-opties'])}</nav>`;
   document.getElementById('land').after(laag);
   if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {

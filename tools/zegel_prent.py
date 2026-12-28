@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Maakt de zegels (ronde tarotprenten, met de nachtsteen als achterkant; Q 28-12-2026 21:16 UTC) uit de PixelLab-vellen
+"""Maakt de zegels (ronde tarotprenten, met de Volle maan als achterkant; Q 28-12-2026 21:16 en 22:16 UTC) uit de PixelLab-vellen
 in ontwerp/zegels-prent/. Knipt ze los, vergroot ze met scherpe lijnen en maakt de prent groter en de rand smaller, zodat je hem ook klein herkent.
 Gebruik: python3 tools/zegel_prent.py   (numpy, scipy, pillow; ongeveer een halve minuut)
 Een nieuw zegel: laat PixelLab een ronde prent tekenen met een van deze vellen als stijlbeeld, zet hem in VEL, en gebruik
@@ -10,9 +10,10 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as nd
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); B = W + '/ontwerp/zegels-prent/'; U = W + '/assets/zegel/'
 # per vel de vier vakken (linksboven, rechtsboven, linksonder, rechtsonder); None gebruiken we niet
-VEL = {'vel1.png': ['kroon', 'stad', 'land', 'holy'], 'vel2.png': ['graan', 'ring', 'arend', None], 'mana.png': ['mana', None, None, None], 'achter.png': [None, None, None, 'achter']}
+VEL = {'vel1.png': ['kroon', 'stad', 'land', 'holy'], 'vel2.png': ['graan', 'ring', 'arend', None], 'mana.png': ['mana', None, None, None], 'achter.png': ['achter', None, None, None]}
 M, UIT = 520, 320                  # maat waarin getekend wordt, en van het bestand
-MIDDEN = {'vel1.png': (.775, .82), 'vel2.png': (.70, .82), 'mana.png': (.775, .82), 'achter.png': (.62, .74)}   # waar de prent ophoudt (deel van de straal): in het vel, en straks
+# waar de prent ophoudt (deel van de straal): in het vel, en straks. Bij de achterkant eerst de rand van de maan: die wordt groter, dan past het cijfer erop
+MIDDEN = {'vel1.png': ((.775,), (.82,)), 'vel2.png': ((.70,), (.82,)), 'mana.png': ((.775,), (.82,)), 'achter.png': ((.455, .775), (.56, .82))}
 VUL = {'stad': (228, 146, 84)}     # de lucht kwam doorzichtig terug
 PAPIER = (248, 241, 224)
 
@@ -32,8 +33,8 @@ def rond(im, vak, naam, midden):
     a = np.array(im); l, k = nd.label(a[..., 3] > 60, np.ones((3, 3))); t = np.bincount(l[vak[1]:vak[3], vak[0]:vak[2]].ravel(), minlength=k + 1); t[0] = 0
     m = nd.binary_fill_holes(l == t.argmax()); b = a.copy(); b[m & (a[..., 3] <= 110), :3] = VUL.get(naam, PAPIER); b[~m] = 0; b[m, 3] = 255
     y, x = np.where(m); b = b[y.min():y.max() + 1, x.min():x.max() + 1]; g = glad(b, 2.3).resize((M, M), Image.LANCZOS)
-    r0, r1 = midden; h = (M - 1) / 2; y, x = np.mgrid[0:M, 0:M]; y = (y - h) / (M / 2); x = (x - h) / (M / 2); r = np.hypot(x, y) + 1e-9
-    q = np.where(r < r1, r * r0 / r1, r0 + (r - r1) * (1 - r0) / (1 - r1)) / r * (M / 2); a = np.array(g).astype(np.float32); a[..., :3] *= a[..., 3:] / 255
+    van, naar = midden; h = (M - 1) / 2; y, x = np.mgrid[0:M, 0:M]; y = (y - h) / (M / 2); x = (x - h) / (M / 2); r = np.hypot(x, y) + 1e-9
+    q = np.interp(r, [0, *naar, 1, 2], [0, *van, 1, 2]) / r * (M / 2); a = np.array(g).astype(np.float32); a[..., :3] *= a[..., 3:] / 255
     a = np.dstack([nd.map_coordinates(a[..., j], [y * q + h, x * q + h], order=1) for j in range(4)]); a[..., :3] /= np.maximum(a[..., 3:], 1) / 255
     return Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGBA')
 

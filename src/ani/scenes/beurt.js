@@ -44,10 +44,15 @@
       return tl;
     } } });
 
-  /* passen (b-passen): hij legt zijn kaarten neer; zijn fiche zakt weg zodat je ziet wie er nog meedoet */
+  /* passen (pas-lak, goedgekeurd door Q 28-12 22:13 UTC): een lakzegel met PAS klapt op zijn portret en blijft daar tot de ronde voorbij is (kaartrand.js).
+     Op een scherm zonder die portretten (tv, telefoon) legt hij zijn kaarten neer en zakt zijn fiche weg (b-passen) */
   ANI.scene('pas', { titel: 'Passen', code: 'b-passen', versies: {
     A(e) {
       const tl = gsap.timeline(), f = SC.fiche(e.p); if (!f) return tl;
+      const vak = f.closest('.z-speler'), lak = vak && vak.querySelector('.kr-lak');
+      if (lak) { const q = vak.querySelector('.z-naam'); gsap.set(lak, { opacity: 0 }); if (e.ctx) e.ctx.tmp({ remove: () => gsap.set(lak, { clearProps: 'all' }) });
+        return tl.to(vak, { scale: 1.12, duration: .22, ease: 'power2.out' }).fromTo(lak, { scale: 3.4, opacity: 0, rotation: -17 }, { scale: 1, opacity: 1, rotation: 0, duration: .28, ease: 'power3.in', immediateRender: false })
+          .to(vak, { keyframes: [{ scale: .9, rotation: 3, duration: .07 }, { scale: 1.03, rotation: -2, duration: .1 }, { scale: 1, rotation: 0, duration: .12 }], clearProps: 'transform' }).to({}, { duration: .35 }); }
       const m = SC.middenVan(f), d = SC.el(SC.kaartSvg(0, { rug: true, p: e.p }), 'ani-kaart2');
       px(d, { x: m.x, y: m.y - 70, scale: .3, opacity: 0, rotation: -8 });
       tl.to(d, { opacity: 1, duration: .1 }).to(d, { y: m.y, rotation: 4, scale: .22, duration: .25, ease: 'power2.in' }).to(d, { opacity: 0, duration: .15 }).call(() => d.remove())

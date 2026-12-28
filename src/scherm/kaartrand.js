@@ -49,19 +49,24 @@ const KAARTRAND = (() => {
     return s;
   };
 
-  /* een dicht zegel: de nachtsteen met de ronde waarin het opengaat */
+  /* een dicht zegel: de Volle maan met de ronde waarin het opengaat */
   const dicht = i => `<img src="assets/zegel/achter.webp" alt=""><b>${ROM[zegelRonde(i)] || ''}</b>`;
   /* een zegel ligt half over de rand van de kaart van wie het heeft. Klassen en id's zijn die van zijkant.js, zodat de animaties ze vinden */
   const zegel_ = (S, i) => { const z = S.zs[i], open = i < (S.open || 0);
     return `<span class="z-rij" data-i="${i}"><button type="button" class="z-zegel${open ? '' : ' dicht'}" id="w-zegel-${i}" data-i="${i}" aria-label="${open ? `Zegel ${ZK[z]}${S.h[z] >= 0 ? ' van ' + PN[S.h[z]] : ', nog van niemand'}` : `Dicht zegel, gaat open in ronde ${zegelRonde(i)}`}"${WERELD.isWeg('zegel', i) ? ' style="visibility:hidden"' : ''}>${open ? `<img src="${SCHETSLAAG.zegelUrl(z)}" alt="">` : dicht(i)}</button></span>`; };
+  /* wie gepast heeft krijgt een lakzegel met PAS op zijn portret, tot de ronde voorbij is (pas-lak, goedgekeurd door Q 28-12 22:13 UTC). De scène `pas` drukt het erop */
+  const lak = p => `<span class="kr-lak" aria-hidden="true"><img src="assets/groot/lak${p}.webp" alt=""><b>${HUIS.woord('PAS')}</b></span>`;
+  const lakLos = S => { if (!ANI.aan() || ANI.RM) return; [...spelers.querySelectorAll('.kr-lak')].filter(e => !(S.rd && S.pas[e.parentNode.dataset.p])).forEach((e, i) => { const r = e.getBoundingClientRect(), d = SC.el(e.innerHTML, 'kr-lak los'); if (!r.width) return d.remove();
+    d.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;--k:${PC[e.parentNode.dataset.p]};--lw:${r.width}px`; gsap.fromTo(d, { rotation: -7 }, { scale: 1.5, y: -30, rotation: 18, opacity: 0, duration: .32, delay: i * .13, ease: 'power2.out', onComplete: () => d.remove() }); }); };
   const speler = (S, p, ik) => { const nu = ZIJ.nu(S) === p, past = S.pas && S.pas[p] && S.rd, n = S.hand[p].length, naam = veilig(PN[p]), l = Math.max(5, PN[p].length + 1);
-    return `<div class="z-speler ${HOEK[p].join(' ')}${nu ? ' nu' : ''}${past ? ' past' : ''}${p === ik ? ' ik' : ''}" data-p="${p}" style="--k:${PC[p]};--t:${PT[p]};--l:${l}"><button type="button" class="z-naam" data-p="${p}" aria-label="${naam}, ${S.mana[p]} mana, ${n} kaarten${nu ? ', aan de beurt' : past ? ', heeft gepast' : ''}"><i style="background-image:url(assets/rand/speler${p}.webp)"></i><em>${naam}.</em><span class="kr-st"><span class="z-mana">${DRUP}<b>${S.mana[p]}</b></span><span>${BLAD}<b>${n}</b></span></span></button></div>`; };
+    return `<div class="z-speler ${HOEK[p].join(' ')}${nu ? ' nu' : ''}${past ? ' past' : ''}${p === ik ? ' ik' : ''}" data-p="${p}" style="--k:${PC[p]};--t:${PT[p]};--l:${l}"><button type="button" class="z-naam" data-p="${p}" aria-label="${naam}, ${S.mana[p]} mana, ${n} kaarten${nu ? ', aan de beurt' : past ? ', heeft gepast' : ''}"><i style="background-image:url(assets/rand/speler${p}.webp)"></i><em>${naam}.</em><span class="kr-st"><span class="z-mana">${DRUP}<b>${S.mana[p]}</b></span><span>${BLAD}<b>${n}</b></span></span></button>${past ? lak(p) : ''}</div>`; };
 
   const zetHtml = (e, h) => { if (e.dataset.h === h) return; e.dataset.h = h; e.innerHTML = h; };
   const teken = (S, ik) => {
     for (const z of S.zs) SCHETSLAAG.haalZegel(SCHETSLAAG.zegelUrl(z)); /* alvast ophalen, dan is een zegel nooit even leeg */
     const van = p => S.zs.map((z, i) => i).filter(i => i < S.open && S.h[S.zs[i]] === p), vrij = S.zs.map((z, i) => i).filter(i => i < S.open && S.h[S.zs[i]] < 0), toe = S.zs.map((z, i) => i).filter(i => i >= S.open);
     spelers.querySelectorAll('.z-rij').forEach(e => rij[e.dataset.i] = e.getBoundingClientRect()); tablet.querySelectorAll('.z-rij').forEach(e => rij[e.dataset.i] = e.getBoundingClientRect());
+    lakLos(S);
     zetHtml(spelers, [0, 1, 2, 3].map(p => `<div class="kr-hoek ${HOEK[p].join(' ')}">${speler(S, p, ik)}<div class="kr-zegels">${van(p).map(i => zegel_(S, i)).join('')}</div></div>`).join(''));
     zetHtml(tablet, vrij.map(i => zegel_(S, i)).join('') + (S.rd ? `<b class="kr-ronde" aria-label="Ronde ${S.rd} van ${REGELS.rondes}">${ROM[S.rd]}</b>` : '') + toe.map(i => zegel_(S, i)).join(''));
     /* wisselt een zegel van eigenaar, dan schuift het van de ene hoek naar de andere */

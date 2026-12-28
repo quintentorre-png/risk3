@@ -58,7 +58,7 @@
     if (open) { document.getElementById('begin').hidden = document.getElementById('spel').hidden = true; const h = ONLINE.aan ? lobbyScherm() : kiesScherm(); if (h !== vorig) { const a = document.activeElement && document.activeElement.id, w = a && document.getElementById(a).value; vorig = h; vel.innerHTML = h; const n = a && document.getElementById(a); if (n && n.tagName === 'INPUT') { n.value = w; n.focus(); } } } else vorig = '';
     const b = balkTekst(); balk.hidden = !b; if (b) zet(balk, b);
   };
-  const deel = async tv => { const url = link(tv); try { if (!tv && navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: 'Risk 3', text: 'Speel mee met Risk 3', url }); return; } } catch { return; }
+  const deel = async tv => { const url = link(tv); try { if (!tv && navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: 'TAROT III', text: 'Speel mee met TAROT III', url }); return; } } catch { return; }
     try { await navigator.clipboard.writeText(url); gekopieerd = tv ? 'tv' : 'speler'; setTimeout(() => { gekopieerd = ''; teken(); }, 2500); } catch { prompt('Kopieer deze link', url); } teken(); };
   const naam = () => { const n = document.getElementById('o-naam'); if (n) ONLINE.zetNaam(n.value); return !!ONLINE.naamIk(); };
   const doe = { open() { kies = true; }, dicht() { kies = false; fout = ''; document.getElementById('begin').hidden = false; }, naam() { naam(); },

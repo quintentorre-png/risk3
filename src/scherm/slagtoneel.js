@@ -45,8 +45,22 @@ const TONEEL = (() => {
       if (uit) { Object.assign(s, { x: uit.x, y: uit.y }); tw(s, { x: P.x, y: P.y, duration: D(.32), ease: 'power2.out' }); tw(s, { z: 40 * L.stuk, duration: D(.16), yoyo: true, repeat: 1, ease: 'power1.out' }); }
       else { s.z = 420 * L.stuk; tw(s, { z: 0, duration: D(.3), delay: D(i * .04), ease: 'power2.in', onComplete: () => { stofje(s.x, s.y); plof(s); } }); } });
   };
+  /* STOOT (wacht op Q, staat uit): de aanvaller geeft zelf de klap, zonder ontploffing, en wie sneuvelt scheurt doormidden (Q, 28-12 19:12 UTC) */
+  let stootAan = false; const stoot = aan => { stootAan = aan; };
+  const scheur = (s, k) => { dood.push(s); gsap.killTweensOf(s); s.om = 0; s.scheur = 0; s.k = k; s.z = 0; s.r = 0; tw(s, { scheur: 1, duration: D(.62), ease: 'power2.out' }); tw(s, { a: 0, duration: D(.4), delay: D(.6), onComplete: () => { dood = dood.filter(q => q !== s); vuil = true; } }); };
+  const RAFEL = Array.from({ length: 10 }, (_, i) => [.62 - .24 * i / 9 + (i % 2 ? 1 : -1) * (.034 + i * 1.7 % 2.4 / 66), i / 9]);
+  const tekenHelften = (s, i, V, k) => { const w = V[0] * k, h = V[1] * k, X = -V[2] * k, Y = -V[3] * k, u = s.scheur, m = h / 90, op = -Math.sin(Math.min(1, u * 1.25) * Math.PI) * 13 * m, R = RAFEL.map(([a, b]) => [X + a * w, Y + (b * 1.04 - .02) * h]);
+    for (const c of [-1, 1]) { x.save(); x.translate((c * 25 + s.k * 13) * u * m, op * (c === s.k ? 1.35 : .8) + u * u * 5 * m); x.rotate(c * 27 * u * Math.PI / 180);
+      const lijn = d => { x.beginPath(); R.forEach((q, j) => j ? x.lineTo(q[0] + d, q[1]) : x.moveTo(q[0] + d, q[1])); }; x.save(); lijn(0); x.lineTo(X + (c > 0 ? w * 1.1 : -w * .1), Y + h * 1.05); x.lineTo(X + (c > 0 ? w * 1.1 : -w * .1), Y - h * .05); x.closePath(); x.clip(); x.drawImage(i, X, Y, w, h); x.restore();
+      /* de lichte rafelrand van het karton, alleen waar het figuur is */
+      x.beginPath(); x.rect(X, Y + h * .06, w, h * .84); x.clip(); x.lineJoin = 'round'; x.strokeStyle = '#f8f1e0'; x.lineWidth = 4.4 * m; lijn(c * 1.6 * m); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.6 * m; lijn(0); x.stroke(); x.restore(); } };
+  /* het voorste stuk van kant w springt naar zijn slachtoffer, geeft hem een schouderduw en springt terug */
+  const stomp = w => { const q = kant[w], v = kant[1 - w], s = stenen.find(s => s.w === w && s.raak && !s.op); if (s) { s.op = .01; tw(s, { op: 1, duration: D(.3) }); } const los = v.st.filter(z => !z.ruiter), doel = (los.length ? los : v.st).reduce((a, z) => !a || Math.abs(z.x) < Math.abs(a.x) ? z : a, null), rij = [...q.st].sort((a, b) => Math.abs(a.x) - Math.abs(b.x)), a = rij[0]; if (!a || !doel) return;
+    gsap.killTweensOf(a); const n = q.st.indexOf(a), P = plek(w, n, q.st.length), m = L.stuk, K = -q.k; Object.assign(a, P, { z: 0, r: -9 * K }); tw(a, { r: 17 * K, duration: D(.22), ease: 'power2.in' }); tw(a, { z: 46 * m, duration: D(.12), yoyo: true, repeat: 1, ease: 'power1.out' });
+    tw(a, { x: doel.x - K * 62 * m, y: doel.y + 3, duration: D(.24), ease: 'power1.in', onComplete: () => { tw(a, { r: 0, duration: D(.2), delay: D(.06) }); tw(a, { x: P.x, y: P.y, duration: D(.32), delay: D(.1), ease: 'power2.inOut' }); tw(a, { z: 34 * m, duration: D(.16), delay: D(.1), yoyo: true, repeat: 1, ease: 'power1.out' }); } }); };
   /* omver: weggeslagen, draait in de lucht om als een kaart, stuiteren, blijven liggen en verdwijnen */
   const val = (s, k) => {
+    if (stootAan) return scheur(s, k);
     dood.push(s); gsap.killTweensOf(s); const m = L.stuk, d = rnd(120, 200) * m; s.wit = 1; s.om = 1; tw(s, { sx: -1, duration: D(.22), yoyo: true, repeat: 1, ease: 'sine.inOut' });
     tw(s, { wit: 0, duration: D(.16) }); tw(s, { x: s.x + k * d, duration: D(.62), ease: 'power2.out' }); tw(s, { y: s.y + rnd(20, 60) * m, duration: D(.5) }); tw(s, { r: k * 94, duration: D(.44), ease: 'power1.in' });
     tw(s, { z: 105 * m, duration: D(.2), ease: 'power2.out', onComplete: () => tw(s, { z: 0, duration: D(.24), ease: 'power2.in', onComplete: () => { stofje(s.x + k * 40 * m, s.y, 1.1); tw(s, { z: 20 * m, duration: D(.09), yoyo: true, repeat: 1, ease: 'power1.out' }); tw(s, { r: k * 88, duration: D(.18) }); } }) });
@@ -66,6 +80,7 @@ const TONEEL = (() => {
     if (!i.complete || !i.naturalWidth) return x.restore();
     x.globalAlpha = s.a; x.translate(X, s.y - hoog); if (hoek) { if (s.om) { const c = h * .36 * Math.min(1, Math.abs(s.r) / 90); x.translate(0, -c * .35); x.rotate(s.r * Math.PI / 180); x.translate(0, c); } else { const v = Math.sign(hoek) * V[5] * m; x.translate(v, 0); x.rotate(hoek * Math.PI / 180); x.translate(-v, 0); } }
     x.scale((q.k < 0 ? 1 : -1) * s.sx, s.sy); if (s.wit > .02) x.filter = `brightness(${(1 + s.wit * 1.3).toFixed(2)})`;
+    if (s.scheur !== undefined) { tekenHelften(s, i, V, k); return x.restore(); }
     x.drawImage(i, -V[2] * k, -V[3] * k, V[0] * k, V[1] * k);
     const R = q.rood > 0 && haalRood(s.p, s.ruiter); if (R) { x.globalAlpha = s.a * q.rood * .7; x.drawImage(R, -V[2] * k, -V[3] * k, V[0] * k, V[1] * k); } x.restore();
   };
@@ -115,10 +130,10 @@ const TONEEL = (() => {
   };
   const meng2 = p => p < 0 ? '#5fae52' : ['#2f7fe0', '#cf2c46', '#f4c20d', '#5a5170'][p];
   const tekenSteen = s => {
-    if (s.op) return; const t = s.t, u = 1 - Math.pow(1 - t, 2.4), ver = (1 - u) * 1080 * (L === STA ? .3 : 1), X = s.x + s.k * ver, Y = s.y - (1 - u) * 60 * L.stuk;
+    if (s.op >= 1) return; const t = s.t, u = 1 - Math.pow(1 - t, 2.4), ver = (1 - u) * 1080 * (L === STA ? .3 : 1), X = s.x + s.k * ver, Y = s.y - (1 - u) * 60 * L.stuk;
     /* hij komt aanvliegen, stuitert drie keer en rolt uit */
     const b = t < .3 ? Math.cos(t / .3 * Hf) * 190 : t < .58 ? Math.sin((t - .3) / .28 * Math.PI) * 74 : t < .78 ? Math.sin((t - .58) / .2 * Math.PI) * 24 : 0, z = b * s.kr * L.stuk + s.z;
-    const M = maal(draai([0, 0, 1], s.scheef + (1 - u) * 1.4), maal(draai(s.as, s.slag * (1 - u)), LEG[s.n])), g = L.steen * s.m * (s.mis ? .86 : 1);
+    const M = maal(draai([0, 0, 1], s.scheef + (1 - u) * 1.4), maal(draai(s.as, s.slag * (1 - u)), LEG[s.n])), g = L.steen * s.m * (s.mis ? .86 : 1) * (1 - s.op);
     x.fillStyle = '#080610'; x.globalAlpha = .5; x.beginPath(); x.ellipse(X + 5 + z * .12, Y + g * .42, g * .66 / (1 + z / 300), g * .3 / (1 + z / 300), 0, 0, 7); x.fill(); x.globalAlpha = 1;
     if (s.spat > 0 && s.spat < 1) streepjes(X, Y - z, g * (.72 + s.spat * .5), s.spat, 14);
     kubus(s, X, Y - z, g, M);
@@ -130,6 +145,7 @@ const TONEEL = (() => {
   /* een rake steen vliegt zelf naar het voorste stuk aan de overkant; daar knalt het. w = de kant die raak gooide */
   const tref = w => {
     if (stil()) { const s = stenen.find(s => s.w === w && s.raak && !s.op); if (s) s.op = 1; vuil = true; return; }
+    if (stootAan) return stomp(w);
     const q = kant[w], v = kant[1 - w], s = stenen.find(s => s.w === w && s.raak && !s.op), los = v.st.filter(z => !z.ruiter), doel = (los.length ? los : v.st).reduce((a, z) => !a || Math.abs(z.x) < Math.abs(a.x) ? z : a, null);
     const B = doel ? [doel.x + v.k * -14 * L.stuk, doel.y - 84 * L.stuk] : [v.k * L.voor, L.grond - 80 * L.stuk], A = s ? [s.x, s.y] : [q.k * L.voor, B[1]], o = { t: 0 }, vl = Object.assign({}, s || {}, { vlucht: 1 }); if (s) { s.op = 1; stenen.push(vl); }
     tw(o, { t: 1, duration: D(.24), ease: 'power1.in', onUpdate: () => { const t = o.t; vl.vx = A[0] + (B[0] - A[0]) * t; vl.vy = A[1] + (B[1] - A[1]) * t - Math.sin(t * Math.PI) * 120 * L.stuk; vl.h = t * 7 * -q.k; vl.vm = 1 - .25 * t; }, onComplete: () => { stenen = stenen.filter(z => z !== vl); knal(B[0], B[1], 1); } });
@@ -171,5 +187,5 @@ const TONEEL = (() => {
   const plaats = b => { if (!cv || !kant[0]) return; boven = b; const was = L; maat(); if (was !== L) stenen = []; kant.forEach((q, w) => q.st.forEach((s, i) => { gsap.killTweensOf(s); Object.assign(s, plek(w, i, q.st.length), { z: 0, r: 0, m: 1, a: 1, sx: 1, sy: 1 }); })); };
   const leeg = () => { stenen = []; vuil = true; };
   const dicht = () => { kant.forEach(q => q && q.st.forEach(s => gsap.killTweensOf(s))); kant = [null, null]; stenen = []; klappen = []; stof = []; dood = []; vuil = true; };
-  return { open, plaats, stel, boos, rood, op, terug, juich, worp, tref, leeg, dicht, stil };
+  return { open, plaats, stel, boos, rood, op, terug, juich, worp, tref, stoot, leeg, dicht, stil };
 })();

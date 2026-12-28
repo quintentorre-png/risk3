@@ -2,8 +2,8 @@
    Volgorde: de kaart, de regels, de computerspelers, de animaties, het scherm. */
 (() => {
   const basis = document.currentScript.src.replace(/laad\.js.*$/, ''), v = '';
-  /* welk bord: Kruisvuur is de standaard. De slang gaat aan met ?bord=slang achter de link, tot bord en speelscherm samen live gaan */
-  const slang = /[?&]bord=slang\b/.test(location.search);
+  /* welk bord: De slang is de standaard (sinds 28-12). Het oude bord Kruisvuur blijft bereikbaar met ?bord=kruisvuur achter de link */
+  const slang = !/[?&]bord=kruisvuur\b/.test(location.search);
   const lijst = [
     '../lib/gsap/gsap.min.js', '../lib/gsap/MotionPathPlugin.min.js', '../lib/gsap/DrawSVGPlugin.min.js', '../lib/gsap/CustomEase.min.js',
     slang ? 'regels/kaart-slang.js' : 'regels/kaart.js', 'regels/engine.js',

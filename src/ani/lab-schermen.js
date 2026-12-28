@@ -37,6 +37,7 @@ const LABSCHERMEN = (() => {
     menu: ['Het menu', () => { MENUBLAD.open(); }],
     logboek: ['Het logboek in plaatjes', () => { LOGBOEK.open(); }],
     deal: ['Deal maken: de weegschaal', L => { toon(L.basis()); DEALS.begin(); }],
+    laatste: ['De laatste ronde begint', async L => { const O = L.basis(), N = L.basis(); O.rd = REGELS.rondes - 1; N.rd = REGELS.rondes; toon(O); await L.stap(O, N); }],
     dieren: ['De dieren op het bord: een voor een', async L => { toon(L.basis()); for (let i = 0; i < DIEREN.LIJST.length; i++) { const t = DIEREN.doe(i); if (t) await t.then(); await wacht(400); } }],
     vogels: ['De vogels die af en toe overvliegen: een voor een', async L => { toon(L.basis()); for (const n in VOGELS.SOORT) { const t = VOGELS.vlieg(n); if (t) await t.then(); await wacht(400); } }],
     dealander: ['Een deal tussen twee anderen: alleen een melding', L => { const O = L.basis(), N = L.basis(); N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 1, naar: 2, ja: true, geef: [], vraag: [] }); return L.stap(O, N); }],

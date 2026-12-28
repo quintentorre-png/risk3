@@ -45,7 +45,7 @@
   const HOEK = [[0, 1090], [0, 0], [1400, 0], [1400, 1090]], NA = 1.12;
   const legersOp = e => {
     const tl = gsap.timeline(), velden = e.mijn || [], naam = document.querySelector(`.z-speler[data-p="${e.p}"] .z-naam`) || document.querySelector(`.h-speler[data-p="${e.p}"]`);
-    if (naam) { const kant = naam.closest('.z-speler').className, r = naam.getBoundingClientRect(), groot = naam.matches('.h-speler') ? 2.1 : ONLINE.tv ? 1.8 : 2.4;
+    if (naam) { const kant = naam.closest('.z-speler').className, r = naam.getBoundingClientRect(), groot = naam.matches('.h-speler') ? 2.1 : ONLINE.tv ? 1.8 : typeof KAARTRAND !== 'undefined' && KAARTRAND.aan() ? 1.3 : 2.4;   /* op de kaartrand is het een hele kaart, geen strookje */
       tl.fromTo(naam, { scale: 1, transformOrigin: `${r.left > innerWidth * .4 ? '100%' : '0%'} ${/boven|h1|h2/.test(kant) ? '0%' : '100%'}` }, { scale: groot, duration: .2, ease: 'back.out(2)' }, 0).to(naam, { scale: 1, duration: .22, ease: 'power2.inOut', clearProps: 'transform,transformOrigin' }, .6); }
     let licht = null;
     /* het licht ligt onder de legers en steden, dus in de kaart zelf en niet in de laag erboven */

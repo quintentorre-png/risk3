@@ -52,7 +52,7 @@ body.kaartrand:not(.tv):not(.telefoon) #spel:not([hidden]){background:#17121f}
 #tafel.kr #paneel{left:50%;right:auto;top:50%;translate:-50% -50%;width:440px;max-height:none;overflow:visible;background:var(--papier);color:var(--inkt);border:3px solid var(--inkt);border-radius:14px;box-shadow:0 10px 30px #0008;padding:20px 22px;font-size:20px}
 #tafel.kr #paneel h3{font:400 32px/1.1 Kaartletter,Caudex,serif}#tafel.kr #paneel button{font-size:20px;min-height:48px}
 /* je beurt zonder gekozen kaart: alleen Terug, als dat kan. Passen en dealen doe je met de kaartjes */
-#tafel.kr #paneel[data-t^="beurt"]{background:none;border:0;box-shadow:none;padding:0}#tafel.kr #paneel[data-t="beurt"],#tafel.kr #paneel[data-t="beurt-pas"]{left:auto;top:auto;right:270px;bottom:156px;translate:none;width:auto}
+#tafel.kr #paneel[data-t^="beurt"]:not([data-t$="-praat"]){background:none;border:0;box-shadow:none;padding:0}#tafel.kr #paneel[data-t="beurt"],#tafel.kr #paneel[data-t="beurt-pas"]{left:auto;top:auto;right:270px;bottom:156px;translate:none;width:auto}
 #tafel.kr #paneel[data-t="beurt"]>:not(.rij),#tafel.kr #paneel[data-t="beurt-pas"]>:not(.rij),#tafel.kr #paneel #k-praat,#tafel.kr #paneel #k-pas{display:none}
 #tafel.kr #paneel[data-t="beurt"] button,#tafel.kr #paneel[data-t="beurt-pas"] button{background:var(--papier);color:var(--inkt);border:2.5px solid var(--inkt);border-radius:8px;box-shadow:none;min-height:0;padding:9px 11px 5px;font:400 20px/1 Kaartletter,Caudex,serif}
 /* een gekozen kaart: hij ligt groot omhoog, en ernaast staat wat je ermee kunt */
@@ -92,7 +92,7 @@ body.kaartrand:has(#tafel.taak) #seinknop{display:none}
 #tafel.kr.smal #hand button.kr-op .hk,#tafel.kr.smal #hand button.kr-kijk .hk,#tafel.kr.smal #hand [aria-pressed=true] .hk{scale:2.72;translate:calc(490px - var(--x)) calc(-670px - var(--y));rotate:calc(0deg - var(--d))}
 #tafel.kr.smal #hand button{z-index:auto!important}#tafel.kr.smal #hand button.kr-op{z-index:6!important}#tafel.kr.smal #hand button.kr-kijk,#tafel.kr.smal #hand button[aria-pressed=true]{z-index:5!important}#tafel.kr.smal #hand:has(.kr-op) [aria-pressed=true]:not(.kr-op) .hk,#tafel.kr.smal #hand:has(.kr-op) .kr-kijk:not(.kr-op) .hk{scale:1;translate:none}
 #tafel.kr.smal #paneel{width:760px;font-size:36px;line-height:1.2;padding:30px 34px;border-radius:22px}#tafel.kr.smal #paneel h3{font-size:52px}#tafel.kr.smal #paneel button{font-size:36px;min-height:92px;border-radius:16px;padding:8px 24px}
-#tafel.kr.smal #paneel[data-t^="beurt"]{padding:0}#tafel.kr.smal #paneel[data-t="beurt"],#tafel.kr.smal #paneel[data-t="beurt-pas"]{right:322px;bottom:204px;width:auto}#tafel.kr.smal #paneel[data-t="beurt"] button,#tafel.kr.smal #paneel[data-t="beurt-pas"] button{font-size:32px;padding:26px 16px 18px;min-height:0;border-radius:11px}
+#tafel.kr.smal #paneel[data-t^="beurt"]:not([data-t$="-praat"]){padding:0}#tafel.kr.smal #paneel[data-t="beurt"],#tafel.kr.smal #paneel[data-t="beurt-pas"]{right:322px;bottom:204px;width:auto}#tafel.kr.smal #paneel[data-t="beurt"] button,#tafel.kr.smal #paneel[data-t="beurt-pas"] button{font-size:32px;padding:26px 16px 18px;min-height:0;border-radius:11px}
 #tafel.kr.smal #paneel[data-t="beurt-kaart"]{bottom:auto;top:50%;translate:0 -50%;width:470px;gap:20px}#tafel.kr.smal #paneel[data-t="beurt-kaart"] button{height:168px;grid-template-columns:104px 1fr;gap:24px;font-size:42px;padding:10px 20px 10px 16px;border-radius:20px}#tafel.kr.smal #paneel[data-t="beurt-kaart"] button::before{height:140px}#tafel.kr.smal #paneel[data-t="beurt-kaart"]>p[style]{font-size:32px!important;padding:12px 20px}
 .kr.smal #t-bericht{right:690px;bottom:22px;width:510px}.kr.smal #t-bericht>*{font-size:28px;line-height:1.1}
 /* het vel voor zetten, bouwen en lopen is hier laag: er is maar een derde van de hoogte, dus de knoppen staan naast elkaar */
@@ -101,3 +101,11 @@ body.kr-smal #legerblad.rand .lb-knop,body.kr-smal #legerblad.rand .lb-knop.goud
 body.kr-smal #legerblad.rand .lb-bouw{grid-template-columns:repeat(3,1fr);gap:7px}body.kr-smal #legerblad.rand .lb-bouw button{display:block;text-align:center;padding:4px 2px 6px;font-size:0}body.kr-smal #legerblad.rand .lb-bouw img{width:100%;height:104px}body.kr-smal #legerblad.rand .lb-bouw b{font-size:18px;margin:0}
 body.kr-smal #legerblad.rand .lb-legers button{height:min(76px,calc(600px/var(--b)))}
 body.kaartrand.kr-smal:not(.telefoon) #seinknop{left:calc(var(--krx) - 580px*var(--kr));top:calc(var(--kry) - 370px*var(--kr));width:130px}body.kr-smal #seinknop img{width:130px;height:130px}body.kr-smal #seinknop b{font-size:38px}
+/* is een zegel nog onderweg, dan is zijn schijf er ook nog niet; en onder het dealscherm ligt geen tweede vraag */
+#tafel.kr .z-rij:has(.z-zegel[style*="display: none"]) .z-eig,#tafel.kr .z-rij:has(.z-zegel[style*="visibility"]) .z-eig{visibility:hidden}
+#tafel.kr:has(#deal.open) #paneel{display:none}
+/* wat de anderen met elkaar afspreken: een klein vel boven Deal, op dezelfde plek als alle andere vragen */
+#tafel.kr #paneel[data-t$="-praat"]{left:auto;top:auto;right:252px;bottom:156px;translate:none;width:400px;box-sizing:border-box;padding:16px 18px;display:grid;gap:10px}
+#tafel.kr #paneel[data-t$="-praat"] h3{font-size:26px;margin:0}#tafel.kr #paneel[data-t$="-praat"] :is(p,.waarom){display:none}#tafel.kr #paneel[data-t$="-praat"] .zin{background:none;padding:0;margin:0;gap:8px;color:var(--inkt)}
+#tafel.kr #paneel[data-t$="-praat"] .rij{margin:0}#tafel.kr #paneel[data-t$="-praat"] .rij button{width:100%;font-size:18px;min-height:44px}
+#tafel.kr.smal #paneel[data-t$="-praat"]{right:322px;bottom:214px;width:640px;padding:26px 28px;gap:18px}#tafel.kr.smal #paneel[data-t$="-praat"] h3{font-size:42px}#tafel.kr.smal #paneel[data-t$="-praat"] .rij button{font-size:32px;min-height:84px}

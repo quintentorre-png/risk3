@@ -1,6 +1,6 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:1,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
- loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,reeks:3,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",2,null,"Pak 1 kaart uit je aflegstapel.","Pak 1 kaart uit je aflegstapel of uit je deck. Dit kost je geen mana meer."],
@@ -105,12 +105,12 @@ const bonusA=(S,g)=>{const t=(T[g.van].t==='D')+heeft(S,g.van,'toren');return t*
 const raakVanaf=(b,ander=0)=>Math.min(6,REGELS.raak-Math.floor(b/10)%10+Math.floor(ander/100));
 // vanaf welk cijfer raakt [de aanvaller, de verdediger] in het gevecht dat nu loopt
 const raakNu=S=>{const a=bonusA(S,S.g),v=bonusV(S,S.g.naar);return [raakVanaf(a,v),raakVanaf(v,a)]};
-// Per kant hooguit 5 stenen, ook met een bonus (Q, 27-12)
-const aantalStenen=(legers,bonus)=>Math.min(legers+bonus%10,REGELS.stenenMax);
+// Per kant hooguit 5 stenen uit legers. Elke vesting of schutterstoren (ook berg, woestijn en hoofdstad) geeft daar altijd 1 steen bovenop, dus ook boven de 5 (Q, 28-12 00:52)
+const aantalStenen=(legers,bonus)=>Math.min(legers,REGELS.stenenMax)+bonus%10;
 // 'klap' is vervallen (Q koos 'dobbel'); het staat er alleen nog zodat een oud bewaard potje werkt
 const GEVECHT={
  dobbel:{naam:'Elke 5 of 6 is raak',
-  gooi(S,g){g.vanaf=raakNu(S);const b=[bonusA(S,g),bonusV(S,g.naar)],n=[aantalStenen(g.n,b[0]),aantalStenen(S.a[g.naar],b[1])];g.st=n.map(k=>Array.from({length:k},()=>1+tot(S,6)));g.raak=g.st.map((l,w)=>l.filter(x=>x>=g.vanaf[w]).length);doe(S,{d:'negeer',w:0},{d:'negeer',w:1},{d:'doden'})},
+  gooi(S,g){g.vanaf=raakNu(S);const b=[bonusA(S,g),bonusV(S,g.naar)],n=[aantalStenen(g.n,b[0]),aantalStenen(S.a[g.naar],b[1])];g.st=n.map(k=>Array.from({length:k},()=>1+tot(S,6)));g.raak=g.st.map((l,w)=>l.filter(x=>x>=g.vanaf[w]).length);doe(S,{d:'doden'})}, // een worp negeren bestaat niet meer (Q, 28-12 00:52)
   verdeling(a,v,ba,bv){const b=(n,vanaf)=>{const k=1-(7-vanaf)/6,r=[1];for(let i=0;i<n;i++){r.push(0);for(let j=r.length-1;j>=0;j--)r[j]=r[j]*k+(j?r[j-1]*(1-k):0)}return r};return [b(aantalStenen(a,ba),raakVanaf(ba,bv)),b(aantalStenen(v,bv),raakVanaf(bv,ba))]}},
  klap:{naam:'Klap en dekking',
   gooi(S,g){g.st=[0,1].map(()=>[1+tot(S,6),1+tot(S,6)]);g.raak=null;g.keus=[null,null];doe(S,{d:'verdeel',w:0},{d:'verdeel',w:1},{d:'klap'},{d:'negeer',w:0},{d:'negeer',w:1},{d:'doden'})},
@@ -194,7 +194,9 @@ const STAP={
  // De Heer: na een gewonnen gevecht mag je doorvallen vanuit het veroverde gebied, voor 1 mana (met de upgrade gratis en 2 keer)
  door(S,{p,f,door,gratis}){const prijs=gratis?0:REGELS.doorMana;if(S.o[f]===p&&S.a[f]>1&&doelen(S,p,f).length&&S.mana[p]>=prijs)vraag(S,{t:'aanval',p,heer:1,nr:2,alleen:f,prijs,door:door-1,gratis})},
  weer(S){const p=S.g.v;if(p>=0&&weerKaart(S,p))vraag(S,{t:'weer',p})},
- worp(S){const g=S.g;if(g.st)g.vorig={st:g.st,vanaf:g.vanaf,raak:g.raak,dood:g.dood,keus:g.keus,gen:g.genegeerd,bonus:g.bonus};g.kaart=[false,false];g.st=g.raak=null;g.genegeerd=[false,false];vraag(S,{t:'vecht',p:g.p})},
+ worp(S){const g=S.g;if(g.st)g.vorig={st:g.st,vanaf:g.vanaf,raak:g.raak,dood:g.dood,keus:g.keus,gen:g.genegeerd,bonus:g.bonus};g.kaart=[false,false];g.st=g.raak=null;g.genegeerd=[false,false];
+  /* Q 28-12 00:52: een aanval gaat vanzelf drie worpen door. Pas daarna kiest de aanvaller (stoppen, doorgaan of een kaart voor versterking), en dan de verdediger. */
+  if(g.worp%REGELS.reeks||!g.worp){doe(S,{d:'gooi'});return}vraag(S,{t:'vecht',p:g.p})},
  steun(S){const g=S.g;if(kanHalen(S,1)||kanWeg(S))vraag(S,{t:'steun',p:g.v})},
  gooi(S){if(S.a[S.g.naar]<=0){STAP.naWorp(S);return}S.g.worp=(S.g.worp||0)+1;S.worpen++;GEVECHT[S.gevechtsoort].gooi(S,S.g)},
  verdeel(S,{w}){const g=S.g,p=w?g.v:g.p;if(p<0)g.keus[w]=tot(S,2);else vraag(S,{t:'verdeel',p,w})},

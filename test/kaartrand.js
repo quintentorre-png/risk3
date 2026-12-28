@@ -1,0 +1,30 @@
+// node test/kaartrand.js: het speelscherm als tarotkaart op een laptop, een telefoon op zijn kant en een telefoon rechtop.
+// Kijkt of geen leger, bouwplek of gebied onder een kaart of zegel verdwijnt, of alles binnen beeld valt, en of een kaart kiezen, passen en kantelen werkt.
+// BEELD=map bewaart foto's.
+const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
+const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
+const eis = (x, t) => { if (!x) { console.log('  MIS:', t); process.exitCode = 1; } else console.log('  goed:', t); };
+const kijk = async (b, naam, w, h, tel) => {
+  const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: tel, isMobile: tel }), pag = await c.newPage(), fout = []; pag.on('pageerror', e => fout.push(e.stack.slice(0, 300)));
+  await pag.goto(`http://localhost:${web.address().port}/?bord=slang`); await pag.waitForTimeout(1200);
+  const p = tel ? await (await pag.waitForSelector('#draai')).contentFrame() : pag; await p.waitForFunction(() => typeof OSCHERM !== 'undefined');
+  await p.evaluate(() => { ANI.inst.aan = false; keuze.mens = [0]; toonBegin(); $('start').click(); clearTimeout(klok); aniNr++; let n = 0; while (!(S.vraag.t === 'beurt' && S.vraag.p === 0 && S.rd >= 2) && n++ < 3000) antwoord(S, bedenk(S)); verder(); });
+  for (let i = 0; i < 9; i++) { await pag.waitForTimeout(120); await p.evaluate(() => document.getElementById('zo-ok')?.click()); }
+  /* acht kaarten op hand en overal legers: de volste stand */
+  await p.evaluate(() => { S.hand[0] = [1, 2, 3, 4, 5, 6, 7, 8]; T.forEach((_, i) => { if (!S.a[i]) { S.a[i] = 1; S.o[i] = -1; } }); teken(); }); await pag.waitForTimeout(300);
+  console.log(`${naam} (${w} x ${h})`); const uit = await p.evaluate(() => {
+    const s = TAFEL.schaal(), door = (x, y) => { const e = document.elementsFromPoint(x, y).find(e => e.closest('#tafel') && !['kr-lijst', 'tafel'].includes(e.id) && getComputedStyle(e).pointerEvents !== 'none'); return e && (e.closest('[id]').id + ' ' + (e.dataset.p || e.dataset.c || e.dataset.i || '')); }, l = [];
+    T.forEach((t, i) => { [['leger', PL[i].leg, -22], ...(WERELD_VELD[i].sl || []).map((q, j) => ['bouwplek ' + j, q, 0])].forEach(([wat, q, op]) => { const a = BORD.scherm([q[0], q[1] + op]), e = door(a.x, a.y); if (a.x < 14 * s || a.y < 14 * s || a.x > innerWidth - 14 * s || a.y > innerHeight - 14 * s) l.push(`${wat} van ${naam(i)} (${i}) valt buiten beeld`); else if (e) l.push(`${wat} van ${naam(i)} (${i}) ligt onder ${e}`); }); });
+    const rand = [...document.querySelectorAll('#tafel button')].filter(b => b.getClientRects().length && !b.closest('#hand')).filter(b => { const r = b.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map(b => b.id || b.className);
+    return { l, rand, breed: innerWidth > innerHeight, smal: KAARTRAND.smal() }; });
+  eis(!uit.l.length, 'alles op het bord is te zien ' + uit.l.join('; ')); eis(!uit.rand.length, 'elke knop valt binnen beeld ' + uit.rand); eis(uit.breed, 'het potje ligt breed'); if (beeld) await pag.screenshot({ path: `${beeld}/rand-${naam}.jpg`, type: 'jpeg', quality: 85 });
+  /* een kaart kiezen met een echte klik of tik, en weer wegleggen */
+  const midden = await p.evaluate(() => { const r = document.querySelectorAll('#hand button[data-c]')[2].getBoundingClientRect(); return [r.left + r.width * .2, r.top + 30 * TAFEL.schaal()]; }), om = tel && h > w, klik = async ([x, y]) => { const q = om ? [w - y, x] : [x, y]; tel ? await pag.touchscreen.tap(...q) : await pag.mouse.click(...q); await pag.waitForTimeout(350); };
+  await klik(midden); eis(await p.evaluate(() => ui.kaart > 0 && document.getElementById('k-speel') && document.getElementById('k-speel').getBoundingClientRect().right <= innerWidth), 'een kaart aantikken geeft de drie keuzes'); if (beeld) await pag.screenshot({ path: `${beeld}/rand-${naam}-kaart.jpg`, type: 'jpeg', quality: 85 });
+  await klik(await p.evaluate(() => { const a = BORD.scherm(PL[1].leg); return [a.x, a.y]; })); eis(await p.evaluate(() => !ui.kaart), 'naast de kaart tikken legt hem terug');
+  const pas = await p.evaluate(() => { const r = document.getElementById('kr-pas').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await klik(pas); eis(await p.evaluate(() => S.vraag.p === 0 && ui.pas === 1), 'Pas vraagt één keer of je het zeker weet'); await klik(pas); eis(await p.evaluate(() => S.pas[0]), 'en dan heb je gepast');
+  eis(!fout.length, 'geen fouten ' + fout.join('\n')); await c.close();
+};
+(async () => { const b = await chromium.launch(); for (const x of [['laptop', 1600, 900, false], ['klein', 1280, 720, false], ['hoog', 1440, 900, false], ['telefoon', 844, 390, true], ['rechtop', 390, 844, true]]) await kijk(b, ...x).catch(e => { console.log('  MIS:', x[0], e.message); process.exitCode = 1; }); await b.close(); web.close(); })();

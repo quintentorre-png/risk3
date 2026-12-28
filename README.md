@@ -10,6 +10,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 
 - `oscherm.js` kiest het beeld: gewoon spel, tv (`body.tv`) of telefoon als controller (`body.telefoon`). Een telefoon wordt vanzelf controller zodra er een tv in de kamer is; in het menu kun je wisselen.
 - `scherm.js` roept aan het eind van `teken()` `OSCHERM.na()` aan. Laat die regel staan: daar tekenen de tv en de telefoon mee.
+- `src/scherm/kaartrand.js`: het speelscherm als tarotkaart (Q koos ontwerp 3 "Hoeken"). Staat aan als het bord `WERELD.opening` heeft. Spelers en hun zegels in de hoeken, hand linksonder, Deal, Pas en Menu rechtsonder, en het legerblad op de plek van Deal en Pas. Telefoon op zijn kant: dezelfde tafel, breder en op vingermaat (`smal`). Rechtop kantelt `src/scherm/draai.js` het hele potje. Nakijken met `node test/kaartrand.js`: niets op het bord mag onder een kaart verdwijnen.
 - `tv.js`: in elke hoek een speler en rechts het perkament, allebei uit `ZIJ` (`scherm/zijkant.js`), plus gevechten, deals en het meedoescherm met QR-code, op een tafel van 1600 bij 900. Verandert `ZIJ`, dan verandert de tv mee. Het bord eronder is het echte `#kaart`, met alle animaties. Er staat nooit een handkaart op.
 - `telefoon-vraag.js` vertaalt `S.vraag` naar een scherm met grote knoppen. Een vraag die daar niet in staat, toont het gewone paneel. Op de telefoon staan de animaties stil (`ANI.zetStil`), die speelt de tv.
 - Een deal op de telefoon is hetzelfde scherm met de weegschaal als op de computer (`src/deal/`), in een eigen laag van 390 breed (`src/deal/telefoon.css`). In een kamer gaat een voorstel via `BOD` naar de ander, ook buiten je beurt; daar verschijnt een brief met zegellak. Test: `node test/weeg.js`.
@@ -97,3 +98,6 @@ De animaties haken op vier plekken in `src/scherm/scherm.js`: `zeg` bewaart de o
 ## Een ander bord
 
 De regels weten niet welk bord er ligt. Een bord is één bestand in `src/regels/` met de landen (`T`) en wat bij dat bord hoort (`BORDDATA`: beginlanden, kaartjes, provincies, barbaren, zegels). `kaart.js` is Kruisvuur, `kaart-slang.js` is De slang (31 landen, vijf hoofdsteden), gemaakt met `python3 tools/bord_slang.py` uit de gegevens van het bordontwerp. Het spel in de browser speelt nog op Kruisvuur, tot de tekening van De slang er is. Testpotjes op De slang: `BORD=slang node test/potjes.js 12`.
+
+Het getekende bord De slang staat erin achter een schakelaar: zet `?bord=slang` achter de link. `src/laad.js` laadt dan `regels/kaart-slang.js` en `scherm/wereld-data-slang.js`. Dat laatste bestand en de beelden in `assets/bord/slang/` maakt `python3 tools/bord_slang_beeld.py` uit de map van de tekenaar; komt er een nieuwe tekening, draai het opnieuw. Wat bij een bord hoort (maat, beelden, opening van het scherm) staat in `WERELD_BORD`; zonder dat veld tekent alles Kruisvuur. Bestaat `WERELD.opening`, dan hoort het nieuwe speelscherm met de kaartrand erbij.
+

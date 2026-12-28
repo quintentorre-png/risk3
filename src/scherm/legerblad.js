@@ -15,14 +15,14 @@ const LEGERBLAD = (() => {
   /* ---------- wat staat er per vraag: kop, uitleg, midden (html) en knoppen ---------- */
   const knop = (id, t, k = '') => `<button type="button" class="lb-knop ${k}" data-k="${id}">${t}</button>`;
   /* losse legers. n = zoveel gaan er, van = zoveel staan er, max = zoveel mogen er weg. De voorste stappen naar voren */
-  const rij = (p, van, n, max) => { const br = van <= 3 ? 3 : van <= 8 ? 4 : van <= 15 ? 5 : van <= 24 ? 6 : Math.ceil(Math.sqrt(van * 1.5));
+  const rij = (p, van, n, max) => { const br = rand() ? KAARTRAND.smal() ? Math.min(12, Math.max(8, van > 12 ? Math.ceil(van / 2) : van)) : van > 27 ? 11 : van > 12 ? 9 : van > 6 ? Math.ceil(van / 2) : 6 : van <= 3 ? 3 : van <= 8 ? 4 : van <= 15 ? 5 : van <= 24 ? 6 : Math.ceil(Math.sqrt(van * 1.5));
     return `<div class="lb-legers${max === undefined ? ' vast' : ''}" style="--b:${br};--r:${Math.ceil(van / br)}">${Array.from({ length: van }, (_, i) => `<button type="button" class="${i < n ? 'gaat' : ''}" ${max !== undefined && i < max ? `data-n="${i + 1}"` : 'disabled'} aria-label="${i + 1}">${OBEELD.stuk(p)}</button>`).join('')}</div>`; };
   const tel = (a, wa, b, wb, c) => `<div class="lb-tel"><p class="gaat"><b>${a}</b>${wa}</p>${b === undefined ? '' : `<p><b>${b}</b>${wb}</p>`}${c === undefined ? '' : `<p><b>${c}</b>beweging over</p>`}</div>`;
   const prent = (...l) => `<div class="lb-prent">${l.map(x => `<img src="assets/${x}.webp" alt="">`).join('')}</div>`;
   const terugKnop = () => kanTerug() ? [knop('terug', 'Terug')] : [];
   const VERDER = () => `<button type="button" class="lb-verder" data-k="klaar"><i></i><b>Verder</b><span></span></button>`;
   const wat = {
-    plaats: v => v.over ? { kop: 'Zet je legers neer', zin: 'Tik op je gebieden. Elke tik is 1 leger.', html: rij(v.p, v.over, 0) + tel(v.over, 'nog te zetten'), knop: [...(v.over > 1 && ui.laatst !== undefined && S.o[ui.laatst] === v.p ? [knop('rest', `Alle ${v.over} in ${naam(ui.laatst)}`)] : []), ...terugKnop()] } : { kop: 'Alles staat', html: '', knop: terugKnop(), verder: 1 },
+    plaats: v => v.over ? { kop: 'Zet je legers neer', zin: 'Tik op je gebieden. Elke tik is 1 leger.', html: (rand() ? '' : rij(v.p, v.over, 0)) + tel(v.over, 'nog te zetten'), knop: [...(v.over > 1 && ui.laatst !== undefined && S.o[ui.laatst] === v.p ? [knop('rest', `Alle ${v.over} in ${naam(ui.laatst)}`)] : []), ...terugKnop()] } : { kop: 'Alles staat', html: '', knop: terugKnop(), verder: 1 },
     opzet: v => v.groepen.length ? { kop: `Waar komen er ${v.groepen[0]}?`, zin: 'Tik op een van je gebieden.', html: rij(v.p, v.groepen[0], v.groepen[0]) + (v.groepen.length > 1 ? `<p class="lb-zin">Hierna nog ${v.groepen.slice(1).join(', ').replace(/, (\d+)$/, ' en $1')}.</p>` : ''), knop: terugKnop() } : { kop: 'Alles staat', html: '', knop: terugKnop(), verder: 1 },
     oogst: v => ({ kop: `Waar komen er ${v.n}?`, zin: 'Tik op een boerderij. Daarna krijgt elke boerderij er nog 1.', html: rij(v.p, v.n, v.n), knop: terugKnop() }),
     plaats1: v => ({ kop: `Waar komen er ${v.n}?`, zin: v.eigen ? 'Tik op een van je gebieden.' : 'Tik op een gebied. Is het van een ander, dan krijgt die de legers.', html: rij(v.p, v.n, v.n), knop: terugKnop() }),
@@ -32,9 +32,9 @@ const LEGERBLAD = (() => {
     bouw: v => { if (v.alleen !== undefined) ui.f = v.alleen; const f = ui.f; if (f === undefined) return { kop: 'Waar bouw je?', zin: 'Tik op een gebied. Is het vol, dan komt het in de plaats van wat er staat.', html: prent('stad/boerderij', 'stad/vesting', 'stad/schutterstoren'), knop: [...(vrijePlek(S, v.p) ? [] : [knop('klaar', 'Niet bouwen')]), ...terugKnop()] };
       const c = S.c[f], isVol = vol(S, f), soorten = [...new Set(c)], sloop = isVol && ui.weg === undefined && soorten.length > 1; if (isVol && soorten.length === 1) ui.weg = 0;
       const l = sloop ? soorten : Object.keys(STAD).filter(s => !isVol || c[ui.weg] !== s);
-      return { kop: sloop ? 'Vol. Wat breek je af?' : isVol ? `In plaats van ${{ boer: 'de boerderij', vest: 'de vesting', toren: 'de toren' }[c[ui.weg]]}` : v.opzet ? 'Welke stad zet je hier?' : 'Wat bouw je?', html: `<div class="lb-bouw">${l.map(s => `<button type="button" data-k="${sloop ? 'weg' : 'stad'}" data-s="${s}"><img src="assets/stad/${beeldStad[s]}.webp" alt=""><span><b>${STAD[s][0]}</b>${STAD[s][1]}</span></button>`).join('')}</div>`, knop: [v.alleen !== undefined ? knop('klaar', 'Geen stad') : knop('anders', 'Ander gebied')] }; },
+      return { kop: sloop ? 'Vol. Wat breek je af?' : isVol ? `In plaats van ${{ boer: 'de boerderij', vest: 'de vesting', toren: 'de toren' }[c[ui.weg]]}` : v.opzet ? 'Welke stad zet je hier?' : 'Wat bouw je?', html: `<div class="lb-bouw">${l.map(s => `<button type="button" data-k="${sloop ? 'weg' : 'stad'}" data-s="${s}"><img src="assets/stad/${beeldStad[s]}.webp" alt=""><span><b>${rand() && s === 'toren' ? 'Toren' : STAD[s][0]}</b>${STAD[s][1]}</span></button>`).join('')}</div>`, knop: [v.alleen !== undefined ? knop('klaar', 'Geen stad') : knop('anders', 'Ander gebied')] }; },
     loop: v => { const l = lopers(S, v.p, v), kan = Object.keys(l).length, thuis = v.uit !== undefined ? 'Trek je legers terug' : 'Haal versterking'; if (ui.van !== undefined && !l[ui.van]) ui.van = undefined; if (v.uit !== undefined && ui.van === undefined && l[v.uit]) ui.van = v.uit;
-      const klaar = knop('klaar', 'Klaar', 'goud'), over = (los() ? '' : rij(v.p, v.over, 0)) + tel(v.over, v.over === 1 ? 'mag nog lopen' : 'mogen nog lopen');
+      const klaar = knop('klaar', 'Klaar', 'goud'), over = (los() || rand() ? '' : rij(v.p, v.over, 0)) + tel(v.over, v.over === 1 ? 'mag nog lopen' : 'mogen nog lopen');
       if (!kan) return { kop: v.over ? 'Niemand kan nog lopen' : 'Iedereen is er', html: '', knop: terugKnop(), verder: 1 };
       if (ui.van === undefined) return { kop: v.strijd ? thuis : 'Verplaats legers', zin: 'Tik op het gebied waar ze weggaan.', html: over, knop: [klaar, ...terugKnop()] };
       const max = Math.max(...Object.values(l[ui.van])); ui.max = max; ui.n = Math.max(1, Math.min(max, ui.n || (gekozen && gekozen[0] === ui.van ? gekozen[1] : max)));
@@ -74,7 +74,9 @@ const LEGERBLAD = (() => {
   let opnieuw = () => {}; addEventListener('pointerdown', () => opnieuw(), true);
 
   /* waar het blad ligt: over het perkament (boven het woord Menu), of onder de kop van het telefoonblad */
-  const plek = () => { let r; if (telefoon()) { const t = document.getElementById('tel').getBoundingClientRect(), k = document.querySelector('#tel .t-kop'), y = k ? k.getBoundingClientRect().bottom : t.top; r = { x: t.left, y, w: t.width, h: t.bottom - y }; }
+  const rand = () => !telefoon() && KAARTRAND.aan();   // op de tarotkaart: een klein vel op de plek van Deal en Pas, zo hoog als nodig
+  const plek = () => { let r; if (rand()) { const t = KAARTRAND.taakvak(); if (!t) return false; el.style.cssText = `right:${innerWidth - t.rechts}px;bottom:${innerHeight - t.onder}px;width:${t.breed}px;transform-origin:100% 100%;transform:scale(${t.schaal})`; return 600; }
+    if (telefoon()) { const t = document.getElementById('tel').getBoundingClientRect(), k = document.querySelector('#tel .t-kop'), y = k ? k.getBoundingClientRect().bottom : t.top; r = { x: t.left, y, w: t.width, h: t.bottom - y }; }
     else { const p = document.getElementById('z-perkament'), m = document.getElementById('menu'); if (!p) return false; const a = p.getBoundingClientRect(), o = m && m.getBoundingClientRect().height ? m.getBoundingClientRect().top - 6 : a.bottom; r = { x: a.left + 4, y: Math.max(0, a.top) + 6, w: Math.min(a.right, innerWidth) - a.left - 10, h: o - Math.max(0, a.top) - 6 }; }
     if (!r.w) return false; const s = r.w / 390; el.style.cssText = `left:${r.x}px;top:${r.y}px;width:390px;height:${Math.floor(r.h / s)}px;transform:scale(${s})`; return Math.floor(r.h / s); };
 
@@ -82,7 +84,7 @@ const LEGERBLAD = (() => {
     if (!mag() || S.vraag.t !== 'loop') gekozen = null;
     if (!mag()) { if (!el.hidden) { el.hidden = true; el.innerHTML = oud = ''; stop(); } return; }
     if (ANI.straks && el.hidden) return;   // eerst zien wat er gebeurde
-    const v = S.vraag, w = wat[v.t](v), kl = [v.t, telefoon() ? 'tel' : 'rol', los() ? 'los' : ''].join(' '); el.hidden = false; const H = plek(); if (!H) { el.hidden = true; return; }
+    const v = S.vraag, w = wat[v.t](v), kl = [v.t, telefoon() ? 'tel' : rand() ? 'rand' : 'rol', los() ? 'los' : ''].join(' '); el.hidden = false; const H = plek(); if (!H) { el.hidden = true; return; }
     let kaart = ''; const kan = los() ? opties() : []; if (kan.length) { if (!kan.includes(veld)) veld = ui.van !== undefined ? dichtbij(kan, ui.van) : kan[0]; const smal = v.t === 'bouw' && ui.f !== undefined || ['loop', 'aanval'].includes(v.t) && ui.van !== undefined;
       if (!(v.t === 'bouw' && ui.f !== undefined)) kaart = `<div class="lb-kaart">${TKAART.teken(kan, veld, 390, Math.round(H * (smal ? .36 : v.t === 'loop' ? .5 : .56)), { van: ui.van, f: ui.naar ?? ui.f })}${kan.length > 1 ? `<button type="button" class="lb-pijl" data-k="kijk" data-d="-1" aria-label="Vorig gebied">‹</button><button type="button" class="lb-pijl r" data-k="kijk" data-d="1" aria-label="Volgend gebied">›</button>` : ''}</div>`; }
     const h = kaart + (telefoon() ? '' : `<h3>${w.kop}</h3>`) + (w.zin && !(los() && ['loop', 'aanval'].includes(v.t) && ui.van !== undefined) ? `<p class="lb-zin">${w.zin}</p>` : '') + `<div class="lb-mid">${w.html}</div>` + `<div class="lb-knoppen">${w.verder ? VERDER() : ''}${w.knop.join('')}</div>`;

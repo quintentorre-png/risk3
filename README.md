@@ -88,3 +88,7 @@ Een nieuwe animatie: voeg in `scenes/` een `ANI.scene('naam', { titel, code, ver
 Sinds 27-12-2026 staat het spel alleen nog hier. Regels, bots, scherm en animaties wijzig je in deze repo, op `main`. De map `spel/` in de gedeelde projectmap is een oude kopie en wordt niet meer bijgewerkt. Meerdere taken werken tegelijk op `main`: haal eerst de laatste stand op en houd commits klein.
 
 De animaties haken op vier plekken in `src/scherm/scherm.js`: `zeg` bewaart de oude stand en roept `naAni` aan, `verder` trekt de animatietijd van de wachttijd af, `teken` roept `REGIE.sync(S)` aan, en `terug` en `naarBegin` stoppen een lopende animatie. Het getekende bord haakt bij `WERELD.plekken(PL,PC)` en in `tekenKaart`. Laat die staan als je het scherm aanpast.
+
+## Een ander bord
+
+De regels weten niet welk bord er ligt. Een bord is één bestand in `src/regels/` met de landen (`T`) en wat bij dat bord hoort (`BORDDATA`: beginlanden, kaartjes, provincies, barbaren, zegels). `kaart.js` is Kruisvuur, `kaart-slang.js` is De slang (31 landen, vijf hoofdsteden), gemaakt met `python3 tools/bord_slang.py` uit de gegevens van het bordontwerp. Het spel in de browser speelt nog op Kruisvuur, tot de tekening van De slang er is. Testpotjes op De slang: `BORD=slang node test/potjes.js 12`.

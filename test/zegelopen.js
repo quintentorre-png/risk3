@@ -14,7 +14,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
     const past = () => p.evaluate(() => { const r = document.querySelector('.zo-vel').getBoundingClientRect(), k = document.getElementById('zo-ok').getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && k.bottom <= r.bottom && k.height >= 34; });
     await p.goto(`http://localhost:${poort}/`); await p.waitForSelector('#start', { state: 'attached' });
     /* aan het begin gaan er drie open, na elkaar */
-    await p.evaluate(() => { let z = 5; do S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: z++ })); while (!S.zs.slice(0, 3).some(k => k.startsWith('hs'))); scherm = 0; while (!S.open) zet2(S, bedenk(S)); leeg(); bewaar(); verder(); });
+    await p.evaluate(() => { let z = 5; do S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: z++ })); while (!S.zs.slice(0, 3).includes('arend')); scherm = 0; while (!S.open) zet2(S, bedenk(S)); leeg(); bewaar(); verder(); });
     await wacht(850); await foto('0 vlucht'); let n = 0;
     for (; n < 3; n++) {
       await klaar(); await wacht(250); if (!await past()) throw Error(`${wie}: past niet`); await foto(`${n + 1}`);

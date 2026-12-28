@@ -2,12 +2,12 @@
 // Een bot kijkt nooit naar de kaarten van een ander, alleen naar hoeveel het er zijn.
 const licht=S=>({...S,o:S.o.slice(),a:S.a.slice(),c:S.c.slice(),mana:S.mana.slice(),hand:S.hand.slice(),pas:S.pas.slice(),up:S.up.slice(),bom:S.bom.slice(),na:1});
 const bouwIn=(L,a)=>{if(!a.klaar)L.c[a.f]=[...L.c[a.f].filter((_,i)=>i!==a.weg),a.s]},zonder=(L,p,c)=>{const h=L.hand[p].slice();h.splice(h.indexOf(c),1);L.hand[p]=h;return L};
-const PER=20,AANTAL=3+4*PER+24,X=new Float64Array(AANTAL),BUUR=T.map(t=>t.n),ISD=T.map(t=>+(t.t==='D')),ISM=T.map((t,i)=>+(t.t==='M')+(i===0)),ISF=T.map(t=>+(t.t==='F'));
+const PER=20,AANTAL=3+4*PER+24,X=new Float64Array(AANTAL),BUUR=T.map(t=>t.n),ISD=T.map(t=>+(t.t==='D')),ISM=T.map(t=>+(t.t==='M')+(t.t==='C')),ISF=T.map(t=>t.b??+(t.t==='F')); // werkt op elk bord: hoofdsteden zijn soort C, een dubbele boerderij telt 2
 // kans dat a aanvallers van v verdedigers winnen, uit een tabel
 const TAB={};const kansP=(tab,sys,a,v,ba,bv)=>{if(a>24)a=24;if(v>24)v=24;if(ba>7)ba=7;if(bv>7)bv=7;const i=((a*25+v)*8+ba)*8+bv;let k=tab[i];if(k<0)k=tab[i]=kans(sys,a,v,BONA[ba],BONV[bv])[0];return k};
 // code voor die tabel: het aantal schutterstorens (een woestijn telt als één) of vestingen (een berg en de hoofdstad tellen als één). BONA en BONV maken er de bonus van bonusA en bonusV van
 const BONA=[0,11,22,33,44],BONV=[0,101,202,303,404],codeA=n=>BA[n],codeV=f=>BV[f];
-const O=new Int8Array(33),A=new Int16Array(33),BA=new Int8Array(33),BV=new Int8Array(33),CN_=new Int8Array(33),BN=new Int8Array(33),G_=new Float64Array(33),BEST=new Float64Array(132),ALLES=T.map((_,i)=>i),N_=[0,0,0,0];
+const O=new Int8Array(NV),A=new Int16Array(NV),BA=new Int8Array(NV),BV=new Int8Array(NV),CN_=new Int8Array(NV),BN=new Int8Array(NV),G_=new Float64Array(NV),BEST=new Float64Array(NV*4),ALLES=T.map((_,i)=>i),N_=[0,0,0,0];
 const PQ=Array.from({length:4},()=>new Float64Array(PER));
 // vrede die iemand beloofde maakt zijn legers minder dreigend, zover je hem vertrouwt
 let VT=new WeakMap();const vrede=(S,p)=>{let m=VT.get(S.pol);if(!m)VT.set(S.pol,m=[]);return p in m?m[p]:m[p]=vredeTabel(S,p)};
@@ -16,13 +16,13 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  for(let q=0;q<4;q++)PQ[q].fill(0);G_.fill(0);BEST.fill(0);
  // een boerderij die de tweede hoofdstad is geworden: geen boerderij meer, wel muren en mana
  const hs=S.z.hs;for(let i=0;i<HS.length;i++){ISF[HS[i]]=1;ISM[HS[i]]=0}for(let i=0;i<hs.length;i++){ISF[hs[i]]=0;ISM[hs[i]]=1}
- for(let f=0;f<33;f++){O[f]=S.o[f];A[f]=S.a[f];let t=0,v=0,b=0;const c=S.c[f];for(let i=0;i<c.length;i++){if(c[i]==='toren')t++;else if(c[i]==='vest')v++;else b++}BA[f]=ISD[f]+t;BV[f]=ISM[f]+v;CN_[f]=c.length;BN[f]=ISF[f]+b;if(O[f]>=0)PQ[O[f]][4]+=(ISF[f]+b)/4}
- LOON.fill(0);for(const b of S.bom){const f=b.f,stad=f===0||hs.includes(f),h=BV[f]>ISM[f]||stad;if(b.zwaar&&O[f]!==b.p)LOON[b.p]+=h?A[f]>>1:A[f];if(h){A[f]-=A[f]>>1;if(!stad){BV[f]--;CN_[f]--}continue}if(O[f]>=0){for(let i=0;i<S.c[f].length;i++)if(S.c[f][i]==='boer')PQ[O[f]][4]-=.25;PQ[O[f]][4]-=ISF[f]/4}O[f]=-1;A[f]=0;CN_[f]=0;BN[f]=ISF[f];BA[f]=ISD[f];BV[f]=ISM[f]}
- for(let n=0;n<33;n++){const q=O[n];if(q<0)continue;const P=PQ[q],a=A[n];P[1]+=.1;P[2]+=a/25;P[5]+=CN_[n]/6;if(n===0||hs.length&&hs.includes(n))P[17]+=.25*REGELS.hoofdMana;else if(n>8&&n<13)P[17]+=.25*REGELS.bronMana;if(a<2)continue;const B=BUUR[n];
-  for(let i=0;i<B.length;i++){const f=B[i],o=O[f];if(o===q)continue;let k=A[f]?kansP(tab,sys,a-1,A[f],codeA(n),codeV(f)):.95;if(vt&&o>=0)k*=vt[(q*4+o)*33+f];if(k>BEST[f*4+q])BEST[f*4+q]=k;if(o>=0&&k>G_[f])G_[f]=k}}
- for(let f=0;f<33;f++)if(O[f]>=0){PQ[O[f]][3]+=G_[f]/3;PQ[O[f]][16]+=G_[f]*Math.min(A[f],12)/12}
+ for(let f=0;f<NV;f++){O[f]=S.o[f];A[f]=S.a[f];let t=0,v=0,b=0;const c=S.c[f];for(let i=0;i<c.length;i++){if(c[i]==='toren')t++;else if(c[i]==='vest')v++;else b++}BA[f]=ISD[f]+t;BV[f]=ISM[f]+v;CN_[f]=c.length;BN[f]=ISF[f]+b;if(O[f]>=0)PQ[O[f]][4]+=(ISF[f]+b)/4}
+ LOON.fill(0);for(const b of S.bom){const f=b.f,stad=T[f].t==='C'||hs.includes(f),h=BV[f]>ISM[f]||stad;if(b.zwaar&&O[f]!==b.p)LOON[b.p]+=h?A[f]>>1:A[f];if(h){A[f]-=A[f]>>1;if(!stad){BV[f]--;CN_[f]--}continue}if(O[f]>=0){for(let i=0;i<S.c[f].length;i++)if(S.c[f][i]==='boer')PQ[O[f]][4]-=.25;PQ[O[f]][4]-=ISF[f]/4}O[f]=-1;A[f]=0;CN_[f]=0;BN[f]=ISF[f];BA[f]=ISD[f];BV[f]=ISM[f]}
+ for(let n=0;n<NV;n++){const q=O[n];if(q<0)continue;const P=PQ[q],a=A[n];P[1]+=.1;P[2]+=a/25;P[5]+=CN_[n]/6;P[17]+=.25*manaVan(S,n);if(a<2)continue;const B=BUUR[n];
+  for(let i=0;i<B.length;i++){const f=B[i],o=O[f];if(o===q)continue;let k=A[f]?kansP(tab,sys,a-1,A[f],codeA(n),codeV(f)):.95;if(vt&&o>=0)k*=vt[(q*4+o)*NV+f];if(k>BEST[f*4+q])BEST[f*4+q]=k;if(o>=0&&k>G_[f])G_[f]=k}}
+ for(let f=0;f<NV;f++)if(O[f]>=0){PQ[O[f]][3]+=G_[f]/3;PQ[O[f]][16]+=G_[f]*Math.min(A[f],12)/12}
  for(let j=0;j<S.open;j++){const k=S.zs[j];let g,mi=1,st=null;
-  switch(k){case 'kroon':g=NUL;break;case 'stad':g=ALLES;mi=REGELS.stadMin;st=CN_;break;case 'land':g=ALLES;mi=REGELS.landMin;break;case 'holy1':g=CON[S.z.holy[0]];mi=REGELS.deelMin;break;case 'holy2':g=CON[S.z.holy[1]];mi=REGELS.deelMin;break;
+  switch(k){case 'kroon':if(BORDDATA.hoofdsteden>1){g=STEDEN;mi=BORDDATA.hoofdsteden}else g=NUL;break;case 'stad':g=ALLES;mi=REGELS.stadMin;st=CN_;break;case 'land':g=ALLES;mi=REGELS.landMin;break;case 'holy1':g=CON[S.z.holy[0]];mi=REGELS.deelMin;break;case 'holy2':g=CON[S.z.holy[1]];mi=REGELS.deelMin;break;
    case 'hs1':g=LOS[S.z.hs[0]];break;case 'hs2':g=LOS[S.z.hs[1]];break;case 'graan':g=ALLES;mi=REGELS.deelMin;st=BN;break;case 'heide':g=HEIDE;mi=REGELS.heideMin;break;case 'arend':g=LOS[S.z.arend];break;default:g=RING;mi=REGELS.ringMin}
   N_[0]=N_[1]=N_[2]=N_[3]=0;for(let i=0;i<g.length;i++){const o=O[g[i]];if(o>=0)N_[o]+=st?st[g[i]]:1}
   let m=N_[0],t=0,h=-1;for(let q=1;q<4;q++)if(N_[q]>m)m=N_[q];if(m>=mi){if(S.h[k]>=0&&N_[S.h[k]]===m)h=S.h[k];else{for(let q=0;q<4;q++)if(N_[q]===m){t++;h=q}if(t>1)h=-1}}
@@ -67,8 +67,8 @@ const aanvalplan=(S,p,extra=0,min=.12,tweede=0,lijst=null)=>{let b=null;const L=
  return b};
 const besteVeld=(S,p,n,l=van(S,p))=>{const L=licht(S);let b=null;for(const f of l){L.a[f]+=n;const x=waarde(L,p);L.a[f]-=n;if(!b||x>b.x)b={x,f}}return b};
 const besteBouw=(S,p,legers=0)=>{const L=licht(S);let b=null;for(const f of bouwbaar(S,p)){const c=L.c[f],v=vol(S,f),W=v?[...new Set(c)].map(s=>c.indexOf(s)):[-1];L.a[f]+=legers;for(const weg of W)for(const s of ['boer','toren','vest']){if(v&&c[weg]===s&&!legers)continue;const d=c.filter((_,i)=>i!==weg);d.push(s);L.c[f]=d;const x=waarde(L,p);if(!b||x>b.x)b={x,a:v?{f,s,weg}:{f,s}}}L.c[f]=c;L.a[f]-=legers}if(b&&!vrijePlek(S,p)&&!legers){const x=waarde(S,p);if(x>=b.x)b={x,a:{klaar:1}}}return b};
-const eindBom=(S,f)=>{let g=f,n=0;while(S.pijl[g]!==undefined&&n++<33)g=S.pijl[g];return g};
-const besteBom=(S,p,zwaar)=>{let b=null;const L=licht(S),bom=S.bom;for(let f=0;f<33;f++){const g=eindBom(S,f);if(S.o[g]===p||S.o[g]<0&&!(zwaar&&S.a[g])||bom.some(y=>y.f===g))continue;L.bom=[...bom,{f:g,p,zwaar,t:S.beurt}];const x=waarde(L,p)+(S.pol?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
+const eindBom=(S,f)=>{let g=f,n=0;while(S.pijl[g]!==undefined&&n++<NV)g=S.pijl[g];return g};
+const besteBom=(S,p,zwaar)=>{let b=null;const L=licht(S),bom=S.bom;for(let f=0;f<NV;f++){const g=eindBom(S,f);if(S.o[g]===p||S.o[g]<0&&!(zwaar&&S.a[g])||bom.some(y=>y.f===g))continue;L.bom=[...bom,{f:g,p,zwaar,t:S.beurt}];const x=waarde(L,p)+(S.pol?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
 const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde(M,p),a:{k:'pas'}};if(alle)alle.push(b);
  const kan=(x,a,plan)=>{const r={x,a,plan};if(alle)alle.push(r);if(x>b.x)b=r};
  const laag=laagste(S,p),Z=zonder(licht(S),p,laag),H=[...new Set(S.hand[p])];

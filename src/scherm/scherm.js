@@ -41,7 +41,7 @@ const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
 
 // Welke velden kun je nu aantikken?
 const opties=()=>{const v=S.vraag;if(POL&&S.pol.wacht)return [];if(ui.praat)return ui.praat.kies?ui.praat.kies():[];if(!v||S.einde||!mens(v.p)||v.p!==scherm)return [];const p=v.p;
- switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return S.o.flatMap((q,f)=>(v.eigen?q===p:q>=0)?[f]:[]);case 'terug':return terugPlek(S);case 'bouw':return bouwbaar(S,p);case 'bom':return T.map((_,i)=>i);
+ switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return S.o.flatMap((q,f)=>(v.eigen?q===p:q>=0)?[f]:[]);case 'terug':return terugPlek(S);case 'bouw':return bouwVelden(S,v);case 'bom':return T.map((_,i)=>i);
  case 'opzet':return v.groepen.length?v.vrij:[];case 'oogst':return v.vrij;
  case 'pijl':return ui.van===undefined?v.uit.filter(f=>pijlen(S,f,v.ver).length):[...pijlen(S,ui.van,v.ver),...v.uit.filter(f=>pijlen(S,f,v.ver).length)];
  case 'aanval':return LEGERBLAD.kanAanval();

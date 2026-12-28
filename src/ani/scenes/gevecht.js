@@ -22,17 +22,18 @@
     A(e) {
       const tl = gsap.timeline(), o = e.ctx.opstelling(e.van, e.naar);
       /* een heel gevecht (g-heel): de kaart zoomt in op de grens en de rest wordt donker. Niet bij een gevecht tussen anderen (g-kort). */
-      if (balk(e.p, e.v)) { /* het doel licht even op, en dan springen beide legers van het bord naar voren (SLAGVELD) */
-        const r = SC.rand(e.naar, '#ff7a4d', 16); if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .12, yoyo: true, repeat: 1, onComplete: () => SC.wegMet(r) }, 0);
-        return tl.call(() => { BORD.spot([e.van, e.naar]); e.ctx.neem(e.van, e.n); e.ctx.zetLeger(e.van, e.naar, e.p, e.n); SLAGVELD.begin(e); }, null, .22).to({}, { duration: 1.17 }, .22);
+      /* het doel licht één keer rood op */
+      const licht = t => { const r = SC.rand(e.naar, '#c8321f', 12); if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .15, yoyo: true, repeat: 1, repeatDelay: .3, onComplete: () => SC.wegMet(r) }, t); };
+      if (balk(e.p, e.v)) { /* beide legers springen van het bord naar voren (SLAGVELD). Stond het aanvalsleger al bij de grens, dan begint het daar */
+        const zet = () => { e.ctx.neem(e.van, e.n); e.ctx.zetLeger(e.van, e.naar, e.p, e.n); }; if (e.klaar) zet(); else licht(0); const t = e.klaar ? 0 : .22;
+        tl.call(() => { BORD.spot([e.van, e.naar]); if (!e.klaar) zet(); SLAGVELD.begin(e); }, null, t).to({}, { duration: 1.17 }, t);
+        return e.heer ? tl.add(SLAGVELD.boos(0)) : tl;
       }
+      /* met De Heer worden ze eerst boos, en dan stormen ze */
+      const heer = e.heer && !kort(e.p, e.v) ? .9 : 0; if (heer) tl.add(BOOS.tl(e.ctx.los(e.van), heer), 0);
       if (!kort(e.p, e.v)) { tl.add(BORD.cam(o.m[0], o.m[1], 2.1, .6), 0).call(() => BORD.spot([e.van, e.naar]), null, .1); }
-      tl.call(() => storm(e, o), null, 0).to({}, { duration: STORM + TERUG + .04 }, 0);
-      /* het doel licht rood op: hier gaat het om */
-      const r = SC.rand(e.naar, '#ff7a4d', 16); if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .15, yoyo: true, repeat: 3, onComplete: () => SC.wegMet(r) }, .25);
-      /* de pijl naar het doel groeit erbovenop: pijl is altijd de bovenste laag (Q) */
-      const pl = SC.pijl(o.leger, BORD.plek(e.naar), BORD.kleur(e.p));
-      if (pl.g) { e.ctx.tmp(pl.g); tl.add(pl, .3).to(pl.g, { opacity: 0, duration: .25, onComplete: () => pl.g.remove() }, '>+.35'); }
+      tl.call(() => { storm(e, o); if (e.heer) { BOOS.kleed(e.ctx.los(e.van), 0); BOOS.kleed(e.ctx.strijd.l, 1); } }, null, heer).to({}, { duration: STORM + TERUG + .04 }, heer);
+      licht(heer + .25);
       return tl.to({}, { duration: .1 });
     } } });
 

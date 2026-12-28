@@ -110,17 +110,17 @@ const WERELD = (() => {
     /* q = alles wat op het bord ligt; grond = de lijnen om gebieden, die altijd achter legers en gebouwen liggen (grens.js) */
     let q = '', grond = ''; const omlijn = (...a) => { grond += rand(...a); return ''; };
     /* de gebieden zelf: onzichtbaar, alleen om aan te tikken; wat nu niet kan wordt donkerder */
-    const isDim = i => bezig && !op.has(i) && !kies1.includes(i);
+    const aanval = S.vraag && S.vraag.t === 'aanval', isDim = i => bezig && !aanval /* bij aanvallen blijft het bord licht (Q, 28-12) */ && !op.has(i) && !kies1.includes(i);
     const donker = T.map((t, i) => isDim(i) ? `<path d="${t.d}"/>` : '').join('');
     grond += T.map((t, i) => { return `<path data-i="${i}" d="${t.d}" fill="#fff" fill-opacity="0" ${op.has(i) ? `class="w-kan kan" tabindex="0" role="button" aria-label="${naam(i)}"` : ''}/>`; }).join('');
     q += '<g pointer-events="none">';
-    if (bezig && op.size < 30) op.forEach(f => omlijn(f, '#fff', 6)); kies1.forEach(f => omlijn(f, '#ecc43e', 11)); if (S.knal != null) omlijn(S.knal, '#ff7a4d', 13);
-    if (g) { omlijn(g.van, '#fff', 8); omlijn(g.naar, '#ff7a4d', 11); }
+    /* aanvallen: perkament om wie je kunt kiezen, goud om wie aanvalt, rood om het doel. Is het doel gekozen, dan alleen nog waar je ook vandaan kunt komen */
+    if (bezig && op.size < 30) op.forEach(f => { if (!aanval) omlijn(f, '#fff', 6); else if (ui.naar === undefined || S.o[f] === S.vraag.p) omlijn(f, '#f4ead0', 7); }); kies1.forEach(f => omlijn(f, aanval && f === ui.naar ? '#c8321f' : '#ecc43e', aanval ? 9 : 11)); if (S.knal != null) omlijn(S.knal, '#ff7a4d', 13);
+    if (g) { omlijn(g.van, '#fff', 8); omlijn(g.naar, '#c8321f', 9); }
     /* de kelk van de hoofdstad ligt een laag boven de grenzen: het bord wordt daar nog eens getekend, zodat elke lijn achter de kelk door loopt. Pijlen, afspraken, steden en legers komen er weer boven (Q 27-12 19:15 UTC) */
     if (!WB) q += `<clipPath id="w-kelkknip"><path d="${KELKVORM}"/></clipPath><g clip-path="url(#w-kelkknip)">${bordBeeld()}${KELKLOOP}${isDim(0) ? `<path d="${KELKVORM}" fill="#0f1524" fill-opacity=".5"/>` : ''}</g>`;
     for (const f in S.pijl) q += pijl(legerPlek(+f), legerPlek(S.pijl[f]), '#c2281a', '#fff', 8);
-    const lijn = g ? [g.van, g.naar] : ui.van !== undefined && ui.naar !== undefined ? [ui.van, ui.naar] : null;
-    if (lijn && !g) q += pijl(legerPlek(lijn[0]), legerPlek(lijn[1]), '#ecc43e', '#18121e', 9);
+    if (!g && !aanval && ui.van !== undefined && ui.naar !== undefined) q += pijl(legerPlek(ui.van), legerPlek(ui.naar), '#ecc43e', '#18121e', 9);
     if (POL) q += praatKaart(omlijn);
     if (S.z.arend != null) grond += AREND.rand(S.z.arend);
     /* steden, legers en oordelen, van boven naar beneden zodat wat vooraan staat ook vooraan ligt */
@@ -153,6 +153,7 @@ const WERELD = (() => {
     k.querySelector('#w-dyn').innerHTML = q + '</g>';
     /* het licht van dit uur (uren.js) */
     UREN.zet(k, S.rd);
+    if (typeof AANVALSTAP !== 'undefined') AANVALSTAP.teken();
   };
 
   return { ...(WB && WB.opening ? { opening: WB.opening } : {}), HOOG, gebouw, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, eigenKelk: !WB /* alleen Kruisvuur heeft die kelk */, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };

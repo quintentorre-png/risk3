@@ -1,13 +1,12 @@
 /* Meer keuzes van Q uit ronde 2: De Heer (de speren), de laars die aftelt bij afleggen om te bewegen,
    en het begin van een potje. Het tekenwerk komt uit de schetsen (SCHETS). */
 (() => {
-  /* De Heer (schets heD): speren schieten uit de grond en sluiten de twee gebieden af */
-  ANI.scene('heer', { titel: 'De Heer: de speren sluiten het gevecht af', code: 'k-heer', versies: {
+  /* De Heer tijdens een gevecht: het leger van wie hem speelt wordt boos (boos.js). Speelt de aanvaller hem meteen, dan zit dit in de aanval zelf */
+  ANI.scene('heer', { titel: 'De Heer: het leger wordt boos', code: 'k-heer', versies: {
     A(e) {
-      const a = WERELD_VELD[e.van].c, b = WERELD_VELD[e.naar].c, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2 + 20;
-      const rx = Math.abs(a[0] - b[0]) / 2 + 140, ry = Math.abs(a[1] - b[1]) / 2 + 105, ring = [];
-      for (let i = 0; i <= 60; i++) { const h = i / 60 * Math.PI * 2 - Math.PI / 2, q = 1 + .05 * Math.sin(h * 5); ring.push([cx + Math.cos(h) * rx * q, cy + Math.sin(h) * ry * q]); }
-      return SCHETSLAAG.speel('heD', 2.5, { p: e.p, vast: true, geenStuk: true, zet: { ring, ringY: cy } });
+      const g = e.ctx.N.g, w = e.p === g.p ? 0 : 1; if (SLAGVELD.kijkt(g.p, g.v)) return SLAGVELD.boos(w);
+      if (!w) return BOOS.tl(e.ctx.strijd.l || e.ctx.zetLeger(g.van, g.naar, g.p, g.n));
+      const L = e.ctx.dek(g.naar), k = { k: 1 }; return BOOS.tl(L).to(k, { k: 0, duration: .3, onUpdate: () => BOOS.kleed(L, k.k) });
     } } });
 
   /* afleggen om te bewegen (schets aflB): de laars met het getal springt het bord op. Onderweg telt hij af (zie lopen in ronde2.js). */

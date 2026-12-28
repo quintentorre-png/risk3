@@ -15,8 +15,10 @@ const WIJS = (() => {
   const teken = () => {
     const k = document.getElementById('kaart'), dyn = k && k.querySelector('#w-dyn'); if (!dyn) return;
     let g = k.querySelector('#w-zoekt'); if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'w-zoekt'; g.setAttribute('pointer-events', 'none'); dyn.before(g); }
-    const w = gezien, mag = w && S && !S.einde && w.n0 === ONLINE.n && S.vraag && S.vraag.p === w.p && p0(w.p), h = mag ? OBEELD.licht(w, w.p) : ''; if (g._h !== h) { g._h = h; g.innerHTML = h; }
+    const w = gezien, mag = geldt(w), h = mag ? OBEELD.licht(w, w.p) : ''; if (g._h !== h) { g._h = h; g.innerHTML = h; }
+    AANVALSTAP.teken();
   };
+  const geldt = w => w && S && !S.einde && w.n0 === ONLINE.n && S.vraag && S.vraag.p === w.p && p0(w.p);
   const p0 = p => p !== ONLINE.plek();
-  return { zend, hoor, teken };
+  return { zend, hoor, teken, ziet: () => geldt(gezien) ? gezien : null };
 })();

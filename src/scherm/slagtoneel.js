@@ -14,10 +14,18 @@ const TONEEL = (() => {
   const STA = { grond: 122, voor: 40, stap: 34, breed: 62, diep: 20, stuk: .4, steen: 44, ruimte: 53, rij: k => k < 0 ? 192 : 274, mid: () => 0 };
   const maat = () => { const w = innerWidth, h = innerHeight, sta = h > w; L = sta ? STA : LIG; U = sta ? Math.min(w / 390, h / 780) : Math.min(w / 1600, h / 900); OX = w / 2; OY = sta ? boven : h / 2;
     const d = Math.min(2, devicePixelRatio || 1), W = Math.round(w * d), H = Math.round(h * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } vuil = true; };
-  const naarU = f => { const P = BORD.scherm(BORD.plek(f)); return [(P.x - OX) / U, (P.y - OY) / U]; };
+  const opBord = p => { const P = BORD.scherm(p); return [(P.x - OX) / U, (P.y - OY) / U]; }, naarU = f => opBord(BORD.plek(f));
 
   /* ---------- de stukken ---------- */
   const beeld = {}, haal = (p, r) => { const n = (r ? 'ruiter' : 'leger') + (p < 0 ? 'b' : p); if (!beeld[n]) { const i = beeld[n] = new Image(); i.onload = () => { vuil = true; }; i.src = `assets/gevecht/${n}.webp`; } return beeld[n]; };
+  /* hetzelfde stuk met een rode snijrand en een beetje rood in het papier, voor een leger met De Heer (net als src/ani/boos.js op het bord) */
+  const roodBeeld = {}, haalRood = (p, r) => { const n = p + '/' + r, i = haal(p, r); if (roodBeeld[n] || !i.naturalWidth) return roodBeeld[n]; const W = i.naturalWidth, H = i.naturalHeight, maak = f => { const c = document.createElement('canvas'); c.width = W; c.height = H; f(c.getContext('2d')); return c; };
+    const vorm = maak(c => { c.drawImage(i, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#b8281a'; c.fillRect(0, 0, W, H); });
+    return roodBeeld[n] = maak(c => { c.drawImage(i, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgb(255,168,153)'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0); c.globalCompositeOperation = 'destination-over'; for (let k = 0; k < 16; k++) c.drawImage(vorm, Math.cos(k * Math.PI / 8) * 6, Math.sin(k * Math.PI / 8) * 6); }); };
+  /* rood: welke kant De Heer heeft. boos: die kant wordt rood en wipt even onrustig van voet op voet */
+  const rood = (...l) => l.forEach((aan, w) => { const q = kant[w]; if (q && !q.boos && (q.rood || 0) !== (aan ? 1 : 0)) { q.rood = aan ? 1 : 0; vuil = true; } });
+  const boos = w => { const q = kant[w]; if (!q) return; if (stil()) { q.rood = 1; vuil = true; return; } q.boos = { t: 0 }; tw(q.boos, { t: 1.1, duration: D(1.1), ease: 'none', onUpdate: () => { if (q.boos) q.rood = Math.min(1, q.boos.t / .5) ** 2; }, onComplete: () => { q.boos = null; q.rood = 1; vuil = true; } }); };
+  const wip = (q, i) => { if (!q || !q.boos || i < 0) return null; const t = q.boos.t, k = q.rood * Math.min(1, (1.1 - t) / .15), a = t * (9 + i % 6 * 1.7) + i * 2.1, b = Math.sin(a); return { r: (b * 6 + Math.sin(t * 31 + i)) * k, z: Math.abs(b) * ((Math.floor(a / Math.PI) + i) % 5 ? 3 : 20) * k * L.stuk }; };
   /* [breed, hoog, waar het midden van de voet zit (x, y), hoe hoog in u, halve breedte van de voet in u] */
   const VORM = [[440, 599, 220, 534, 208, 46], [574, 601, 287, 536, 244, 74]], OPBORD = STAAN.STUK[0].h /* zo hoog is een los stuk op het bord */;
   const plek = (w, i, n) => { const q = kant[w], rijen = n > 6 ? 3 : n > 2 ? 2 : 1, kol = Math.floor(i / rijen), r = i % rijen, st = Math.min(L.stap, L.breed / Math.max(1, Math.ceil(n / rijen) - 1)); return { x: q.k * (L.voor + kol * st + r * st * .45), y: L.grond + (rijen < 2 ? .4 : rijen > 2 ? r * .8 - .4 : r) * L.diep }; };
@@ -45,20 +53,21 @@ const TONEEL = (() => {
     tw(s, { a: 0, duration: D(.22), delay: D(.86), onComplete: () => { dood = dood.filter(q => q !== s); vuil = true; } });
   };
   /* de twee legers springen van hun eigen plek op het bord naar voren */
-  const op = (van, naar) => { if (stil()) return; const bord = BORD.kaart() && !BORD.kaart().closest('[hidden]') && innerWidth && BORD.kaart().getBoundingClientRect().width > 0;
-    kant.forEach((q, w) => { const B = bord ? naarU(w ? naar : van) : [q.k * 900, L.grond], m = bord ? BORD.schaal() * OPBORD / (VORM[0][4] * U) / L.stuk : 1; q.st.forEach((s, i) => { const P = { x: s.x, y: s.y }, o = { t: 0 }, h = 150 * L.stuk; Object.assign(s, { x: B[0], y: B[1], m, a: 0 });
+  const op = (van, naar, klaar) => { if (stil()) return; const bord = BORD.kaart() && !BORD.kaart().closest('[hidden]') && innerWidth && BORD.kaart().getBoundingClientRect().width > 0;
+    kant.forEach((q, w) => { const B = bord ? klaar && !w ? opBord(klaar) : naarU(w ? naar : van) : [q.k * 900, L.grond], m = bord ? BORD.schaal() * OPBORD / (VORM[0][4] * U) / L.stuk : 1; q.st.forEach((s, i) => { const P = { x: s.x, y: s.y }, o = { t: 0 }, h = 150 * L.stuk; Object.assign(s, { x: B[0], y: B[1], m, a: 0 });
       tw(o, { t: 1, duration: D(.52 / LEGER.GANG), delay: D(.05 * i), ease: 'power1.inOut', onStart: () => { s.a = 1; }, onUpdate: () => { const t = o.t; s.x = B[0] + (P.x - B[0]) * t; s.y = B[1] + (P.y - B[1]) * t; s.m = m + (1 - m) * t; s.z = Math.sin(t * Math.PI) * h; s.r = Math.sin(t * Math.PI) * -q.k * 9; }, onComplete: () => { stofje(s.x, s.y); plof(s); } }); }); }); };
   /* en na afloop weer terug: wie er nog staat landt op gebied f[w] */
   const terug = f => { if (stil()) return; stenen = []; kant.forEach((q, w) => { if (!q || f[w] == null) return; const B = naarU(f[w]), m = BORD.schaal() * OPBORD / (VORM[0][4] * U) / L.stuk; q.st.forEach((s, i) => { gsap.killTweensOf(s); const A = { x: s.x, y: s.y }, o = { t: 0 }; Object.assign(s, { sx: 1, sy: 1, r: 0 });
       tw(o, { t: 1, duration: D(.46 / LEGER.GANG), delay: D(.03 * i), ease: 'power1.inOut', onUpdate: () => { const t = o.t; s.x = A.x + (B[0] - A.x) * t; s.y = A.y + (B[1] - A.y) * t; s.m = 1 + (m - 1) * t; s.z = Math.sin(t * Math.PI) * 130 * L.stuk; }, onComplete: () => { s.a = 0; } }); }); }); };
   const juich = w => { const q = kant[w]; if (q && !stil()) q.st.forEach((s, i) => { tw(s, { z: 62 * L.stuk, duration: D(.17), delay: D(.05 * i), yoyo: true, repeat: 3, ease: 'power2.out', onComplete: () => plof(s) }); }); };
   const tekenStuk = s => {
-    if (s.a <= 0) return; const i = haal(s.p, s.ruiter), V = VORM[s.ruiter], q = kant[s.w], m = s.m * L.stuk, h = V[4] * m, k = h / V[1], X = s.x + (s.om ? 0 : q.dx * -q.k), hoog = s.z;
+    if (s.a <= 0) return; const i = haal(s.p, s.ruiter), V = VORM[s.ruiter], q = kant[s.w], m = s.m * L.stuk, h = V[4] * m, k = h / V[1], X = s.x + (s.om ? 0 : q.dx * -q.k), b = s.om ? null : wip(q, q.st.indexOf(s)), hoog = s.z + (b ? b.z : 0), hoek = s.r + (b ? b.r : 0);
     x.save(); x.globalAlpha = s.a * .5; x.fillStyle = '#080610'; x.beginPath(); x.ellipse(X + 8 * m, s.y + 5 * m, (V[5] + (s.om ? 26 : 0)) * m * 1.1 / (1 + hoog / 260), V[5] * m * .42 / (1 + hoog / 260), 0, 0, 7); x.fill();
     if (!i.complete || !i.naturalWidth) return x.restore();
-    x.globalAlpha = s.a; x.translate(X, s.y - hoog); if (s.r) { if (s.om) { const c = h * .36 * Math.min(1, Math.abs(s.r) / 90); x.translate(0, -c * .35); x.rotate(s.r * Math.PI / 180); x.translate(0, c); } else { const v = Math.sign(s.r) * V[5] * m; x.translate(v, 0); x.rotate(s.r * Math.PI / 180); x.translate(-v, 0); } }
+    x.globalAlpha = s.a; x.translate(X, s.y - hoog); if (hoek) { if (s.om) { const c = h * .36 * Math.min(1, Math.abs(s.r) / 90); x.translate(0, -c * .35); x.rotate(s.r * Math.PI / 180); x.translate(0, c); } else { const v = Math.sign(hoek) * V[5] * m; x.translate(v, 0); x.rotate(hoek * Math.PI / 180); x.translate(-v, 0); } }
     x.scale((q.k < 0 ? 1 : -1) * s.sx, s.sy); if (s.wit > .02) x.filter = `brightness(${(1 + s.wit * 1.3).toFixed(2)})`;
-    x.drawImage(i, -V[2] * k, -V[3] * k, V[0] * k, V[1] * k); x.restore();
+    x.drawImage(i, -V[2] * k, -V[3] * k, V[0] * k, V[1] * k);
+    const R = q.rood > 0 && haalRood(s.p, s.ruiter); if (R) { x.globalAlpha = s.a * q.rood * .7; x.drawImage(R, -V[2] * k, -V[3] * k, V[0] * k, V[1] * k); } x.restore();
   };
 
   /* ---------- stenen ---------- */
@@ -162,5 +171,5 @@ const TONEEL = (() => {
   const plaats = b => { if (!cv || !kant[0]) return; boven = b; const was = L; maat(); if (was !== L) stenen = []; kant.forEach((q, w) => q.st.forEach((s, i) => { gsap.killTweensOf(s); Object.assign(s, plek(w, i, q.st.length), { z: 0, r: 0, m: 1, a: 1, sx: 1, sy: 1 }); })); };
   const leeg = () => { stenen = []; vuil = true; };
   const dicht = () => { kant.forEach(q => q && q.st.forEach(s => gsap.killTweensOf(s))); kant = [null, null]; stenen = []; klappen = []; stof = []; dood = []; vuil = true; };
-  return { open, plaats, stel, op, terug, juich, worp, tref, leeg, dicht, stil };
+  return { open, plaats, stel, boos, rood, op, terug, juich, worp, tref, leeg, dicht, stil };
 })();

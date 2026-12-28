@@ -89,7 +89,7 @@ const SLAGVELD = (() => {
     if (ANI.straks || typeof REGIE !== 'undefined' && REGIE.bezig) { if (!el.hidden && kies === false) { const q = $$('.sv-hand'); if (q.firstChild) { q.innerHTML = q.dataset.h = ''; } if (/sv-keus/.test(midden)) zet(''); } return; }
     const g = typeof S !== 'undefined' && S && !S.einde && S.g, v = g && S.vraag;
     if (!g || !kijkt(g.p, g.v) || v && v.t === 'loop' && mens(v.p)) { weg(); return; }
-    bouw(g); tel(0, g.n); tel(1, S.a[g.naar]);
+    bouw(g); tel(0, g.n); tel(1, S.a[g.naar]); TONEEL.rood(g.heer & 1, g.heer & 2);
     const mijn = v && mens(v.p) && v.p === scherm && !ONLINE.tv && !(S.pol && S.pol.wacht);
     if (mijn && ['vecht', 'steun', 'weer'].includes(v.t)) {
       /* je koos al bij de vraag ervoor (De Heer of iets anders): dan niet nog eens vragen */
@@ -97,7 +97,9 @@ const SLAGVELD = (() => {
       over = null; keuze();
     } else if (v && v.t !== 'zien' && !/^worp/.test(midden)) zet(`<p class="sv-wacht">${naamVan(v.p)} kiest</p>`);
   };
-  const begin = e => { bouw(e); tel(0, e.n); tel(1, S.a[e.naar]); zet(''); TONEEL.op(e.van, e.naar); };
-  return { teken, kijkt, worp, uit, tref: w => TONEEL.tref(w), tel, slot, begin, weg, get open() { return !el.hidden; } };
+  const begin = e => { bouw(e); tel(0, e.n); tel(1, S.a[e.naar]); zet(''); TONEEL.op(e.van, e.naar, e.klaar && REGIE.opstelling(e.van, e.naar).leger); };
+  /* De Heer: kant w wordt boos, en blijft rood tot het gevecht klaar is */
+  const boos = w => { const tl = gsap.timeline(); return tl.call(() => { if (!el.hidden) TONEEL.boos(w); }).to({}, { duration: TONEEL.stil() ? .1 : 1.1 }); };
+  return { teken, kijkt, worp, uit, tref: w => TONEEL.tref(w), tel, slot, begin, boos, weg, get open() { return !el.hidden; } };
 })();
 GROOT.push('vecht', 'steun', 'weer', 'zien');

@@ -39,9 +39,9 @@ const REGIE = (() => {
 
     /* gevecht */
     const og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
-    if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van] }); klaar.add(ng.van); }
-    /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): de speren sluiten de twee gebieden af */
-    if (ng && ng.heer && (!zelfde || (og.heer || 0) !== ng.heer)) zeg('heer', { p: (ng.heer & ~(zelfde ? og.heer || 0 : 0)) & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
+    if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van], heer: ng.heer & 1 }); klaar.add(ng.van); }
+    /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): dat leger wordt boos. Zit hij al bij het begin, dan hoort het bij de aanval */
+    if (ng && ng.heer && zelfde && (og.heer || 0) !== ng.heer) zeg('heer', { p: (ng.heer & ~(og.heer || 0)) & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
     if (ng && ng.st && !(zelfde && og.st && og.worp === ng.worp)) { /* ook de tweede en derde worp van een reeks */
       const bonus = [[], []];
       if (T[ng.van].t === 'D') bonus[0].push({ f: ng.van, wat: 'woestijn' });
@@ -157,7 +157,9 @@ const REGIE = (() => {
     if (n > d.doel) erbij(f, WERELD.stuks(n - d.doel).map(ruiter => ({ ruiter })), hoe === 'val' || hoe === 'stil' ? hoe : 'land'); else d.haal(d.doel - n, hoe === 'dood' ? 'val' : 'weg');
   };
   /* neem(f, n): n legers vertrekken; geeft terug welke stukken dat zijn en waar ze stonden, zodat ze ergens anders kunnen aankomen */
-  const neem = (f, n) => dekjes[f] ? dekjes[f].haal(n, 'weg') : [];
+  const neem = (f, n) => { const l = dekjes[f] ? dekjes[f].haal(n, 'weg') : [], P = stap && stap[0] === f ? stap[1] : null; if (P && P.length) { stap = null; l.forEach((q, i) => { q.van = P[i % P.length]; }); } return l; };
+  /* koos iemand zijn doel op dit scherm, dan staan de aanvallers al bij de grens (AANVALSTAP) en beginnen ze daar */
+  let stap = null;
   const tmps = [];
   const ruimDekjes = () => { for (const f in dekjes) { dekjes[f].weg(); delete dekjes[f]; } tmps.splice(0).forEach(e => e && e.remove && e.remove()); if (typeof WERELD !== 'undefined') WERELD.toonAlles(); polTerug(); };
 
@@ -230,6 +232,7 @@ const REGIE = (() => {
       if (strijd.l) strijd.l.weg(); strijd.l = null; strijd.sleutel = sl;
       if (g && g.n > 0) { const o = opstelling(g.van, g.naar); strijd.l = LEGER.maak(g.n, g.p, o.leger[0], o.leger[1]); }
     }
+    if (g && g.heer & 1) BOOS.kleed(strijd.l, 1); /* met De Heer blijft het aanvalsleger rood tot het gevecht klaar is */
     const ws = balk ? '' : worpSleutel(g);
     if (ws !== strijd.worp && !bezig) {
       if (strijd.stenen) strijd.stenen.groep.remove(); strijd.stenen = null; strijd.worp = ws;
@@ -257,7 +260,8 @@ const REGIE = (() => {
     /* kijkt er iemand mee, dan draait het zegel straks om in zijn eigen kaartje (ZEGELOPEN), niet ook nog hier */
     if (ZEGELOPEN.kijkt()) ev = ev.filter(e => e.t !== 'zegel-open');
     if (!ev.length) { sync(N); return Promise.resolve(0); }
-    BORD.laag();
+    BORD.laag(); stap = null;
+    for (const e of ev) if ((e.t === 'aanval' || e.t === 'loop') && !stap) { const P = AANVALSTAP.stond(e.van, e.naar); if (P) { stap = [e.van, P]; e.klaar = P; } }
     let wacht = null, extra = 0;   // wacht: de gespeelde kaart van een ander, die blijft liggen tot je hem wegklikt
     const tl = gsap.timeline({ paused: true }), ctx = { O, N, los: f => dekjes[f], dek: (f, n) => dek(f, n == null ? O.a[f] : n, O, N), tel, strijd, opstelling, legStenen, neem, erbij, slaLeger, veldKleur, worpSleutel, zetLeger, zetStenen, tmp: e => { tmps.push(e); return e; } };
     /* dekjes eerst: overal waar het aantal verandert blijft het oude aantal staan */

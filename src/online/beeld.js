@@ -19,6 +19,8 @@ const OBEELD = (() => {
   const licht = (w, p) => {
     let q = ''; const doel = w.naar !== undefined ? w.naar : w.f;
     if (w.kan) q += w.kan.filter(f => f !== doel && f !== w.van).map(f => omtrek(f, '#fff', 6, 'o-puls')).join('');
+    /* aanvallen: het doel is rood en het leger stapt zelf naar de grens (AANVALSTAP), dus geen pijl */
+    if (S.vraag && S.vraag.t === 'aanval' && w.van !== undefined && doel !== undefined && doel !== w.van) return GRENS.achter(q + omtrek(w.van, '#ecc43e', 9) + omtrek(doel, '#c8321f', 9));
     if (w.van !== undefined) q += omtrek(w.van, p < 0 ? '#fff' : kleur(p), 11);
     if (doel !== undefined && doel !== w.van) q += `<path d="${T[doel].d}" fill="#ffe08a" fill-opacity=".3"/>` + omtrek(doel, '#ffd23f', 13); else if (doel !== undefined) q += omtrek(doel, '#ffd23f', 13);
     q = GRENS.achter(q); /* de lijnen achter de gebouwen; de pijl en het getal erboven */

@@ -2,7 +2,7 @@
    Elk stuk heeft zijn eigen plek. Verandert het aantal, dan loopt elk stuk naar zijn nieuwe plek; niets wordt zomaar
    opnieuw getekend en niets verdwijnt opeens. De regie zet zo'n leger tijdens een animatie op de plek van het echte.
    maak(n, p, x, y, f)   een leger van speler p, meteen op zijn plaats; met gebied f staan de stukken zoals STAAN ze daar neerzet
-   .voeg(lijst, hoe)     er komen stukken bij. hoe: 'val' ploft neer, 'loop' komt aangelopen (elk stuk met van: [x, y]), 'land' staat er en waggelt na
+   .voeg(lijst, hoe)     er komen stukken bij. hoe: 'val' ploft neer, 'loop' komt aangelopen (elk stuk met van: [x, y]; kort: een kleine stap mag vlugger), 'land' staat er en waggelt na
    .haal(k, hoe)         er gaan er k weg. hoe: 'val' klapt achterover, 'weg' is gewoon vertrokken. Geeft terug wie dat waren en waar ze stonden
    Vijf losse stukken (STAAN.PAARD) springen vanzelf samen tot een paard, en een paard springt uiteen als er minder dan vijf weg moeten.
    Stukken lopen nooit door een gebouw: OMWEG zoekt de weg eromheen.
@@ -79,7 +79,7 @@ const LEGER = (() => {
     const stofje = (P, n = 4, k = .5) => SC.wolkjes(P, n, '#f0e4c4', k);
     const geland = (q, n) => { q.loopt = false; q.land = nu(); Object.assign(q.s, { z: 0, r: 0 }); tik(L.toont + n); stofje(abs(q), 4, .55); };
 
-    L.voeg = (lijst, hoe) => {
+    L.voeg = (lijst, hoe, kort) => {
       if (!lijst.length) return; const leeg = !L.st.length, ps = lijst.map(l => { const q = nieuw(l.ruiter, { a: 0 }); q.loopt = true; q.van = l.van; q.telt = l.ruiter ? STAAN.PAARD : 1; return q; });
       L.st.push(...ps); L.doel += ps.reduce((a, q) => a + q.telt, 0); schik(leeg ? 0 : .3);
       const stap = hoe === 'loop' ? Math.min(.15, .7 / ps.length) / GANG : Math.min(.16, .7 / ps.length); let eind = 0;
@@ -91,7 +91,7 @@ const LEGER = (() => {
           straks(D(t0 + .32), () => { geland(q, q.telt); tween(q.s, { z: 7, duration: D(.09), yoyo: true, repeat: 1, ease: 'power1.out' }); });
         } else if (hoe === 'loop') {
           /* in de pas: waggelend van de ene rand van de voet op de andere, langs een boog, van waar het stuk stond tot zijn eigen plek */
-          const [gx, gy] = G(), A = [q.van[0] - gx, q.van[1] - gy], W = OMWEG.pad(q.van, [gx + P.x, gy + P.y]), af = W.lang, X = P.x, Y = P.y, T = Math.max(.75, Math.min(1.6, af / 230)) / GANG, n = Math.max(4, Math.round(af / 30)), t0 = i * stap, o = { u: 0 };
+          const [gx, gy] = G(), A = [q.van[0] - gx, q.van[1] - gy], W = OMWEG.pad(q.van, [gx + P.x, gy + P.y]), af = W.lang, X = P.x, Y = P.y, T = Math.max(kort ? .5 : .75, Math.min(1.6, af / 230)) / GANG, n = Math.max(4, Math.round(af / 30)), t0 = i * stap, o = { u: 0 };
           eind = Math.max(eind, t0 + T); Object.assign(q.s, { x: A[0], y: A[1], a: 1, m: 1 }); const kijk = P.x < A[0] - 20 ? -1 : 1 /* naar links draait hij zich om, en bij aankomst weer terug */; let vorig = 0;
           dek(q, W.achter); tween(o, { u: 1, duration: D(T), delay: D(t0), ease: 'sine.inOut', onUpdate: () => {
             const u = o.u, Z = q.plek, [wx, wy] = W.op(u), s = u * n, b = u < 1 ? Math.abs(Math.sin(s * Math.PI)) : 0, voet = Math.floor(s);

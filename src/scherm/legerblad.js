@@ -58,7 +58,7 @@ const LEGERBLAD = (() => {
     else if (k === 'kijk') { const l = [...opties()].sort((a, c) => T[a].c[0][0] - T[c].c[0][0]); veld = l[(l.indexOf(veld) + +b.dataset.d + l.length) % l.length]; teken(); } };
   const scherm_ = () => TEKEN();   // het hele scherm: het bord licht dan ook anders op
   /* tik op het derde leger: drie gaan er. Nog eens op het laatste dat gaat: dat blijft toch thuis. Je mag er ook overheen vegen */
-  const zetN = (n, veeg) => { if (!veeg && n === ui.n) n = Math.max(1, n - 1); if (n === ui.n) return; ui.n = n; gekozen = [ui.van, n]; teken(); };
+  const zetN = (n, veeg) => { if (!veeg && n === ui.n) n = Math.max(1, n - 1); if (n === ui.n) return; ui.n = n; gekozen = [ui.van, n]; teken(); AANVALSTAP.teken(); };
   el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-n]'); if (!b) return; knijp = +b.dataset.n; zetN(knijp); wasTik = performance.now(); try { e.target.releasePointerCapture(e.pointerId); } catch {} });
   addEventListener('pointermove', e => { if (!knijp) return; const b = document.elementFromPoint(e.clientX, e.clientY), q = b && b.closest && b.closest('#legerblad [data-n]'); if (q && +q.dataset.n !== knijp) { knijp = +q.dataset.n; zetN(knijp, true); } }, { passive: true });
   addEventListener('pointerup', () => { knijp = null; }); addEventListener('pointercancel', () => { knijp = null; });

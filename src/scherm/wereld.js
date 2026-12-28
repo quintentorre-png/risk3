@@ -83,7 +83,7 @@ const WERELD = (() => {
   /* het perkament met de rondes: de zes kringen, de plek van het stuk ernaast, en per speler een lichte tint voor die plek */
   const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f2a3a8', '#fffdf6', '#77707f'];
   WERELD_LEVEN.zeg = [128, 296, 464, 632, 800, 968].map(y => [1477, y]);
-  const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; };
+  const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; if (soort === 'zwaard') { const s = document.getElementById('w-zwaardschaduw-' + sleutel); if (s) s.style.display = aan ? 'none' : ''; } };
   const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; } weg[s].clear(); } for (const k of [...stadHoud.keys()]) stadPas(...k.split('-'), null); const r = document.getElementById('w-arendrand'); if (r) r.style.display = ''; };
 
   /* ---------- tekenen ---------- */
@@ -136,7 +136,9 @@ const WERELD = (() => {
       const [x, y] = legerPlek(i);
       if (S.a[i]) ding.push([y, `<g id="w-leger-${i}" data-land="${i}" transform="translate(${x} ${y})" ${weg.leger.has(String(i)) ? 'style="display:none"' : ''}>${leger(S.a[i], S.o[i], false, i)}</g>`]);
       /* het oordeel hangt als zwaard aan een touw boven het gebied (Q, ronde 2) en valt pas als het zover is */
-      if (S.bom.some(b => b.f === i)) { const zw = typeof SCHETSLAAG !== 'undefined', b = zw ? zwaardPlek(i) : bomPlek(i); ding.push([zw ? 5000 + y : y + 1, `<g id="w-zwaard-${i}" transform="translate(${b[0]} ${b[1]})" ${weg.zwaard.has(String(i)) ? 'style="display:none"' : ''}>${zw ? SCHETSLAAG.zwaardSvg() : zon}</g>`]); }
+      if (S.bom.some(b => b.f === i)) { const zw = typeof SCHETSLAAG !== 'undefined', b = zw ? zwaardPlek(i) : bomPlek(i);
+        if (zw) ding.push([y - .5, `<ellipse id="w-zwaardschaduw-${i}" cx="${x}" cy="${y + 8}" rx="38" ry="10.5" fill="#18121e" opacity=".4" pointer-events="none" ${weg.zwaard.has(String(i)) ? 'style="display:none"' : ''}/>`]); /* onder het zwaard ligt altijd een kleine schaduw (Q, 28-12 20:37 UTC) */
+        ding.push([zw ? 5000 + y : y + 1, `<g id="w-zwaard-${i}" transform="translate(${b[0]} ${b[1]})" ${weg.zwaard.has(String(i)) ? 'style="display:none"' : ''}>${zw ? SCHETSLAAG.zwaardSvg() : zon}</g>`]); }
     });
     /* een boerderij die de tweede hoofdstad is geworden (Q 27-12 20:29 UTC): de stad uit het midden staat er in het klein, over de boerderij heen.
        Het is hetzelfde stuk van het bord, uitgeknipt langs de omtrek van de hoofdstad. Legers staan ervoor. */

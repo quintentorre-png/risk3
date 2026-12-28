@@ -8,7 +8,7 @@ const TIL = (() => {
   const mag = () => !!S && S.rd > 0 && !!S.vraag && SOORT.has(S.vraag.t) && !ui.praat && !S.g;
   const wil = kan => mag() && kan.length > 0 && kan.length < 30;
   const V = f => WERELD_VELD[f].lijn || T[f].d;
-  const ding = f => document.querySelectorAll(`#w-dyn [data-land="${f}"],#w-dyn #w-arend-${f},#w-dyn #w-zwaard-${f}`);
+  const ding = f => document.querySelectorAll(`#w-dyn [data-land="${f}"],#w-dyn #w-arend-${f},#w-dyn #w-zwaard-${f},#w-dyn #w-zwaardschaduw-${f}`);
   const zet = n => {
     n.g.querySelector('.los').setAttribute('transform', `translate(0 ${-n.h})`); n.g.querySelectorAll('.wand').forEach((w, k) => w.setAttribute('transform', `translate(0 ${(-n.h * k / 4).toFixed(2)})`));
     n.l.forEach(f => ding(f).forEach(e => { e.style.translate = n.h ? `0 ${-n.h}px` : ''; })); n.g.querySelector('.rest').setAttribute('opacity', (DONKER * Math.min(1, n.h / H)).toFixed(3));

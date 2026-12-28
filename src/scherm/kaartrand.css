@@ -48,9 +48,8 @@ body.kaartrand:not(.tv):not(.telefoon) #spel:not([hidden]){background:#17121f}
 #tafel.kr #hand,#tafel.kr #hand.als-kaarten{left:170px;bottom:auto;top:auto;bottom:0;height:194px;width:384px;max-width:none;translate:none;transform:none!important;display:block;padding:0;perspective:none;z-index:12;--kb:126px;pointer-events:none}
 #tafel.kr #hand.als-kaarten button[data-c]{position:absolute;left:var(--x);top:var(--y);width:var(--kb);max-width:none;height:216px;rotate:var(--d);transform:none;translate:none!important;scale:none!important;z-index:auto;cursor:grab;pointer-events:auto;transition:none}
 #tafel.kr #hand .hk{width:var(--kb);pointer-events:none;transition:translate .18s,scale .18s,rotate .18s;transform-origin:50% 60%}#tafel.kr #hand small{display:none}#tafel.kr #hand .hk .ani-k{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 3px #0006)}
-#tafel.kr #hand button:hover .hk,#tafel.kr #hand button:focus-visible .hk,#tafel.kr #hand [aria-pressed=true] .hk{translate:0 -300px;scale:1.75;rotate:calc(0deg - var(--d))}
-#tafel.kr #hand button[aria-pressed=true]{z-index:3}#tafel.kr #hand button:hover{z-index:4}#tafel.kr.kaart-op #hand button:not([aria-pressed=true]):not(:hover) .hk{filter:brightness(.7)}
-#tafel.kr #hand:not(.t-mag) button[data-c]{filter:none}#tafel.kr #hand:not(.t-mag) button[data-c]:not(:hover) .hk{filter:brightness(.8)}
+#tafel.kr #hand button[aria-pressed=true]{z-index:3}#tafel.kr #hand button:hover{z-index:4}
+#tafel.kr #hand:not(.t-mag) button[data-c]{filter:none}
 
 /* ---------- de vraag van dit moment: een vel papier ---------- */
 #tafel.kr #paneel{left:50%;right:auto;top:50%;translate:-50% -50%;width:440px;max-height:none;overflow:visible;background:var(--papier);color:var(--inkt);border:3px solid var(--inkt);border-radius:14px;box-shadow:0 10px 30px #0008;padding:20px 22px;font-size:20px}

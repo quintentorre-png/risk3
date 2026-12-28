@@ -109,3 +109,4 @@ body.kaartrand.kr-smal:not(.telefoon) #seinknop{left:calc(var(--krx) - 580px*var
 #tafel.kr #paneel[data-t$="-praat"] h3{font-size:26px;margin:0}#tafel.kr #paneel[data-t$="-praat"] :is(p,.waarom){display:none}#tafel.kr #paneel[data-t$="-praat"] .zin{background:none;padding:0;margin:0;gap:8px;color:var(--inkt)}
 #tafel.kr #paneel[data-t$="-praat"] .rij{margin:0}#tafel.kr #paneel[data-t$="-praat"] .rij button{width:100%;font-size:18px;min-height:44px}
 #tafel.kr.smal #paneel[data-t$="-praat"]{right:322px;bottom:214px;width:640px;padding:26px 28px;gap:18px}#tafel.kr.smal #paneel[data-t$="-praat"] h3{font-size:42px}#tafel.kr.smal #paneel[data-t$="-praat"] .rij button{font-size:32px;min-height:84px}
+#tafel.kr #paneel[data-t$="-praat"] .zin.dreig{box-shadow:none}#tafel.kr.smal #paneel[data-t$="-praat"] .zin{zoom:1.9}

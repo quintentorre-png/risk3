@@ -32,6 +32,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `assets/` | Het beeld dat het spel laadt: het bord, de stukken, de steden en de zegels. |
 | `src/scherm/uitleg.js` | De uitleg bij een gebied, zegel of speler: komt bij aanwijzen of tikken en gaat vanzelf weer weg. Los van de stand. Test: `node test/uitleg.js`. |
 | `src/scherm/uitlegkaart.js`, `uitlegkaart.css` | Het kaartje van die uitleg (Q koos ontwerp Kaartje): wat erop staat en waar het ligt. Het plaatje is een levend stukje van het bord. |
+| `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter een schermvullend blad met grote knoppen. Een nieuwe knop is een regel in `tegels()`. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |
 | `lib/letters/` | De twee lettertypen, zelf meegeleverd (vrije licentie OFL). |

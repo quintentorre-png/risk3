@@ -8,7 +8,7 @@ const TAFEL = (() => {
   const B = document.body, $$ = i => document.getElementById(i);
   const actief = () => B.classList.contains('tafel') && !B.classList.contains('tv') && !B.classList.contains('telefoon');
   const plek = {};
-  let laag = null, kelken, perk, ramen, knoppen, dealknop, maat = '', schaal = 1, sleep = null, sleepKlaar = 0;
+  let laag = null, kelken, perk, ramen, knoppen, maat = '', schaal = 1, sleep = null, sleepKlaar = 0;
   const maak = (tag, id, ouder) => { const e = document.createElement(tag); e.id = id; ouder.appendChild(e); return e; };
 
   const bouw = () => {
@@ -17,8 +17,6 @@ const TAFEL = (() => {
     kelken = maak('div', 'z-kelken', laag); perk = maak('div', 'z-perkament', laag);
     const bericht = maak('div', 't-bericht', laag); bericht.append($$('let'));
     knoppen = maak('div', 't-knoppen', laag);
-    dealknop = maak('button', 't-deals', knoppen); dealknop.type = 'button'; dealknop.textContent = 'Afspraken'; dealknop.hidden = true;
-    dealknop.addEventListener('click', () => dialoog(`<h2>Afspraken</h2>${$$('deals').innerHTML}<div class="rij" style="margin-top:14px">${B_('dicht', 'Sluit', 'go')}</div>`));
     ramen = maak('div', 't-ramen', laag); ramen.setAttribute('aria-hidden', 'true');
     ramen.innerHTML = '<img src="assets/tafel/raam-breed.webp" alt=""><span data-r="0">Aanvallen</span><span data-r="1">Spelen</span><span data-r="2">Bewegen</span>';
     laag.append($$('paneel'), $$('hand'));
@@ -41,7 +39,6 @@ const TAFEL = (() => {
   };
   /* mag je nu een deal voorstellen of dreigen? Dat is zo als het scherm de knop daarvoor laat zien */
   const kanDeal = () => typeof DEALS !== 'undefined' && DEALS.kan() ? !DEALS.open() : !!$$('k-praat') && !ui.praat;
-  const B_ = (id, t, k) => `<button type="button" id="k-${id}" class="${k}">${t}</button>`;
 
   /* de tafel is 900 hoog en zo breed als het venster toelaat; het bord krijgt het venster dat daarbij hoort */
   const pas = () => {
@@ -66,9 +63,8 @@ const TAFEL = (() => {
         ZIJ.kelken(kelken, S, { ik }); ZIJ.perkament(perk, S);
     /* waar elk zegel nu ligt (voor de animaties) */
     meet(laag);
-    /* knoppen die anderen in de kop zetten (geluid, volledig scherm) horen nu op het papier */
-    for (const k of [...document.querySelectorAll('#kop button')]) knoppen.insertBefore(k, dealknop);
-    dealknop.hidden = $$('deals').hidden || !$$('deals').innerHTML;
+    /* het woord Menu ligt op de onderste rol van het papier. Geluid en volledig scherm blijven in de kop: die staan in het menu zelf (menublad.js) */
+    for (const k of [...document.querySelectorAll('#kop button:not(#geluid,#vol,#labknop)')]) knoppen.append(k);
     /* het vel met de vraag: alleen als er iets te kiezen of te weten valt. Speelt de computer, dan zie je dat aan de gouden rand om zijn naam en op het bord. */
     const p = $$('paneel');
     p.hidden = !S.einde && !wacht && (!v || !mens(v.p));

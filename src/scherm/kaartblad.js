@@ -62,14 +62,8 @@ const KAARTBLAD = (() => {
   /* scherm.js roept dit aan het eind van teken() aan */
   const na = () => { tekenStapels(); teken(); };
 
-  /* het menu wordt elke keer opnieuw opgebouwd; daarna komt onze knop erbij, bovenaan */
-  $$('menu').addEventListener('click', () => {
-    const dlg = $$('dlg'); if (!dlg.open || dlg.querySelector('#kaartknop') || !mag()) return; const n = tel();
-    const k = document.createElement('button'); k.type = 'button'; k.id = 'kaartknop'; k.className = 'go'; k.innerHTML = `Mijn kaarten<small>${n.stapel} in je trekstapel, ${n.af} op je aflegstapel</small>`;
-    k.addEventListener('click', () => { dlg.close(); open(); }); dlg.querySelector('h2').after(k);
-  });
   const MINI = vol => `<svg viewBox="0 0 16 22" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="19" rx="2.5" fill="${vol ? '#16243f' : '#efe3c4'}" stroke="currentColor" stroke-width="2"/>${vol ? '<path d="M8 6.5L11 11L8 15.5L5 11Z" fill="#e2b33c"/>' : '<path d="M4.5 15.5L11.5 6.5" stroke="#a3172a" stroke-width="2"/>'}</svg>`;
   /* voor de telefoon: het knopje met de twee getallen */
   const mini = () => { if (!mag()) return ''; const n = tel(); return `<button type="button" data-t="stapels" class="t-stapels" aria-label="Mijn kaarten: ${n.stapel} in je trekstapel, ${n.af} op je aflegstapel">${MINI(true)}${n.stapel}${MINI(false)}${n.af}</button>`; };
-  return { open, na, mini };
+  return { open, na, mini, mag };
 })();

@@ -1,46 +1,35 @@
-/* SLAGVELD · slagveld.js: het getekende slagveld midden op het scherm, met eronder de stenen of de knoppen.
-   Staand (telefoon) ligt hetzelfde veld als strook onder het bord. Maten in --u, zie groot.css. */
+/* SLAGVELD · slagveld.js en slagtoneel.js: het gevecht boven het echte bord, dat alleen donkerder wordt. Geen eigen achtergrond. Maten in --u, zie groot.css. */
 #slagveld{background:none;pointer-events:none;z-index:79}#slagveld button,#slagveld .sv-hand>div{pointer-events:auto}
-.sv-balk{position:absolute;left:0;right:0;top:calc(50% - var(--u)*285);display:grid;grid-template-rows:calc(var(--u)*360) calc(var(--u)*210);border-block:calc(var(--u)*7) solid #18121e;background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px;transition:translate .2s}
-.sv-veld{position:relative;overflow:clip;border-bottom:calc(var(--u)*7) solid #18121e;background:url(../../assets/huis/slagveld.webp) 50% 0/100% 100%}
-.sv-rij{position:absolute;inset:0}.sv-rij img,.sv-val{position:absolute;height:calc(var(--u)*150);left:calc(var(--u)*(210 + var(--x)));bottom:calc(var(--u)*(60 - var(--y,0)))}.sv-rij img.ruiter{height:calc(var(--u)*182);margin-left:calc(var(--u)*-30)}
-.sv-rij.rechts img,.sv-val.rechts{left:auto;right:calc(var(--u)*(210 + var(--x)));transform:scaleX(-1)}.sv-rij.rechts img.ruiter{margin:0 calc(var(--u)*-30) 0 0}
-.sv-klap{position:absolute;left:calc(50% - var(--u)*130);top:calc(var(--u)*70);width:calc(var(--u)*260)}
-.sv-kant{position:absolute;left:calc(var(--u)*26);top:calc(var(--u)*30);width:calc(var(--u)*166);display:grid;justify-items:center;background:var(--bot);color:#18121e;border:calc(var(--u)*5) solid #18121e;outline:calc(var(--u)*2) solid #18121e;outline-offset:calc(var(--u)*-12)}.sv-kant~.sv-kant{left:auto;right:calc(var(--u)*26)}
-.sv-kant small{justify-self:stretch;text-align:center;background:var(--c);color:var(--ct);border-bottom:calc(var(--u)*4) solid #18121e;font:700 calc(var(--u)*32)/1.2 "Grenze Gotisch",serif;padding-bottom:calc(var(--u)*4);position:relative;z-index:1}
-.sv-kant b{font:700 calc(var(--u)*124)/1 "Grenze Gotisch",serif;padding-bottom:calc(var(--u)*12)}
-.sv-steun{position:absolute;top:100%;margin-top:calc(var(--u)*8);display:flex}.sv-steun img{height:calc(var(--u)*112);width:auto;margin:0 calc(var(--u)*-8)}
-.sv-mid{display:grid;align-items:center;justify-items:center;min-width:0}
-.sv-worpen{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*34);width:100%}.sv-worp{flex:1;display:flex;flex-wrap:nowrap;gap:calc(var(--u)*12);justify-content:flex-start}.sv-worp:first-child{justify-content:flex-end}
-.sv-steen{--d:min(calc(var(--u)*96),calc((100% - var(--u)*12*(var(--n) - 1))/var(--n)));position:relative;width:var(--d);aspect-ratio:1;box-sizing:border-box;flex:none;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--u)*7);background:var(--bot);border:calc(var(--u)*5) solid #18121e;box-shadow:0 0 0 calc(var(--u)*4) var(--c);border-radius:calc(var(--u)*12);transition:opacity .2s,background .15s}
-.sv-steen b{margin:12%;border-radius:50%}.sv-steen b.a{background:#18121e}
-.sv-steen.raak{background:var(--arceer),var(--goudplaat)}.sv-steen.mis{opacity:.42}.sv-steen.op{animation:sv-op .3s}@keyframes sv-op{40%{scale:1.3}}
-.sv-steen.extra{outline:calc(var(--u)*4) dashed #f4ead0;outline-offset:calc(var(--u)*6)}
-.sv-nr{display:grid;gap:calc(var(--u)*10);margin:0}.sv-nr i{width:calc(var(--u)*18);height:calc(var(--u)*18);rotate:45deg;background:#f4ead033}.sv-nr i.aan{background:var(--goudplaat)}
+.sv-sluier{position:absolute;inset:0;background:#0b1020;opacity:.26}.sv-doek{position:absolute;inset:0;width:100%;height:100%}
+/* naam en aantal: een groot cijfer met een inktrand, los op het bord, en de naam op een lint in de eigen kleur */
+.sv-kant{position:absolute;left:calc(50% - var(--u)*782);top:calc(50% - var(--u)*196);width:calc(var(--u)*184);display:grid;justify-items:center}.sv-kant.rechts{left:auto;right:calc(50% - var(--u)*782)}
+.sv-kant b{font:700 calc(var(--u)*176)/.86 "Grenze Gotisch",serif;color:#f4ead0;-webkit-text-stroke:calc(var(--u)*20) #18121e;paint-order:stroke fill}
+.sv-kant small{position:relative;justify-self:stretch;text-align:center;font:700 calc(var(--u)*40)/1.1 "Grenze Gotisch",serif;padding:calc(var(--u)*3) 0 calc(var(--u)*9);background:var(--c);color:var(--ct);border:calc(var(--u)*5) solid #18121e;outline:calc(var(--u)*3) solid #f4ead0;margin-top:calc(var(--u)*6)}
+.sv-steun{display:flex;margin-top:calc(var(--u)*10)}.sv-steun img{height:calc(var(--u)*118);width:auto;margin:0 calc(var(--u)*-6)}
+.sv-nr{position:absolute;left:50%;top:calc(50% + var(--u)*222);translate:-50% -50%;display:grid;gap:calc(var(--u)*13);margin:0}.sv-nr i{width:calc(var(--u)*17);height:calc(var(--u)*17);rotate:45deg;background:#4a4560;outline:calc(var(--u)*4) solid #18121e}.sv-nr i.aan{background:var(--goudplaat)}
+.sv-mid{position:absolute;left:0;right:0;top:calc(50% + var(--u)*132);height:calc(var(--u)*180);display:grid;align-items:center;justify-items:center}
 .sv-keus{display:flex;gap:calc(var(--u)*26);justify-content:center;width:100%;height:calc(var(--u)*166)}
 .grootblad .sv-tegel{flex:0 1 calc(var(--u)*400);min-width:0;min-height:0;height:100%;padding:calc(var(--u)*8);display:grid;grid-template-columns:auto auto;column-gap:calc(var(--u)*16);justify-content:center;align-content:center;align-items:center;background:var(--arceer) 0 100%/100% 40% no-repeat,var(--bot);color:#18121e;border:calc(var(--u)*5) solid #18121e;border-radius:3px;outline:calc(var(--u)*2) solid #18121e;outline-offset:calc(var(--u)*-13)}
 .sv-tegel>img{height:calc(var(--u)*84);grid-row:1/3}.sv-tegel .hw{font-size:calc(var(--u)*34);max-width:calc(var(--u)*260)}.sv-tegel small{font-weight:700;font-size:calc(var(--u)*24);line-height:1.15}.sv-tegel .hw:last-child{grid-row:1/3}
 .grootblad .sv-tegel.goud{background:var(--arceer) 0 100%/100% 40% no-repeat,var(--goudplaat)}.grootblad .sv-tegel:hover,.grootblad .sv-tegel:focus-visible{background:var(--arceer) 0 100%/100% 40% no-repeat,#ffe9a8;color:#18121e}
-.sv-slot{font-size:calc(var(--u)*84);line-height:1;color:var(--ct);background:var(--arceer),var(--c);border:calc(var(--u)*5) solid #18121e;outline:calc(var(--u)*3) solid var(--ct);outline-offset:calc(var(--u)*-14);padding:calc(var(--u)*26) calc(var(--u)*70) calc(var(--u)*14);white-space:nowrap}
-.sv-wacht{margin:0;font:700 calc(var(--u)*48)/1 "Grenze Gotisch",serif}
-/* een kaart kiezen: het veld maakt plaats voor je kaarten */
-#slagveld.kies .sv-veld{visibility:hidden}#slagveld.kies .sv-balk{background:none;border-color:#0000}
-.sv-hand{position:absolute;left:0;right:0;top:calc(50% - var(--u)*400);display:flex;justify-content:center;align-items:flex-start;gap:calc(var(--u)*24);z-index:2}#slagveld.kies .sv-balk{z-index:3;translate:0 calc(var(--u)*130)}#slagveld.kies .sv-balk{pointer-events:none}
-.sv-hand:not(:empty)::before{content:"";position:fixed;inset:0;background:#0c1130e8;z-index:-1}
+.sv-wacht{margin:0;font:700 calc(var(--u)*58)/1 "Grenze Gotisch",serif;-webkit-text-stroke:calc(var(--u)*11) #18121e;paint-order:stroke fill}
+/* hoe het afliep: een lint in de kleur van wie won */
+.sv-lint{position:relative;width:calc(var(--u)*860);filter:drop-shadow(0 calc(var(--u)*8) 0 #0007)}.sv-lint svg{display:block;width:100%;overflow:visible}.sv-lint path{stroke:#18121e;stroke-width:8;stroke-linejoin:round}.sv-lint .doek{fill:var(--c)}.sv-lint .punt{fill:color-mix(in srgb,var(--c) 72%,#18121e)}.sv-lint .vouw{fill:#18121e}.sv-lint .stik{fill:none;stroke:var(--ct);stroke-width:3}
+.sv-lint b{position:absolute;left:0;right:0;top:0;height:76%;padding-top:calc(var(--u)*2);display:grid;place-items:center;font:700 calc(var(--u)*92)/1 "Grenze Gotisch",serif;color:var(--ct)}
+/* een kaart kiezen: het gevecht maakt plaats voor je kaarten */
+#slagveld.kies .sv-doek,#slagveld.kies .sv-kant{visibility:hidden}#slagveld.kies .sv-mid{translate:0 calc(var(--u)*110);z-index:3}#slagveld.kies .sv-sluier{opacity:.5!important}
+.sv-hand{position:absolute;left:0;right:0;top:calc(50% - var(--u)*400);display:flex;justify-content:center;align-items:flex-start;gap:calc(var(--u)*24);z-index:2}
 .sv-hand>div{width:min(calc(var(--u)*230),calc((100% - var(--u)*24*var(--k))/var(--k)));display:grid;gap:calc(var(--u)*12);cursor:pointer;transition:translate .15s}.sv-hand>div:hover{translate:0 calc(var(--u)*-14)}.sv-hand>div>img{width:100%;display:block;border-radius:calc(var(--u)*14)}
 .grootblad .sv-hand .g-knop{width:100%;padding:calc(var(--u)*10) calc(var(--u)*4) calc(var(--u)*13);font:800 calc(var(--u)*23)/1.1 "Alegreya Sans",sans-serif;background:var(--goudplaat);color:#18121e;border-color:#18121e;border-radius:3px;gap:.2em;white-space:normal}.sv-hand .g-knop img{height:1em}
 @media(max-aspect-ratio:1/1){
-  #slagveld.dicht{background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px}
-  .sv-balk{top:var(--boven);bottom:0;grid-template-rows:calc(var(--u)*150) 1fr;border-width:calc(var(--u)*3)}.sv-veld{border-width:calc(var(--u)*3);background-size:cover}
-  .sv-rij img,.sv-val{height:calc(var(--u)*56);left:calc(var(--u)*(86 + var(--x)*.21));bottom:calc(var(--u)*(24 - var(--y,0)*.4))}.sv-rij img.ruiter{height:calc(var(--u)*68);margin-left:calc(var(--u)*-10)}
-  .sv-rij.rechts img,.sv-val.rechts{right:calc(var(--u)*(86 + var(--x)*.21))}.sv-rij.rechts img.ruiter{margin-right:calc(var(--u)*-10)}
-  .sv-klap{left:calc(50% - var(--u)*52);top:calc(var(--u)*30);width:calc(var(--u)*104)}
-  .sv-kant{left:calc(var(--u)*8);top:calc(var(--u)*10);width:calc(var(--u)*74);border-width:calc(var(--u)*3);outline-width:1px;outline-offset:calc(var(--u)*-6)}.sv-kant~.sv-kant{right:calc(var(--u)*8)}.sv-kant small{font-size:calc(var(--u)*17);border-width:calc(var(--u)*2);padding-bottom:calc(var(--u)*2)}.sv-kant b{font-size:calc(var(--u)*56);padding-bottom:calc(var(--u)*4)}
-  .sv-steun{margin-top:0}.sv-steun img{height:calc(var(--u)*46);margin:0 calc(var(--u)*-4)}
-  .sv-mid{padding:calc(var(--u)*8)}
-  .sv-worpen{flex-direction:column;gap:calc(var(--u)*14)}.sv-worp{flex:none;width:100%;justify-content:center!important;gap:calc(var(--u)*9)}.sv-steen{--d:min(calc(var(--u)*58),calc((100% - var(--u)*9*(var(--n) - 1))/var(--n)));padding:calc(var(--u)*5);border-width:calc(var(--u)*3);box-shadow:0 0 0 calc(var(--u)*2.5) var(--c);border-radius:calc(var(--u)*9)}.sv-nr{grid-auto-flow:column}
+  /* rechtop ligt het gevecht in het vak onder het bord, over je kaarten heen */
+  .sv-sluier{top:var(--boven);background:#141b36;opacity:1;border-top:calc(var(--u)*3) solid #18121e}
+  .sv-kant{left:calc(var(--u)*10);top:calc(var(--boven) + var(--u)*24);width:calc(var(--u)*74)}.sv-kant.rechts{right:calc(var(--u)*10)}.sv-kant b{font-size:calc(var(--u)*72);-webkit-text-stroke-width:calc(var(--u)*8)}.sv-kant small{font-size:calc(var(--u)*19);border-width:calc(var(--u)*3);outline-width:calc(var(--u)*1.5);padding-bottom:calc(var(--u)*4)}.sv-steun{margin-top:calc(var(--u)*4)}.sv-steun img{height:calc(var(--u)*40)}
+  .sv-nr{top:calc(var(--boven) + var(--u)*232);grid-auto-flow:column;gap:calc(var(--u)*10)}.sv-nr i{width:calc(var(--u)*9);height:calc(var(--u)*9);outline-width:calc(var(--u)*2)}
+  .sv-mid{top:calc(var(--boven) + var(--u)*166);height:calc(var(--u)*276);padding:0 calc(var(--u)*10)}
   .sv-keus{flex-direction:column;height:auto;gap:calc(var(--u)*10)}.grootblad .sv-tegel{flex:none;width:100%;height:calc(var(--u)*82);padding:calc(var(--u)*4);column-gap:calc(var(--u)*12);border-width:calc(var(--u)*3);outline-width:1px;outline-offset:calc(var(--u)*-8)}.sv-tegel>img{height:calc(var(--u)*56)}.sv-tegel .hw{font-size:calc(var(--u)*24);max-width:calc(var(--u)*250)}.sv-tegel small{font-size:calc(var(--u)*17)}
-  .sv-slot{font-size:calc(var(--u)*44);padding:calc(var(--u)*16) calc(var(--u)*24) calc(var(--u)*8);border-width:calc(var(--u)*3);outline-width:calc(var(--u)*2);outline-offset:calc(var(--u)*-8)}.sv-wacht{font-size:calc(var(--u)*32)}
-  #slagveld.kies .sv-balk{translate:none}#slagveld .sv-hand{top:0;bottom:calc(var(--u)*110);align-items:center;align-content:center;flex-wrap:wrap;gap:calc(var(--u)*10)}.sv-hand>div{width:calc(var(--u)*118);gap:calc(var(--u)*6)}.grootblad .sv-hand .g-knop{font-size:calc(var(--u)*16);padding:calc(var(--u)*9) calc(var(--u)*2)}
   .sv-keus.een{position:fixed;z-index:3;left:calc(var(--u)*16);width:auto;right:calc(var(--u)*16);bottom:calc(var(--u)*12)}
+  .sv-wacht{font-size:calc(var(--u)*34);-webkit-text-stroke-width:calc(var(--u)*6)}.sv-lint{width:calc(var(--u)*350)}.sv-lint b{font-size:calc(var(--u)*38)}
+  #slagveld.kies .sv-mid{translate:none}#slagveld .sv-hand{top:0;bottom:calc(var(--u)*110);align-items:center;align-content:center;flex-wrap:wrap;gap:calc(var(--u)*10)}#slagveld.kies .sv-sluier{top:0}
+  .sv-hand>div{width:calc(var(--u)*118);gap:calc(var(--u)*6)}.grootblad .sv-hand .g-knop{font-size:calc(var(--u)*16);padding:calc(var(--u)*9) calc(var(--u)*2)}
 }

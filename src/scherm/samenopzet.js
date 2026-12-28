@@ -42,7 +42,23 @@ const SAMEN = (() => {
     if (!d) { d = document.createElement('div'); d.id = 'samen-wacht'; d.setAttribute('role', 'status'); document.body.append(d); }
     const n = l.map(p => `<b style="color:${PD[p]}">${PN[p]}</b>`); d.innerHTML = `<span>Wachten op</span> ${n.length > 1 ? n.slice(0, -1).join(', ') + ' en ' + n.at(-1) : n[0]}`; d.hidden = false;
   };
-  /* de opzet is net voorbij: wat de anderen neerzetten staat er gewoon, dat spelen we niet één voor één af (Q). De oude stand krijgt daarom de legers en steden van de nieuwe */
-  const zonder = (oud, nieuw) => { if (oud && oud.spoor && !nieuw.spoor) { oud.a = [...nieuw.a]; oud.c = nieuw.c.map(c => [...c]); } return oud; };
-  return { doe, richt, noteer, kort, wacht, zonder, briefje };
+  /* de opzet is net voorbij: wat de anderen neerzetten spelen we niet één voor één af (Q): het valt in één keer (val, hieronder). De oude stand krijgt daarom de legers en steden van de nieuwe */
+  const zonder = (oud, nieuw) => { if (oud && oud.spoor && !nieuw.spoor) {
+    vallen = nieuw.a.flatMap((n, f) => n > oud.a[f] && nieuw.o[f] >= 0 && (ONLINE.tv || nieuw.o[f] !== scherm) ? [[f, WERELD.stuks(oud.a[f]).length]] : []);
+    oud.a = [...nieuw.a]; oud.c = nieuw.c.map(c => [...c]); } return oud; };
+  /* de legers van de anderen vallen allemaal tegelijk neer; daarna roept het na(). Geeft true als er iets te spelen is */
+  let vallen = [];
+  const val = (O, na) => {
+    const velden = vallen; vallen = []; if (!velden.length || !ANI.aan() || ANI.RM || document.hidden || !document.getElementById('w-dyn')) return false;
+    /* jouw eigen stad mag eerst afgebouwd worden, daarna gaat de camera terug naar het hele bord */
+    aniNr++; /* wat er nog speelde gaat niet zelf verder: dat doet na() straks */
+    clearTimeout(klok); const potje = S, start = n => {
+      if (S !== potje) return; if (REGIE.bezig && n < 20) return setTimeout(start, 100, n + 1);
+      REGIE.stop(); BORD.camUit(.35);
+      /* het bord staat er nog bij zoals in de opzet: geen ronde, geen beurt, geen kaarten en dichte zegels */
+      S = { ...potje, rd: 0, open: O.open, hand: O.hand, pas: O.pas, vraag: { t: 'zegels', p: -1 } }; ANI.straks = true; try { TEKEN(); } finally { ANI.straks = false; S = potje; }
+      const tl = ANI.maak('opzet-val', { velden }), door = () => { if (S === potje) na(); }; if (tl) tl.eventCallback('onComplete', door); else door();
+    }; start(0); return true;
+  };
+  return { doe, val, richt, noteer, kort, wacht, zonder, briefje };
 })();

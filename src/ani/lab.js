@@ -55,7 +55,7 @@ const LAB = (() => {
   };
   const LOS = {
     geliefden: () => ({ p: 0, q: 1 + (Math.random() * 3 | 0), beide: Math.random() < .4 }), herinnering: () => ({ p: 0, c: 6, stapel: [3, 5, 6, 8, 9] }),
-    magniet: () => ({ p: 0, c: 4, kost: 2 }), start: () => ({ S }), laars: () => ({ p: 0, n: 10 }) };
+    magniet: () => ({ p: 0, c: 4, kost: 2 }), start: () => ({ S }), 'opzet-val': () => ({ velden: S.o.flatMap((q, f) => q > 0 ? [[f, 0]] : []) }), laars: () => ({ p: 0, n: 10 }) };
   let basis = null;
   /* alles wat een vorige knop open liet gaat dicht, en het bord staat weer in de labstand */
   let losTl = null;

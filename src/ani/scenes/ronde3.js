@@ -31,15 +31,6 @@
   ANI.scene('geliefden', { titel: 'De Geliefden: wie er een kaart trekt', versies: {
     A(e) { /* rustig: een schets van 3 tellen in 5,4 (Q, 28-12 19:36 UTC: "dit gaat te snel") */ return SCHETSLAAG.speel(e.beide ? 'geB' : 'geE', 5.4, { p: e.p, p2: e.q, vast: true }); } } });
 
-  /* De Herinnering: je kijkt met de kaart als lamp je aflegstapel langs, en de gekozen kaart komt terug */
-  ANI.scene('herinnering', { titel: 'De Herinnering: een kaart terugpakken', versies: {
-    A(e) {
-      let l = e.stapel.slice(0, 7); if (!l.includes(e.c)) l[l.length - 1] = e.c;
-      const up = typeof S !== 'undefined' && S && S.up ? c => S.up[e.p].includes(c) : () => false;
-      const oud = SCHETSLAAG.stapelBeeld(l, up);
-      return SCHETSLAAG.speel('hrA', e.p === ik() ? null : 2.8, { p: e.p, vast: true, zet: { oud, kies: l.indexOf(e.c) } });
-    } } });
-
   /* wie is er aan de beurt (Q, 28-12 01:42 UTC): het vaandel valt groot voor het bord en vliegt naar zijn plek, en daarna springen de legers
      van die speler op, licht hun land op en komt het strookje met de naam even groot uit de hoek. Dit vervangt het lint van licht (jiC). */
   const HOEK = [[0, 1090], [0, 0], [1400, 0], [1400, 1090]], NA = 1.12;

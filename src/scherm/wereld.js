@@ -51,11 +51,15 @@ const WERELD = (() => {
     return `<g class="w-stukken">${P.map(q => `<g class="w-stuk" data-r="${q.ruiter}" transform="translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) scale(${q.m})">${stuk(q.ruiter, p)}</g>`).join('')}</g><g class="w-schild" transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)})">${schild(n, p)}</g>`;
   };
   const stad = soort => `<image href="assets/stad/${STAD[soort] || 'vesting'}.webp" x="-44" y="-108" width="88" height="121.6"/>`;
+  /* de wieken van hoeve g, op dezelfde stand als de wieken die op het bord draaien */
+  const wieken = g => { const af = WERELD_LEVEN.wiek.map(w => Math.hypot(w[0] - g.x, w[1] - g.y)), k = af.indexOf(Math.min(...af)); if (!(af[k] < 90)) return '';
+    const e = document.querySelectorAll('#w-molens .wiek')[k], a = e && e.getAnimations()[0];
+    return molen(WERELD_LEVEN.wiek[k], k).replace(/animation-delay:-[\d.]+s/, `animation-delay:-${(k * 5 + (a ? a.currentTime / 1000 : 0)).toFixed(2)}s`); };
   /* een gebouw van het bord zelf nog eens los getekend, voor een leger dat erachter langs staat. De wieken draaien verder waar ze op het bord zijn */
   const gebouw = (g, stil) => {
     if (g.soort === 'stad') { const c = S.c[g.f][g.j]; return c ? `<g transform="translate(${g.x} ${V[g.f].sl[g.j][1] + 14})">${stad(c)}</g>` : ''; }
     /* een ander bord: elk gebouw is een stukje van de laag met alles wat omhoog steekt */
-    if (WB) { const x = g.x - g.w - 8, y = g.y - g.h - 8, b = 2 * g.w + 16, h = g.h + g.ry + 14; return `<svg x="${x}" y="${y}" width="${b}" height="${h}" viewBox="${x} ${y} ${b} ${h}"><image href="${WB.hoog}" width="${BB}" height="${BH}"/></svg>`; }
+    if (WB) { const x = g.x - g.w - 8, y = g.y - g.h - 8, b = 2 * g.w + 16, h = g.h + g.ry + 14; return `<svg x="${x}" y="${y}" width="${b}" height="${h}" viewBox="${x} ${y} ${b} ${h}"><image href="${WB.hoog}" width="${BB}" height="${BH}"/></svg>${g.soort === 'hoeve' && !stil ? wieken(g) : ''}`; }
     if (g.soort === 'kelk') { const [x, y] = WERELD_LEVEN.kelk[g.j]; return `<image href="assets/bord/kelk.webp" x="${x - 60}" y="${y - 122}" width="120" height="150"/>${stil ? '' : kelkglans([x, y], g.j)}`; }
     if (g.soort !== 'hoeve') return '';
     const x = g.x - 60, y = g.y - 74, k = WERELD_LEVEN.wiek.findIndex(w => Math.hypot(w[0] - g.x, w[1] - g.y) < 90), e = document.querySelectorAll('#w-molens .wiek')[k], a = e && e.getAnimations()[0];

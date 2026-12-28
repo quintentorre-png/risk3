@@ -42,7 +42,7 @@ const LEGER = (() => {
     const dek = (q, lijst) => { q.dekt = lijst; };
     const dekken = () => { const nodig = new Set(); L.st.forEach(q => (q.dekt || q.vast || []).forEach(b => { const [x, y] = abs(q); if (y < b.y && STAAN.raakt(b, x, y) > .02) nodig.add(b); }));
       bouwsel.forEach((e, b) => { if (!nodig.has(b)) { e.remove(); bouwsel.delete(b); } });
-      nodig.forEach(b => { if (bouwsel.has(b) || S.a.some((n, k) => n > 0 && b.y < BORD.plek(k)[1] && Math.abs(BORD.plek(k)[0] - b.x) < b.w + 50 && BORD.plek(k)[1] - b.y < 90)) return; const [x, y] = G(), e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.setAttribute('transform', `translate(${-x} ${-y})`); e.innerHTML = WERELD.gebouw(b, true); vak.after(e); bouwsel.set(b, e); }); };
+      nodig.forEach(b => { if (bouwsel.has(b) || S.a.some((n, k) => n > 0 && b.y < BORD.plek(k)[1] && Math.abs(BORD.plek(k)[0] - b.x) < b.w + 50 && BORD.plek(k)[1] - b.y < 90)) return; const [x, y] = G(), e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.setAttribute('transform', `translate(${-x} ${-y})`); e.innerHTML = WERELD.gebouw(b); vak.after(e); bouwsel.set(b, e); }); };
     /* van zijn plek naar plek p schuiven, om een gebouw heen als dat in de weg staat */
     const stop = q => { gsap.killTweensOf(q.s); if (q.om) { q.om.kill(); q.om = null; } q.dekt = null; };
     const schuif = (q, p, duur, na) => {

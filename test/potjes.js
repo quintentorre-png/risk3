@@ -1,16 +1,17 @@
 // node test.js [potjes] [dobbel|klap] [zaad]: speelt hele potjes met vier computerspelers en controleert de stand na elke stap
 const fs=require('fs'),d=__dirname+'/';
 const N=+process.argv[2]||40,soort=process.argv[3]||'dobbel';
-new Function('N','systeem','process',['regels/kaart.js','regels/engine.js','bots/brein.js','bots/ai.js','bots/politiek.js','bots/vooruit.js'].map(f=>fs.readFileSync(d+'../src/'+f,'utf8')).join('\n')+`
+/* een ander bord: BORD=slang node test/potjes.js 12 */
+new Function('N','systeem','process',[process.env.BORD==='slang'?'regels/kaart-slang.js':'regels/kaart.js','regels/engine.js','bots/brein.js','bots/ai.js','bots/politiek.js','bots/vooruit.js'].map(f=>fs.readFileSync(d+'../src/'+f,'utf8')).join('\n')+`
 const cnt={},plek=[0,0,0,0],kl=[0,0,0,0],zg={},ks={},gb={};let t0=Date.now(),max=0,st=0,laat=0,leger=[],uit=0,bw={},gz={},gelijk=0,rest=0,tp=[0,0,0,0],leid=0,leidn=0,oud=0;
 for(let i=0;i<N;i++){let S=nieuwePol(nieuwSpel({mens:[],soort:systeem,zaad:i*7919+(+process.argv[4]||13),sterkte:+process.argv[5]||1})),n=0,vr=0;
  while(!S.einde){const v=S.vraag;if(v.t==='beurt'&&S.fase==='ronde'&&S.pol.klaar!==S.beurt){const w=politiek(S,v.p)[1];if(w){const o=oordeel(S,w),x=!o.ja&&o.tegen&&eigen(S,o.tegen)>.002?o.tegen:w,ja=o.ja||x!==w;const n=(x.straf===undefined?'deal':'dreig')+(ja?' ja':' nee');ks[n]=(ks[n]||0)+1;verwerk(S,x,ja,o);continue}}const t=Date.now(),a=bedenk(S);max=Math.max(max,Date.now()-t);if(v.t==='beurt'){const k=a.k==='effect'?KAART[a.c][0]+(a.sterk?'+':''):a.k;ks[k]=(ks[k]||0)+1}
   if(v.t==='weer')ks[a.c?'Heer verdedigt':'Heer bewaard']=(ks[a.c?'Heer verdedigt':'Heer bewaard']||0)+1;if(v.t==='zien')gb[S.g.worp]=(gb[S.g.worp]||0)+1;
   const vrij=S.o.filter(x=>x<0).length,lus=v.t==='loop'?(v.nieuw||0):0;zet2(S,a);n++;if(v.t==='loop'){const w=vrij-S.o.filter(x=>x<0).length;if(!a.klaar&&w+lus>1)throw Error('twee lege gebieden in één beweging')}if(n>6000)throw Error('te lang '+i);if(n%300===0)S=JSON.parse(JSON.stringify(S));
   if(S.rd===5&&vr!==5){vr=5;const z=[0,1,2,3].map(p=>aantalZegels(S,p)),m=Math.max(...z);S.koploper=z.filter(x=>x===m).length===1?z.indexOf(m):-1}
-  for(let f=0;f<33;f++){const o=S.o[f],a=S.a[f],bezig=S.g&&S.g.naar===f;if(!Number.isInteger(a)||a<0||o>=0&&a<1&&!bezig||S.c[f].length>SLOTS[T[f].t])throw Error('kapotte stand '+i+' veld '+f+' '+o+' '+a+' '+v.t)}
+  for(let f=0;f<NV;f++){const o=S.o[f],a=S.a[f],bezig=S.g&&S.g.naar===f;if(!Number.isInteger(a)||a<0||o>=0&&a<1&&!bezig||S.c[f].length>(T[f].s??SLOTS[T[f].t]))throw Error('kapotte stand '+i+' veld '+f+' '+o+' '+a+' '+v.t)}
   if(S.rd&&(S.open!==Math.min(6,S.rd+REGELS.startOpen-1)||new Set(S.zs).size!==6||S.zs[0]!=='kroon'||S.zs.slice(S.open).some(k=>S.h[k]>=0)))throw Error('zegels');
-  if(S.rd===1&&!S.gezien){S.gezien=1;for(let p=0;p<4;p++){const l=van(S,p).map(f=>S.a[f]).sort().join();if(S.mana[p]!==4||l!=='3,4,5,6')throw Error('start '+S.mana[p]+' '+l)}}
+  if(S.rd===1&&!S.gezien){S.gezien=1;for(let p=0;p<4;p++){const l=van(S,p).map(f=>S.a[f]).sort().join();if(S.mana[p]!==4||(BORDDATA.naam==='slang'?van(S,p).length!==3||van(S,p).reduce((n,f)=>n+S.a[f],0)!==16:l!=='3,4,5,6'))throw Error('start '+S.mana[p]+' '+l)}}
   for(let p=0;p<4;p++){if(S.mana[p]<0)throw Error('mana');const l=[...S.hand[p],...S.stapel[p],...S.af[p]].sort((a,b)=>a-b).join();if(l!=='1,2,3,4,5,6,7,8,9,10,11,12')throw Error('kaarten '+l)}}
  S.c.forEach(c=>c.forEach(x=>bw[x]=(bw[x]||0)+1));st+=n;const w=S.einde.p;{const z=[0,1,2,3].map(p=>aantalZegels(S,p)),m=Math.max(...z);if(S.einde.hoe!==(m>=3?'zegels':'telling')||S.rd<7&&m<3||(z.filter(x=>x===m).length===1?z[w]!==m:S.o[0]>=0?w!==S.o[0]:z[w]!==m))throw Error('winst');gz[z[w]]=(gz[z[w]]||0)+1;if(z.filter(x=>x===m).length>1)gelijk++}rest+=S.mana.reduce((a,b)=>a+b)/4;if(S.einde.hoe==='telling')tp[S.orde.indexOf(w)]++;cnt[S.einde.hoe+S.rd]=(cnt[S.einde.hoe+S.rd]||0)+1;plek[S.orde.indexOf(w)]++;kl[w]++;leger.push(S.a.reduce((x,y,i)=>x+(S.o[i]>=0?y:0),0));if(S.koploper>=0){leidn++;leid+=S.koploper===w}openZ(S).filter(k=>S.h[k]===w).forEach(k=>zg[k]=(zg[k]||0)+1);
  if(i===0&&N<3)console.log(S.log.map(l=>l[0]+' '+(PN[l[1]]||'-')+' '+l[2]).join('\\n'))}

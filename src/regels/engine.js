@@ -17,25 +17,30 @@ const KAART=[null,
 const NR=[0,3,10,1,8,2,11,4,9,5,7,6,7]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee
 const DECK=[1,2,3,4,5,6,7,8,9,10,11,12],soortKaart=c=>c===12?10:c;
-const PN=['Blauw','Roze','Groen','Oranje'],THUIS=[[9,17],[10,18],[11,19],[12,20]],STUK=[[21,25],[22,26],[23,27],[24,28]];
-const CON=[[6,8,23,24,27,28],[5,7,21,22,25,26],[3,13,16,17,20],[4,14,15,18,19],[1,9,12,29,32],[2,10,11,30,31]],CN=['Noord','Zuid','Oost','West','Midden-oost','Midden-west'];
+const PN=['Blauw','Roze','Groen','Oranje'],THUIS=BORDDATA.thuis,STUK=BORDDATA.stuk,NV=T.length; // het bord (kaart.js of kaart-slang.js) zegt waar je begint
+const CON=BORDDATA.con,CN=BORDDATA.cn;
 const COF={};CON.forEach((c,i)=>c.forEach(f=>COF[f]=i));
+// Welk kaartje mag wie trekken? Kruisvuur: nooit het paar in je eigen kwart. De slang: nooit een land dat aan je eigen paar grenst.
+const lotMag=(p,k)=>BORDDATA.naam==='kruisvuur'?k!==p:!STUK[k].some(f=>THUIS[p].some(h=>T[h].n.includes(f)));
+const LOTEN=(()=>{const r=[],ga=(l,over)=>{if(!over.length){r.push(l);return}for(const k of over)if(lotMag(l.length,k))ga([...l,k],over.filter(x=>x!==k))};ga([],[0,1,2,3]);return r})();
 const SLOTS={C:0,D:0,M:1,F:1,2:2,3:3,W:0},soort=t=>T.flatMap((x,i)=>x.t===t?[i]:[]);
 const DUBBEL=[2,6,8]; // hier kun je extra mana betalen voor meer: zie KAART[c][5]
 const GRATIS2=[8]; // met de upgrade is dat extra gratis
 const VERLOOP=[7,9]; // afgelegd in een gevecht geven deze kaarten evenveel beweging als daarbuiten, en werkt hun upgrade ook
-const BERG=soort('M'),POORT=soort('W'),BOER=soort('F'),RING=[1,2,5,6,9,10,11,12],DRIE=[9,10,11,12],KELK=[0,...DRIE],HEIDE=soort('2'); // KELK: geeft mana
+const BERG=soort('M'),POORT=soort('W'),BOER=soort('F'),STEDEN=soort('C'),RING=T[0].n,DRIE=soort('3'),KELK=[...STEDEN,...DRIE],HEIDE=soort('2'); // KELK: geeft mana
 // Negen zegels. Een potje gebruikt er zes: de hoofdstad en vijf andere. CAT is de hele voorraad, S.zs zijn de zes van dit potje, S.open ervan liggen open.
-const CAT=['kroon','stad','land','holy1','holy2','hs1','heide','graan','ring']; // Q 27-12 20:29 UTC: nog maar één tweede hoofdstad, en het zegel Heide erbij
-const HS=[25,26,27,28]; // hier kan de tweede hoofdstad komen: de boerderijen aan de buitenrand (lezing: niet de boerderijen waar een speler begint)
-const hoofd=(S,f)=>f===0||!!(S.z&&S.z.hs&&S.z.hs.includes(f)); // de hoofdstad in het midden, of een boerderij die een hoofdstad is geworden
-const plekken=(S,f)=>hoofd(S,f)?0:SLOTS[T[f].t]; // een hoofdstad heeft geen bouwplekken
-const isBoer=(S,f)=>T[f].t==='F'&&!hoofd(S,f);
+const CAT=BORDDATA.zegels; // Q 28-12 13:09 UTC: Tweede hoofdstad en Heide zijn uit het spel. Een oud bewaard potje kent ze nog (zegel() hieronder)
+const HS=BORDDATA.naam==='kruisvuur'?[25,26,27,28]:[]; // hier kan de tweede hoofdstad komen: de boerderijen aan de buitenrand (lezing: niet de boerderijen waar een speler begint)
+const hoofd=(S,f)=>T[f].t==='C'||!!(S.z&&S.z.hs&&S.z.hs.includes(f)); // de hoofdstad in het midden, of een boerderij die een hoofdstad is geworden
+const plekken=(S,f)=>hoofd(S,f)?0:T[f].s??SLOTS[T[f].t]; // een hoofdstad heeft geen bouwplekken. Op De slang staat het aantal bij het land zelf (s)
+const isBoer=(S,f)=>hoofd(S,f)?0:T[f].b??+(T[f].t==='F'); // hoeveel legers het land zelf per ronde geeft: een dubbele boerderij 2
+// mana die een land per ronde geeft. Op De slang staat het bij het land (m): het midden 3, de andere hoofdsteden 2, een manaveld 1
+const manaVan=(S,f)=>T[f].m??(hoofd(S,f)?REGELS.hoofdMana:T[f].t==='3'?REGELS.bronMana:0);
 const STAD={boer:['Boerderij','+1 leger per ronde'],vest:['Vesting','+1 steen bij verdedigen, een aanvaller raakt 1 hoger, en hij vangt een oordeel op'],toren:['Schutterstoren','+1 steen en je raakt 1 lager als je vanuit hier aanvalt']};
 const heeft=(S,f,s)=>{let n=hoofd(S,f)&&s==='vest'?1:0;for(const x of S.c[f])if(x===s)n++;return n}; // de hoofdstad is uit zichzelf een vesting
 /* Hoe een gebied heet in een zin (Q 27-12 20:39 UTC: geen veldnummers, die zegt niemand iets). Soort plus provincie, zoals
    "de berg van Zuid". Liggen er twee van die soort in de provincie, dan komt de windrichting erbij: "de westelijke heide van Noord". */
-const VELDNAAM=(()=>{const W={D:'de woestijn',M:'de berg',F:'de boerderij',W:'de mijn',2:'de heide',3:'het manaveld'};
+const VELDNAAM=(()=>{const W={C:'de hoofdstad',D:'de woestijn',M:'de berg',F:'de boerderij',W:'de mijn',2:'de heide',3:'het manaveld'};
  return T.map((t,i)=>{if(i===0)return 'de hoofdstad';const c=COF[i],zelfde=CON[c].filter(f=>f!==i&&T[f].t===t.t),[lid,...rest]=W[t.t].split(' ');
   if(!zelfde.length)return `${W[t.t]} van ${CN[c]}`;const o=T[zelfde[0]],dx=t.x-o.x,dy=t.y-o.y,kant=Math.abs(dx)>Math.abs(dy)?(dx<0?'westelijke':'oostelijke'):(dy<0?'noordelijke':'zuidelijke');
   return `${lid} ${kant} ${rest.join(' ')} van ${CN[c]}`})})();
@@ -50,12 +55,12 @@ const van=(S,p)=>S.o.flatMap((q,i)=>q===p?[i]:[]);
 const tel=(S,p,l)=>{let n=0;for(const f of l)if(S.o[f]===p)n++;return n};
 const boerderijen=(S,p)=>van(S,p).reduce((n,f)=>n+isBoer(S,f)+heeft(S,f,'boer'),0);
 // Q 28-12 11:29: zegels geven geen mana meer. Elke hoofdstad (het midden en een tweede door een zegel) geeft 2 mana per ronde, een manaveld 1.
-const manaPlus=(S,p)=>REGELS.basisMana+tel(S,p,DRIE)*REGELS.bronMana+(tel(S,p,[0])+tel(S,p,S.z.hs))*REGELS.hoofdMana;
+const manaPlus=(S,p)=>van(S,p).reduce((n,f)=>n+manaVan(S,f),REGELS.basisMana);
 const legerPlus=(S,p)=>REGELS.basisLegers+boerderijen(S,p);
 // Eén zegel: [titel, uitleg, minimum, telling per speler, gebieden]
 const zegel=(S,k)=>({
- kroon:()=>['Hoofdstad','Bezit de hoofdstad.',1,p=>+(S.o[0]===p),[0]],
- stad:()=>['Meeste steden',`Heb de meeste gebouwde steden, minstens ${REGELS.stadMin}. Veroverde steden tellen mee.`,REGELS.stadMin,p=>{let n=0;for(let f=0;f<33;f++)if(S.o[f]===p)n+=S.c[f].length;return n},S.c.flatMap((c,f)=>c.length?[f]:[])],
+ kroon:()=>BORDDATA.hoofdsteden>1?['Hoofdsteden',`Heb ${BORDDATA.hoofdsteden} hoofdsteden.`,BORDDATA.hoofdsteden,p=>tel(S,p,STEDEN),STEDEN]:['Hoofdstad','Bezit de hoofdstad.',1,p=>+(S.o[0]===p),[0]],
+ stad:()=>['Meeste steden',`Heb de meeste gebouwde steden, minstens ${REGELS.stadMin}. Veroverde steden tellen mee.`,REGELS.stadMin,p=>{let n=0;for(let f=0;f<NV;f++)if(S.o[f]===p)n+=S.c[f].length;return n},S.c.flatMap((c,f)=>c.length?[f]:[])],
  land:()=>['Meeste gebieden',`Heb de meeste gebieden op de hele kaart, minstens ${REGELS.landMin}.`,REGELS.landMin,p=>van(S,p).length,[]],
  holy1:()=>holy(S,0),holy2:()=>holy(S,1),hs1:()=>extraStad(S,0),hs2:()=>extraStad(S,1),
  graan:()=>['Boerderijen',`Heb de meeste boerderijen van de kaart, minstens ${REGELS.deelMin}. Zelfgebouwde boerderijen tellen mee.`,REGELS.deelMin,p=>boerderijen(S,p),S.c.flatMap((c,f)=>isBoer(S,f)||c.includes('boer')?[f]:[])],
@@ -130,16 +135,16 @@ const openZegel=S=>{if(S.open>=S.zs.length)return;const k=S.zs[S.open];
  S.open++;meld(S,-1,`Nieuw zegel open: ${zegel(S,k)[0]}`)};
 
 const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}={})=>{
- const S={v:1,zaad,toeval:0,gevechtsoort:soort,sterkte,mens,fase:'start',rd:0,beurt:0,start:0,orde:[],o:Array(33).fill(-1),a:Array(33).fill(0),c:Array.from({length:33},()=>[]),
+ const S={v:1,zaad,toeval:0,gevechtsoort:soort,sterkte,mens,fase:'start',rd:0,beurt:0,start:0,orde:[],o:Array(NV).fill(-1),a:Array(NV).fill(0),c:Array.from({length:NV},()=>[]),
   mana:Array(4).fill(REGELS.startMana),hand:[[],[],[],[]],stapel:[[],[],[],[]],af:[[],[],[],[]],up:[[],[],[],[]],pas:[false,false,false,false],gekeken:[false,false,false,false],
   bom:[],pijl:{},todo:[],vraag:null,g:null,log:[],worpen:0,einde:null,stuk:[],stijl:[]};
  kiesZegels(S);
- THUIS.forEach((l,p)=>l.forEach(f=>{S.o[f]=p;S.a[f]=REGELS.startMin}));S.a[0]=REGELS.barbarenHoofdstad;
+ THUIS.forEach((l,p)=>l.forEach(f=>{S.o[f]=p;S.a[f]=REGELS.startMin}));for(const f in BORDDATA.barbaren)S.a[f]=BORDDATA.barbaren[f]; // barbaren horen bij het bord
  for(let p=0;p<4;p++){S.stapel[p]=schud(S,DECK);S.stijl[p]=CAT.map(()=>.75+rnd(S)*.6)}
  S.stuk=schud(S,[0,1,2,3]);
  /* Q 27-12 20:39 UTC: het paar dat je trekt ligt nooit in het kwadrant van je vaste paar. STUK[p] ligt bij THUIS[p], dus niemand krijgt zijn eigen nummer.
     Wie welk paar krijgt staat hier al vast, zodat ook de laatste altijd een geldig kaartje heeft; welk dicht kaartje je aantikt maakt niet uit. */
- do{S.lot=schud(S,[0,1,2,3])}while(S.lot.some((k,p)=>k===p));S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
+ S.lot=kies(S,LOTEN);S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
  S.vrijStuk=[0,1,2,3];
  meld(S,S.start,'begint: de hoogste worp');
  doe(S,...[...mens,...S.ord0.filter(p=>!mens.includes(p))].map(p=>({d:'kaartje',p})),{d:'zegelsKlaar'},...S.ord0.map(p=>({d:'opzet',p})),{d:'ronde'});
@@ -224,7 +229,7 @@ const weerKeuze=S=>{const g=S.g,p=g.v,b=bonusV(S,g.naar),k=x=>kans(S.gevechtsoor
 const magKaart=(S,p,c)=>S.hand[p].includes(c);
 const eis=(x,t)=>{if(!x)throw Error('Mag niet: '+t)};
 const zetPijl=(S,f,n)=>{S.pijl[f]=n;for(const b of S.bom)if(b.f===f)glij(S,b)};
-const glij=(S,b)=>{let n=0;while(S.pijl[b.f]!==undefined&&n++<33){b.f=S.pijl[b.f];b.t=S.beurt}if(n)meld(S,-1,`Het oordeel schuift door naar ${naam(b.f)}`)};
+const glij=(S,b)=>{let n=0;while(S.pijl[b.f]!==undefined&&n++<NV){b.f=S.pijl[b.f];b.t=S.beurt}if(n)meld(S,-1,`Het oordeel schuift door naar ${naam(b.f)}`)};
 const ANTW={
  kaartje(S,v,a){const i=S.vrijStuk.includes(a.i)?a.i:S.vrijStuk[0];S.vrijStuk=S.vrijStuk.filter(x=>x!==i);if(S.lot){const j=S.stuk.indexOf(S.lot[v.p]);[S.stuk[i],S.stuk[j]]=[S.stuk[j],S.stuk[i]]}S.toeval++;for(const f of STUK[S.stuk[i]]){S.o[f]=v.p;S.a[f]=REGELS.startMin}meld(S,v.p,`trekt ${STUK[S.stuk[i]].map(naam).join(' en ')}`)},
  plaats(S,v,a){if(a.klaar){eis(!v.over,'nog legers over');return}eis(S.o[a.f]===v.p,'plaatsen');const n=Math.min(a.n||1,v.over);S.a[a.f]+=n;v.over-=n;v.gezet[a.f]=(v.gezet[a.f]||0)+n;S.vraag=v},
@@ -245,7 +250,7 @@ const ANTW={
   if(v.n>1&&kaartKeus(S,{...v,n:1}).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:v.n-1});
   // De Magiër voor 1 kaart gespeeld en nog mana over: dan mag je er meteen nog een upgraden (Q koos dit scherm, 28-12)
   else if(v.nog&&S.mana[p]>=KAART[2][2]&&kaartKeus(S,v).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:1,prijs:KAART[2][2]})},
- bom(S,v,a){eis(a.f>=0&&a.f<33,'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:v.zwaar,t:S.beurt};S.bom.push(b);meld(S,v.p,`legt een oordeel in ${naam(a.f)}`);glij(S,b)},
+ bom(S,v,a){eis(a.f>=0&&a.f<NV,'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:v.zwaar,t:S.beurt};S.bom.push(b);meld(S,v.p,`legt een oordeel in ${naam(a.f)}`);glij(S,b)},
  plaats1(S,v,a){eis(v.eigen?S.o[a.f]===v.p:S.o[a.f]>=0,'plaatsen');S.a[a.f]+=v.n;if(v.eigen){meld(S,v.p,`zet ${v.n} legers in ${naam(a.f)}`);return}const q=S.o[a.f];if(q!==v.p)meld(S,v.p,`zet ${v.n} legers bij ${PN[q]} in ${naam(a.f)}`);doe(S,{d:'schuif1',p:v.p,f:a.f,ver:v.ver})},
  pijl(S,v,a){if(a.f===undefined||a.f===null)return;const l=v.uit||[v.f];eis(l.includes(a.f)&&pijlen(S,a.f,v.ver).includes(a.naar),'pijl');meld(S,v.p,`legt een pijl van ${a.f} naar ${a.naar}`);zetPijl(S,a.f,a.naar)},
  oogst(S,v,a){eis(v.vrij.includes(a.f),'oogst');S.a[a.f]+=v.n;meld(S,v.p,`zet ${v.n} legers op ${naam(a.f)}`)},
@@ -253,7 +258,9 @@ const ANTW={
   if(vol(S,a.f)){eis(c[a.weg],'welke stad weg');meld(S,v.p,`breekt een ${STAD[c[a.weg]][0].toLowerCase()} af in ${naam(a.f)}`);c.splice(a.weg,1)}
   c.push(a.s);meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`);if(v.legers)S.a[a.f]+=v.legers},
  heer(S,v,a){const p=v.p;if(a.n===1)doe(S,{d:'aanval',p,heer:1,nr:1});else doe(S,{d:'aanval',p,nr:1},{d:'aanval',p,nr:2})},
- opzet(S,v,a){if(a.klaar){eis(!v.groepen.length,'nog groepen over');return}eis(v.vrij.includes(a.f)&&v.groepen.length,'opzet');S.a[a.f]+=v.groepen.shift();v.vrij=v.vrij.filter(f=>f!==a.f);S.vraag=v},
+ opzet(S,v,a){if(a.klaar){eis(!v.groepen.length,'nog groepen over');return}eis(v.vrij.includes(a.f)&&v.groepen.length,'opzet');S.a[a.f]+=v.groepen.shift();v.vrij=v.vrij.filter(f=>f!==a.f);
+  /* op De slang heb je drie landen voor vier groepen: heeft elk land er een, dan mag de rest op elk eigen land */
+  if(!v.vrij.length&&v.groepen.length)v.vrij=van(S,v.p);S.vraag=v},
  loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');
   S.a[a.van]-=a.n;if(S.o[a.naar]!==v.p){v.nieuw=(v.nieuw||0)+1;neem(S,v.p,a.naar,a.n);meld(S,v.p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=a.n;v.over-=a.n;v.gedaan+=a.n;S.vraag=v},
  aanval(S,v,a){if(!a.van&&a.van!==0){if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&a.n>0&&a.n<S.a[a.van]&&(v.alleen===undefined||a.van===v.alleen)&&S.mana[v.p]>=(v.prijs||0),'aanvallen');S.mana[v.p]-=v.prijs||0;

@@ -28,8 +28,8 @@ const polZet=(S,p,n)=>{const q=S.o[n],P=S.pol;if(q<0||q===p||!P.slim[p])return 0
  for(const t of beloften(S,p))if(t.k==='aanval'&&t.q===q&&!(t.d.gedaan||[]).includes(p))x+=.35*woord(S,p);
  for(const d of P.dreig)if(d.p===p&&d.f===n&&d.q===q)x+=.012*kar(S,p).dreig;return x};
 // Hoeveel van de dreiging van q op een gebied van o blijft over? Vrede telt zo zwaar als het vertrouwen. Voor kenmerken() in ai.js
-const vredeTabel=(S,ik)=>{const P=S.pol;if(!P||!P.slim[ik])return null;let t=null;for(const d of P.deals){if(d.uit||d.tot<S.rd)continue;for(const [wie,aan,l] of [[d.a,d.b,d.geef],[d.b,d.a,d.vraag]])for(const x of l)if(x.k==='vrede'){t=t||new Float64Array(528).fill(1);const v=wie===ik?Math.min(.9,.5*kar(S,ik).trouw):P.vert[ik][wie],r=1-v*(d.tot>S.rd?1:.6);
-  for(let f=0;f<33;f++)if(inVrede(x,f)){const i=(wie*4+aan)*33+f;if(r<t[i])t[i]=r}}}return t};
+const vredeTabel=(S,ik)=>{const P=S.pol;if(!P||!P.slim[ik])return null;let t=null;for(const d of P.deals){if(d.uit||d.tot<S.rd)continue;for(const [wie,aan,l] of [[d.a,d.b,d.geef],[d.b,d.a,d.vraag]])for(const x of l)if(x.k==='vrede'){t=t||new Float64Array(16*NV).fill(1);const v=wie===ik?Math.min(.9,.5*kar(S,ik).trouw):P.vert[ik][wie],r=1-v*(d.tot>S.rd?1:.6);
+  for(let f=0;f<NV;f++)if(inVrede(x,f)){const i=(wie*4+aan)*NV+f;if(r<t[i])t[i]=r}}}return t};
 const metDeal=(S,v)=>{const later=t=>t.k==='vrede'||t.k==='aanval'||t.k==='wending',g=v.geef.filter(later),w=v.vraag.filter(later);if(v.straf!==undefined)g.push({k:'vrede',f:v.straf});return {...S,pol:{...S.pol,deals:[...S.pol.deals,{a:v.van,b:v.naar,geef:g,vraag:w,tot:v.tot,rd:S.rd,b0:S.beurt}]}}};
 // een kaart of legers geven kost je hele beurt: vergelijk met je beste andere zet
 const beurtX=(K,p)=>K.bx??(K.bx=beurtplan(K.B,p).x);

@@ -14,7 +14,7 @@ const REGIE = (() => {
   /* zo veel sneller speelt een stuk dan, zodat het samen kort blijft; en zo ver na elkaar beginnen de scènes binnen een stuk */
   const VLOT = { mana: 1.3 }, TRAP = { 3: .05, 4: .04 };
   /* deze beginnen pas als alles ervoor klaar is. Alleen '>' is niet genoeg: dat telt vanaf het geluid, en dat hoort bij het begin van de vorige scène */
-  const NA = new Set(['beurt', 'worp', 'doden', 'verover', 'afgeslagen', 'terug']);
+  const NA = new Set(['beurt', 'hoofdstad', 'verslagen', 'worp', 'doden', 'verover', 'afgeslagen', 'terug']);
 
   /* loopt dit leger met De Opmars? Dat zegt de laatste kaart die deze speler speelde of aflegde */
   const metOpmars = (S, p) => { for (let i = S.log.length - 1; i >= 0; i--) { const l = S.log[i]; if (l[1] === p && /^(speelt|legt) /.test(l[2])) return l[2].startsWith('speelt De Opmars'); } return false; };
@@ -103,6 +103,10 @@ const REGIE = (() => {
       else zeg('sterf', { f, n: -d, n0: O.a[f], samen: k++ > 0 });
     }
     for (let f = 0; f < NV; f++) if (O.o[f] !== N.o[f] && !ev.some(e => e.t === 'verover' && e.f === f) && !klaar.has(f)) zeg('verover', { f, van: O.o[f], naar: N.o[f], n: N.a[f], strijd: false, samen: true });
+
+    /* grote aankondigingen: de middelste hoofdstad wisselt van eigenaar, of iemand verliest zijn laatste gebied */
+    if (N.o[0] !== O.o[0] && N.o[0] >= 0 && N.rd > 0) zeg('hoofdstad', { van: O.o[0], naar: N.o[0] });
+    if (N.rd > 0) for (let p = 0; p < 4; p++) if (O.o.includes(p) && !N.o.includes(p)) { const f = O.o.lastIndexOf(p), door = N.o[f]; zeg('verslagen', { p, door: door >= 0 ? door : -1 }); }
 
     /* pijlen, mana, zegels, upgrades */
     k = 0;

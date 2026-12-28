@@ -69,7 +69,7 @@
 .ani-ronde i{position:absolute;left:24%;right:24%;bottom:.27em;height:.1em;background:#5a3620;border:2px solid #18121e;border-radius:2px;box-shadow:.06em .03em 0 .02em #0006}
 .ani-ronde p{position:absolute;left:50%;top:calc(50% + var(--h)*.16);translate:-50% 0;margin:0;font:800 calc(var(--h)*.05)/1.2 "Alegreya Sans",sans-serif;color:#18121e;background:#f4ead0;border:2px solid #18121e;border-radius:8px;padding:.15em .6em;white-space:nowrap}
 /* het begin (scenes/begin.js): het bord ligt nog leeg en in kleur */
-.ani-begin>div{font-size:calc(var(--h)*.17);gap:.42em}.ani-begin em{display:flex}#begin-dek{position:fixed;inset:0;z-index:200}
+#begin-dek{position:fixed;inset:0;z-index:200}
 body.begint :is([id^=w-leger-],#w-inkt,[id^=w-arend]){display:none!important}body.begint :is(#legerblad,#hand,#let,#samen-wacht){visibility:hidden}
 /* De Herinnering: de afgelegde kaarten onderaan en de lantaarn erboven */
 .ani-herinnering{position:fixed;inset:0;pointer-events:none;overflow:hidden}.he-kaart{position:absolute;left:50%;bottom:calc(var(--h)*.12);height:var(--h);width:auto;border-radius:calc(var(--h)*.035);box-shadow:4px 7px 0 #0006}

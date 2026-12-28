@@ -213,7 +213,7 @@ const REGIE = (() => {
   const polWeg = (t, f) => { const x = pol.g && pol.g.querySelector(`[data-pol="${t}${f}"]`); if (x) x.setAttribute('visibility', 'hidden'); };
   const polTerug = () => { if (pol.g) pol.g.querySelectorAll('[visibility]').forEach(x => x.removeAttribute('visibility')); };
   const sync = S => {
-    if (typeof TERUGBLIK !== 'undefined' && S) TERUGBLIK.noteer(S);
+    if (typeof TERUGBLIK !== 'undefined') TERUGBLIK.bij(S);
     if (typeof SCHETSLAAG !== 'undefined' && S) SCHETSLAAG.kleedZegels(S);
     if (typeof VOLGORDE !== 'undefined' && S) VOLGORDE.kleed(S);
     if (typeof MANAPOT !== 'undefined') MANAPOT.kleed(S);

@@ -1,12 +1,16 @@
 /* IEMAND WINT · uit al zijn landen lopen poppetjes naar het midden en ze gooien hun ruiter in de lucht, steeds hoger. De anderen staan erbij en buigen.
    Goedgekeurd door Q in het animatielab (wint-gooien, 28-12 21:26 UTC); vervangt de kroning. Daarna legt WINNAAR de kaart De Wereld op tafel.
    Het bord blijft zichtbaar, iets donkerder. Alles zit in één tijdlijn, dus een tik versnelt hem en twee keer tikken slaat hem over. */
-(() => {
+const WINST = (() => {
   /* een los poppetje: o is waar het staat en hoe het zich houdt */
   const pop = (p, ruiter, x, y) => { const g = BORD.maak(`<g class="w-stuk">${WERELD.stuk(ruiter, p)}</g>`, x, y), o = { x, y, m: 1, z: 0, r: 0, sx: 1 };
     return { g, o, zet: () => { g.setAttribute('transform', `translate(${o.x.toFixed(2)} ${o.y.toFixed(2)}) scale(${o.m.toFixed(3)})`); g.removeAttribute('style'); LEGER.pas(g.firstChild, { z: o.z, r: o.r, sx: o.sx }, ruiter); } }; };
   /* een eigen naam kan letters hebben die de pen niet kent; dan staat hij er gewoon */
   const woord = w => /^[A-PR-XZË]+$/i.test(w) ? [...w.toUpperCase()].map(c => `<span>${HUIS.woord(c)}</span>`).join('') : `<span class="los">${w.replace(/[&<>]/g, '')}</span>`;
+  /* de naam en WINT bovenaan het bord, nog onzichtbaar; ook aan het eind van de terugblik */
+  const letters_ = p => { const r = BORD.kaart().getBoundingClientRect(), x0 = Math.max(0, r.left), x1 = Math.min(innerWidth, r.right), y0 = Math.max(0, r.top), y1 = Math.min(innerHeight, r.bottom), naam = PN[p].toUpperCase();
+    const d = SC.el(`<div><em class="naam">${woord(naam)}</em><em>${woord('WINT')}</em></div>`, 'ani-ronde ani-winst'); d.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;--h:${Math.min(y1 - y0, (x1 - x0) * .6, (x1 - x0) * 5.2 / (naam.length + 4.5))}px;--v:${BEZIT.VERF[p]}`;
+    gsap.set(d.querySelectorAll('span'), { transformOrigin: '50% 100%', scaleY: .06, opacity: 0 }); return d; };
   const KRING = [[-150, -52], [-52, -74], [52, -74], [150, -52], [-215, 0], [215, 0], [-160, 58], [-56, 84], [56, 84], [160, 58]];
 
   ANI.scene('einde', { titel: 'Iemand wint: zijn leger gooit hem in de lucht', code: 'z-winst', lang: true, versies: {
@@ -30,9 +34,8 @@
         const o = ruiter.o, h2 = duur / 2; tl.to(o, { z: h, duration: h2, ease: 'power2.out' }, t).to(o, { r: k * .3, duration: h2, ease: 'sine.out' }, t).to(o, { z: 26, duration: h2, ease: 'power2.in' }, t + h2).to(o, { r: 0, duration: h2, ease: 'sine.in' }, t + h2);
         if (h > 200) tl.to(o, { sx: -1, duration: duur * .28, ease: 'sine.inOut' }, t + duur * .14).to(o, { sx: 1, duration: duur * .28, ease: 'sine.inOut' }, t + duur * .5); t += duur; };
       gooi(110, .85, 1);
-      const r = BORD.kaart().getBoundingClientRect(), x0 = Math.max(0, r.left), x1 = Math.min(innerWidth, r.right), y0 = Math.max(0, r.top), y1 = Math.min(innerHeight, r.bottom), naam = PN[p].toUpperCase();
-      const d = SC.el(`<div><em class="naam">${woord(naam)}</em><em>${woord('WINT')}</em></div>`, 'ani-ronde ani-winst'); d.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;--h:${Math.min(y1 - y0, (x1 - x0) * .6, (x1 - x0) * 5.2 / (naam.length + 4.5))}px;--v:${BEZIT.VERF[p]}`;
-      const letters = [...d.querySelectorAll('span')]; gsap.set(letters, { transformOrigin: '50% 100%', scaleY: .06, opacity: 0 }); tl.to(letters, { scaleY: 1, opacity: 1, duration: .5, stagger: .08, ease: 'back.out(1.5)' }, t);
+      const d = letters_(p);
+      const letters = [...d.querySelectorAll('span')]; tl.to(letters, { scaleY: 1, opacity: 1, duration: .5, stagger: .08, ease: 'back.out(1.5)' }, t);
       gooi(165, 1, -1); gast.forEach((q, i) => tl.to(q.o, { r: -.42 * q.kant, duration: .45, ease: 'sine.inOut' }, t + i * .1).to(q.o, { r: 0, duration: .4, ease: 'sine.inOut' }, t + i * .1 + .95)); gooi(225, 1.2, 1); tl.to(letters, { yPercent: -16, duration: .2, stagger: .04, yoyo: true, repeat: 1, ease: 'power1.out' }, t); gooi(165, 1, -1);
       tl.to(ruiter.o, { z: 0, duration: .22, ease: 'power1.in' }, t); t += .28; [...l, ruiter].forEach((q, i) => tl.to(q.o, { z: 22, duration: .18, yoyo: true, repeat: 5, ease: 'power1.out' }, t + i * .04));
       /* tot de scène aan de beurt is, is er niets van te zien: ervoor kan nog iets anders spelen */
@@ -41,4 +44,5 @@
       const weg = () => { alle.forEach(q => q.g.remove()); nacht.remove(); d.remove(); eigen.forEach(f => WERELD.verberg('leger', f, false)); document.body.classList.remove('winst'); };
       return tl.call(open, null, 0).call(weg, null, tl.duration() + .35).eventCallback('onUpdate', () => alle.forEach(q => q.zet())).eventCallback('onInterrupt', weg);
     } } });
+  return { letters: letters_ };
 })();

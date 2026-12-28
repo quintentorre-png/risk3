@@ -43,7 +43,7 @@ const TVRAAG = (() => {
 
   /* wat moet er nu op de telefoon? null = wachten op een ander */
   const nu = () => { const v = S.vraag, w = S.pol && S.pol.wacht;
-    if (S.einde) return { einde: 1, kop: `${PN[S.einde.p]} wint!`, html: `<div class="t-winnaar">${OBEELD.stuk(S.einde.p, 'ruiter')}<p>${aantalZegels(S, S.einde.p)} zegels na ronde ${S.rd}</p></div>`, knoppen: [knop('nieuw', 'Nog een potje', naarBegin, 'reus'), document.body.classList.contains('half') && typeof TERUGBLIK !== 'undefined' && TERUGBLIK.lengte > 3 && knop('terugblik', 'Bekijk het potje terug', TERUGBLIK.speel)].filter(Boolean) };
+    if (S.einde) return { einde: 1, kop: `${PN[S.einde.p]} wint!`, html: `<div class="t-winnaar">${OBEELD.stuk(S.einde.p, 'ruiter')}<p>${aantalZegels(S, S.einde.p)} zegels na ronde ${S.rd}</p></div>`, knoppen: [knop('nieuw', 'Nog een potje', naarBegin, 'reus'), document.body.classList.contains('half') && typeof TERUGBLIK !== 'undefined' && TERUGBLIK.kan() && knop('terugblik', 'Bekijk het potje terug', () => TERUGBLIK.speel())].filter(Boolean) };
     if (w) return w.nu && w.nu.geef && w.fase === 0 && mens(w.nu.naar) ? deal(w.nu) : null;
     if (!v || !mens(v.p)) return null; if (v.p !== scherm) return { kop: `Geef door aan ${PN[v.p]}`, paneel: 1 };
     if (LEGERBLAD.mag()) return { kop: LEGERBLAD.kop(v), html: '', blad: 1 };   // het legerblad ligt eronder

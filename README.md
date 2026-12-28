@@ -60,6 +60,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/til.js` | Mag je iets neerzetten, dan komen die gebieden een stukje omhoog (`TIL`). Ook wie je kunt aanvallen; niet bij bewegen. |
 | `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
 | `src/scherm/logboek.js`, `logboek.css` | De terugblik (`LOGBOEK`): wat er gebeurde in plaatjes, per bladzijde. Leest `S.log`; een nieuwe soort melding krijgt een plaatje in `beeld()`. |
+| `src/ani/film.js`, `terugblik.js`, `terugblik.css` | De terugblik na afloop: het hele potje als oorlog. `FILM` maakt van het oorlogslog een film, `TERUGBLIK` speelt hem af. |
 | `src/scherm/cijfers.js` | De cijfers per speler op het scherm van de winnaar (`CIJFERS`), geteld uit het oorlogslog. |
 | `src/ani/oorlogslog.js` | Schrijft tijdens het spelen op wat er op het bord gebeurt (`OORLOGSLOG`), bijgehouden in `teken()`; is na te spelen. Test: `node test/oorlogslog.js`. |
 | `src/ani/scenes/winst.js` | Iemand wint: zijn leger gooit de ruiter in de lucht (scène `einde`). Daarna komt `WINNAAR`. |

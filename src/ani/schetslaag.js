@@ -31,16 +31,25 @@ const SCHETSLAAG = (() => {
     if (!vrij) { x = Math.max(W / 2 / z, Math.min(W - W / 2 / z, x)); y = Math.max(H / 2 / z, Math.min(H - H / 2 / z, y)); }
     BORD.cam(x, y, z, [W / 2, H / 2]);
   };
+  /* Een ander bord dan Kruisvuur (WERELD_BORD) heeft een andere maat. Twee soorten schetsen:
+     - toneel: de schets tekent op zijn eigen doek van 1635 bij 1090 en weet niets van het bord (een kaart in het midden, het hart).
+       Dat doek leggen we midden op het scherm, hoe het bord ook staat.
+     - de rest tekent op plekken van het bord: die krijgt het thuisvenster van dit bord als kader voor zijn camera. */
+  const ANDER = typeof WERELD_BORD !== 'undefined', TONEEL = new Set(['upA', 'kaA', 'hrA', 'geB', 'geE']);
+  const toneel = th => { const k = Math.min(th.w / W, th.h / H); return { k, x: th.x + (th.w - W * k) / 2, y: th.y + (th.h - H * k) / 2 }; };
   /* o.p: de speler om wie het gaat; o.zet: wat de schets verder moet weten (boerderijen, zegels, kosten);
      o.vast: de schets blijft van de camera af en tekent mee met hoe het bord nu staat (ook ingezoomd in een gevecht) */
   const teken = (sc, t, o) => {
     const c = ANI.ctx, k = BORD.kaart(); if (!c || !k) return;
     /* vast: teken door het venster zoals het bord nu staat; anders door het thuisvenster, en stuurt de schets zelf de camera */
-    const n = BORD.vbTekst().split(' ').map(Number), th = BORD.thuisVb(), v = o.vast ? { x: n[0], y: n[1], w: n[2], h: n[3] } : th;
+    const n = BORD.vbTekst().split(' ').map(Number), th = BORD.thuisVb(), tn = ANDER && o.toneel ? toneel(th) : null, v = o.vast && !tn ? { x: n[0], y: n[1], w: n[2], h: n[3] } : th;
     const r = k.getBoundingClientRect(), s = Math.min(r.width / v.w, r.height / v.h); if (!s) return;
     c.save(); c.translate(r.left + (r.width - v.w * s) / 2, r.top + (r.height - v.h * s) / 2); c.scale(s, s); c.translate(-v.x, -v.y);
     c.beginPath(); c.rect(v.x, v.y, v.w, v.h); c.clip();
-    if (!o.zelf) wie(o.p, o.p2); SCHETS.zet(Object.assign({ c, basis: c.getTransform(), haak: Object.assign(o.vast ? { vast: true } : { cam }, o.geenStuk ? { geenStuk: true } : null) }, o.zet));
+    let camS = cam, kader = null;
+    if (tn) { c.translate(tn.x, tn.y); c.scale(tn.k, tn.k); camS = (x, y, z, vrij) => { if (!vrij) { x = Math.max(W / 2 / z, Math.min(W - W / 2 / z, x)); y = Math.max(H / 2 / z, Math.min(H - H / 2 / z, y)); } BORD.cam(tn.x + x * tn.k, tn.y + y * tn.k, z, [th.x + th.w / 2, th.y + th.h / 2]); }; }
+    else if (ANDER) { kader = th; camS = (x, y, z, vrij) => { if (!vrij) { x = Math.max(th.x + th.w / 2 / z, Math.min(th.x + th.w - th.w / 2 / z, x)); y = Math.max(th.y + th.h / 2 / z, Math.min(th.y + th.h - th.h / 2 / z, y)); } BORD.cam(x, y, z, [th.x + th.w / 2, th.y + th.h / 2]); }; }
+    if (!o.zelf) wie(o.p, o.p2); SCHETS.zet(Object.assign({ c, kader, basis: c.getTransform(), haak: Object.assign(o.vast ? { vast: true } : { cam: camS }, o.geenStuk ? { geenStuk: true } : null) }, o.zet));
     try { sc.f(t); } catch (e) { if (!teken.fout) { teken.fout = true; console.error('schets', e); } }
     c.restore();
   };
@@ -48,7 +57,7 @@ const SCHETSLAAG = (() => {
   const opBord = f => teken({ f }, 0, { vast: true, geenStuk: true, p: null, zelf: true });
   /* speel(scène, duur, o): een tijdlijn die de schets van begin tot eind laat zien. Zonder duur: zo lang als de schets zelf. */
   const speel = (sc, duur, o = {}) => {
-    if (typeof sc === 'string') sc = SC_[sc];
+    if (typeof sc === 'string') { if (TONEEL.has(sc)) o = Object.assign({ toneel: true }, o); sc = SC_[sc]; }
     const klok = { t: 0 }; let l = null;
     const uit = () => { if (l) { ANI.weg(l); l = null; if (!o.vast) BORD.camUit(0); } };
     return gsap.timeline({ onInterrupt: uit })

@@ -9,10 +9,12 @@ const ALLEEN = (() => {
   const half = () => document.body.classList.contains('half');
   /* met het bord op de tarotkaart is een telefoon op zijn kant gewoon het speelscherm (kaartrand.js) */
   const mag = () => !(KAARTRAND.aan() && (DRAAI.binnen || innerWidth > innerHeight)) && !ONLINE.aan && typeof S !== 'undefined' && !!S && !$$('spel').hidden && !$$('lab') && Math.min(innerWidth, innerHeight) < 600;
+  /* het stuk van het bord dat je moet zien: hart, breedte en hoogte. Bij De slang het hele bord op een smal randje na; Kruisvuur is een eiland van 62 tot 1336 en van 36 tot 1058 */
+  const WB = typeof WERELD_BORD !== 'undefined' ? WERELD_BORD : null, EILAND = WB ? { x: WB.maat[0] / 2, y: WB.maat[1] / 2, b: WB.maat[0] - 220, h: WB.maat[1] } : { x: 699, y: 547, b: 1286, h: 997 };
   /* bord: het vak van het bord met de strook; vak: wat er voor de kaarten overblijft */
   const maten = () => {
     const w = innerWidth, h = innerHeight; if (!half()) return { vak: { x: 0, y: 0, w, h } };
-    if (h >= w) { const b = Math.round(Math.min(w * .775, h * .37)); return { bord: { x: 0, y: 0, w, h: b }, strook: { x: 0, y: b, w }, vak: { x: 0, y: b + STROOK, w, h: h - b - STROOK } }; }
+    if (h >= w) { const b = Math.round(Math.min(w * EILAND.h / EILAND.b, h * .37)); return { bord: { x: 0, y: 0, w, h: b }, strook: { x: 0, y: b, w }, vak: { x: 0, y: b + STROOK, w, h: h - b - STROOK } }; }
     const v = Math.round(Math.min(w * .42, Math.max(250, h * .65))); return { bord: { x: 0, y: 0, w: w - v, h: h - STROOK }, strook: { x: 0, y: h - STROOK, w: w - v }, vak: { x: w - v, y: 0, w: v, h } };
   };
   const speler = p => { const n = ZIJ.nu(S), k = S.hand[p].length; return `<button type="button" class="z-speler h-speler h${p}${n === p ? ' nu' : ''}${S.pas[p] ? ' past' : ''}" data-p="${p}" style="--k:${PC[p]};--t:${PT[p]};--r:${PR[p]}" aria-label="${PN[p]}, ${S.mana[p]} mana, ${k} kaarten"><span class="z-kelk"><img src="assets/mana/druppel.webp" alt=""><b>${S.mana[p]}</b><i></i>${k}</span></button>`; };
@@ -21,8 +23,8 @@ const ALLEEN = (() => {
   const teken = () => {
     if (!half() || !S) return; const m = maten(), zet = (e, r) => Object.assign(e.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: (r.h || STROOK) + 'px' });
     zet($$('bord'), m.bord); zet(laag.firstChild, m.bord); zet(laag.lastChild, m.strook);
-    /* het eiland loopt van 62 tot 1336 en van 36 tot 1058: dat past altijd precies in het vak */
-    const e = Math.min(m.bord.w / 1286, m.bord.h / 1030), w = m.bord.w / e, h = m.bord.h / e; BORD.thuis(699 - w / 2, 547 - h / 2, w, h);
+    /* alle gebieden passen altijd precies in het vak */
+    const e = Math.min(m.bord.w / EILAND.b, m.bord.h / EILAND.h), w = m.bord.w / e, h = m.bord.h / e; BORD.thuis(EILAND.x - w / 2, EILAND.y - h / 2, w, h);
     laag.firstChild.innerHTML = [0, 1, 2, 3].map(speler).join('');
     laag.lastChild.innerHTML = `<b>${S.rd ? `Ronde ${S.rd}` : 'Begin'}</b>${(S.zs || []).map(zegelRij).join('')}`; TAFEL.meet(laag); BORD.leg(); if (doel.length) kijk(doel);
   };

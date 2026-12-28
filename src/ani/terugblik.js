@@ -17,8 +17,7 @@ const TERUGBLIK = (() => {
     stop(); if (!kan() || !BORD.kaart()) return; WINNAAR.weg(); const L = OORLOGSLOG.nu, N = JSON.parse(JSON.stringify(S)), later = f => ik.opruimen.push(f), ik = nu = { N, opruimen: [], lab: !S.einde }, mag = () => nu === ik;
     const klaar = () => { if (!mag()) return; stop(); if (S) teken(); if (typeof na === 'function') na(); };
     Object.assign(N, { vraag: null, g: null, knal: null, bom: [], a: N.a.map(() => 0), o: N.o.map(() => -1), c: N.c.map(() => []), z: { ...N.z, arend: null }, open: L.begin.open, h: { ...L.begin.h }, rd: 1, pas: N.pas.map(() => false) });
-    /* op een staande telefoon past het bord niet in zijn vak: dan zoomt de camera uit tot je het hele bord ziet */
-    const th = BORD.thuisVb(), [BB, BH] = WERELD_BORD.maat; BORD.camUit(0); if (document.body.classList.contains('half')) BORD.cam(BB / 2, BH / 2, th.w / BB, 0); later(() => BORD.camUit(0)); document.body.classList.add('tf-aan'); later(() => document.body.classList.remove('tf-aan')); const F = FILM.bouw(L); alsof(N);
+    BORD.camUit(0); document.body.classList.add('tf-aan'); later(() => document.body.classList.remove('tf-aan')); const F = FILM.bouw(L); alsof(N);
     /* twee beelden met de grenzen om en om: het nieuwe staat klaar voor het oude weggaat */
     const onder = BORD.kaart().querySelector('#w-bezit'), G = [0, 1].map(() => { const i = document.createElementNS('http://www.w3.org/2000/svg', 'image'); i.setAttribute('width', WERELD_BORD.maat[0]); i.setAttribute('height', WERELD_BORD.maat[1]); i.setAttribute('pointer-events', 'none'); onder.after(i); return i; }), url = new Map(); let ligt = -1, om = 0, wil = 0;
     const haal = i => { if (i >= F.kaarten.length || i < 0) return null; if (!url.has(i)) url.set(i, FILM.lijnen(F.kaarten[i].o).then(async u => { const b = new Image(); b.src = u; await b.decode().catch(() => 0); return u; })); return url.get(i); };

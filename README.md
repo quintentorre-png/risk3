@@ -74,6 +74,8 @@ Zelfde gedachte als in Elementalspel: animaties zijn alleen beeld, de regels wet
 
 Een nieuwe animatie: voeg in `scenes/` een `ANI.scene('naam', { titel, code, versies: { A(e) { … return tijdlijn } } })` toe, en als het een nieuw soort gebeurtenis is ook een regel in `verschil` in `regie.js` en een voorbeeld in `lab.js`. `code` verwijst naar het voorstel in `ontwerp/animaties/lijst.md`.
 
+**Alles staat in het lab.** Een scène verschijnt daar vanzelf onder "Gebeurtenissen op het bord"; geef hem een voorbeeld in `VOORBEELD` of `LOS` in `lab.js`. Schermen en vaste animaties die niet uit één gebeurtenis komen (beginscherm, menu, deal maken, een heel gevecht, legers in rust) staan in `src/ani/lab-schermen.js`: één regel per scherm. Maak je iets nieuws dat beweegt, zet het daar bij.
+
 ## Online samen spelen
 
 - `#kamer=CODE` achter de link: meespelen. `#tv=CODE`: alleen het bord, voor een tv. De tv neemt geen plek in en toont nooit handkaarten.

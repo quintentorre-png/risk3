@@ -17,7 +17,7 @@
 .ani-lint span{font:700 40px/1 "Grenze Gotisch",serif;color:#10282c}
 /* het lab */
 #lab{position:fixed;right:10px;top:10px;bottom:10px;width:min(340px,92vw);z-index:90;background:#0b2d34f2;border:1.5px solid #2b636d;border-radius:14px;padding:12px;overflow-y:auto;display:grid;gap:8px;align-content:start;font-size:15px}
-#lab h2{font-size:26px}#lab .sc{background:#123f48;border-radius:10px;padding:8px 10px;display:grid;gap:6px}#lab .sc b{font-size:16px}#lab .sc code{color:#a9c8c6;font-size:13px}
+#lab h2{font-size:26px}#lab h3{font-size:19px;margin-top:8px}#lab .sc{background:#123f48;border-radius:10px;padding:8px 10px;display:grid;gap:6px}#lab .sc b{font-size:16px}#lab .sc code{color:#a9c8c6;font-size:13px}
 #lab .rij button{min-height:38px;padding:4px 12px}#lab label{display:flex;gap:8px;align-items:center}
 
 /* de kaart uit de animatielijst, als tekening */

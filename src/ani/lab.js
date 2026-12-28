@@ -11,7 +11,7 @@ const LAB = (() => {
     return null;
   }
   /* een stand midden in een potje: vier computerspelers spelen tot ronde 3 */
-  const maakStand = () => { const N = nieuwePol(nieuwSpel({ mens: [0], zaad: 4242 })); N.mens = []; let n = 0; while (!N.einde && !(N.rd >= 3 && N.vraag && N.vraag.t === 'beurt' && N.vraag.p === 0) && n++ < 4000) zet2(N, bedenk(N)); N.mens = [0]; return N; };
+  const maakStand = () => { const N = nieuwePol(nieuwSpel({ mens: [0], zaad: 4242 })); N.mens = []; let n = 0; while (!N.einde && !(N.rd >= 3 && N.vraag && N.vraag.t === 'beurt' && N.vraag.p === 0) && n++ < 4000) { zet2(N, bedenk(N)); TERUGBLIK.noteer(N); } N.mens = [0]; return N; };
   const kopie = x => JSON.parse(JSON.stringify(x));
   /* per scène: maak van de stand O een stand N waarin precies dat gebeurd is */
   const eigen = (S, p) => S.o.flatMap((q, f) => q === p && S.a[f] > 2 ? [f] : []);
@@ -57,8 +57,13 @@ const LAB = (() => {
     geliefden: () => ({ p: 0, q: 1 + (Math.random() * 3 | 0), beide: Math.random() < .4 }), herinnering: () => ({ p: 0, c: 6, stapel: [3, 5, 6, 8, 9] }),
     magniet: () => ({ p: 0, c: 4, kost: 2 }), start: () => ({ S }), laars: () => ({ p: 0, n: 10 }) };
   let basis = null;
+  /* alles wat een vorige knop open liet gaat dicht, en het bord staat weer in de labstand */
+  const ruim = () => { REGIE.stop(); TERUGBLIK.stop(); WINNAAR.weg(); TITEL.weg(); if (WV.open) WV.sluit(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S = kopie(basis); ui = {}; teken(); };
+  /* één gebeurtenis spelen zonder daarna terug te zetten (voor een reeks, zie lab-schermen.js) */
+  const stap = (O, N, v = { t: 'lab', p: 0 }, a = {}) => { S = kopie(N); teken(); return REGIE.speel(O, N, v, a); };
+  const extra = async naam => { ruim(); const r = LABSCHERMEN[naam][1]({ basis: () => kopie(basis), stap }); if (r && r.then) { await r; await new Promise(k => setTimeout(k, 700)); ruim(); } };
   const speel = naam => {
-    REGIE.stop();
+    ruim();
     /* een scène die niet uit de stand komt (mag niet) speelt los */
     if (LOS[naam]) { S = kopie(basis); teken(); const tl = ANI.maak(naam, LOS[naam]()); return new Promise(k => tl ? tl.eventCallback('onComplete', () => setTimeout(k, 500)) : k()); }
     let r = VOORBEELD[naam](kopie(basis)); if (!Array.isArray(r)) r = [kopie(basis), r];
@@ -79,18 +84,20 @@ const LAB = (() => {
 <label>Tempo <input type="range" id="lab-tempo" min=".25" max="2" step=".05" value="${ANI.inst.tempo}"> <b>${ANI.inst.tempo}×</b></label>
 <div class="rij"><button type="button" id="lab-terug">Terug naar het spel</button></div>
 <div class="rij"><button type="button" id="lab-alles">▶ Alles achter elkaar</button><button type="button" id="lab-kopie">Kopieer keuzes</button></div>
-${Object.values(ANI.scenes).map(rij).join('')}`;
+<h3>Gebeurtenissen op het bord</h3>${Object.values(ANI.scenes).map(rij).join('')}
+<h3>Schermen en vaste animaties</h3>${Object.entries(LABSCHERMEN).map(([n, [t]]) => `<div class="sc"><b>${t}</b><div class="rij"><button type="button" data-x="${n}">▶ Toon</button></div></div>`).join('')}`;
     };
     teken2(); document.body.appendChild(d);
     d.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.s) { ANI.kiesVersie(b.dataset.s, b.dataset.v); const y = d.scrollTop; teken2(); d.scrollTop = y; speel(b.dataset.s); }
+      if (b.dataset.x) extra(b.dataset.x);
       if (b.id === 'lab-terug') { location.hash = ''; return; }
-      if (b.id === 'lab-alles') for (const n of Object.keys(ANI.scenes)) await speel(n);
+      if (b.id === 'lab-alles') { for (const n of Object.keys(ANI.scenes)) await speel(n); for (const n in LABSCHERMEN) { await extra(n); await new Promise(k => setTimeout(k, 2500)); } ruim(); }
       if (b.id === 'lab-kopie') { const t = JSON.stringify(Object.fromEntries(Object.keys(ANI.scenes).map(n => [n, ANI.versieVan(n)]))); try { await navigator.clipboard.writeText(t); b.textContent = 'Gekopieerd'; } catch { prompt('Kopieer dit:', t); } }
     });
     d.addEventListener('input', e => { if (e.target.id === 'lab-tempo') { ANI.zetTempo(+e.target.value); e.target.nextElementSibling.textContent = e.target.value + '×'; } });
   };
   addEventListener('load', () => setTimeout(start, 50));
-  return { speel, VOORBEELD };
+  return { speel, extra, VOORBEELD };
 })();

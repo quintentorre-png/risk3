@@ -79,7 +79,7 @@ const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde
   if(sk===10){const z=aanvalplan(L,p,1);if(z)kan(z.x,a,{aanval:z.a})}
   if(c===9){const z=besteVeld(L,p,3);if(z){L.a[z.f]+=3;const [l,x]=looplan(L,p,loopMet(S,p,c));kan(x,a,{zet:[z.f,z.f,z.f],loop:l})}}
   if(c===6){const z=besteBouw(L,p,s?4:2);if(z){let x=z.x;if(!z.a.klaar)L.a[z.a.f]+=s?4:2;bouwIn(L,z.a);if(st){const y=besteBouw(L,p);if(y)x=y.x}kan(x,a,{bouw:z.a})}}
-  if(c===7){const z=besteBouw(L,p);if(z){bouwIn(L,z.a);const [l,y]=looplan(L,p,loopMet(S,p,c));kan(y,a,{bouw:z.a,loop:l})}}
+  if(c===7){const [l,y,M]=looplan(L,p,loopMet(S,p,c)),z=besteBouw(M,p);kan(z?z.x:y,a,z?{loop:l,bouw:z.a}:{loop:l})} // eerst lopen, dan bouwen, ook in wat je net innam
   if(c===5){const e=S.bom.find(b=>S.o[b.f]===p);if(e){const l=pijlen(S,e.f,s?2:1).filter(n=>S.o[n]!==p);let y=null;for(const n of l.length?l:[]){const Q=licht(L);Q.a[e.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===e.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y)kan(y.x,a,{zet1:e.f,pijl:y.n})}else if(van(S,p).length){const z=besteVeld(L,p,s?4:2);if(z)kan(z.x,a,{zet1:z.f})}}
   if(c===5&&S.pol)for(const t of beloften(S,p))if(t.k==='wending'&&S.o[t.f]===t.aan&&S.bom.some(b=>b.f===t.f)){const l=pijlen(S,t.f,s?2:1).filter(n=>S.o[n]!==p&&S.o[n]!==t.aan);let y=null;for(const n of l){const Q=licht(L);Q.a[t.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===t.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y)kan(y.x+woord(S,p),a,{zet1:t.f,pijl:y.n})}
   if(c===11){const l=van(L,p).filter(f=>isBoer(L,f)||L.c[f].includes('boer'));if(s){const z=besteVeld(L,p,3,l);if(z)L.a[z.f]+=3}for(const f of l)L.a[f]+=isBoer(L,f)+heeft(L,f,'boer');kan(waarde(L,p),a)}

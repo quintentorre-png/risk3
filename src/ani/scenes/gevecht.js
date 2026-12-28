@@ -94,6 +94,8 @@
   ANI.scene('doden', { titel: 'Treffers en sneuvelen', code: 'g-treffer', versies: {
     A(e) {
       const tl = gsap.timeline(), o = e.ctx.opstelling(e.van, e.naar), st = e.ctx.strijd.stenen;
+      /* het bord tekende misschien al de stand van na de klap: dan stond wie sneuvelt er niet meer bij en zag je niemand weggaan */
+      if (e.ctx.strijd.l && e.ctx.strijd.l.doel !== e.nA0) { e.ctx.zetLeger(e.van, e.naar, e.p, e.nA0); if (e.ctx.N.g && e.ctx.N.g.heer & 1) BOOS.kleed(e.ctx.strijd.l, 1); }
       const van = w => { /* waar komt de klap vandaan: een rake steen van die kant, anders het leger zelf */
         const l = st ? st.lijst.filter(s => s.w === w && s.raak && !s.op) : []; const s = l[0];
         if (!s) return { pos: w ? o.b : o.leger }; s.op = true;
@@ -109,8 +111,8 @@
         const bron = van(w), plek = [doel[0] + ((i * 37) % 50 - 25), doel[1] + ((i * 23) % 26 - 6)];
         const raak = () => {
           if (groot) SLAGVELD.tel(w ? 0 : 1, w ? nA - 1 : nV - 1, true); else SC.klap(plek, '#ffd84a', 34 * kracht); ANI.schud(BORD.kaart(), (snel ? 1.5 : 3) + i * 1.2, 220);
-          if (w) { nA--; e.ctx.slaLeger(nA); } /* wie geraakt is valt om, de rest sluit aan */
-          else { nV--; e.ctx.tel(e.naar, nV, 'dood'); }
+          if (w) { nA--; e.ctx.slaLeger(nA, 'val', o.b); } /* wie geraakt is valt om, de rest sluit aan */
+          else { nV--; e.ctx.tel(e.naar, nV, 'dood', o.leger); }
           if (i === klappen.length - 1 && klappen.length > 1 && !snel) ANI.hitstop(70);
         };
         if (bron.s && !snel) { /* de rake steen vliegt zelf weg en slaat één stuk om */

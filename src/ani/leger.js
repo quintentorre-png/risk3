@@ -3,7 +3,7 @@
    opnieuw getekend en niets verdwijnt opeens. De regie zet zo'n leger tijdens een animatie op de plek van het echte.
    maak(n, p, x, y, f)   een leger van speler p, meteen op zijn plaats; met gebied f staan de stukken zoals STAAN ze daar neerzet
    .voeg(lijst, hoe)     er komen stukken bij. hoe: 'val' ploft neer, 'loop' komt aangelopen (elk stuk met van: [x, y]; kort: een kleine stap mag vlugger), 'land' staat er en waggelt na
-   .haal(k, hoe)         er gaan er k weg. hoe: 'val' klapt achterover, 'waai' wordt weggeblazen, 'weg' is gewoon vertrokken. Geeft terug wie dat waren en waar ze stonden
+   .haal(k, hoe)         er gaan er k weg. hoe: 'val' wordt van het bord geschopt, 'waai' wordt weggeblazen, 'weg' is gewoon vertrokken. Geeft terug wie dat waren en waar ze stonden
    Vijf losse stukken (STAAN.PAARD) springen vanzelf samen tot een paard, en een paard springt uiteen als er minder dan vijf weg moeten.
    Stukken lopen nooit door een gebouw: OMWEG zoekt de weg eromheen.
    Een animatie verandert nooit de stand: dit is alleen wat je ziet. */
@@ -16,13 +16,13 @@ const LEGER = (() => {
   const PLAT = .3;
   /* een stuk dat landt waggelt even na op zijn voet */
   const inveer = (u, k = 1) => u < 0 || u > .7 ? null : { r: Math.exp(-u * 6) * Math.sin(u * 27) * .15 * k };
-  /* zet een houding op een getekend stuk: dx en dy over de tafel, z omhoog, r kantelen om de rand van de voet */
+  /* zet een houding op een getekend stuk: dx en dy over de tafel, z omhoog, r kantelen om de rand van de voet, tol draaien om zijn eigen midden */
   const pas = (el, h, ruiter) => {
     if (!el) return; const b = el.firstChild, lijf = b && b.lastChild, sch = b && b.firstChild; if (!lijf) return;
     if (!h) { b.removeAttribute('transform'); lijf.removeAttribute('transform'); sch.removeAttribute('transform'); return; }
-    const { dx = 0, dy = 0, z = 0, r = 0, sx = 1, sy = 1 } = h, vx = STAAN.STUK[ruiter ? 1 : 0].rand * Math.sign(r) * Math.min(1, Math.abs(r) * 9), bx = Math.abs(sx) < .06 ? .06 : sx /* op zijn kant zie je nog net de dikte */;
+    const { dx = 0, dy = 0, z = 0, r = 0, sx = 1, sy = 1, tol = 0 } = h, vx = STAAN.STUK[ruiter ? 1 : 0].rand * Math.sign(r) * Math.min(1, Math.abs(r) * 9), bx = Math.abs(sx) < .06 ? .06 : sx /* op zijn kant zie je nog net de dikte */;
     b.setAttribute('transform', `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
-    lijf.setAttribute('transform', `translate(${vx.toFixed(2)} ${(-z).toFixed(2)}) rotate(${(r * 180 / Math.PI).toFixed(2)}) translate(${(-vx).toFixed(2)} 0) scale(${bx.toFixed(3)} ${sy.toFixed(3)})`);
+    lijf.setAttribute('transform', `translate(${vx.toFixed(2)} ${(-z).toFixed(2)}) rotate(${(r * 180 / Math.PI).toFixed(2)}) translate(${(-vx).toFixed(2)} 0) scale(${bx.toFixed(3)} ${sy.toFixed(3)})${tol ? ` rotate(${(tol * 180 / Math.PI).toFixed(1)} 0 ${-STAAN.STUK[ruiter ? 1 : 0].h * .45})` : ''}`);
     sch.setAttribute('transform', `translate(${(z * .12).toFixed(1)} 0) scale(${(1 / (1 + z / 160)).toFixed(3)})`);
   };
   const NUL = { dx: 0, dy: 0, z: 0, r: 0, sx: 1, sy: 1 };
@@ -105,7 +105,7 @@ const LEGER = (() => {
       if (hoe === 'val' || hoe === 'loop') straks(D(eind + .2), paarden); else { tik(L.doel); if (hoe === 'stil') L.schild.s = 1; else straks(D(.3), paarden); }
     };
 
-    L.haal = (k, hoe) => {
+    L.haal = (k, hoe, vanaf) => {
       k = Math.min(k, L.doel); const weg = [];
       while (k > 0) {
         const los = L.st.filter(q => !q.ruiter), paard = L.st.filter(q => q.ruiter);
@@ -119,13 +119,12 @@ const LEGER = (() => {
       }
       const uit = weg.map(q => ({ ruiter: q.ruiter, van: abs(q) }));
       if (hoe === 'val') weg.forEach((q, i) => {
-        stop(q); wezen.add(q); const kant = q.s.x > 2 ? 1 : q.s.x < -2 ? -1 : i % 2 ? -1 : 1, w = D(i * Math.min(.1, .4 / weg.length));
-        /* een tik, even op de achterrand van zijn voet, en dan plat achterover op tafel */
-        q.s.wit = 1; Object.assign(q.s, { z: 0, r: 0, sx: 1 }); tween(q.s, { wit: 0, duration: D(.16), delay: w });
-        tween(q.s, { r: .2 * kant, duration: D(.4), delay: w, ease: 'power2.out' }); tween(q.s, { sy: PLAT, duration: D(.46), delay: w + D(.06), ease: 'bounce.out' });
-        tween(q.s, { x: q.s.x + 9 * kant, y: q.s.y - 5, duration: D(.4), delay: w, ease: 'power2.out' });
-        straks(w + D(.22), () => stofje([abs(q)[0] + 10 * kant, abs(q)[1] - 8], 5, .7));
-        tween(q.s, { a: 0, duration: D(.25), delay: w + D(.6), onComplete: () => { q.el.remove(); wezen.delete(q); } });
+        /* van het bord geschopt (Q, 28-12 19:34 UTC: "gewoon meer als vroeger dat ze ervaf worden geschopt"): een trap, en dan tolt hij met een boog het beeld uit.
+           Weg van waar de klap vandaan kwam (vanaf), anders naar de kant waar hij staat */
+        stop(q); wezen.add(q); const [ax] = abs(q), k = vanaf && Math.abs(vanaf[0] - ax) > 12 ? Math.sign(ax - vanaf[0]) : q.s.x > 2 ? 1 : q.s.x < -2 ? -1 : i % 2 ? -1 : 1, w = D(i * Math.min(.12, .5 / weg.length)), [vx, , vb] = BORD.vbTekst().split(' ').map(Number);
+        const o = { u: 0 }, { x, y, m } = q.s, ver = Math.min(620, (k > 0 ? vx + vb - ax : ax - vx) + 80) + i % 3 * 30, hoog = 105 + i * 37 % 60, rond = (2.2 + i * .7 % 1.3) * Math.PI * 2, T = .55 + ver / 900;
+        q.s.wit = 1; Object.assign(q.s, { z: 0, r: 0, sx: 1, sy: 1 }); tween(q.s, { wit: 0, duration: D(.16), delay: w }); straks(w, () => stofje(abs(q), 6, .8));
+        tween(o, { u: 1, duration: D(T), delay: w, ease: 'none', onUpdate: () => { const u = o.u; Object.assign(q.s, { x: x + k * ver * u, y: y + 46 * u, z: 4 * hoog * u * (1 - u * .78), tol: k * rond * u, m: m * (1 + u * .35), a: u > .86 ? (1 - u) / .14 : 1 }); }, onComplete: () => { q.el.remove(); wezen.delete(q); } });
       }); else if (hoe === 'waai') weg.forEach((q, i) => {
         /* weggeblazen door Het Oordeel (Q, 28-12 19:09 UTC): als losse kaarten tollen ze om hun as over de rand van het beeld */
         stop(q); wezen.add(q); const [vx, , vb] = BORD.vbTekst().split(' ').map(Number), [ax] = abs(q), k = q.s.x > 2 ? 1 : q.s.x < -2 ? -1 : i % 2 ? -1 : 1, los = n => ((Math.sin(n * 127.1 + 9.7) * 43758.5453) % 1 + 1) % 1;
@@ -141,7 +140,7 @@ const LEGER = (() => {
     L.weg = () => { levend.delete(L); tw.forEach(t => t.kill()); g.remove(); };
     L.teken = () => {
       const t = nu(); let mx = 0, my = 0, k = 0;
-      const zet = q => { const s = q.s, v = inveer(t - q.land); q.el.setAttribute('transform', `translate(${(s.x + s.dx).toFixed(2)} ${(s.y + s.dy).toFixed(2)}) scale(${s.m.toFixed(3)})`); pas(q.el, { z: s.z, r: s.r + (v ? v.r : 0), sx: s.sx, sy: s.sy }, q.ruiter); q.el.setAttribute('opacity', s.a.toFixed(3)); if (s.wit !== undefined) q.el.style.filter = s.wit > .02 ? `brightness(${(1 + s.wit * 1.6).toFixed(2)})` : ''; };
+      const zet = q => { const s = q.s, v = inveer(t - q.land); q.el.setAttribute('transform', `translate(${(s.x + s.dx).toFixed(2)} ${(s.y + s.dy).toFixed(2)}) scale(${s.m.toFixed(3)})`); pas(q.el, { z: s.z, r: s.r + (v ? v.r : 0), sx: s.sx, sy: s.sy, tol: s.tol }, q.ruiter); q.el.setAttribute('opacity', s.a.toFixed(3)); if (s.wit !== undefined) q.el.style.filter = s.wit > .02 ? `brightness(${(1 + s.wit * 1.6).toFixed(2)})` : ''; };
       L.st.forEach(q => { zet(q); mx += q.s.dx; my += q.s.dy; k++; }); wezen.forEach(zet); dekken();
       if (!L.volg || !k) mx = my = 0; else { mx /= k; my /= k; }
       bord.setAttribute('transform', `translate(${(L.schild.x + mx).toFixed(2)} ${(L.schild.y + my).toFixed(2)}) scale(${L.schild.s.toFixed(3)})`);

@@ -151,10 +151,10 @@ const REGIE = (() => {
   };
   /* erbij: een leeg gebied krijgt de kleur van de nieuwe eigenaar */
   const erbij = (f, lijst, hoe) => { const d = dekjes[f]; if (!d) return; if (!d.st.length) d.kleur(d.nu); d.voeg(lijst, hoe); };
-  /* tel(f, n, hoe): het leger gaat naar het nieuwe aantal. hoe bij meer: 'val', 'land' of 'stil'; bij minder: 'dood' (omvallen), 'waai' (weggeblazen) of niets (vertrokken) */
-  const tel = (f, n, hoe) => {
+  /* tel(f, n, hoe): het leger gaat naar het nieuwe aantal. hoe bij meer: 'val', 'land' of 'stil'; bij minder: 'dood' (van het bord geschopt, weg van het punt vanaf), 'waai' (weggeblazen) of niets (vertrokken) */
+  const tel = (f, n, hoe, vanaf) => {
     const d = dekjes[f]; if (!d || d.doel === n) return;
-    if (n > d.doel) erbij(f, WERELD.stuks(n - d.doel).map(ruiter => ({ ruiter })), hoe === 'val' || hoe === 'stil' ? hoe : 'land'); else d.haal(d.doel - n, hoe === 'dood' ? 'val' : hoe === 'waai' ? 'waai' : 'weg');
+    if (n > d.doel) erbij(f, WERELD.stuks(n - d.doel).map(ruiter => ({ ruiter })), hoe === 'val' || hoe === 'stil' ? hoe : 'land'); else d.haal(d.doel - n, hoe === 'dood' ? 'val' : hoe === 'waai' ? 'waai' : 'weg', vanaf);
   };
   /* neem(f, n): n legers vertrekken; geeft terug welke stukken dat zijn en waar ze stonden, zodat ze ergens anders kunnen aankomen */
   const neem = (f, n) => { const l = dekjes[f] ? dekjes[f].haal(n, 'weg') : [], P = stap && stap[0] === f ? stap[1] : null; if (P && P.length) { stap = null; l.forEach((q, i) => { q.van = P[i % P.length]; }); } return l; };
@@ -245,8 +245,8 @@ const REGIE = (() => {
     if (n > 0) { const o = opstelling(van, naar); strijd.l = LEGER.maak(n, p, o.leger[0], o.leger[1]); }
     return strijd.l;
   };
-  /* slaLeger(n): het aanvalsleger gaat naar n, en wie wegvalt valt om (of vertrekt). Geeft terug wie dat waren */
-  const slaLeger = (n, hoe = 'val') => { if (!strijd.l) return []; strijd.sleutel = strijd.sleutel.replace(/:.*/, ':' + n); return strijd.l.haal(strijd.l.doel - n, hoe); };
+  /* slaLeger(n): het aanvalsleger gaat naar n, en wie wegvalt wordt van het bord geschopt (of vertrekt). Geeft terug wie dat waren */
+  const slaLeger = (n, hoe = 'val', vanaf) => { if (!strijd.l) return []; strijd.sleutel = strijd.sleutel.replace(/:.*/, ':' + n); return strijd.l.haal(strijd.l.doel - n, hoe, vanaf); };
   const zetStenen = (g, soort) => { if (strijd.stenen) strijd.stenen.groep.remove(); strijd.stenen = legStenen(g, soort); strijd.worp = worpSleutel(g); return strijd.stenen; };
   const ruimStrijd = () => { if (strijd.l) strijd.l.weg(); if (strijd.stenen) strijd.stenen.groep.remove(); strijd.l = strijd.stenen = null; strijd.sleutel = strijd.worp = ''; };
 

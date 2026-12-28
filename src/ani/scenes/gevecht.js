@@ -22,7 +22,8 @@
     A(e) {
       const tl = gsap.timeline(), o = e.ctx.opstelling(e.van, e.naar); if (balk(e.p, e.v)) SLAGVELD.begin(e);
       /* een heel gevecht (g-heel): de kaart zoomt in op de grens en de rest wordt donker. Niet bij een gevecht tussen anderen (g-kort). */
-      if (!kort(e.p, e.v)) { tl.add(BORD.cam(o.m[0], o.m[1] + (balk(e.p, e.v) && innerWidth > innerHeight ? BORD.thuisVb().h * .05 : 0), 2.1, .6), 0).call(() => BORD.spot([e.van, e.naar]), null, .1); }
+      if (balk(e.p, e.v)) tl.call(() => BORD.spot([e.van, e.naar]), null, .1); /* het gevecht zelf is op het slagveld te zien; het bord blijft heel in beeld */
+      else if (!kort(e.p, e.v)) { tl.add(BORD.cam(o.m[0], o.m[1], 2.1, .6), 0).call(() => BORD.spot([e.van, e.naar]), null, .1); }
       tl.call(() => storm(e, o), null, 0).to({}, { duration: STORM + .4 }, 0);
       /* het doel licht rood op: hier gaat het om */
       const r = SC.rand(e.naar, '#ff7a4d', 16); if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .15, yoyo: true, repeat: 3, onComplete: () => SC.wegMet(r) }, .25);
@@ -98,13 +99,12 @@
       let nA = e.nA0, nV = e.nV0, t = 0;
       const klappen = [];
       for (let i = 0; i < Math.max(e.dA, e.dV); i++) { if (i < e.dV) klappen.push(0); if (i < e.dA) klappen.push(1); }
-      const stap = snel ? .05 : klappen.length >= 3 ? .1 : .22; /* drie of meer: een roffel (g-reeks) */
+      const stap = snel ? .05 : groot ? .24 : klappen.length >= 3 ? .1 : .22; /* drie of meer: een roffel (g-reeks) */
       klappen.forEach((w, i) => {
         const doel = w ? o.leger : o.b, kl = w ? [BORD.kleur(e.v), '#fff'] : [BORD.kleur(e.p), '#fff'], kracht = 1 + Math.min(i, 5) * .12;
         const bron = van(w), plek = [doel[0] + ((i * 37) % 50 - 25), doel[1] + ((i * 23) % 26 - 6)];
         const raak = () => {
-          if (groot) SLAGVELD.tel(w ? 0 : 1, w ? nA - 1 : nV - 1, true);
-          SC.klap(plek, '#ffd84a', 34 * kracht); ANI.schud(BORD.kaart(), (snel ? 1.5 : 3) + i * 1.2, 220);
+          if (groot) SLAGVELD.tel(w ? 0 : 1, w ? nA - 1 : nV - 1, true); else SC.klap(plek, '#ffd84a', 34 * kracht); ANI.schud(BORD.kaart(), (snel ? 1.5 : 3) + i * 1.2, 220);
           if (w) { nA--; e.ctx.slaLeger(nA); } /* wie geraakt is valt om, de rest sluit aan */
           else { nV--; e.ctx.tel(e.naar, nV, 'dood'); }
           if (i === klappen.length - 1 && klappen.length > 1 && !snel) ANI.hitstop(70);
@@ -114,8 +114,8 @@
           tl.call(() => { if (q) gsap.to(q, { opacity: 0, duration: .1 }); }, null, t)
             .to(el, { x: plek[0] - st.o.stenen[0], y: plek[1] - st.o.stenen[1], rotation: 200, scale: .7, duration: .24, ease: 'power2.in' }, t)
             .call(() => { gsap.set(el, { opacity: 0 }); raak(); }, null, t + .24);
-        } else if (groot) { /* de klap komt uit de rake steen in de balk */
-          tl.call(() => { const b = SLAGVELD.bron(w); gsap.timeline().add(SC.schot(b ? b.pos : bron.pos, plek, kl, { duur: .26, raak })); }, null, t);
+        } else if (groot) { /* op het slagveld stormen ze op elkaar af */
+          tl.call(() => SLAGVELD.tref(w), null, t).call(raak, null, t + .26);
         } else tl.add(SC.schot(bron.pos, plek, kl, { duur: .2, raak }), t);
         t += stap;
       });

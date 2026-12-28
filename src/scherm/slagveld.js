@@ -1,6 +1,6 @@
 /* SLAGVELD · zo zie en bedien je een gevecht (Q, 28-12 00:52 en 00:53 UTC: drie worpen vanzelf, dan kiezen; simpel, wel met animatie).
-   Het gevecht zelf speelt op het bord, met de camera erbovenop. Hier staat alleen de balk eronder: links jij, rechts de ander, elk met zijn aantal
-   legers, en in het midden wat er nu is: de stenen van deze worp, of een paar grote knoppen. Een kaart kies je uit je hand, groot in beeld.
+   Sinds 28-12 11:27 is het een getekend slagveld midden op het scherm: links jij, rechts de ander, elk met zijn legers en zijn aantal. Eronder staat
+   wat er nu is: de stenen van deze worp, of een paar grote knoppen. Een kaart kies je uit je hand, groot in beeld.
    Een gevecht tussen twee anderen krijgt geen balk; dat speelt kort op het bord. De balk leest alleen de stand en antwoordt met zeg(). */
 const SLAGVELD = (() => {
   const el = document.createElement('div'); el.id = 'slagveld'; el.className = 'grootblad'; el.hidden = true; document.body.appendChild(el);
@@ -15,16 +15,41 @@ const SLAGVELD = (() => {
   const bouw = g => {
     const w0 = !ONLINE.tv && g.v === scherm && mens(g.v) ? 1 : 0, sl = [g.p, g.v, g.van, g.naar, w0].join();
     if (sl === wie && !el.hidden) return; wie = sl; links = w0; midden = '-'; kies = false;
-    const vak = w => { const p = w ? g.v : g.p, st = gebouwen(g, w); return `<div class="sv-kant" data-w="${w}" style="${OBEELD.vak(p)}"><small>${naamVan(p)}</small><b></b>${OBEELD.stuk(p)}${st.length ? `<span class="sv-steun">${st.map(b => `<img src="assets/stad/${b}.webp" alt="">`).join('')}</span>` : ''}</div>`; };
-    el.innerHTML = `<div class="sv-hand"></div><div class="sv-balk">${vak(links)}<div class="sv-mid"></div>${vak(1 - links)}</div>`;
+    const vak = w => { const p = w ? g.v : g.p, st = gebouwen(g, w); return `<div class="sv-kant" data-w="${w}" style="${OBEELD.vak(p)}"><small>${naamVan(p)}</small><b></b>${st.length ? `<span class="sv-steun">${st.map(b => `<img src="assets/stad/${b}.webp" alt="">`).join('')}</span>` : ''}</div>`; };
+    el.innerHTML = `<div class="sv-hand"></div><div class="sv-balk"><div class="sv-veld"><div class="sv-rij" data-w="${links}" data-p="${links ? g.v : g.p}"></div><div class="sv-rij rechts" data-w="${1 - links}" data-p="${links ? g.p : g.v}"></div>${vak(links)}${vak(1 - links)}</div><div class="sv-mid"></div></div>`;
     el.className = 'grootblad' + (ONLINE.tv ? ' tv' : ''); el.hidden = false; plaats();
-    if (!ANI.RM) gsap.from($$('.sv-balk'), { y: 260, opacity: 0, duration: .3, ease: 'power2.out', clearProps: 'all' });
+    if (!ANI.RM) { gsap.from($$('.sv-balk'), { scaleY: 0, duration: .25, ease: 'power2.out', clearProps: 'all' });
+      /* de stormloop: beide legers rennen het veld op */
+      [[links, -1], [1 - links, 1]].forEach(([w, k]) => gsap.from(rij(w), { x: k * 700 * maat(), duration: .7, ease: 'power2.out', clearProps: 'transform' })); }
   };
   /* rechtop op een telefoon ligt de balk onder het bord, over je kaarten heen */
   const plaats = () => { const h = document.body.classList.contains('half'), v = h && staand() ? ALLEEN.vak() : null; el.style.setProperty('--boven', v ? v.y + 'px' : '0px'); el.classList.toggle('dicht', staand() && !h); };
   /* elke toren, vesting, woestijn, berg of de hoofdstad geeft een steen extra; het plaatje laat zien waar die vandaan komt */
   const gebouwen = (g, w) => w ? Array(heeft(S, g.naar, 'vest') + (T[g.naar].t === 'M')).fill('vesting') : Array(heeft(S, g.van, 'toren') + (T[g.van].t === 'D')).fill('schutterstoren');
-  const tel = (w, n, klap) => { const b = kant(w) && kant(w).querySelector('b'); if (!b || b.textContent === String(n)) return; b.textContent = n; if (klap && !ANI.RM) gsap.fromTo(b, { scale: 1.7, color: '#ff5a43' }, { scale: 1, color: b.style.color || 'currentColor', duration: .4, ease: 'back.out(2)', clearProps: 'all' }); };
+  const tel = (w, n, klap) => { const b = kant(w) && kant(w).querySelector('b'); if (!b || b.textContent === String(n)) return; b.textContent = n; stel(w, n, klap); if (klap && !ANI.RM) gsap.fromTo(b, { scale: 1.5 }, { scale: 1, duration: .4, ease: 'back.out(2)', clearProps: 'all' }); };
+
+  /* ---------- de legers op het slagveld ---------- */
+  const rij = w => $$(`.sv-rij[data-w="${w}"]`), schildwacht = (p, ruiter) => `assets/stuk/${ruiter ? 'ruiter' : 'leger'}${p < 0 ? 'b' : p}.webp`;
+  /* zet n legers neer, een paard voor elke vier, de voorste het dichtst bij de vijand. Viel er een, dan slaat die eerst om */
+  const stel = (w, n, klap) => {
+    const r = rij(w); if (!r) return; const p = +r.dataset.p, l = WERELD.stuks(n).slice(0, 7), stap = Math.min(92, 430 / Math.max(1, l.length - 1)), voor = r.lastElementChild;
+    if (klap && voor && !ANI.RM) val(w, p, voor.style.getPropertyValue('--x'));
+    r.innerHTML = l.map((ruiter, i) => `<img class="${ruiter ? 'ruiter' : ''}" src="${schildwacht(p, ruiter)}" alt="" style="--x:${(i * stap).toFixed(0)};--y:${i % 2 * 26}">`).join('');
+  };
+  const val = (w, p, x) => {
+    const r = rij(w), k = w === links ? -1 : 1, u = maat(), d = document.createElement('img'); d.src = schildwacht(p); d.className = 'sv-val' + (k > 0 ? ' rechts' : ''); d.style.setProperty('--x', x); d.alt = '';
+    r.parentNode.append(d); const y = { t: 0 };
+    gsap.to(y, { t: 1, duration: .75, ease: 'none', onUpdate: () => { d.style.translate = `${k * y.t * 230 * u}px ${-Math.sin(y.t * Math.PI) * 130 * u}px`; d.style.rotate = k * y.t * 210 + 'deg'; d.style.opacity = Math.min(1, (1 - y.t) * 2.5); }, onComplete: () => d.remove() });
+  };
+  /* een rake steen slaat toe: beide legers stormen naar het midden en daar knalt de houtsnede. w = de kant die raak gooide */
+  let klapNr = 0, stormt = 0;
+  const tref = w => {
+    const s = [...el.querySelectorAll(`.sv-worp[data-w="${w}"] .sv-steen.raak:not(.op)`)][0]; if (s) s.classList.add('op'); if (ANI.RM) return;
+    const u = maat(), n = klapNr++, i = document.createElement('img'); i.className = 'sv-klap'; i.src = `assets/huis/klap${n % 2 ? 2 : ''}.webp`; i.alt = ''; $$('.sv-veld').append(i);
+    gsap.timeline().set(i, { opacity: 0, rotation: (n % 3 - 1) * 12 }).fromTo(i, { scale: .2 }, { opacity: 1, scale: 1.12, duration: .13, delay: .2, ease: 'power2.out' }).to(i, { scale: 1, duration: .1 }).to(i, { opacity: 0, duration: .22 }, '+=.14').call(() => i.remove());
+    if (performance.now() - stormt < 500) return; stormt = performance.now();
+    [[links, 1], [1 - links, -1]].forEach(([q, k]) => gsap.timeline().to(rij(q), { x: k * 190 * u, duration: .22, ease: 'power2.in' }).to(rij(q), { x: 0, duration: .42, ease: 'power2.out', clearProps: 'transform' }));
+  };
   const zet = h => { if (h === midden) return false; midden = h; $$('.sv-mid').innerHTML = h; return true; };
   const weg = () => { if (el.hidden) return; el.hidden = true; el.innerHTML = ''; wie = midden = ''; kies = false; };
 
@@ -49,13 +74,11 @@ const SLAGVELD = (() => {
     return tl.to({}, { duration: 1.12 });
   };
   const maat = () => { const w = innerWidth, h = innerHeight; return staand() ? Math.min(w / 390, h / 780) : Math.min(w / 1600, h / 900); };
-  /* de plek (in bordmaten) van de volgende rake steen van kant w: daar komt de klap vandaan */
-  const bron = w => { const s = [...el.querySelectorAll(`.sv-worp[data-w="${w}"] .sv-steen:not(.op)`)].find(x => +x.dataset.n && x.classList.contains('raak')); if (!s) return null; s.classList.add('op'); const r = s.getBoundingClientRect(), q = SC.naarBord(r.left + r.width / 2, r.top + r.height / 2); return { pos: [q.x, q.y], el: s }; };
   /* hoe het afliep, in grote letters */
-  const slot = (t, p) => { if (el.hidden) return; zet(`<strong class="sv-slot" style="${OBEELD.vak(p)}">${t}</strong>`); if (!ANI.RM) gsap.from($$('.sv-slot'), { scale: 0, duration: .35, ease: 'back.out(1.8)' }); };
+  const slot = (t, p) => { if (el.hidden) return; zet(`<strong class="sv-slot" style="${OBEELD.vak(p)}">${HUIS.woord(t)}</strong>`); if (!ANI.RM) gsap.from($$('.sv-slot'), { scale: 0, duration: .35, ease: 'back.out(1.8)' }); };
 
   /* ---------- kiezen ---------- */
-  const tegel = (k, beeld, t, sub = '', kl = '') => `<button type="button" class="sv-tegel ${kl}" data-k="${k}"><img src="${beeld}" alt=""><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
+  const tegel = (k, beeld, t, sub = '', kl = '') => `<button type="button" class="sv-tegel ${kl}" data-k="${k}"><img src="${beeld}" alt="">${HUIS.woord(t)}${sub ? `<small>${sub}</small>` : ''}</button>`;
   /* wat elke handkaart hier kan. Eén kaart kan bij de verdediger twee dingen: versterking halen en terugtrekken */
   const kaarten = () => { const v = S.vraag, g = S.g, p = v.p, l = [];
     for (const c of S.hand[p]) { const heer = soortKaart(c) === 10, k = [];
@@ -63,7 +86,7 @@ const SLAGVELD = (() => {
       else { if (v.t === 'weer' && weerKaart(S, p) === c) k.push(['weer', `Raak op 4, 5 en 6${kost(S, p, c, false) ? ` <img src="assets/mana/druppel.webp" alt="mana">${kost(S, p, c, false)}` : ''}`]); if (g.worp && kanHalen(S, 1, c)) k.push(['steun', `Tot ${gevechtLoop(S, p, c).over} erbij halen`]); if (g.worp && kanWeg(S, c)) k.push(['weg', `Tot ${gevechtLoop(S, p, c).over} terugtrekken`]); }
       if (k.length) l.push([c, k]); }
     return l; };
-  const antw = a => { if (bezig) return; kies = false; zeg(a); };
+  const antw = a => { if (bezig) return; kies = false; el.classList.remove('kies'); zeg(a); };
   const doe = (k, c) => { const v = S.vraag;
     if (k === 'kaart') { kies = true; keuze(); return; } if (k === 'dicht') { kies = false; keuze(); return; }
     if (k === 'door') { if (v.t === 'weer') over = {}; antw(v.t === 'vecht' ? { k: 'gooi' } : {}); return; }
@@ -76,6 +99,7 @@ const SLAGVELD = (() => {
   const keuze = () => {
     const v = S.vraag, l = kaarten(), aanval = v.t === 'vecht', k = Math.round(100 * kansNu(S, S.g)[0]), mijn = Math.min(99, Math.max(1, aanval ? k : 100 - k));
     const nieuw = zet(kies ? `<div class="sv-keus een">${tegel('dicht', sein('kanniet'), 'Toch niet')}</div>` : `<div class="sv-keus">${tegel('door', sein('aanval'), aanval ? 'Vecht door' : 'Houd stand', `Je wint ${mijn} van de 100 keer`, 'goud')}${l.length ? tegel('kaart', sein('kaart'), 'Speel een kaart') : ''}${aanval ? tegel('stop', sein('ikdoe'), 'Stop', 'Legers terug') : ''}</div>`);
+    el.classList.toggle('kies', kies);
     const h = kies ? l.map(([c, k]) => `<div><img src="${SC.heelPad(c, plus(S, v.p, c))}" alt="${KAART[c][0]}">${k.map(([d, t]) => `<button type="button" class="g-knop" data-k="${d}" data-c="${c}">${t}</button>`).join('')}</div>`).join('') : '', q = $$('.sv-hand');
     if (q.dataset.h !== h) { q.dataset.h = h; q.innerHTML = h; q.style.setProperty('--k', Math.max(3, l.length)); if (h && !ANI.RM) gsap.from(q.children, { y: 500 * maat(), rotation: i => (i - (l.length - 1) / 2) * 9, duration: .38, stagger: .05, ease: 'back.out(1.2)', clearProps: 'all' }); }
     if (nieuw && !ANI.RM) gsap.from(el.querySelectorAll('.sv-tegel'), { scale: 0, duration: .3, stagger: .06, ease: 'back.out(1.7)', clearProps: 'transform' });
@@ -98,6 +122,6 @@ const SLAGVELD = (() => {
     } else if (v && v.t !== 'zien' && !/^worp/.test(midden)) zet(`<p class="sv-wacht">${naamVan(v.p)} kiest</p>`);
   };
   const begin = e => { bouw(e); tel(0, e.n); tel(1, S.a[e.naar]); zet(''); };
-  return { teken, kijkt, worp, bron, tel, slot, begin, weg, get open() { return !el.hidden; } };
+  return { teken, kijkt, worp, tref, tel, slot, begin, weg, get open() { return !el.hidden; } };
 })();
 GROOT.push('vecht', 'steun', 'weer', 'zien');

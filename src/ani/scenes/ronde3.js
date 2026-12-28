@@ -60,7 +60,7 @@
     return tl.call(() => { if (licht) licht.remove(); });
   };
   ANI.scene('beurt', { titel: 'Wie is er aan de beurt', code: 'b-jij', versies: {
-    A(e) { const tl = gsap.timeline().add(VAANDEL.val(e.p), 0); return ANI.RM ? tl : tl.add(legersOp(e), NA); } } });
+    A(e) { const tl = gsap.timeline().call(() => SLAGVELD.weg(), null, 0).add(VAANDEL.val(e.p), 0); return ANI.RM ? tl : tl.add(legersOp(e), NA); } } });
 
   /* een zegel wisselt: het nieuwe stuk schopt het oude van zijn plek en de plek loopt vol met de nieuwe kleur */
   ANI.scene('zegel', { titel: 'Een zegel wisselt van eigenaar', code: 'z-wissel', versies: {

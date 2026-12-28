@@ -1,0 +1,11 @@
+/* HUIS · de vormen van de huisstijl voor schermen: nachtblauw velours, gouden plaat, gestippelde naamband, bot en een inktlijn.
+   Vlakke kleuren met arcering, geen verloop en geen gloed. De letters maakt HUIS.woord() in huis.js. */
+:root{--bot:#ece2d7;--goudplaat:#e9c25c;--arceer:repeating-linear-gradient(131deg,#0e10242e 0 2px,#0000 2px 6px);
+--stippel:conic-gradient(#d6ccd0 25%,#b9aeb6 0 50%,#d6ccd0 0 75%,#b9aeb6 0) 0 0/6px 6px}
+.hw{height:1.36em;width:calc(var(--b)*1em);max-width:100%;fill:currentColor;overflow:visible;display:inline-block;vertical-align:-.36em;flex:none}
+.velours{background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px!important}
+/* de gouden plaat: een knop die iets doet */
+.plaat,button.plaat{background:linear-gradient(#0000 60%,#0e102400 60%),var(--arceer) 0 100%/100% 40% no-repeat,var(--goudplaat);color:#18121e;border:4px solid #18121e;border-radius:3px;outline:2px solid #18121e;outline-offset:-11px;box-shadow:5px 7px 0 #0007;box-sizing:border-box}
+button.plaat:not(:disabled):hover,button.plaat:focus-visible{background:var(--arceer) 0 100%/100% 40% no-repeat,#ffe08a;color:#18121e}button.plaat:active{translate:0 3px;box-shadow:2px 3px 0 #0007}
+/* de naamband zoals onder een speelkaart */
+.naamband{background:var(--stippel);color:#18121e;border:3px solid #18121e;box-sizing:border-box}

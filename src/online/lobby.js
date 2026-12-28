@@ -72,8 +72,8 @@
   ONLINE.bij(teken);
 
   /* ---------- beginscherm en menu ---------- */
-  const k = document.createElement('div'); k.id = 'oknoppen'; const kan = !(window.claude || location.protocol === 'file:');
-  if (kan) { k.innerHTML = K('open', 'Samen online spelen') + ONLINE.kamers().slice(0, 1).map(x => K('verder', `Terug naar kamer ${x.code}`, '', x.code)).join(''); document.getElementById('start').after(k); }
+  const kan = !(window.claude || location.protocol === 'file:');
+  if (kan) TITEL.extra([['SAMEN SPELEN', 'Samen online spelen', 'data-doe="open"'], ...ONLINE.kamers().slice(0, 1).map(x => ['TERUG NAAR JE KAMER', `Terug naar kamer ${x.code}`, `data-doe="verder" data-x="${x.code}"`])]);
   /* de knop Kamer in het menu (menublad.js) */
   MENUBLAD.kamer = () => dialoog(`<h2>Kamer ${ONLINE.code}</h2><p style="line-height:1.9">${ONLINE.stoel.map((s, p) => s.id ? `${spk(p, s.naam)} ${s.door ? 'computer speelt' : ONLINE.erIs(p) ? 'is er' : 'even weg'}` : `${spk(p, ONLINE.kleur[p])} computer`).join('<br>')}</p><div class="rij">${OSCHERM.telefoon ? K('beeld', 'Laat het hele bord zien', '', 'bord') : K('beeld', 'Alleen mijn kaarten', '', 'kaarten')}${K('deel', 'Deel de link')}${K('deeltv', 'Link voor de tv')}${K('weg', 'Even weg')}${K('weg', 'Stop en laat de computer verder spelen', '', '1')}<button type="button" id="k-dicht" class="go">Sluit</button></div>`);
   teken();

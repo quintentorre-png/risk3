@@ -1,0 +1,15 @@
+/* LOGBOEK · de terugblik in plaatjes: een vel van bot op velours. --u is één maat: 1600 bij 900 liggend, 390 bij 780 staand */
+#logblad{--u:min(100vw/1600,100dvh/900);width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;overflow:clip;background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px;color:#18121e}
+#logblad[open]{display:grid;place-items:center}
+.lb-vel{position:relative;box-sizing:border-box;width:calc(var(--u)*1340);height:calc(var(--u)*866);background:#ece0c4;border:calc(var(--u)*6) solid #18121e;outline:2px solid #18121e;outline-offset:calc(var(--u)*-18);box-shadow:8px 12px 0 #0008;padding:calc(var(--u)*30) calc(var(--u)*46) calc(var(--u)*34);display:flex;flex-direction:column}
+#logblad h2{margin:0;text-align:center;font-size:calc(var(--u)*52);line-height:1}
+.lb-vel ol{list-style:none;margin:calc(var(--u)*10) 0 0;padding:0;flex:1;display:flex;flex-direction:column}
+.lb-vel li{height:calc(var(--u)*124);display:flex;align-items:center;gap:calc(var(--u)*22)}.lb-vel li+li{border-top:2px solid #18121e44}
+.lb-vel li>i{flex:none;width:calc(var(--u)*262);height:calc(var(--u)*106);box-sizing:border-box;border:calc(var(--u)*4) solid #18121e;background:#141d3c 50% 50%/112% auto no-repeat}
+.lb-vel li>i.lb-los{background-size:auto 92%}.lb-vel li>i.lb-menu{background-size:100% auto;background-position:50% 42%}
+.lb-vel li>img{flex:none;width:calc(var(--u)*58);height:calc(var(--u)*80);object-fit:contain}.lb-vel li>img:not([src]){display:none}
+.lb-vel p{margin:0;font:500 calc(var(--u)*31)/1.12 "Alegreya Sans",sans-serif;text-wrap:pretty;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.lb-knoppen{display:flex;justify-content:center;gap:calc(var(--u)*26)}.lb-knoppen .plaat{width:calc(var(--u)*270);min-height:calc(var(--u)*84);padding:0;font-size:calc(var(--u)*36);display:grid;place-items:center;line-height:1}.lb-knoppen .plaat:disabled{opacity:.35}
+@media(max-aspect-ratio:1/1){#logblad{--u:min(100vw/390,100dvh/780)}.lb-vel{width:calc(var(--u)*374);height:calc(var(--u)*764);border-width:calc(var(--u)*4);outline-offset:calc(var(--u)*-10);padding:calc(var(--u)*18) calc(var(--u)*16)}
+  #logblad h2{font-size:calc(var(--u)*30)}.lb-vel li{height:calc(var(--u)*97);gap:calc(var(--u)*7)}.lb-vel li>i{width:calc(var(--u)*92);height:calc(var(--u)*80);border-width:calc(var(--u)*2.5);background-size:150% auto}.lb-vel li>img{width:calc(var(--u)*26);height:calc(var(--u)*40)}
+  .lb-vel li>i.lb-los{background-size:auto 88%}.lb-vel p{font-size:calc(var(--u)*17);-webkit-line-clamp:5}.lb-knoppen{gap:calc(var(--u)*7)}.lb-knoppen .plaat{width:calc(var(--u)*104);min-height:calc(var(--u)*56);font-size:calc(var(--u)*18);outline-offset:-9px}#logblad .lb-knoppen .hw{max-width:86%}}

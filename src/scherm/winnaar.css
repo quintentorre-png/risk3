@@ -1,0 +1,12 @@
+/* WINNAAR · de kaart De Wereld op velours (winnaar.js); --u komt van .grootblad in groot.css */
+#winnaar{background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px;z-index:74}#winnaar:not([hidden]){display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*90)}
+.w-kaart{position:relative;flex:none;width:calc(var(--u)*552);aspect-ratio:400/600;border:calc(var(--u)*14) solid #ece0c4;outline:calc(var(--u)*4) solid #18121e;box-shadow:calc(var(--u)*10) calc(var(--u)*16) 0 calc(var(--u)*4) #0008}
+.w-kaart{overflow:clip;background:#4a1a33}.w-beeld{position:absolute;inset:-2.4%}.w-beeld>img{position:absolute;inset:0;width:100%;height:100%}
+.w-kaart .w-dier{inset:auto;height:auto}.w-kaart .w-d0{left:3%;top:1.667%;width:32%}.w-kaart .w-d1{left:67%;top:1.667%;width:30%}.w-kaart .w-d2{left:3%;top:72.667%;width:30%}.w-kaart .w-d3{left:69%;top:72.667%;width:28%}
+.w-kaart .w-ruiter{inset:auto;left:26%;top:30%;width:48%;height:38%;object-fit:contain}
+.w-zij{display:grid;justify-items:center;gap:calc(var(--u)*22);width:calc(var(--u)*640);color:#ece2d7;text-align:center}
+#winnaar h2{display:grid;justify-items:center;gap:calc(var(--u)*6);font-size:calc(var(--u)*118);line-height:1}#winnaar h2 .hw{stroke:#18121e;stroke-width:.07;paint-order:stroke;stroke-linejoin:round}
+#winnaar h2>:first-child{color:color-mix(in srgb,var(--c) 72%,#fff)}
+.w-zij p{margin:0;font-size:calc(var(--u)*34);line-height:1.2}.w-zij p b{display:block;color:#ecc25e;font-size:calc(var(--u)*44)}
+#winnaar .plaat{width:calc(var(--u)*540);min-height:calc(var(--u)*100);padding:0;font-size:calc(var(--u)*40);line-height:1;display:grid;place-items:center;color:#18121e;box-shadow:5px 7px 0 #0007}
+@media(max-aspect-ratio:1/1){#winnaar:not([hidden]){flex-direction:column;gap:calc(var(--u)*18)}.w-kaart{width:calc(var(--u)*262);border-width:calc(var(--u)*8)}.w-zij{width:calc(var(--u)*360);gap:calc(var(--u)*10)}#winnaar h2{font-size:calc(var(--u)*46);display:flex;justify-content:center;gap:calc(var(--u)*16)}.w-zij p{font-size:calc(var(--u)*17)}.w-zij p b{font-size:calc(var(--u)*22)}#winnaar .plaat{width:calc(var(--u)*300);min-height:calc(var(--u)*56);font-size:calc(var(--u)*25)}}

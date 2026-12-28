@@ -12,15 +12,17 @@
 .grootblad .g-knop span{display:inline-flex}.grootblad .g-knop span img{height:1em}
 @media(max-aspect-ratio:1/1){.grootblad h2{font-size:calc(var(--u)*34)}.grootblad .g-knop{font-size:calc(var(--u)*31);padding:calc(var(--u)*10) calc(var(--u)*22) calc(var(--u)*14);border-width:calc(var(--u)*3);border-radius:calc(var(--u)*16);gap:calc(var(--u)*6)}.grootblad .g-knop.goud{outline-width:calc(var(--u)*2)}}
 
+@media(max-aspect-ratio:1/1){.grootblad .plaat.g-knop{font-size:calc(var(--u)*25)}}
 /* KAARTKEUS · kaartkeus.js */
-#kaartkeus{touch-action:none}
+#kaartkeus{touch-action:none;background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px}
+.grootblad .plaat.g-knop,.grootblad .plaat.g-knop:hover:not(:disabled),.grootblad .plaat.g-knop:focus-visible{background:var(--arceer) 0 100%/100% 40% no-repeat,var(--goudplaat);color:#18121e;border:4px solid #18121e;border-radius:3px;outline:2px solid #18121e;outline-offset:-11px;box-shadow:5px 7px 0 #0007;font-size:calc(var(--u)*40)}.grootblad .plaat.g-knop:hover:not(:disabled){background-color:#ffe08a}
 .kk-maat{position:absolute;width:calc(var(--u)*100);height:0;visibility:hidden}
-#kaartkeus h2{position:absolute;left:0;right:0;top:calc(var(--u)*22)}
+#kaartkeus h2{position:absolute;left:0;right:0;top:calc(var(--u)*20);font-size:calc(var(--u)*46);line-height:1}
 .kk-paar{position:absolute;left:0;right:0;top:calc(50vh - var(--u)*350);display:flex;justify-content:center;align-items:flex-start;gap:calc(var(--u)*46);perspective:calc(var(--u)*1800)}
 .kk-paar figure{margin:0;width:calc(var(--u)*290);display:grid;grid-template-columns:100%;gap:calc(var(--u)*12);justify-items:center}
 .kk-paar figure img{width:100%;display:block;border-radius:calc(var(--u)*14);box-shadow:0 0 0 calc(var(--u)*4) #18121e}
 .kk-paar figcaption{width:calc(var(--u)*380);text-align:center;font-weight:700;font-size:calc(var(--u)*30);line-height:1.1}
-.kk-paar .na img{box-shadow:0 0 0 calc(var(--u)*6) #ffd23f,0 0 calc(var(--u)*50) #ffd23f80}.kk-paar .na figcaption{color:#ffe08a}
+.kk-paar .na img{box-shadow:0 0 0 calc(var(--u)*4) #18121e,0 0 0 calc(var(--u)*11) #e9c25c}.kk-paar .na figcaption{color:#ffe08a}
 .kk-paar>i{align-self:center;margin-top:calc(var(--u)*-50);width:calc(var(--u)*84);height:calc(var(--u)*70);background:#ffd23f;clip-path:polygon(0 32%,55% 32%,55% 0,100% 50%,55% 100%,55% 68%,0 68%)}
 .kk-rij{position:absolute;left:0;right:0;bottom:calc(var(--u)*-34);height:calc(var(--u)*214)}
 .grootblad .kk-rij button{position:absolute;left:calc(50% - var(--u)*62);top:0;width:calc(var(--u)*124);height:auto;min-height:0;padding:0;border:0;border-radius:calc(var(--u)*8);background:none;transition:translate .15s,filter .15s,scale .15s;transform-origin:50% 100%}
@@ -28,7 +30,7 @@
 .kk-rij button:not(.kijk){filter:brightness(.7)}.kk-rij button.kijk{translate:0 calc(var(--u)*-26);scale:1.12;box-shadow:0 0 0 calc(var(--u)*5) #ffd23f}
 .kk-doe{position:absolute;right:calc(50vw - var(--u)*770);top:calc(50vh - var(--u)*150);display:grid;gap:calc(var(--u)*24);width:calc(var(--u)*350)}
 @media(max-aspect-ratio:1/1){
-  #kaartkeus h2{top:calc(var(--u)*16)}
+  #kaartkeus h2{top:calc(var(--u)*24);font-size:calc(var(--u)*22)}
   .kk-paar{top:calc(50vh - var(--u)*318);gap:calc(var(--u)*6)}.kk-paar figure{width:calc(var(--u)*162);gap:calc(var(--u)*10)}.kk-paar figcaption{width:calc(var(--u)*176);font-size:calc(var(--u)*19)}
   .kk-paar>i{width:calc(var(--u)*30);height:calc(var(--u)*30);margin-top:calc(var(--u)*-40)}.kk-paar figure:only-child{width:calc(var(--u)*196)}
   .kk-rij{bottom:auto;top:calc(50vh + var(--u)*62);height:calc(var(--u)*200)}.grootblad .kk-rij button{width:calc(var(--u)*100);left:calc(50% - var(--u)*50)}.kk-rij button.kijk{translate:0 0;scale:1.2;transform-origin:50% 50%}.kk-rij button:not(.kijk){scale:.86}.grootblad .kk-rij button{transform-origin:50% 50%}

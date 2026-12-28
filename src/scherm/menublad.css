@@ -1,5 +1,5 @@
 /* MENUBLAD · het menu met grote knoppen (menublad.js). Het vult het scherm en scrolt niet. --m = de maat van een knop. */
-#menublad{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#0d0a14e0;color:#f4ead0;overflow:clip}
+#menublad{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px;color:#f4ead0;overflow:clip}
 #menublad::backdrop{background:none}
 .m-rooster{width:100%;height:100%;display:grid;justify-content:center;align-content:center}
 .m-rooster button{min-width:0;min-height:0;margin:0;padding:calc(var(--m)*.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--m)*.05);background:#2b2140;color:#f4ead0;border:4px solid #57477a;border-radius:calc(var(--m)*.08);box-shadow:none}
@@ -8,5 +8,13 @@
 .m-rooster small{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;font:700 max(15px,.6em)/1.1 "Alegreya Sans",sans-serif}.m-rooster small i{width:.9em;height:.9em;border-radius:50%;border:2px solid #f4ead0}
 #menublad .m-rooster button:not(:disabled):hover,#menublad .m-rooster button:focus-visible{background:#ffd23f;color:#18121e;border-color:#ffd23f}.m-rooster button:disabled{opacity:.35}
 #menublad .m-dicht{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:84px;height:84px;padding:0;border-radius:50%;background:#a3172a;color:#fff;border:4px solid #efe3c4;font-size:44px;line-height:1;box-shadow:none}#menublad .m-dicht:hover{background:#c8213a}
+/* de gelegde kaarten; --d = hoe scheef hij ligt */
+.m-rooster.gelegd{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;box-sizing:border-box}
+#menublad .m-rooster .m-kaart{position:relative;width:var(--m);height:calc(var(--m)*1.716);padding:0;border:0;border-radius:calc(var(--m)*.045);background:none;box-shadow:5px 8px 0 #0008;rotate:var(--d);transition:translate .15s,rotate .15s,scale .15s;flex:none;gap:0}
+.m-kaart img{width:100%;height:100%;object-fit:fill;border-radius:inherit}
+.m-kaart .naamband{position:absolute;left:3%;right:3%;bottom:2.4%;height:17%;display:grid;place-items:center;padding:0 4%;font-size:calc(var(--m)*.15);line-height:1}
+.m-kaart em{position:absolute;left:50%;bottom:21.5%;translate:-50% 0;background:#ece2d7;color:#18121e;border:3px solid #18121e;padding:1px .5em 3px;font:800 max(16px,calc(var(--m)*.1))/1.15 "Alegreya Sans",sans-serif;white-space:nowrap}
+#menublad .m-rooster .m-kaart:not(:disabled):hover,#menublad .m-rooster .m-kaart:focus-visible{background:none;translate:0 -8px;rotate:0deg;scale:1.05;outline:4px solid #e9c25c;outline-offset:3px}
+#menublad .m-rooster .m-kaart:disabled{opacity:1;filter:grayscale(1) brightness(.55)}
 /* smal scherm: ruimte boven voor het kruis, zodat het geen knop bedekt */
 @media(max-width:1000px){#menublad .m-dicht{width:62px;height:62px;font-size:32px}}@media(max-aspect-ratio:1/1){#menublad{padding-top:calc(88px + env(safe-area-inset-top))}}@media(min-aspect-ratio:1/1){#menublad{padding-left:110px;padding-right:110px}}

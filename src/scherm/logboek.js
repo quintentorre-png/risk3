@@ -1,11 +1,52 @@
-/* LOGBOEK · wat er gebeurde staat niet meer in het spelscherm (Q). Je vindt het in het menu (menublad.js):
-   de knop opent een blad dat het hele scherm vult en dat je weer dicht tikt. */
+/* LOGBOEK · de terugblik: wat er gebeurde, in plaatjes (Q, 28-12: goed). Je opent hem met de kaart Terugblik in het menu (menublad.js).
+   Het blad vult het scherm en scrolt niet: elke bladzijde heeft een paar regels, de laatste zijn de nieuwste, met de gouden platen blader je.
+   Een regel is alles wat iemand achter elkaar deed, met de gespeelde kaart als plaatje. Het blad leest alleen S.log. */
 const LOGBOEK = (() => {
-  const log = document.getElementById('log');
-  const blad = document.createElement('dialog'); blad.id = 'logblad';
-  blad.innerHTML = '<div class="logkop"><h2>Wat er gebeurde</h2><button type="button" class="go" id="logdicht">Sluiten</button></div>';
-  blad.appendChild(log); document.body.appendChild(blad);
-  blad.querySelector('#logdicht').addEventListener('click', () => blad.close());
-  blad.addEventListener('click', e => { if (e.target === blad) blad.close(); });
-  return { open() { blad.showModal(); log.scrollTop = 0; } };
+  const log = document.getElementById('log'), blad = document.createElement('dialog'); blad.id = 'logblad'; blad.setAttribute('aria-label', 'Terugblik');
+  blad.innerHTML = '<div class="lb-vel"><h2></h2><ol></ol><div class="lb-knoppen"></div></div>'; log.hidden = true; blad.appendChild(log); document.body.appendChild(blad);
+  const $$ = s => blad.querySelector(s), ROMEINS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+  /* hoe ver je van boven in de kaart kijkt voor het mooiste stuk, per kaartnummer, in procenten */
+  const HOOG = { 1: 30, 2: 28, 3: 40, 4: 22, 5: 16, 6: 14, 7: 16, 8: 66, 9: 30, 10: 16, 11: 27 };
+  const kaartIn = t => { const m = /^(?:speelt|legt) (De [A-Z][a-z]+(?: Kelk)?|Het [A-Z][a-zé]+(?: Land)?)/.exec(t); return m ? KAART.findIndex(k => k && k[0] === m[1]) : -1; };
+  const beeld = rij => {
+    const c = kaartIn(rij.t[0]), t = rij.t.join(' '), img = p => `<i class="lb-los" style="background-image:url(${p})"></i>`;
+    if (c > 0) return `<i style="background-image:url(${SC.heelPad(c, false)});background-position:50% ${HOOG[NR[c]]}%"></i>`;
+    if (/oordeel/i.test(t)) return `<i style="background-image:url(${SC.heelPad(KAART.findIndex(k => k && k[0] === 'Het Oordeel'), false)});background-position:50% 66%"></i>`;
+    if (/zegel/.test(t)) { const k = S.zs.find(k => t.includes(zegel(S, k)[0])); return img(k === undefined ? 'assets/zegel/achter.webp' : SCHETSLAAG.zegelUrl(k)); }
+    if (/deal|belofte|kaart/.test(t)) return img('assets/huis/m4.webp').replace('lb-los', 'lb-menu');
+    if (/vrede|niet aan/.test(t)) return img('assets/huis/m9.webp').replace('lb-los', 'lb-menu');
+    return img('assets/huis/klap2.webp');
+  };
+  /* van losse regels naar één zin per beurt */
+  const SAAI = /^(krijgt \d|past|heeft geen kaarten|begint|trekt een kaart)/;
+  const rijen = () => {
+    const r = [];
+    for (const [rd, p, t] of S.log) {
+      if (SAAI.test(t)) continue; const l = r[r.length - 1];
+      if (l && l.rd === rd && l.p === p && p >= 0 && !/^(speelt|legt .* af)/.test(t) && l.t.length < 5) {
+        if (/^(verovert|verliest)/.test(t) && /^valt /.test(l.t[l.t.length - 1])) l.t.pop(); /* de aanval zelf hoef je dan niet meer te lezen */
+        l.t.push(t);
+      } else r.push({ rd, p, t: [t] });
+    }
+    return r;
+  };
+  const zin = r => { const t = r.t.length > 3 ? [r.t[0], ...r.t.slice(-2)] : r.t, z = t.length > 1 ? t.slice(0, -1).join(', ') + ' en ' + t[t.length - 1] : t[0]; return r.p < 0 && /zegel/.test(z) ? z + '.' : mv((r.p < 0 ? z : `<b>${PN[r.p]}</b> ${z}`) + '.'); };
+  let vellen = [], nu = 0;
+  const maak = () => {
+    const n = innerHeight > innerWidth ? 6 : 5; vellen = [];
+    for (let r = rijen(), i = r.length; i > 0; i -= n) vellen.unshift(r.slice(Math.max(0, i - n), i));
+  };
+  const teken = (kant = 0) => {
+    const v = vellen[nu] || [], a = v.length ? v[0].rd : 0, b = v.length ? v[v.length - 1].rd : 0;
+    $$('h2').innerHTML = HUIS.woord(!v.length ? 'NOG NIETS GEBEURD' : b ? `RONDE ${a && a !== b ? ROMEINS[a] + ' EN ' : ''}${ROMEINS[b]}` : 'HET BEGIN');
+    $$('ol').innerHTML = v.map(r => `<li>${beeld(r)}${r.p < 0 ? '<img alt="">' : `<img src="assets/stuk/leger${r.p}.webp" alt="">`}<p>${zin(r)}</p></li>`).join('');
+    const k = (d, w, naam, kan) => `<button type="button" class="plaat" data-l="${d}" aria-label="${naam}" ${kan ? '' : 'disabled'}>${HUIS.woord(w)}</button>`;
+    $$('.lb-knoppen').innerHTML = k('-1', 'EERDER', 'Eerder', nu > 0) + k('0', 'SLUITEN', 'Sluiten', true) + k('1', 'LATER', 'Later', nu < vellen.length - 1);
+    if (!ANI.RM) gsap.from(blad.querySelectorAll('li'), { opacity: 0, x: kant * 60, duration: .3, stagger: .06, clearProps: 'all' });
+  };
+  const ga = d => { const k = nu + d; if (k < 0 || k >= vellen.length) return; nu = k; teken(d); const b = $$(`[data-l="${d}"]:not(:disabled)`) || $$('[data-l="0"]'); b.focus({ preventScroll: true }); };
+  blad.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { if (b.dataset.l === '0') blad.close(); else ga(+b.dataset.l); } else if (e.target === blad) blad.close(); });
+  blad.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); ga(d); } });
+  addEventListener('resize', () => { if (blad.open) { maak(); nu = Math.min(nu, Math.max(0, vellen.length - 1)); teken(); } });
+  return { open() { if (!S || blad.open) return; maak(); nu = Math.max(0, vellen.length - 1); blad.showModal(); teken(); $$('[data-l="0"]').focus({ preventScroll: true }); } };
 })();

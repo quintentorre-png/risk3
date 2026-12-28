@@ -1,0 +1,15 @@
+/* TITEL · de omslag vult het scherm; de naam en de platen staan onderaan in beeld */
+#titel{position:fixed;inset:0;z-index:5;background:#0c1130;overflow:clip}#titel[hidden]{display:none}
+#titel .omslag{position:absolute;left:50%;top:50%;width:max(100vw,179.2dvh);aspect-ratio:688/384;translate:-50% -50%;scale:1.05}
+#titel .omslag img{position:absolute;inset:0;width:100%;height:100%}#titel .omslag .kelk{left:31.54%;top:10.42%;width:37.21%;height:auto;inset-inline-end:auto;bottom:auto}
+#titel .t-onder{position:absolute;inset:auto 0 0;padding:0 16px max(4dvh,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:1.6dvh}
+#titel h1{margin:0;font-size:clamp(64px,min(15dvh,16vw),180px);line-height:1;color:#f1d58a}#titel h1 .hw{stroke:#18121e;stroke-width:.075;paint-order:stroke;stroke-linejoin:round}
+#titel .t-platen{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 20px}
+#titel .plaat{min-height:max(68px,10.5dvh);padding:0 clamp(18px,1.9vw,40px);font-size:clamp(26px,min(4.2dvh,2.5vw),50px);display:grid;place-items:center;line-height:1}
+@media(max-aspect-ratio:1/1){#titel .t-platen{display:grid;width:min(100%,440px);gap:14px}#titel .plaat{font-size:34px;min-height:72px}#titel h1{font-size:min(23vw,150px)}}
+/* de keuzes erna liggen op velours in plaats van op het bord */
+#begin.legging #bk{display:none}#begin.legging::before{background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px}
+#begin.legging #start{min-height:76px;font-size:34px;display:grid;place-items:center}
+/* het blad met de keuzes: bot met een dubbele inktlijn, en het past altijd in beeld */
+#begin.legging{align-content:center;padding:10px 16px}#begin.legging>div:not(#titel){background:#ece0c4;color:#18121e;--soft:#4a3d28;border:5px solid #18121e;outline:2px solid #18121e;outline-offset:-14px;padding:26px 30px;box-shadow:8px 10px 0 #0007}
+#begin.legging h1:not(#titel h1),#begin.legging .lead{display:none}#begin.legging fieldset{margin-bottom:14px}#begin.legging #vol0{display:none}

@@ -36,8 +36,8 @@ const KAARTKEUS = (() => {
     const v = S.vraag, l = kaartKeus(S, v).sort((a, b) => NR[a] - NR[b]), sl = [S.beurt, v.p, v.wat, v.prijs, S.toeval, l].join(); if (sl === sleutel) return;
     sleutel = sl; lijst = l; vast = kijk = l[l.length - 1 >> 1]; const terug = v.wat === 'terug';
     blad.hidden = false;
-    blad.innerHTML = `<i class="kk-maat"></i><h2>${terug ? 'Welke kaart pak je?' : v.prijs ? 'Nog een kaart sterker?' : 'Welke kaart wordt sterker?'}</h2><div class="kk-paar"></div>
-      <div class="kk-doe"><button type="button" class="g-knop goud" data-k="ok">${terug ? 'Pak deze' : v.prijs ? `Deze ook <span>${druppels(v.prijs)}</span>` : 'Maak sterker'}</button>${v.prijs ? '<button type="button" class="g-knop" data-k="klaar">Nee, klaar</button>' : ''}</div>
+    blad.innerHTML = `<i class="kk-maat"></i><h2>${HUIS.woord(terug ? 'WELKE KAART PAK JE?' : v.prijs ? 'NOG EEN KAART STERKER?' : 'WELKE KAART WORDT STERKER?')}</h2><div class="kk-paar"></div>
+      <div class="kk-doe"><button type="button" class="g-knop plaat" data-k="ok">${terug ? HUIS.woord('PAK DEZE') : v.prijs ? `${HUIS.woord('DEZE OOK')} <span>${druppels(v.prijs)}</span>` : HUIS.woord('MAAK STERKER')}</button>${v.prijs ? `<button type="button" class="g-knop plaat" data-k="klaar">${HUIS.woord('NEE, KLAAR')}</button>` : ''}</div>
       <div class="kk-rij">${l.map(c => `<button type="button" data-c="${c}" aria-label="${KAART[c][0]}">${beeld(c, terug && plus(S, v.p, c))}</button>`).join('')}</div>`;
     groot(); leg(true);
     if (!ANI.RM) { gsap.from(blad, { opacity: 0, duration: .2, clearProps: 'opacity' }); gsap.from($$('.kk-paar').children, { y: 60 * maat(), opacity: 0, duration: .35, stagger: .07, ease: 'back.out(1.4)', clearProps: 'all' }); gsap.from($$('.kk-rij').children, { y: 260 * maat(), duration: .4, stagger: .04, ease: 'back.out(1.2)' }); }

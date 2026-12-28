@@ -98,3 +98,5 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 
 /* een gebiedsnaam in een tekst: ga erover of tik erop en het gebied licht op (src/scherm/veldnaam.js) */
 .veldnaam{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+/* een kaart die je nu niet kunt betalen is grijs en blijft liggen (Q, 28-12: goed) */
+#tafel #hand button.duur .hk{filter:grayscale(1) brightness(.62)}#tafel #hand button.duur .hk i{display:none}

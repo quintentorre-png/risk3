@@ -49,7 +49,7 @@ const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date
   console.log('iedereen ververst tegelijk'); await Promise.all([A.reload(), B.reload(), T.reload()]); for (const p of [A, B, T]) await speel(p);
   await tot(async () => (await staat(A)).einde && (await staat(B)).einde && (await staat(T)).einde, 'het potje loopt tot het einde', 240000);
   await wacht(6000); const [a, c, d] = [await staat(A), await staat(B), await staat(T)]; eis(a.n === c.n && c.n === d.n && a.s === c.s && c.s === d.s, `iedereen heeft dezelfde eindstand (n ${a.n})`); await foto(T, '6-einde');
-  await A.click('#k-nieuw'); await A.click('[data-doe=start]'); await tot(async () => !(await staat(B)).einde && !(await staat(T)).einde, 'nog een potje in dezelfde kamer');
+  await A.click('#winnaar [data-w=nieuw]'); await A.click('[data-doe=start]'); await tot(async () => !(await staat(B)).einde && !(await staat(T)).einde, 'nog een potje in dezelfde kamer');
   console.log(`berichtjes ${lijn.stand.berichten}, grootste ${lijn.stand.grootst} tekens`); if (fouten.length) throw Error('Fouten in de pagina:\n' + [...new Set(fouten)].join('\n'));
   await b.close(); web.close(); lijn.stop(); console.log('Alles goed.'); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

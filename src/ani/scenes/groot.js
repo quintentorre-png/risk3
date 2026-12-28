@@ -6,10 +6,12 @@
 const AANKONDIG = (() => {
   const INK = '#18121e', inkt = p => p === 3 ? '#f4ead0' : INK /* op zwart is de inkt papier */, MAAT = [643, 600, 479, 447, 0, 684, 697, 714, 684] /* breedte van elke tekening, ze zijn 911 hoog */;
   const sil = (p, r = 0, k = inkt(p), kl = '') => { const i = r * 5 + p, u = `url(assets/groot/leger${i}.webp)`; return `<span class="gr-sil ${kl}" style="aspect-ratio:${MAAT[i]}/911;-webkit-mask-image:${u};mask-image:${u};background:${k}"></span>`; };
-  const woord = (t, kl = '') => `<div class="gr-w ${kl}">${HUIS.woord(t.toUpperCase())}</div>`;
+  const woord = (t, kl = '') => `<div class="gr-w ${kl}"><b>${t.toUpperCase()}</b></div>`; /* in de letter van de tarotkaarten (Q, 28-12 23:04 UTC: de letters van HUIS.woord zijn hier "heel lelijk en raar") */
   const vel = (html, klas, k = INK) => {
     const r = BORD.kaart().getBoundingClientRect(), x0 = Math.max(0, r.left), x1 = Math.min(innerWidth, r.right), y0 = Math.max(0, r.top), y1 = Math.min(innerHeight, r.bottom), d = SC.el(html, 'gr ' + klas);
-    d.style.cssText = `visibility:hidden;left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;--w:${x1 - x0}px;--h:${y1 - y0}px;--k:${k}`; return d;
+    d.style.cssText = `visibility:hidden;left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;--w:${x1 - x0}px;--h:${y1 - y0}px;--k:${k}`;
+    /* past een regel niet, dan wordt de letter kleiner, nooit smaller */
+    d.querySelectorAll('.gr-w b').forEach(b => { const w = b.offsetWidth, m = (x1 - x0) * .93; if (w > m) b.style.fontSize = `${m / w}em`; }); return d;
   };
   /* het hele beeld krijgt een klap: een paar pixels op en neer */
   const klap = (tl, d, op) => tl.to(d, { keyframes: [{ y: 7, duration: .05 }, { y: -4, duration: .06 }, { y: 2, duration: .06 }, { y: 0, duration: .06 }] }, op);

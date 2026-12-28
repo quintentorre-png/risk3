@@ -117,13 +117,13 @@ uit=som*sterk;}`;
   if (heeftMuis) { addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; if (!MUIS.er) { MUIS.vx = e.clientX; MUIS.vy = e.clientY; } MUIS.er = true; MUIS.x = e.clientX; MUIS.y = e.clientY; }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => { MUIS.er = false; }); }
   const volgMuis = dt => { const k = 1 - Math.exp(-dt * 7); MUIS.vx += (MUIS.x - MUIS.vx) * k; MUIS.vy += (MUIS.y - MUIS.vy) * k; MUIS.aan += ((MUIS.er ? 1 : 0) - MUIS.aan) * (1 - Math.exp(-dt * 3)); };
   const kijk = (d, t) => {
-    const o = oog(t); if (MUIS.aan < .01) return o; const r = d.getBoundingClientRect(), zacht = v => v / Math.sqrt(1 + v * v), a = MUIS.aan, b = 1 - a * .55; /* het vaste pad loopt altijd een beetje door, ook met een muis */
+    const o = oog(t), r = d.getBoundingClientRect(); if (MUIS.aan < .01 || r.width < 12) return o; /* op zijn kant (tijdens het omdraaien) is er niets te kijken */ const zacht = v => v / Math.sqrt(1 + v * v), a = MUIS.aan, b = 1 - a * .55; /* het vaste pad loopt altijd een beetje door, ook met een muis */
     return [zacht((MUIS.vx - r.left - r.width / 2) / r.width * 1.3) * 1.15 * a + o[0] * b, zacht((MUIS.vy - r.top - r.height / 2) / r.height * 1.3) * a + o[1] * b];
   };
   /* de plek van een laag op de kaart, in delen van de kaart (x, y, breedte, hoogte) */
   const plek = (l, i, [ox, oy], ver, extra = 0) => { const s = 1 + l.diep * .02, b = l.b2 * s, h = b * i.naturalHeight / i.naturalWidth * ver; return [l.x - b / 2 - ox * l.diep * .036 + extra, l.o - h - oy * l.diep * .013 + extra * ver, b, h]; };
   /* hoe groot het doek echt op het scherm staat: de tafel en een opgetilde kaart worden vergroot, en een te kleine tekening wordt dan wazig (Q, 28-12 21:32) */
-  const scherp = d => { const h = d.clientHeight, m = h ? d.getBoundingClientRect().height / h : 1; return Math.min(3, Math.min(2, devicePixelRatio || 1) * Math.max(1, Math.ceil(m * 4 - .2) / 4)); };
+  const scherp = d => { const h = d.clientHeight, m = h ? d.getBoundingClientRect().height / h : 1; return Math.min(3, Math.min(2, devicePixelRatio || 1) * Math.max(.5, Math.ceil(m * 4 - .2) / 4)); };
   const teken = (d, t) => {
     const l = dozen[d.dataset.doos], s = scherp(d), w = Math.round(d.clientWidth * s), h = Math.round(d.clientHeight * s);
     if (!l || !w || !h || !l.every(x => x.licht || klaar(beeld(x.b + '.webp')) && (!metMasker(x) || klaar(beeld(x.b + '-m.png'))) && (!x.b3 || klaar(beeld(x.b3 + '.webp'))))) return false;
@@ -151,7 +151,7 @@ uit=som*sterk;}`;
     const niets = { clearRect() {}, drawImage() {} }; teken({ dataset: { doos: naam }, clientWidth: 8, clientHeight: 12, getContext: () => niets, getBoundingClientRect: () => ({ left: 0, top: 0, width: 8, height: 12 }) }, 0);
   };
   /* veel kaarten tegelijk (Q 28-12 14:56: alle speelkaarten bewegen altijd): kleine kaarten gaan dan om en om, en samen kosten ze nooit meer dan een derde van de tijd */
-  let tempo = 30, beurt = 0; const klein = d => d.clientWidth < 200;
+  let tempo = 30, beurt = 0; const klein = d => d.getBoundingClientRect().width < 200;
   const direct = () => { for (const d of document.querySelectorAll('canvas[data-doos]:not([data-gezien])')) if (d.offsetParent) { teken(d, performance.now() / 1000 + (+d.dataset.voor || 0)); if (d.width !== 300) d.dataset.gezien = 1; } };
   /* data-rust op een blok om de doeken heen: ze zijn nu niet te zien (de rug ligt boven), dus ze staan even stil. Een nieuw doek wordt dan wel vast getekend, maar één per keer */
   const zonderRust = l => { let een = true; return l.filter(d => { if (!d.closest('[data-rust],:disabled')) return true; if (d.dataset.gezien || !een) return false; een = false; return true; }); };

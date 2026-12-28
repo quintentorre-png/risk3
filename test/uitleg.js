@@ -23,6 +23,7 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
   console.log('muis'); let p = await open(1440, 810);
   /* een gebied: alleen na een klik (Q 28-12), en weg zodra de muis van het gebied en van het kaartje af is */
   const kaartje = p => p.evaluate(() => { const r = document.getElementById('info').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  await p.mouse.move(720, 200); await wacht(400); /* eerst naar het bord: dan zakt de waaier (handplek.js) */
   await p.mouse.move(...await veld(p, 19)); await wacht(700); eis(!await info(p) && !await p.evaluate(() => !!document.getElementById('w-uitleg')), 'een gebied aanwijzen doet niets');
   await p.mouse.click(...await veld(p, 19)); await wacht(150); eis(await heet(p, 19), 'een klik toont het gebied'); await foto(p, 'gebied');
   await wacht(1500); eis(await heet(p, 19), 'en het blijft zolang de muis erop staat');

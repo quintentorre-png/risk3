@@ -16,7 +16,7 @@
       const voor = SC.kaartSvg(e.c, { goud }) + (typeof KAARTLEEF === 'undefined' ? '' : KAARTLEEF.laag(e.c, goud, true));   // de gespeelde kaart leeft
       if (typeof KAARTLEEF !== 'undefined') KAARTLEEF.laad([e.c]);
       const doet = e.hoe === 'aanval' ? `legt een kaart af om aan te vallen` : e.hoe === 'loop' ? `legt een kaart af om te bewegen` : `speelt ${KAART[e.c][0]}${e.sterk ? ' met extra mana' : ''}`;
-      const d = SC.el(eigen ? voor : SC.kaartSvg(e.c, { rug: true, p: e.p }), 'ani-kaart2 ani-speelt');
+      const d = SC.el(eigen ? voor : `<div class="kd-voor" data-rust>${voor}</div><div class="kd-rug">${SC.kaartSvg(e.c, { rug: true, p: e.p })}</div>`, 'ani-kaart2 ani-speelt'); // beide kanten liggen er vanaf het begin (kaartdraai.js)
       const bij = SC.el('<b></b><small></small>', 'ani-speelt-bij'); bij.firstChild.textContent = `${PN[e.p]} ${doet}`; bij.style.setProperty('--k', PC[e.p]); bij.style.setProperty('--t', PT[e.p]);
       gsap.set(bij, { left: m.x, top: m.y + d.offsetHeight / 2 + 6, xPercent: -50, opacity: 0, y: 12 });
       const duik = e.hoe === 'effect' ? { scale: .1, opacity: 0, rotation: 8, duration: .4, ease: 'power2.in' } : { y: m.y + 90, opacity: 0, rotation: 10, duration: .4, ease: 'power2.in' };
@@ -31,7 +31,7 @@
       } else { /* een tegenstander (k-tegen): met de rug naar je toe, draait midden op het bord om, met een klap (Q) */
         tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .6, ease: 'power3.out' })
           .to(d, { scaleX: 0, y: m.y - 14, duration: .2, ease: 'power2.in' }, '+=.24')
-          .call(() => { d.innerHTML = voor; if (typeof KIJKDOOS !== 'undefined') KIJKDOOS.wek(); })
+          .call(() => { d.querySelector('.kd-rug').remove(); delete d.firstChild.dataset.rust; if (typeof KIJKDOOS !== 'undefined') KIJKDOOS.wek(); })
           .to(d, { scaleX: 1.12, scaleY: 1.12, y: m.y, duration: .2, ease: 'power2.out' })
           .call(() => { neer(d, m); })
           .to(d, { scaleX: 1, scaleY: 1, duration: .32, ease: 'back.out(3)' })

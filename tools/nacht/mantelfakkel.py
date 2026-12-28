@@ -1,4 +1,4 @@
-# mantelfakkel.py · de mantels met een brandende fakkel in de hand (vel/mantel-fakkel.png, getekend door PixelLab naar ontwerp/mantels/mantel.png).
+# mantelfakkel.py · de mantels met een brandende fakkel in de hand (mantel-fakkel.png, getekend door PixelLab naar ontwerp/mantels/mantel.png).
 # Zelfde maten en voet als assets/stuk/ en assets/gevecht/. Schrijft uit/mf-<naam>d.webp (dagkleur, zonder vlam), uit/mf-<naam>n.webp (nacht, verlicht door
 # de eigen vlam), uit/mg-<naam>.webp (groot, voor het gevecht, met vlam), uit/vlam0..3.webp en uit/fakkel.json (waar de vlam zit, in bordmaten).
 import sys,json,types,os,numpy as np
@@ -12,7 +12,7 @@ def G(im,maat,pl,k,N):
         try: return M.groter(im,maat,pl,k,n)
         except IndexError: n-=1
 BORD=[(66,90),(101,105.6)]
-S=M.los(Image.open('vel/mantel-fakkel.png').convert('RGBA')); hoog=[max(q.height for q in S[g*5:g*5+5]) for g in (0,1)]
+S=M.los(Image.open('mantel-fakkel.png').convert('RGBA')); hoog=[max(q.height for q in S[g*5:g*5+5]) for g in (0,1)]
 def vlam(q,geel):       # de vlam: fel oranje en geel rechtsboven, met de inktlijn eromheen
     a=np.array(q).astype(int); r,g,b=a[...,0],a[...,1],a[...,2]; H,W=r.shape; f=(a[...,3]>0)&(r>200)&(g>60)&(b<110)&(r-b>110)
     f&=np.arange(W)[None]>W*(.72 if geel else .55); f&=np.arange(H)[:,None]<H*.34; l,n=nd.label(nd.binary_dilation(f)); gr=np.bincount(l.ravel()); gr[0]=0; m=(l==gr.argmax())

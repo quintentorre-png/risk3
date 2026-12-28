@@ -1,6 +1,6 @@
 # stukken.py: elk stuk van het bord in de kleren van elk uur, kant en klaar als één plaatje (geen lagen meer op het scherm, dat scheelt veel tekenwerk).
 # Uit: assets/nacht/<avond|schemer|nacht>/<stuk>.webp, <stuk>-l en -r (vuurlicht van links of rechts), <stuk>-f (met de fakkel in de hand), en assets/nacht/schaduw/<stuk>.webp
-# Draaien: python3 tools/nacht/stukken.py <map met mf-*, mg-*, vlam*, sl-*, vleer* en fakkel.json (uit mantelfakkel.py en knip.py)>
+# Draaien: python3 tools/nacht/stukken.py ontwerp/nacht/uit   (daar staan mf-*, mg-*, vlam*, sl-*, vleer*, licht-*, uit mantelfakkel.py, knip.py en licht.py; die drie draai je in ontwerp/nacht)
 import sys,os,glob,json,shutil,numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd

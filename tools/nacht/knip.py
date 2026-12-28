@@ -6,7 +6,7 @@ _g=groter
 def groter(im,maat,plek,k,N=30):
     n=len(set(im.convert('RGB').quantize(N,method=Image.MEDIANCUT,dither=Image.Dither.NONE).get_flattened_data())); return _g(im,maat,plek,k,n)
 def vak(f,i):   # i = 0..7, het vel in vier bij twee vakken rond de dingen
-    im=Image.open(f'vel/{f}.png').convert('RGBA'); a=np.array(im); l,n=nd.label(nd.binary_dilation(a[...,3]>40,iterations=1 if f=='nacht' else 3),np.ones((3,3)))
+    im=Image.open(f'{f}.png').convert('RGBA'); a=np.array(im); l,n=nd.label(nd.binary_dilation(a[...,3]>40,iterations=1 if f=='nacht' else 3),np.ones((3,3)))
     o=nd.find_objects(l); g=np.bincount(l.ravel())[1:]; t=[j for j in range(n) if g[j]>900]
     t.sort(key=lambda j:((o[j][0].stop)>215,o[j][1].start)); j=t[i]; b=a.copy()
     cx0,cx1=o[j][1].start,o[j][1].stop; m=(l==j+1)

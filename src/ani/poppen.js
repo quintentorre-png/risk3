@@ -12,8 +12,8 @@ const POPPEN = (() => {
 
   /* ---------- een los poppetje: r = ruiter, m = maat. Stijf karton: het waggelt, kantelt, draait plat om en springt, het rekt niet ---------- */
   const pop = (sp, p, q, r = 0) => {
-    const g = BORD.maak(`<g class="w-stuk">${WERELD.stuk(r, p)}</g>`, 0, 0), el = g.firstChild, o = { x: q.x, y: q.y, m: q.m || 1, a: 1, z: 0, r: 0, sx: 1, sy: 1, t: 0 };
-    const zet = () => { g.setAttribute('transform', `translate(${o.x.toFixed(2)} ${o.y.toFixed(2)}) scale(${o.m.toFixed(3)})`); g.setAttribute('opacity', o.a); LEGER.pas(el, { z: o.z, r: o.r + (o.t ? Math.sin(gsap.ticker.time * 38 + q.x) * o.t : 0), sx: o.sx, sy: o.sy }, r); };
+    const g = DIEPTE.maak(`<g class="w-stuk">${WERELD.stuk(r, p)}</g>`, q.laag ?? q.y), el = g.firstChild, o = { x: q.x, y: q.y, m: q.m || 1, a: 1, z: 0, r: 0, sx: 1, sy: 1, t: 0 };
+    const zet = () => { g.setAttribute('transform', `translate(${o.x.toFixed(2)} ${o.y.toFixed(2)}) scale(${o.m.toFixed(3)})`); g.setAttribute('opacity', o.a); /* hij blijft in de laag van zijn leger, en loopt hij weg dan telt waar zijn voet staat; op = vast op die diepte, als hij ergens op klimt */ DIEPTE.zet(g, o.op ?? DIEPTE.poppetje(o.x, o.y, Math.hypot(o.x - q.x, o.y - q.y) < 4 ? q.laag : undefined), o.op == null ? [o.x, o.y] : null); LEGER.pas(el, { z: o.z, r: o.r + (o.t ? Math.sin(gsap.ticker.time * 38 + q.x) * o.t : 0), sx: o.sx, sy: o.sy }, r); };
     const vrij = new Set(), los = u => { vrij.add(u); return u; }, tik = () => zet(); g.removeAttribute('style'); gsap.ticker.add(tik); zet();
     sp.ruim.push(() => { gsap.ticker.remove(tik); gsap.killTweensOf(o); vrij.forEach(u => gsap.killTweensOf(u)); g.remove(); });
     const A = { g, o, thuis: [q.x, q.y],
@@ -34,7 +34,7 @@ const POPPEN = (() => {
 
   /* ---------- een stukje spelen ---------- */
   const echte = f => { const e = document.getElementById('w-leger-' + f); return e ? [...e.querySelectorAll('.w-stuk')] : []; };
-  const plekken = f => { const [x, y] = WERELD.legerPlek(f); return WERELD.rij(WERELD.zicht(S.a[f]), f).map(q => ({ x: x + q.x, y: y + q.y, m: q.m, ruiter: q.ruiter ? 1 : 0 })); };
+  const plekken = f => { const [x, y] = WERELD.legerPlek(f); return WERELD.rij(WERELD.zicht(S.a[f]), f).map(q => ({ x: x + q.x, y: y + q.y, m: q.m, laag: y, ruiter: q.ruiter ? 1 : 0 })); };
   const stil = () => !ANI.aan() || document.body.classList.contains('begint') || ANI.RM || typeof S === 'undefined' || !S || !!S.einde || !document.getElementById('w-dyn') || !!BORD.kaart().closest('[hidden]');
   const vrij = f => !WERELD.isWeg('leger', f) && ui.van !== f && ui.naar !== f && !(S.g && (S.g.van === f || S.g.naar === f));
   /* velden: de legers die meespelen. rest: hoeveel van hun echte stukken blijven staan (alleen bij klimmen) */
@@ -47,8 +47,6 @@ const POPPEN = (() => {
     const klaar = () => { if (sp.af) return; sp.af = true; gsap.ticker.remove(wacht); sp.ruim.forEach(f => f()); velden.forEach(f => echte(f).forEach(e => { e.style.visibility = ''; })); if (nu === sp) nu = null; };
     const [f, b] = velden, A = WERELD.legerPlek(f), B = b === undefined ? null : WERELD.legerPlek(b), P = velden.map(plekken);
     const mee = o.rest ? [P[0].slice(-1)] : P, l = mee.map((q, i) => [...q].sort((a, c) => a.y - c.y).map(s => pop(sp, van[i], s, s.ruiter)));
-    /* gebouwen waar een leger achter staat blijven ervoor */
-    if (!o.rest) velden.forEach((v, i) => { const h = WERELD.voor(v, n[i]); if (h) { const g = BORD.maak(h, 0, 0); sp.ruim.push(() => g.remove()); } });
     const leeft = () => !sp.af, sein = { af: 1 }, pauze = async ms => { await slaap(ms); if (sp.af) throw sein; }, doe = async p => { await Promise.race([p, new Promise(k => sp.ruim.push(k))]); if (sp.af) throw sein; };
     gsap.ticker.add(wacht); wacht();
     STUKJE[naam].speel({ f, b, A, B, kant: B ? (B[0] > A[0] ? 1 : -1) : 1, ik: l[0].sort((p, q) => p.o.x - q.o.x), hij: (l[1] || []).sort((p, q) => p.o.x - q.o.x), pauze, doe, leeft, sp, to, pop: (p, q, r) => pop(sp, p, q, r) })

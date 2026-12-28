@@ -29,4 +29,5 @@ const { chromium } = require('playwright'), fs = require('fs'), pad = require('p
     fs.writeFileSync(pad.join(uit, f), Buffer.from(url.split(',')[1], 'base64')); console.log(f);
   }
   await b.close();
+  require('child_process').execFileSync('python3', [require('path').join(__dirname, 'kaart_lijn.py')], { stdio: 'inherit' }); /* de zwarte lijn hoort op elke kaart */
 })();

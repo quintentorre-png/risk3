@@ -20,26 +20,5 @@
       return SCHETSLAAG.speel({ d: 1.1, f(t) { laars(x, y - 40 - Math.sin(P(t, 0, .5) * Math.PI) * 60, veer(P(t, 0, .4)) * (1 - inn(P(t, .85, 1.1))) * v[2] / 1635, e.n); } }, 1.1, { vast: true });
     } } });
 
-  /* het begin van een potje (schets staA): de kaart wordt getekend, het land komt omhoog, de legers landen en de eerste zegels draaien om.
-     Dit komt niet uit een zet: het speelt één keer als je een nieuw potje begint. Tikken slaat het over. */
-  ANI.scene('start', { titel: 'Het begin van een potje', code: 'm-start', lang: true, versies: {
-    A(e) {
-      /* deze schets tekent het bord Kruisvuur met het perkament; op een ander bord slaan we hem over tot er een eigen begin is */
-      if (typeof WERELD_BORD !== 'undefined') return gsap.timeline();
-      const N = e.S, volk = [], wz = [0, 1].map(i => SCHETSLAAG.zegelSleutel(N.zs && N.zs[i] ? N.zs[i] : 'kroon'));
-      for (let f = 0; f < NV; f++) if (N.o[f] >= 0 && N.a[f] > 0) volk.push([N.o[f], f, Math.min(6, N.a[f])]);
-      return SCHETSLAAG.speel('staA', 8.5, { zet: { volk, wz } });
-    } } });
-  let startTl = null;
-  const stopStart = () => { if (startTl) { const t = startTl; startTl = null; t.progress(1); removeEventListener('pointerdown', stopStart, true); } };
-  addEventListener('load', () => {
-    const b = document.getElementById('start'); if (!b) return;
-    b.addEventListener('click', () => setTimeout(() => {
-      if (typeof S === 'undefined' || !S || !ANI.aan() || !BORD.kaart() || BORD.kaart().closest('[hidden]')) return;
-      startTl = ANI.maak('start', { S }); if (!startTl) return;
-      startTl.eventCallback('onComplete', () => { startTl = null; removeEventListener('pointerdown', stopStart, true); });
-      setTimeout(() => addEventListener('pointerdown', stopStart, true), 300);
-    }, 0));
-  });
   ANI.laarsje = laars;
 })();

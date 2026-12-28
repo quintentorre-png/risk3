@@ -1,6 +1,6 @@
 /* TIL · mag je ergens iets neerzetten (legers, een stad), dan komen die gebieden een stukje van tafel als stukken karton, met alles wat erop staat.
    De rest van het bord wordt een heel klein beetje donkerder (kies-til-2, goedgekeurd door Q 28-12 19:15 UTC). Alleen om iets neer te zetten:
-   bij aanvallen, bewegen en andere keuzes krijgt een gebied gewoon een rand, en in de opzet laat de inkt (INKT) al zien wat van jou is.
+   bij aanvallen, bewegen en andere keuzes krijgt een gebied licht perkament (KIES), en in de opzet laat de inkt (INKT) al zien wat van jou is.
    WERELD roept teken(gebieden) aan na elke tekening van het bord. Zolang er iets beweegt ligt alles weer plat. */
 const TIL = (() => {
   const H = 21, DONKER = .17, INK = '#18121e', PERK = '#f4ead0', GOUD = '#ecc43e', SOORT = new Set(['plaats', 'plaats1', 'terug', 'bouw', 'oogst']);

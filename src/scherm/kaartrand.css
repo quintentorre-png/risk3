@@ -121,3 +121,10 @@ body.kaartrand.kr-smal:not(.telefoon) #seinknop{left:calc(var(--krx) - 580px*var
 #kr-wie{right:calc(50% + var(--tb,200px) + 7px)}#kr-dan{left:calc(50% + var(--tb,200px) + 7px);padding:15px 12px 5px}#kr-dan b{font-size:19px!important}
 .smal #kr-wie b{font-size:42px!important}.smal #kr-wie span{width:58px;height:58px}.smal #kr-dan b{font-size:31px!important}
 #tafel.kr #kr-spelers:has(.z-speler.nu) .z-speler:not(.nu) .z-naam i{filter:grayscale(1) brightness(.88)}
+/* ---------- de opzet: een scherp vak in de gewone letter op een vrije plek (opzetvak.js) ---------- */
+body.kaartrand #legerblad.opzetvak{gap:4px;padding:12px 14px 14px;background:#ece0c4;border:3px solid #18121e;border-radius:0;box-shadow:5px 6px 0 #0007}
+body.kaartrand #legerblad.opzetvak h3{font:800 37px/1.15 "Alegreya Sans",sans-serif;white-space:nowrap}body.kaartrand #legerblad.opzetvak .lb-zin{font:700 27px/1.25 "Alegreya Sans",sans-serif}body.kaartrand #legerblad.opzetvak .lb-zin:empty{display:none}
+#legerblad.opzetvak .lb-mid{order:-1}#legerblad.opzetvak.bouw .lb-mid{order:0}#legerblad.opzetvak .lb-knoppen:empty{display:none}body.kaartrand #legerblad.opzetvak .lb-knoppen button:not(.v){min-height:0;height:58px;padding:0 10px;font-size:25px}
+.oz-steden{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}#legerblad .oz-steden button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:4px 0 6px;background:none;border:3px solid transparent;border-radius:8px;cursor:pointer}#legerblad .oz-steden button:hover{border-color:#18121e}#legerblad .oz-steden [aria-pressed=true]{background:#efc552;border-color:#18121e}
+.oz-steden img{height:124px;width:100%;object-fit:contain}.oz-steden b{font:800 23px/1.2 "Alegreya Sans",sans-serif;color:#18121e}
+body:not(.begint) #w-inkt~#w-dyn .w-bruin{filter:grayscale(1) sepia(.62) brightness(1.28) contrast(.62)}

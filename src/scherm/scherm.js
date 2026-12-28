@@ -54,6 +54,7 @@ const tik=f=>{const v=S.vraag;if(ui.praat){ui.praat.gekozen(f);teken();return}
  if(v.t==='aanval')LEGERBLAD.tikAanval(f);
  else if(v.t==='loop'){const l=lopers(S,v.p,v);if(ui.van!==undefined&&ui.van!==f&&l[ui.van]?.[f]){zeg({van:ui.van,naar:f,n:Math.min(ui.n||99,l[ui.van][f])});return}if(l[f]){ui.van=ui.van===f?undefined:f;ui.n=undefined}}
  else if(v.t==='pijl'){if(ui.van!==undefined&&pijlen(S,ui.van,v.ver).includes(f)){zeg({f:ui.van,naar:f});return}else{ui.van=f;ui.naar=undefined}}
+ else if(v.t==='bouw'&&v.opzet&&ui.stad){zeg({f,s:ui.stad});return} // in de opzet koos je de stad al (opzetvak.js)
  else {ui.f=ui.f===f?undefined:f;ui.weg=undefined}
  teken()};
 

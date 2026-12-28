@@ -35,7 +35,7 @@ const POPPEN = (() => {
   /* ---------- een stukje spelen ---------- */
   const echte = f => { const e = document.getElementById('w-leger-' + f); return e ? [...e.querySelectorAll('.w-stuk')] : []; };
   const plekken = f => { const [x, y] = WERELD.legerPlek(f); return WERELD.rij(WERELD.stuks(S.a[f]), f).map(q => ({ x: x + q.x, y: y + q.y, m: q.m, ruiter: q.ruiter ? 1 : 0 })); };
-  const stil = () => !ANI.aan() || ANI.RM || typeof S === 'undefined' || !S || !!S.einde || !document.getElementById('w-dyn') || !!BORD.kaart().closest('[hidden]');
+  const stil = () => !ANI.aan() || document.body.classList.contains('begint') || ANI.RM || typeof S === 'undefined' || !S || !!S.einde || !document.getElementById('w-dyn') || !!BORD.kaart().closest('[hidden]');
   const vrij = f => !WERELD.isWeg('leger', f) && ui.van !== f && ui.naar !== f && !(S.g && (S.g.van === f || S.g.naar === f));
   /* velden: de legers die meespelen. rest: hoeveel van hun echte stukken blijven staan (alleen bij klimmen) */
   const speel = (naam, velden, o = {}) => {

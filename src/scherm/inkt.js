@@ -12,6 +12,8 @@ const INKT = (() => {
     /* de ronde begint: de inkt blijft liggen tot de kleur eroverheen stroomt */
     if (!aan()) { if (g && !stroomt && !ANI.straks && !REGIE.bezig) weg(); else if (g && g.nextSibling !== d) d.before(g); return; }
     const p = wie(), l = p < 0 ? [] : S.o.flatMap((q, f) => q === p ? [f] : []), s = l.join();
+    /* een schuur of bergtop die voor een leger ligt, staat boven de inkt: die krijgt dezelfde bruine tint als hij niet op jouw land staat */
+    d.querySelectorAll('.w-voor').forEach(e => e.classList.toggle('w-bruin', !l.includes(+e.dataset.land)));
     if (g && g.isConnected && s === sleutel) { if (g.nextSibling !== d) d.before(g); return; }
     const nieuw = !g; weg(); sleutel = s; g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'w-inkt'; g.setAttribute('pointer-events', 'none');
     g.innerHTML = `<defs><mask id="w-inktgat" maskUnits="userSpaceOnUse" ${R}><rect ${R} fill="#fff"/><path d="${l.map(f => WERELD_VELD[f].d || T[f].d).join('')}" fill="#000"/><ellipse rx="0" ry="0" fill="#000"/></mask></defs>`

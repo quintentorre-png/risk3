@@ -73,7 +73,7 @@ const WERELD = (() => {
     const x = g.x - 60, y = g.y - 74, k = WERELD_LEVEN.wiek.findIndex(w => Math.hypot(w[0] - g.x, w[1] - g.y) < 90), e = document.querySelectorAll('#w-molens .wiek')[k], a = e && e.getAnimations()[0];
     return `<svg x="${x}" y="${y}" width="120" height="91" viewBox="${x} ${y} 120 91"><image href="assets/bord/hoog.webp" width="1400" height="1090"/></svg>` + (stil || k < 0 ? '' : molen(WERELD_LEVEN.wiek[k], k).replace(/animation-delay:-[\d.]+s/, `animation-delay:-${(k * 5 + (a ? a.currentTime / 1000 : 0)).toFixed(2)}s`)); };
   /* de gebouwen van het bord die voor een leger langs moeten, met hun plek in de volgorde; en alles wat voor het leger van één gebied staat */
-  const ervoor = stil => STAAN.GEBOUW.filter(g => g.soort !== 'stad' && S.a.some((n, f) => n > 0 && STAAN.achter(f, stuks(n), g))).map(g => [g.z, `<g data-land="${g.f}">${gebouw(g, stil)}</g>`]);
+  const ervoor = stil => STAAN.GEBOUW.filter(g => g.soort !== 'stad' && S.a.some((n, f) => n > 0 && STAAN.achter(f, stuks(n), g))).map(g => [g.z, `<g class="w-voor" data-land="${g.f}">${gebouw(g, stil)}</g>`]);
   const voor = (f, n) => STAAN.GEBOUW.filter(g => STAAN.achter(f, stuks(n), g)).sort((a, b) => a.z - b.z).map(g => gebouw(g)).join('');
   const zon = `<circle r="22" fill="#18121e" stroke="#ecc43e" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M0-26L4-38L-4-38Z" fill="#ecc43e"/>`).join('')}<circle cx="-7" cy="-4" r="3" fill="#ecc43e"/><circle cx="7" cy="-4" r="3" fill="#ecc43e"/><path d="M-8 9Q0 3 8 9" stroke="#ecc43e" stroke-width="2.5" fill="none"/>`;
   const bomPlek = f => { const [x, y] = legerPlek(f); return [x - 46, y - 78]; };

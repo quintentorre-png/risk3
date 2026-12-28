@@ -110,7 +110,7 @@ const ONLINE = (() => {
     if (!volgt && !stil && typeof REGIE !== 'undefined') REGIE.stop();
     if (!oud) logVan = 1e9; S = nieuw; if (S.spoor) draai(S, plek()); logVan = Math.min(logVan, S.log.length); if (!stil) { stapelTerug = []; ui = {}; } vlug = false; scherm = plek(); laatst = Date.now();
     for (const m of S.pol ? S.pol.praat : []) if (oud && m.nr > nr && m.van === plek() && m.ja !== undefined) meld_(`${PN[m.naar]} zegt ${m.ja ? 'ja' : 'nee'} tegen je voorstel.`);
-    bezig = Date.now(); naAni(volgt ? SAMEN.zonder(oud, S) : null, x.v || { t: 'x', p: 0 }, x.a || {});
+    bezig = Date.now(); if (!oud && S.spoor && S.spoor.w.every((w, p) => !echt(p) || !w.n && !w.klaar)) setTimeout(BEGIN.speel, 0); /* de kamer begint */ naAni(volgt ? SAMEN.zonder(oud, S) : null, x.v || { t: 'x', p: 0 }, x.a || {});
   };
   const volgende = () => { const x = rij.shift(); if (!x) return false; if (rij.length > 2) { x.volgt = false; } toon(x); return true; };
   /* verder() in scherm.js vraagt: mag dit scherm nu zelf iets doen? */

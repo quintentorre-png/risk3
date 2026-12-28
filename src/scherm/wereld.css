@@ -8,8 +8,6 @@
 .lamp{animation:lamp 3.7s ease-in-out infinite}@keyframes lamp{0%,100%{opacity:.45}30%{opacity:.85}45%{opacity:.55}70%{opacity:1}}
 /* het uur van de dag (uren.js) */
 #w-uur .lucht{mix-blend-mode:multiply}#w-uur>rect{mix-blend-mode:multiply;transition:fill 2.4s,opacity 2.4s}#w-uur .ramen{fill:#ffd66b;transition:opacity 2.4s}#w-uur .ramen rect{animation:raam 5s ease-in-out infinite}@keyframes raam{0%,100%{opacity:.95}50%{opacity:.6}}@media(prefers-reduced-motion:reduce){#w-uur .ramen rect{animation:none}}
-.zwerm{animation:zwerm 48s linear infinite -14s}@keyframes zwerm{0%{transform:translate(-80px,640px)}60%,100%{transform:translate(1500px,130px)}}
-.slag{animation:slag .8s ease-in-out infinite alternate}@keyframes slag{from{transform:scaleY(1)}to{transform:scaleY(.25)}}
 .val{animation:val 1.3s linear infinite}@keyframes val{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
 .wiek{animation:wiek 26s linear infinite;transform-origin:0 0}@keyframes wiek{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.leven{display:none}.wiek{animation:none}}

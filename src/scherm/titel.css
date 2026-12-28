@@ -17,3 +17,5 @@
   #titel:not([data-n="4"]) .titel-opties{width:calc(var(--k)*2 + 4vw);--d:-.6deg}#titel:not([data-n="4"]) .titel-opties .titel-raam{aspect-ratio:2.2}#titel:not([data-n="4"]) .titel-opties canvas{top:-26%}#titel:not([data-n="4"]) .titel-opties b{height:1.7em}
 }
 @media(prefers-reduced-motion:reduce){.titel-kaart{transition:none}}
+/* terug naar het beginscherm terwijl je nog legers neerzette: dat vak hoort bij het potje en gaat mee weg */
+body:has(#begin:not([hidden])) #legerblad{display:none}

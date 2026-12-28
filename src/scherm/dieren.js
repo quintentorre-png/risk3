@@ -34,5 +34,5 @@ const DIEREN = (() => {
   const rust = () => typeof S !== 'undefined' && !!S && !S.einde && ANI.aan() && !ANI.RM && !REGIE.bezig && !ANI.straks && !document.hidden && BORD.kaart() && !BORD.kaart().closest('[hidden]');
   const straks = () => gsap.delayedCall(3.5 + Math.random() * 3, () => { if (rust() && Math.max(...LIJST.map(d => d.o.z)) === 0) { nr = (nr + 1 + Math.floor(Math.random() * (LIJST.length - 1))) % LIJST.length; doe(nr); } straks(); });
   if (LIJST.length) addEventListener('load', () => { for (const n in MAAT) new Image().src = `assets/dier/${n}.webp`; straks(); });
-  return { dingen, doe, LIJST };
+  return { dingen, doe, rust, LIJST };
 })();

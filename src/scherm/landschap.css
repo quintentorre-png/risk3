@@ -1,16 +1,14 @@
 /* LANDSCHAP · het bord achter het beginscherm en "Wie ben jij?" (landschap.js). Het vlak is het land zelf; alle maten erop zijn delen daarvan */
 #begin{position:relative;isolation:isolate}
-#land{position:fixed;inset:0;z-index:0;overflow:clip;background:#2a2430;user-select:none;pointer-events:none;perspective-origin:50% 84%}
+#land{position:fixed;inset:0;z-index:0;overflow:clip;background:#f9c651;user-select:none;pointer-events:none;perspective-origin:50% 84%}
 .l-vlak{position:absolute;left:50%;top:50%;width:max(220vw,300dvh);aspect-ratio:2402/1186;transform:translate(-50%,-50%);will-change:transform}
 .l-vlak>img{position:absolute;max-width:none;height:auto}
-.l-wiek{animation:l-wiek 26s linear infinite}@keyframes l-wiek{to{transform:rotate(360deg)}}
+.l-ver{will-change:transform}
 .l-schaduw{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:opacity}.l-staand{position:absolute;inset:0;width:100%;height:100%}
-/* de wolkenzee aan het eind van het land: breder dan het bord, zodat hij altijd door blijft lopen. Dit is de helft die plat op de grond ligt */
-.l-mist{position:absolute;transform:scaleY(0);transform-origin:50% 0;background:url(../../assets/titel/bank.webp) 0 0 repeat-x;will-change:transform}
-/* de lucht hangt aan de horizon (landschap.js) en komt dus vanzelf in beeld als de camera kantelt; twee wolkenbanken schuiven langs elkaar */
-.l-lucht,.l-bank{position:absolute;left:0;right:0;top:0;visibility:hidden;will-change:transform}
-.l-lucht{height:60dvh;background:url(../../assets/titel/lucht.webp) 50% 100%/max(100vw,82dvh) auto #f9c651}
-.l-bank{height:60dvh;overflow:clip}.l-bank i{position:absolute;bottom:calc(var(--b)*-.4);--b:max(38vw,52dvh);width:calc(var(--b)*5);height:calc(var(--b)*0.661);left:calc(var(--b)*-1);background:url(../../assets/titel/bank.webp) 0 0/var(--b) 100% repeat-x;will-change:transform}
-.l-bank i+i{display:none}.l-bank.ver i{--b:max(38vw,44dvh);bottom:calc(var(--b)*-.3);filter:brightness(1.02) saturate(.7)}
+/* de lucht hangt aan de horizon (landschap.js) en komt dus vanzelf in beeld als de camera kantelt; ervoor schuift een kleine, verre wolkenbank. De waas ligt over het verste land */
+.l-lucht,.l-bank{position:absolute;left:0;right:0;top:0;height:60dvh;visibility:hidden;will-change:transform}
+.l-lucht{background:url(../../assets/titel/lucht.webp) 50% 100%/max(100vw,82dvh) auto #f9c651}
+.l-bank i{position:absolute;--b:max(24vw,34dvh);bottom:calc(var(--b)*-.36);width:calc(var(--b)*8);height:calc(var(--b)*.661);left:calc(var(--b)*-2);background:url(../../assets/titel/bank.webp) 0 0/var(--b) 100% repeat-x;will-change:transform}
+.l-waas{position:absolute;left:0;right:0;top:0;height:20dvh;visibility:hidden;will-change:transform;background:linear-gradient(#f6dda200 0,#f3dcae5c 22%,#f3dcae00)}
 /* het wolkendek waar je doorheen het spel in zakt */
 #l-dek{position:fixed;inset:0;z-index:200;overflow:clip;pointer-events:none}#l-dek i{will-change:transform;position:absolute;left:50%;--b:max(120vw,150dvh);width:calc(var(--b)*4);height:calc(var(--b)*0.661);margin-left:calc(var(--b)*-1);background:url(../../assets/titel/bank.webp) 0 0/var(--b) 100% repeat-x;bottom:calc(100dvh - var(--b)*.36)}#l-dek i:nth-child(2){margin-left:calc(var(--b)*-.62);bottom:calc(50dvh - var(--b)*.32)}#l-dek i:nth-child(3){margin-left:calc(var(--b)*-1.3);bottom:-4dvh}

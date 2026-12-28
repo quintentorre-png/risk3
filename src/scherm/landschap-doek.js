@@ -1,62 +1,58 @@
-/* LANDDOEK · alles wat in het landschap overeind staat, op één doek (Q, 28-12: de overgang haperde heftig)
-   Eerst was elk huis, elke berg en elk leger een eigen laag van de browser: ruim 250 lagen die op hetzelfde moment ontstonden. Nu rekent dit bestand zelf uit
-   waar een stuk staat, met dezelfde camera als het bord eronder (landschap.js), en tekent het van achter naar voren.
-     stukken, karton, leger(p)   losse waarden die gsap beweegt: hoek (0 = plat, -60 = overeind), yp (deel van zijn hoogte omlaag), z (hoogte boven het land), dy, a (zichtbaar)
-     volk                        ruiters die erbij komen; zelfde waarden, met een eigen plaatje
-     mist                        [y op het bord, breedte van de tekening, snelheid]
-     teken(camera)               camera = { W, H, u, P, ty, kantel, draai, s, x, y, o, t, mx }, zie landschap.js
-     warm(camera)                   zet alle tekeningen klaar, zodat het eerste beeld van de overgang niets meer hoeft te laden */
-const LANDDOEK = (klein, mist) => {
-  const doek = document.createElement('canvas'), c = doek.getContext('2d'), G = Math.PI / 180, SCH = LANDVEL[2]; doek.className = 'l-staand';
-  const alle = LANDSTUK.filter(s => !klein || s[2] * s[3] > 2000).map(([x, y, b, h, vx, vy, g = 1, wie]) => ({ x, y, b, h, vx, vy, sb: b / g * SCH, sh: h / g * SCH, wie, voet: y + h, hoek: 0, yp: 0, z: 0, dy: 0, a: wie === undefined ? 1 : 0 }));
-  const volk = []; let vellen = null, wolk = null;
+/* LANDDOEK · alles wat in het landschap overeind staat, op één doek (Q, 28-12: de overgang haperde heftig, met een eigen browserlaag per stuk)
+   Dit bestand rekent zelf uit waar een stuk staat, met dezelfde camera als het bord eronder (landschap.js), en tekent het van achter naar voren.
+     alle, vlam      de stukken, losse waarden die gsap beweegt: x en voet (plek op het bord), hoek (0 = plat, -60 = overeind), z (hoogte boven het land),
+                     r (kantelen), k (kijkrichting, 1 of -1) en a (zichtbaar). x0, voet0 en k0 = zijn eigen plek
+     kijk(camera)    camera = { W, H, u, P, ty, kantel, draai, s, x, y, o }, zie landschap.js. Daarna geeft punt(x, y, z) de plek op het scherm: [x, y]
+     teken(t)        t = tijd in seconden, voor de vlammen
+     warm()          tekent alles één keer, zodat het eerste beeld van de overgang niets meer hoeft te laden */
+const LANDDOEK = (schaduw, klein) => {
+  const doek = document.createElement('canvas'), c = doek.getContext('2d'), G = Math.PI / 180, [BW, BH] = LANDBORD.maat; doek.className = 'l-staand';
+  const alle = LANDBORD.stuk.map(([n, x, voet, b, om, soort]) => { const v = LANDBORD.vel[n], k = om ? -1 : 1; return { n, soort, v, x, voet, b, h: b * v[3] / v[2], k, hoek: -60, z: 0, r: 0, a: 0, bezig: null, x0: x, voet0: voet, k0: k }; });
+  const vlam = LANDBORD.vlam.map(([x, y], i) => ({ n: 'vlam', soort: 'v', v: LANDBORD.vel.vlam, begin: i * 5 % LANDBORD.vlammen, x, voet: y + 1, b: 44, h: 59.5, k: 1, hoek: 0, z: 0, r: 0, a: 1 }));
+  const lijst = [...alle, ...vlam].sort((a, b) => a.voet - b.voet), loopt = s => s.soort === 'd' || typeof s.soort === 'number';
+  let vellen = null;
   const maak = (b, h, f) => { const d = document.createElement('canvas'); d.width = Math.round(b); d.height = Math.round(h); f(d.getContext('2d'), d.width, d.height); return d; };
   const laad = n => new Promise((goed, fout) => { const i = new Image(); i.onload = () => i.decode().then(() => goed(i), fout); i.onerror = fout; i.src = n; });   // eerst binnen, dan pas uitpakken: in het animatielab krijgt een beeld zijn bron pas even later
-  /* het vel op hele en halve grootte (verre stukken zijn klein), en in bruin: de kartonnen rand onder legers en gebouwen */
-  const klaar = Promise.all([laad('assets/bord/rechtop.webp'), laad('assets/titel/bank.webp')]).then(([vel, bank]) => {
-    const [B, H] = LANDVEL, op = f => { const beeld = maak(B * f, H * f, (k, b, h) => { k.imageSmoothingQuality = 'high'; k.drawImage(vel, 0, 0, b, h); }); return { f, beeld, bruin: maak(B * f, H * f, (k, b, h) => { k.drawImage(beeld, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#5b3d28'; k.fillRect(0, 0, b, h); }) }; };
-    vellen = [op(1), op(.5)];
-    /* een wolkenbank: het bovenste stuk van de tekening, twee keer over elkaar zodat hij dicht genoeg is. Hij loopt twee puntjes door, dan sluiten ze op elkaar aan */
-    wolk = maak(770, 316, (k, b, h) => { const br = b - 2, ho = br * bank.naturalHeight / bank.naturalWidth; k.imageSmoothingQuality = 'high'; for (const x of [0, br, 0, br]) k.drawImage(bank, x, 0, br, ho); });
-  }).catch(() => {});
+  const klaar = Promise.all(['assets/bord/rechtop.webp', 'assets/bord/verland.webp', LANDBORD.beeld, 'assets/titel/bank.webp', 'assets/titel/lucht.webp'].map(laad)).then(([vel]) => {
+    /* hele, halve en kwart grootte: wat ver weg staat wordt uit een klein vel getekend, dan flikkert het niet */
+    let vorig = vel; vellen = [1, .5, .25].map(f => { const d = maak(vel.width * f, vel.height * f, (k, b, h) => { k.imageSmoothingQuality = 'high'; k.drawImage(vorig, 0, 0, b, h); }); vorig = d; return { f, d }; });
+    /* wat blijft staan werpt een lange schaduw op het land: in één keer getekend op een eigen doek dat plat op het bord ligt */
+    const f = klein ? .5 : .75, k = schaduw.getContext('2d'); schaduw.width = BW * f; schaduw.height = BH * f;
+    for (const s of alle) if (!loopt(s)) { const [vx, vy, vb, vh] = s.v; k.setTransform(f * s.k, 0, -.5 * f, -.38 * f, (s.x + .5 * s.h - s.b / 2 * s.k) * f, (s.voet + .38 * s.h - 5) * f); k.drawImage(vel, vx, vy, vb, vh, 0, 0, s.b, s.h); }
+    k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#120d20'; k.fillRect(0, 0, schaduw.width, schaduw.height);
+  }).catch(e => console.warn('landschap', e));
 
   /* de camera: van een plek op het bord (en z erboven) naar een punt op het doek */
   let K = null, sa = 0, ca = 1, sd = 0, cd = 1, qx = 0, qy = 0;
-  const zet = k => { K = k; sa = Math.sin(k.kantel * G); ca = Math.cos(k.kantel * G); sd = Math.sin(k.draai * G); cd = Math.cos(k.draai * G); };
-  const punt = (x, y, z) => {
-    const X = (x - LANDBORD.maat[0] / 2) * K.u * K.s + K.x, Y = (y - LANDBORD.maat[1] / 2) * K.u * K.s + K.y, a = X * cd - Y * sd, b = X * sd + Y * cd, m = K.H * .34, f = K.P / (K.P - b * sa - z * ca);
+  const kijk = k => { K = k; sa = Math.sin(k.kantel * G); ca = Math.cos(k.kantel * G); sd = Math.sin(k.draai * G); cd = Math.cos(k.draai * G); };
+  const reken = (x, y, z) => {
+    const X = (x - BW / 2) * K.u * K.s + K.x, Y = (y - BH / 2) * K.u * K.s + K.y, a = X * cd - Y * sd, b = X * sd + Y * cd, m = K.H * .34, f = K.P / (K.P - b * sa - z * ca);
     qx = K.W / 2 + a * f; qy = K.H / 2 + m + (b * ca - z * sa + K.ty - m) * f;
   };
-  /* een rechtop staande plaat: voet op (x..x+b, y), onder een hoek. Geeft de plek waar hij getekend moet worden, of niets als hij buiten beeld valt */
-  const M = [0, 0, 0, 0, 0, 0];
-  const plaat = (x, y, b, h, hoek, z) => {
-    const ty = y - h * Math.cos(hoek * G), tz = z - h * K.u * Math.sin(hoek * G);
-    punt(x, y, z); const ax = qx, ay = qy; punt(x + b, y, z); const bx = qx, by = qy; punt(x, ty, tz); const cx = qx, cy = qy; punt(x + b, ty, tz);
-    const wx = (bx - ax + qx - cx) / 2, wy = (by - ay + qy - cy) / 2, tx = (cx + qx) / 2, tyy = (cy + qy) / 2; M[0] = wx; M[1] = wy; M[2] = (ax + bx) / 2 - tx; M[3] = (ay + by) / 2 - tyy; M[4] = tx - wx / 2; M[5] = tyy - wy / 2;
-    return Math.max(ax, bx, cx, qx) > 0 && Math.min(ax, bx, cx, qx) < K.W && Math.max(ay, cy) > 0 && Math.min(ay, cy) < K.H;
-  };
-  const druk = (beeld, sx, sy, sb, sh, S, dx = 0, dy = 0) => { c.setTransform(M[0] / sb * S, M[1] / sb * S, M[2] / sh * S, M[3] / sh * S, (M[4] + M[0] * dx + M[2] * dy) * S, (M[5] + M[1] * dx + M[3] * dy) * S); c.drawImage(beeld, sx, sy, sb, sh, 0, 0, sb, sh); };
+  const punt = (x, y, z = 0) => { reken(x, y, z); return [qx, qy]; };
 
-  let lijst = [], leeg = true, scherp = 1;
-  const schik = () => { lijst = [...alle, ...volk, ...mist.map(([y, b, v]) => ({ mist: b, v, voet: y }))].sort((a, b) => a.voet - b.voet); }; schik();
+  let scherp = 1, leeg = true;
   const maat = () => { scherp = Math.min(2, devicePixelRatio || 1); const p = innerWidth * innerHeight; if (p * scherp * scherp > 5e6) scherp = Math.max(1, Math.sqrt(5e6 / p)); const w = Math.round(innerWidth * scherp), h = Math.round(innerHeight * scherp); if (doek.width !== w || doek.height !== h) { doek.width = w; doek.height = h; } };
-  const teken = k => {
-    if (!k.o || !vellen) { if (!leeg) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, doek.width, doek.height); leeg = true; } return; }
-    if (leeg) maat(); leeg = false; zet(k); const S = scherp; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, doek.width, doek.height);
-    for (const s of lijst) {
-      if (s.mist) { /* de wolkenzee schuift langzaam langs; zolang de camera kantelt komt hij van opzij aandrijven */
-        const b = s.mist, w = ((k.t * s.v + k.mx * 8 + (1 - k.o) * (s.v > 0 ? -900 : 900)) % b + b) % b - b, hoek = -60 * Math.min(1, k.o * 1.2); c.globalAlpha = 1;
-        for (let x = -430 + w; x < 2970; x += b) if (plaat(x, s.voet, b * 770 / 768, b * .41, hoek, 0)) druk(wolk, 0, 0, 770, 316, S); continue;
-      }
-      if (s.a <= 0 || !plaat(s.x, s.voet + s.dy / k.u + s.yp * s.h, s.b, s.h, s.hoek, s.z)) continue; c.globalAlpha = Math.min(1, s.a);
-      if (s.beeld) { if (s.beeld.naturalWidth) druk(s.beeld, 0, 0, s.beeld.naturalWidth, s.beeld.naturalHeight, S); continue; }
-      const v = vellen[Math.hypot(M[0], M[1]) * S < s.sb * .55 ? 1 : 0], f = v.f;
-      if (s.wie !== undefined) druk(v.bruin, s.vx * f, s.vy * f, s.sb * f, s.sh * f, S, 1.5 / (s.b * k.u), 1 / (s.h * k.u));
-      druk(v.beeld, s.vx * f, s.vy * f, s.sb * f, s.sh * f, S);
-    }
+  const stuk = (s, t) => {
+    if (s.a <= 0) return; const S = scherp, hoek = s.hoek * G, los = loopt(s), vuur = s.soort === 'v';
+    /* wie nog plat op het bord ligt springt omhoog over het scherm, wie overeind staat van het land af */
+    const om = Math.max(0, 1 + s.hoek / 60), vy0 = s.voet - s.z * om / K.u, z = s.z * (1 - om);
+    reken(s.x, vy0, z); const fx = qx, fy = qy; if (fx < -260 || fx > K.W + 260) return;
+    reken(s.x, vy0 - s.h * Math.cos(hoek), z - s.h * K.u * Math.sin(hoek)); const hx = fx - qx, hy = fy - qy; if (fy < -20 && qy < -20 || qy > K.H + 20) return;
+    reken(s.x - s.b / 2, vy0, z); const lx = qx, ly = qy; reken(s.x + s.b / 2, vy0, z); const wx = qx - lx, wy = qy - ly, br = Math.hypot(wx, wy);
+    if (los) { /* een kleine schaduw op de grond, die blijft liggen als hij springt */
+      reken(s.x, s.voet, 0); c.setTransform(S, 0, 0, S, 0, 0); c.globalAlpha = .34 * Math.min(1, s.a) * Math.max(.3, 1 - s.z / 300); c.fillStyle = '#18121e'; c.beginPath(); c.ellipse(qx + br * .06, qy - 1, br * .42, br * .1, 0, 0, 7); c.fill(); }
+    const v = vellen[vuur || br * S >= s.v[2] * .62 ? 0 : br * S >= s.v[2] * .3 ? 1 : 2], f = v.f; let [vx, vy, vb, vh] = s.v;
+    if (vuur) { vb /= LANDBORD.vlammen; vx += vb * (((ANI.RM ? 0 : Math.floor(t * 11)) + s.begin) % LANDBORD.vlammen); }
+    const cr = Math.cos(s.r), sr = Math.sin(s.r), ax = wx * s.k, ay = wy * s.k, bx = ax * cr - ay * sr, by = ax * sr + ay * cr, ex = hx * cr - hy * sr, ey = hx * sr + hy * cr;
+    c.globalAlpha = Math.min(1, s.a); c.setTransform(bx / vb / f * S, by / vb / f * S, ex / vh / f * S, ey / vh / f * S, (fx - bx / 2 - ex) * S, (fy - by / 2 - ey) * S); c.drawImage(v.d, vx * f, vy * f, vb * f, vh * f, 0, 0, vb * f, vh * f);
+  };
+  const teken = t => {
+    if (!vellen) return; leeg = !K.o; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, doek.width, doek.height); c.globalAlpha = 1;
+    for (let i = 1; i < lijst.length; i++) { const s = lijst[i]; let j = i - 1; while (j >= 0 && lijst[j].voet > s.voet) { lijst[j + 1] = lijst[j]; j--; } lijst[j + 1] = s; } /* wie loopt schuift op in de rij */
+    for (const s of lijst) stuk(s, t);
   };
   addEventListener('resize', maat); maat();
-  /* één keer alles tekenen terwijl het doek nog niet te zien is: dan staan de plaatjes al in het geheugen van de videokaart */
-  const warm = camera => klaar.then(() => { if (!vellen || !leeg) return; const k = { ...camera(), o: 1, kantel: 60 }; const oud = alle.map(s => s.a); alle.forEach(s => { s.a = 1; }); teken(k); alle.forEach((s, i) => s.a = oud[i]); teken({ o: 0 }); });
-  return { doek, klaar, warm, teken, schik, volk, stukken: alle.filter(s => s.wie === undefined), karton: alle.filter(s => s.wie !== undefined), leger: p => alle.filter(s => s.wie === p) };
+  const warm = () => { if (!vellen || !leeg || !K) return; const a = alle.map(s => s.a), o = K.o; K.o = 1; alle.forEach(s => { s.a = 1; }); teken(0); alle.forEach((s, i) => { s.a = a[i]; }); K.o = o; teken(0); };
+  return { doek, klaar, warm, kijk, punt, teken, alle, vlam, loopt };
 };

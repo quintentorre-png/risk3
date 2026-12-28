@@ -144,12 +144,5 @@ const WERELD = (() => {
     UREN.zet(k, S.rd);
   };
 
-  /* het beginscherm laat de tekening zien in plaats van de platte kaart */
-  addEventListener('load', () => {
-    const b = document.getElementById('bk'); if (!b) return;
-    const zet = () => { if (b.firstElementChild && b.firstElementChild.tagName === 'image') return; b.setAttribute('viewBox', '0 0 1635 1090'); b.innerHTML = '<image href="assets/bord/kaart.webp" width="1635" height="1090"/>'; };
-    new MutationObserver(zet).observe(b, { childList: true }); zet();
-  });
-
   return { HOOG, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
 })();

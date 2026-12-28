@@ -164,7 +164,7 @@ ${POL?`<h3>Deals en dreigen</h3><ul><li>In je eigen beurt kun je hooguit 3 keer 
 const stopPotje=()=>dialoog(`<h2>Potje stoppen?</h2><p>Dit potje ben je dan kwijt.</p><div class="rij" style="margin-top:16px">${B('ja','Ja, begin opnieuw','go')}${B('dicht','Speel door')}</div>`,{ja:()=>{$('dlg').close();naarBegin()}});
 
 // volledig scherm: alleen waar de browser het toelaat, op een iPhone dus niet
-const opVol=()=>document.fullscreenElement||document.webkitFullscreenElement,VOLK=['vol','vol0'];
+const opVol=()=>document.fullscreenElement||document.webkitFullscreenElement,VOLK=['vol'];
 const volTekst=()=>VOLK.forEach(i=>$(i).textContent=opVol()?'Verklein':'Volledig scherm');
 const volKnop=async()=>{const d=document,e=d.documentElement;try{await(opVol()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e))}catch{dialoog(`<h2>Volledig scherm lukt hier niet</h2><p>Open het spel in je browser en probeer het daar, of druk op F11.</p><div class="rij" style="margin-top:14px">${B('dicht','Sluit','go')}</div>`)}};
 if(document.fullscreenEnabled||document.webkitFullscreenEnabled)VOLK.forEach(i=>{$(i).hidden=false;$(i).addEventListener('click',volKnop)});
@@ -176,13 +176,13 @@ const naarBegin=()=>{WINNAAR.weg();if(ONLINE.aan){ONLINE.naarLobby();return}clea
 /* eigen naam bij het starten (Q 27-12 19:19 UTC): hooguit 10 tekens, alleen voor mensen. Online regelt de kamer de namen. */
 const KLEURNAAM=[...PN],nette=n=>String(n||'').replace(/[^\p{L}\p{N} .-]/gu,'').trim().slice(0,10);
 const zetNamen=l=>{if(typeof ONLINE!=='undefined'&&ONLINE.aan)return;KLEURNAAM.forEach((k,p)=>{PN[p]=l&&nette(l[p])||k})};
-const toonNamen=()=>{let d=$('b-naam');if(!d){d=document.createElement('div');d.id='b-naam';$('b-wie').after(d);d.addEventListener('input',e=>{const i=e.target.closest('input');if(i){keuze.naam=keuze.naam||[];keuze.naam[+i.dataset.p]=i.value}})}
- d.innerHTML=keuze.mens.map(p=>`<label style="--c:${PC[p]};--p:${p+1}">Naam van ${KLEURNAAM[p]}<input data-p="${p}" maxlength="10" autocomplete="off" spellcheck="false" placeholder="${KLEURNAAM[p]}" value="${nette(keuze.naam&&keuze.naam[p])}"></label>`).join('')};
-const toonBegin=()=>{toonNamen();$('b-wie').innerHTML=KLEURNAAM.map((n,p)=>`<button type="button" data-p="${p}" style="--c:${PC[p]}" aria-pressed="${keuze.mens.includes(p)}">${n}<small>${keuze.mens.includes(p)?'mens':'computer'}</small></button>`).join('');
- $('start').disabled=!keuze.mens.length;
- const o={};THUIS.forEach((l,p)=>l.forEach(f=>o[f]=p));STUK.forEach((l,p)=>l.forEach(f=>o[f]=[2,3,0,1][p]));$('bk').innerHTML=T.map((t,i)=>`<path d="${t.d}" fill="${i in o?PC[o[i]]:t.t==='C'?'#f4bd3a':'#d3dedb'}" stroke="#0b2d34" stroke-width="6" stroke-linejoin="round"/>`).join('')+T.map((t,i)=>{const L=PL[i],k={F:'graan',M:'berg',D:'zand',W:'poort'}[t.t];return k?`<g transform="translate(${L.k||L.leg}) scale(${t.t==='W'?2.1:1.4})">${IC[k]}</g>`:''}).join('')+kroon(0,0,2.2)};
-$('b-wie').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){const p=+b.dataset.p;keuze.mens=keuze.mens.includes(p)?keuze.mens.filter(x=>x!==p):[...keuze.mens,p].sort();toonBegin();$('b-wie').children[p].focus()}});
-$('b-terug').addEventListener('click',()=>TITEL.toon());
+const toonNamen=()=>{let d=$('b-naam');if(!d){d=document.createElement('div');d.id='b-naam';$('b-rij').append(d);d.addEventListener('input',e=>{const i=e.target.closest('input');if(i){keuze.naam=keuze.naam||[];keuze.naam[+i.dataset.p]=i.value}})}
+ d.innerHTML=keuze.mens.map(p=>`<label style="--c:${PC[p]};--p:${p+1};--r:${p>>1};--kol:${p%2};--d:${[-2.6,-.8,1,2.4][p]}deg">Naam van ${KLEURNAAM[p]}<input data-p="${p}" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Jouw naam" value="${nette(keuze.naam&&keuze.naam[p])}"></label>`).join('')};
+/* de vier knoppen blijven staan, zodat een kaart echt kan omdraaien; menu.js kleedt ze aan */
+const toonBegin=()=>{toonNamen();const w=$('b-wie');if(!w.children.length)w.innerHTML=KLEURNAAM.map((n,p)=>`<button type="button" class="wk" data-p="${p}" style="--c:${PC[p]}"></button>`).join('');
+ KLEURNAAM.forEach((n,p)=>{const b=w.children[p],m=keuze.mens.includes(p);b.setAttribute('aria-pressed',m);b.setAttribute('aria-label',`${n}: ${m?'mens':'computer'}`)});$('start').disabled=!keuze.mens.length;if(typeof MENU!=='undefined')MENU.kleed()};
+$('b-wie').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){const p=+b.dataset.p;keuze.mens=keuze.mens.includes(p)?keuze.mens.filter(x=>x!==p):[...keuze.mens,p].sort();toonBegin()}});
+$('b-terug').addEventListener('click',()=>MENU.terug());
 $('start').addEventListener('click',()=>{S=nieuwSpel(keuze);S.namen=KLEURNAAM.map((k,p)=>keuze.mens.includes(p)?nette(keuze.naam&&keuze.naam[p]):'');zetNamen(S.namen);if(POL)nieuwePol(S);scherm=keuze.mens[0];logVan=0;stapelTerug=[];ui={};bewaar();verder();scrollTo(0,0)});
 // oudere potjes krijgen de nieuwe zegels; twee vragen bestaan niet meer
 const oudPotje=()=>{const v=S.vraag;for(let q=0;q<4;q++)if(![S.hand[q],S.stapel[q],S.af[q]].some(l=>l.includes(12)))S.stapel[q].unshift(12);S.c[0]=S.c[0].slice(0,SLOTS.C);S.todo=S.todo.filter(x=>STAP[x.d]);if(!S.zs){const n=S.z.terr?Math.min(REGELS.zegels,Math.max(2,S.rd+1)):0;kiesZegels(S);S.stijl=S.stijl.map(()=>CAT.map(()=>.75+rnd(S)*.6));for(let i=0;i<n;i++)openZegel(S);hertel(S);bewaar()}if(v?.t==='deal'){S.vraag={t:'bond',p:v.van,sterk:v.v.sterk};return}if(v?.t==='sloop')S.c[v.f]=[];else if(v?.t==='stad'){S.vraag={t:'bouw',p:v.p};return}else if(v?.t!=='verhuisNaar')return;S.vraag=null;loop(S)};

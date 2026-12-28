@@ -9,7 +9,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
   const kijk = async ([wie, w, h, tel]) => {
     const eis = (x, t) => { if (!x) throw Error(`Mislukt (${wie}): ${t}`); console.log(`  goed (${wie}): ${t}`); };
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!tel, isMobile: !!tel }), p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', e => fouten.push(`${wie}: ${e.message}`));
-    await p.goto(`http://localhost:${poort}/`); await p.waitForSelector('#start');
+    await p.goto(`http://localhost:${poort}/`); await p.waitForSelector('#start', { state: 'attached' });
     /* de computers spelen tot jij in ronde 3 aan de beurt bent; daarna krijg jij de kaart en de mana die de proef nodig heeft */
     const zet = (hand, mana, up = []) => p.evaluate(([hand, mana, up]) => { clearTimeout(klok); ANI.inst.aan = false; if (!window.BEGIN) for (let z = 1, k = false; !k; z++) { S = nieuwePol(nieuwSpel({ mens: [], soort: 'dobbel', sterkte: 1, zaad: z })); let n = 0; while (!S.einde && n++ < 5000 && !(k = S.rd === 3 && S.vraag.t === 'beurt' && S.vraag.p === 0 && aanvallers(S, 0).length && van(S, 0).length > 5)) zet2(S, bedenk(S)); window.BEGIN = JSON.stringify(S); }
       S = JSON.parse(window.BEGIN); S.mens = [0]; S.hand[0] = hand; S.mana[0] = mana; S.up[0] = up; S.af[0] = [4, 9, 11]; scherm = 0; stapelTerug = []; leeg(); teken(); ANI.inst.aan = true; }, [hand, mana, up]);

@@ -37,7 +37,7 @@ const KIJKDOOS = (() => {
   dozen['menu-deal'] = [...lucht('dag', 1), { b: 'v0-deal-rest', diep: .55, x: .5, b2: 1.07, o: 1.06 }, { b: 'v0-deal-fig', m: 1, diep: 1, x: .5, b2: 1.07, o: 1.06, s: 1 }];
 
   /* de kaarten van het beginscherm (titel.js): De Dwaas, Bekers Drie en De Magiër */
-  for (const n of ['nieuw', 'samen', 'opties']) dozen['titel-' + n] = [{ b: '../titel/' + n, m: 1, soort: 'plaat', diep: 0, x: .5, b2: 1, o: 1 }];
+  for (const n of ['nieuw', 'samen', 'opties', 'strijd']) dozen['titel-' + n] = [{ b: '../titel/' + n, m: 1, soort: 'plaat', diep: 0, x: .5, b2: 1, o: 1 }];
 
   const HOEK = `#version 300 es
 layout(location=0) in vec2 a;uniform vec4 vak;uniform vec2 heel,as;uniform float sp,hoek;out vec2 uv;

@@ -8,7 +8,7 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
   const b = await chromium.launch(), fouten = [];
   const open = async (w, h, tel) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!tel, isMobile: !!tel }), p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => fouten.push(e.message));
-    await p.goto(`http://localhost:${poort}/`); await p.waitForSelector('#start');
+    await p.goto(`http://localhost:${poort}/`); await p.waitForSelector('#start', { state: 'attached' });
     /* de computers spelen tot jij in ronde 3 aan de beurt bent */
     await p.evaluate(() => { ANI.inst.aan = false; for (let z = 1, klaar = false; !klaar; z++) { S = nieuwePol(nieuwSpel({ mens: [], soort: 'dobbel', sterkte: 1, zaad: z })); let n = 0; while (!S.einde && n++ < 5000 && !(klaar = S.rd === 3 && S.vraag.t === 'beurt' && S.vraag.p === 0)) zet2(S, bedenk(S)); } S.mens = [0]; scherm = 0; leeg(); verder(); });
     await wacht(500); return p;

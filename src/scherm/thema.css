@@ -23,7 +23,6 @@ button.go{background:var(--sun);border-color:var(--inkt);color:var(--inkt)}
 #wie b{font-family:"Grenze Gotisch",serif;font-size:19px}
 #zegels button{background:none;border:0;box-shadow:none;color:var(--ink)}#zegels button[aria-pressed=true]{background:#2e2540}
 #hand.als-kaarten button[data-c]{box-shadow:none;border:0;background:none}#hand.als-kaarten small{color:var(--ink)!important}
-#b-wie.als-kaarten button{box-shadow:none;border:0;background:none}
 /* het lab is gereedschap: de knop staat niet in het spel zelf (open het met #lab achter de link) */
 #labknop{display:none}
 dialog{background:var(--perk);color:var(--inkt);border:3px solid var(--inkt);border-radius:12px;--ink:#18121e;--soft:#5a4a30;--vak:#e2d2a6;--vak2:#e2d2a6;--line:#18121e}
@@ -35,9 +34,3 @@ dialog{background:var(--perk);color:var(--inkt);border:3px solid var(--inkt);bor
 dialog h3{color:#7a4a00!important}
 /* leesbaar op perkament: de link in het menu en de kleine letters op de knoppen van het beginscherm */
 dialog a{color:#7a3f00}.op button small{color:#5a4a30}
-/* begin op een telefoon die op zijn kant ligt: kleine kaarten, zodat de startknop bijna meteen in beeld is */
-@media(max-height:500px){#b-wie.als-kaarten button{max-width:72px}}
-/* eigen naam bij het starten: een veldje per mens, in de kleur van die speler */
-#b-naam{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px}
-#b-naam label{display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--soft)}
-#b-naam input{width:11em;font:inherit;font-size:18px;padding:6px 9px;border-radius:8px;border:2px solid var(--c);background:rgba(255,255,255,.92);color:#1b1420}

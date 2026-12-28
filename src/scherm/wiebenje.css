@@ -1,40 +1,39 @@
-/* WIE BEN JIJ? · vier tarotkaarten op het velours, daaronder terug en de gouden plaat (menu.js tekent de kaarten).
-   Alles past altijd in beeld: --k is de breedte van een kaart, die volgt uit de hoogte die over is. */
-#begin.legging{--k:min(calc((100dvh - 380px)*.606),calc((100vw - 110px)/4),340px);grid-template-columns:minmax(0,1fr);height:100dvh;overflow:clip;padding:0}
-#begin.legging>div:not(#titel){background:none;border:0;outline:0;box-shadow:none;color:#f3ead6;--soft:#d9ccb0;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:stretch;gap:clamp(8px,1.6dvh,18px);max-width:none;width:100%}
-#begin.legging fieldset{margin:0;padding:0;border:0;min-width:0}
-#begin.legging legend{font-size:clamp(34px,6.2dvh,64px);margin:0 auto clamp(12px,2.2dvh,24px);padding:0;line-height:1}
-#begin.legging legend .naamband{display:block;padding:.1em .5em .16em;box-shadow:5px 7px 0 #0007;outline:2px solid #e9c25c}
-#b-wie.als-kaarten{gap:clamp(12px,2vw,30px);display:grid;grid-template-columns:repeat(4,var(--k))}
-#b-wie.als-kaarten button{max-width:none;display:grid;grid-template:auto auto/minmax(0,1fr);padding:7px;background:#ece0c4;border-radius:0;border:4px solid #18121e;box-shadow:6px 8px 0 #0007;filter:none;color:inherit;position:relative;font-size:0;line-height:1}
-/* de sterke kant: een nachtblauwe rand met goud, en de tekening als negatief */
-#b-wie.als-kaarten button.sterk{background:#1b2340;outline:5px solid #e9c25c}#b-wie.als-kaarten button[aria-pressed]{outline-offset:0}
-#b-wie .mk-oud{position:absolute;inset:7px;display:grid;grid-template:auto auto/minmax(0,1fr);background:#ece0c4}
-#b-wie.als-kaarten button:hover{translate:0 -8px}#b-wie.als-kaarten button:focus-visible{outline:5px solid #ffe9a8}
-#begin #b-wie.als-kaarten button .mk{display:block;aspect-ratio:820/1352;border:3px solid #18121e;filter:none;overflow:hidden}
-#b-wie .mk canvas{display:block;width:100%;height:100%}
-#b-wie .mk-naam{display:grid;justify-items:center;gap:5px;padding:9px 2px 7px;margin-top:-3px;border:3px solid #18121e;background:repeating-linear-gradient(135deg,#18121e2e 0 1.5px,#0000 1.5px 7px),var(--c);color:var(--l,#f3ead6);font-size:calc(var(--k)*.13)}
-#b-wie button:nth-child(3){--l:#18121e}
-#b-wie .mk-naam i{font:800 clamp(13px,calc(var(--k)*.075),20px)/1 "Alegreya Sans",sans-serif}
-#b-wie .mk-rug0{position:absolute;inset:0;overflow:hidden}#b-wie .mk-rug0 svg{width:100%;height:100%;display:block}
-/* het vakje voor je naam hangt onder je eigen kaart */
-#begin #b-naam{display:grid;grid-template-columns:repeat(4,var(--k));gap:clamp(12px,2vw,30px);justify-content:center;margin:8px 0 0;min-height:44px}
-#begin #b-naam label{grid-column:var(--p);font-size:0;gap:0}
-#begin #b-naam input{width:100%;box-sizing:border-box;min-height:44px;text-align:center;font-size:20px;font-weight:700;border-radius:0;border:4px solid #18121e;background:#ece0c4;color:#18121e}
-/* de uitleg is er alleen voor de schermlezer: de titel en de plaat onderaan zeggen het al */
-#begin .b-uitleg{position:absolute;clip-path:inset(50%)}
-#begin .b-rij{display:flex;justify-content:center;gap:20px;width:min(100%,900px)}
-#begin.legging .b-rij button.plaat{min-height:clamp(58px,9dvh,84px);margin:0;font-size:clamp(28px,4.4dvh,38px);display:grid;place-items:center;padding:0 24px}
-#begin.legging .b-rij #start{flex:1;max-width:600px}#begin.legging #b-terug{flex:none;background:var(--arceer) 0 100%/100% 40% no-repeat,var(--bot)}
-/* nog niemand gekozen: een doffe plaat, wel dicht, zodat de sterren er niet doorheen schijnen */
-#begin.legging #start:disabled{opacity:1;background:var(--arceer) 0 100%/100% 40% no-repeat,#8d8474;box-shadow:none}
+/* WIE BEN JIJ? · vier tarotkaarten zweven boven het landschap (menu.js zet ze neer, landschap.js is de achtergrond).
+   --k = de breedte van een kaart; die volgt uit de ruimte, zodat alles altijd in beeld past. */
+#begin{display:block;max-width:none;margin:0;padding:0;height:100dvh;min-height:0;overflow:clip}
+#b-vel{--ink:#18121e;--rand:max(2px,.3dvh);--stip:conic-gradient(#d9cfca 25%,#bfb4b4 0 50%,#d9cfca 0 75%,#bfb4b4 0) 0 0/4px 4px;--k:min(15.2vw,calc((100dvh - 31dvh)/1.85));--gat:calc(var(--k)*.13);position:fixed;inset:0;z-index:4;display:grid;grid-template-rows:26dvh minmax(0,1fr);color:var(--ink);box-sizing:border-box;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);perspective:1600px;user-select:none}
+#b-vel[hidden]{display:none}#b-vel .b-uitleg{position:absolute;clip-path:inset(50%)}
+/* de vraag staat op een vaan die in de wind waait (een doek van menu.js) */
+#b-kop{margin:0;justify-self:center;align-self:end;width:min(94vw,82dvh);height:28dvh;position:relative;font-size:0;z-index:0}#b-kop canvas{position:absolute;inset:0;width:100%;height:100%}
+#b-rij{position:relative;justify-self:center;align-self:center;display:grid;grid-template-columns:repeat(5,var(--k));gap:var(--gat);transform-style:preserve-3d}
+#b-wie{display:contents}
+#b-vel .wk{appearance:none;position:relative;grid-row:1;width:var(--k);height:calc(var(--k)*1.85);margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-size:0;cursor:pointer;transform-style:preserve-3d;outline:0;min-height:0;border-radius:0;z-index:1}
+/* zolang niemand gekozen is staan de vier in het midden; komt de vijfde kaart erbij, dan schuiven ze op */
+#b-rij{translate:calc((var(--k) + var(--gat))*.5) 0;transition:translate .5s cubic-bezier(.3,1.3,.5,1)}#b-rij.klaar{translate:0 0}
+.wk-zweef{position:absolute;inset:0;transform-style:preserve-3d;rotate:var(--d);animation:wk-zweef 5.2s ease-in-out infinite alternate;animation-delay:var(--w)}@keyframes wk-zweef{0%{translate:0 .9%}100%{translate:0 -1.6%}}
+.wk:nth-child(1){--d:-2.6deg;--w:-1s}.wk:nth-child(2){--d:-.8deg;--w:-4s}.wk:nth-child(3){--d:1deg;--w:-2.3s}.wk:nth-child(4){--d:2.4deg;--w:-6s}#start{--d:-1.4deg;--w:-3s}
+.wk-lijf,.wk-kantel{position:absolute;inset:0;transform-style:preserve-3d}
+.wk-kant{position:absolute;inset:0;box-sizing:border-box;backface-visibility:hidden;border:var(--rand) solid var(--ink);border-radius:calc(var(--k)*.035);padding:calc(var(--k)*.034);background:repeating-linear-gradient(135deg,#18121e26 0 1.5px,#0000 1.5px 6px),var(--c);box-shadow:calc(var(--k)*.05) calc(var(--k)*.07) 0 #18121e8c;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.wk-kant.om{transform:rotateY(180deg);box-shadow:calc(var(--k)*-.05) calc(var(--k)*.07) 0 #18121e8c}.wk-kant.rug{padding:0;background:#ece0c4;overflow:hidden}.wk-kant.rug img{width:100%;height:100%;object-fit:fill;display:block}
+.wk-raam{position:relative;overflow:hidden;border:var(--rand) solid var(--ink)}.wk-raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wk-naam{height:calc(var(--k)*.25);display:grid;place-items:center;border:var(--rand) solid var(--ink);border-top:0;background:var(--stip);font:400 calc(var(--k)*.148)/1 Kaartletter,serif;color:var(--ink);padding-top:.1em;box-sizing:border-box}
+.om .wk-naam{background:#e9c25c}
+.wk[aria-pressed=true] .wk-zweef{animation:none}
+@media(hover:hover){.wk:hover .wk-naam{background:#e9c25c}}.wk:focus-visible .wk-kant{outline:4px solid #ffe9a8;outline-offset:2px}
+/* je eigen naam schrijf je op de naamband van je kaart */
+#b-naam{display:contents}#b-naam label{grid-row:1;grid-column:var(--p);align-self:end;z-index:3;font-size:0;padding:0 calc(var(--k)*.05) calc(var(--k)*.05);rotate:var(--d);transform:translateZ(4px);pointer-events:none}
+#b-naam label:nth-child(n){margin:0;gap:0}#b-naam input{pointer-events:auto;box-sizing:border-box;width:100%;height:calc(var(--k)*.22);min-height:0;margin:0;padding:.12em 0 0;border:0;border-radius:0;background:none;text-align:center;text-transform:uppercase;font:400 calc(var(--k)*.1)/1 Kaartletter,"Alegreya Sans",serif;color:var(--ink);user-select:text}
+#b-naam input::placeholder{color:#18121e8f}#b-naam input:focus{outline:0;background:linear-gradient(var(--ink),var(--ink)) 50% 88%/72% 2px no-repeat}
+/* de vijfde kaart: De Zegewagen, ten strijde */
+#b-vel .wk[data-p="0"]{grid-column:1}#b-vel .wk[data-p="1"]{grid-column:2}#b-vel .wk[data-p="2"]{grid-column:3}#b-vel .wk[data-p="3"]{grid-column:4}#b-vel #start{grid-column:5}#start{--c:#efe4cc}#start:disabled{visibility:hidden;opacity:1}#start .wk-naam{font-size:calc(var(--k)*.108)}#start .wk-raam{background:#e6cf62}#start .wk-raam canvas{inset:auto;left:50%;top:0;height:100%;width:auto;aspect-ratio:327/482;translate:-50% 0}
+/* terug: een klein icoon linksboven, tegenover volledig scherm */
+#begin .b-icoon{position:fixed;top:max(8px,env(safe-area-inset-top));z-index:6;width:44px;height:44px;min-height:0;padding:11px;margin:0;border:0;background:none;box-shadow:none;cursor:pointer}#begin .b-icoon svg{display:block;width:22px;height:22px;fill:none;stroke:#f3ead6;stroke-width:2.6}.b-icoon path:first-child{stroke:#18121e;stroke-width:8;stroke-linecap:square}@media(hover:hover){#begin .b-icoon:hover path:last-child{stroke:#ffd23f}}#begin .b-icoon:focus-visible{outline:3px solid #ffe9a8}
+#b-terug{left:max(8px,env(safe-area-inset-left))}#b-vol{right:max(8px,env(safe-area-inset-right))}
 
-/* staand: twee bij twee */
+/* staand: twee bij twee, De Zegewagen breed eronder */
 @media(max-aspect-ratio:1/1){
-  #begin .b-rij{gap:12px}#begin.legging .b-rij button.plaat{font-size:min(6.4vw,34px);padding:0 14px}
-  #begin.legging{--k:min(calc((100dvh - 372px)/2*.518),calc((100vw - 64px)/2),320px)}#begin.legging legend{font-size:clamp(28px,5dvh,60px)}
-  #b-wie.als-kaarten{grid-template-columns:repeat(2,var(--k));gap:14px 24px;justify-content:center}
-  #begin #b-naam{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px;width:min(100%,460px);margin-inline:auto}#begin #b-naam label{grid-column:auto}#begin #b-naam input{font-size:17px;padding:0 2px}
+  #b-vel{--k:min(41vw,calc((100dvh - 41dvh)/3.62));--gat:calc(var(--k)*.1);grid-template-rows:21dvh minmax(0,1fr)}#b-kop{height:20dvh;width:min(98vw,56dvh)}
+  #b-rij{grid-template-columns:repeat(2,var(--k));align-self:start;margin-top:1dvh}#b-vel .wk[data-p="2"]{grid-area:2/1}#b-vel .wk[data-p="3"]{grid-area:2/2}#b-rij,#b-rij.klaar{translate:0 0}
+  #b-naam label{grid-row:calc(1 + var(--r));grid-column:calc(1 + var(--kol))}#b-vel #start{grid-column:1/3;grid-row:3;width:100%;height:14.5dvh;--d:-.6deg}#start .wk-raam canvas{width:100%;height:auto;top:-8%;left:0;translate:0 0}#start .wk-naam{height:calc(var(--k)*.2)}
 }
-/* liggende telefoon */
-@media(max-height:500px){#begin.legging{--k:min(calc((100dvh - 232px)*.606),calc((100vw - 110px)/4))}#b-wie.als-kaarten button{padding:4px;border-width:3px}#b-wie .mk-naam{padding:5px 2px 4px;gap:2px}#begin.legging #b-naam input{min-height:38px;font-size:17px;border-width:3px}#begin #b-naam{min-height:38px;margin-top:9px}#begin.legging legend{font-size:24px;margin-bottom:11px}#begin.legging .b-rij button.plaat{min-height:50px;font-size:21px}#begin.legging>div:not(#titel){gap:6px;padding:6px 16px}}
+@media(prefers-reduced-motion:reduce){.wk-zweef,.l-wiek{animation:none}#b-rij{transition:none}}

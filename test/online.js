@@ -26,9 +26,9 @@ const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date
   await foto(A, '2-kamer'); await foto(B, '2-telefoon'); await foto(T, '2-tv');
   await A.click('[data-doe=start]'); await tot(async () => !(await staat(B)).lobby && !(await staat(T)).lobby, 'het potje begint overal');
 
-  /* eerst een stukje met animaties en echte klikken */
-  await tot(async () => (await staat(A)).zet === 0, 'Anna is aan zet'); await A.click('[id^=k-t]'); await tot(async () => (await staat(T)).n >= 2, 'de tv krijgt de eerste zet');
-  await tot(async () => (await staat(B)).zet === 1 && await B.locator('#tel .t-dicht button').count() > 0, 'Bram mag trekken op zijn telefoon'); await B.locator('#tel .t-dicht button').first().click();
+  /* eerst een stukje met animaties */
+  await tot(async () => [0, 1].includes((await staat(T)).zet), 'een speler is aan zet'); const { zet: eerst, n: voor } = await staat(T), E = [A, B][eerst]; /* wie begint is geloot */
+  await tot(async () => (await staat(E)).zet === eerst, `${['Anna', 'Bram'][eerst]} mag legers neerzetten`); await E.evaluate(() => zeg(bedenk(S))); await tot(async () => (await staat(T)).n > voor, 'de tv krijgt de eerste zet');
   await tot(() => A.evaluate(() => PN.slice(0, 2).join() === 'Anna,Bramb'), 'de namen staan in het spel'); // de proeflijn verliest met opzet berichtjes, dus de naam kan een hartslag later komen
   for (const p of [A, B, T]) await speel(p);
   await tot(async () => (await staat(T)).rd >= 1, 'ronde 1', 60000);

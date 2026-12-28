@@ -50,7 +50,7 @@ const WERELD = (() => {
     const P = rij(stuks(n), f), [sx, sy] = schildPlek(P);
     return `<g class="w-stukken">${P.map(q => `<g class="w-stuk" data-r="${q.ruiter}" transform="translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) scale(${q.m})">${stuk(q.ruiter, p)}</g>`).join('')}</g><g class="w-schild" transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)})">${schild(n, p)}</g>`;
   };
-  const stad = soort => `<image href="assets/stad/${STAD[soort] || 'vesting'}.webp" x="-44" y="-108" width="88" height="121.6"/>`;
+  const stad = soort => `<image href="assets/stad/${STAD[soort] || 'vesting'}.webp" x="${-STAAN.STAD.x}" y="${-STAAN.STAD.y}" width="${STAAN.STAD.b}" height="${STAAN.STAD.h}"/>`;
   /* de wieken van hoeve g, op dezelfde stand als de wieken die op het bord draaien */
   const wieken = g => { const af = WERELD_LEVEN.wiek.map(w => Math.hypot(w[0] - g.x, w[1] - g.y)), k = af.indexOf(Math.min(...af)); if (!(af[k] < 90)) return '';
     const e = document.querySelectorAll('#w-molens .wiek')[k], a = e && e.getAnimations()[0];

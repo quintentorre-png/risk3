@@ -1,7 +1,7 @@
 /* Steden: bouwen en slopen */
 (() => {
   const plekVan = e => { const L = PL[e.f]; return (L.s && L.s[e.plek]) || L.leg; };
-  const STADKLEUR = { boer: ['#8a5fd0', '#e8dcc0', '#f4bd3a'], vest: ['#4d7fd0', '#c4c8cf', '#fff'], toren: ['#c2281a', '#ff9a6b', '#e8dcc0'] };
+  const STADKLEUR = { boer: ['#ead07f', '#6b4630', '#f4bd3a'], vest: ['#e4ddca', '#a9a493', '#fff'], toren: ['#ff7a1a', '#3c4454', '#ffb35c'] };
 
   /* bouw: stof, twee klappen, en de stad ploft uit de lucht op zijn plek */
   ANI.scene('bouw', { titel: 'Een stad bouwen', code: 'k-bouwen', versies: {

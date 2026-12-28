@@ -88,7 +88,9 @@ const vonken=(t,t0,x,y,n=30,kr=500,ks=['#fff1c0','#ffd36b','#ff7a2b'],g=500)=>de
 const stuk=(p,x,y,{ruiter=false,s=1.3,r=0,a=1,sx=1,sy=1,sch=1,f=''}={})=>{if(HAAK.geenStuk)return;const b=ruiter?80:52;if(sch>0){c.save();c.globalAlpha*=.38*a*sch;c.fillStyle=INK;c.beginPath();c.ellipse(x+3*s,y+3*s,b*.42*s,8*s,0,0,TAU);c.fill();c.restore()}prent((ruiter?'ruiter':'leger')+p,x,y+6*s,b*s,{r,a,sx,sy,ay:1,f})};
 const HOEK=[[0,0],[42,10],[-42,12],[17,36],[-23,38],[58,40]];
 const groep=(p,x,y,n,o={})=>{for(let i=0;i<n;i++)stuk(p,x+HOEK[i][0],y+HOEK[i][1],typeof o==='function'?o(i):o)};
-const stad=(k,x,y,b=88,o={})=>HAAK.geenStuk?0:prent(k,x,y,b,{ay:.89,...o});
+/* het kader van een stad is anderhalf keer zo breed als vroeger (tools/steden.py); b blijft de oude maat */
+const STADMAAT=1.5;
+const stad=(k,x,y,b=88,o={})=>HAAK.geenStuk?0:prent(k,x,y,b*STADMAAT,{ay:.89,...o});
 // een stuk dat van a naar b waggelt, stijf karton op zijn voet; q = 0..1
 const hop=(p,x1,y1,x2,y2,q,n=3,o={})=>{const f=q*n%1,b=q<=0||q>=1?0:Math.sin(f*PI),l=q>0&&q<1?(Math.floor(q*n)%2?1:-1)*.17*b:0;const x=mix(x1,x2,q),y=mix(y1,y2,q);c.save();c.globalAlpha*=.3;c.fillStyle=INK;c.beginPath();c.ellipse(x+4,y+4,20*(1-b*.35),7*(1-b*.35),0,0,TAU);c.fill();c.restore();stuk(p,x,y-b*(o.hoog||14),{...o,sch:0,r:l});return[x,y,b]};
 const langs=(pts,q)=>{let L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const d=kl(q)*L.at(-1);let i=1;while(i<L.length-1&&L[i]<d)i++;const u=(d-L[i-1])/(L[i]-L[i-1]||1);return[mix(pts[i-1][0],pts[i][0],u),mix(pts[i-1][1],pts[i][1],u),Math.atan2(pts[i][1]-pts[i-1][1],pts[i][0]-pts[i-1][0])]};
@@ -898,7 +900,7 @@ S.wenA={d:10,f(t){const X=LP(24),q=sn(P(t,0,.8))*(1-io(P(t,3.4,4.3))),op=uit(P(t
 
 // ---------- steden bouwen ----------
 // q 0..1: grond uitzetten, steiger omhoog, muur groeit van onder naar boven, steiger valt weg
-const bouw=(k,x,y,b,t,t0)=>{const u=t-t0;if(u<=0)return;const i=pl(k),hh=i?b*i.height/i.width:b,st=P(u,.15,.8),mu=P(u,.6,2.5),af=P(u,2.65,3.2),kl_=t0+2.75,trap=Math.floor(mu*7)/7+Math.min(1,(mu*7%1)*2)/7;
+const bouw=(k,x,y,b,t,t0)=>{const u=t-t0;if(u<=0)return;const i=pl(k),hh=i?b*1.28*i.height/i.width:b,st=P(u,.15,.8),mu=P(u,.6,2.5),af=P(u,2.65,3.2),kl_=t0+2.75,trap=Math.floor(mu*7)/7+Math.min(1,(mu*7%1)*2)/7;
  donkerVlek(x,y+4,b*.62,'#1a0f0a',.5*P(u,0,.3),.4);
  const steiger=(voor)=>{const n=3,w=b*.5,H1=hh*.95;for(let j=0;j<=n;j++){const xx=x-w+j*2*w/n,hj=H1*uit(P(st,j*.12,.6+j*.12)),val=inn(P(u,2.65+j*.06,3.15+j*.06)),r=(j-1.5)*.9*val;if(val<1)met(()=>lijn(`M0 0V${-hj}`,'#a8713f',b*.035,b*.03),xx+(j-1.5)*val*b*.4,y+val*b*.1,1,r,1-val*.6)}
   if(af<=.02)for(let l=1;l<=3;l++){const q=P(st,.25*l,.25*l+.3);if(q>0){const yy=y-H1*l/3.2;lijn(`M${x-w-6} ${yy}H${x-w-6+(2*w+12)*uit(q)}`,'#c98f52',b*.045,b*.03);if(l<3)lijn(`M${x-w} ${yy}L${x-w+2*w/3*uit(q)} ${yy-H1/3.2}`,'#8a5a33',b*.022,b*.024)}}};

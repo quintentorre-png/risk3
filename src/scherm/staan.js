@@ -6,12 +6,14 @@
 const STAAN = (() => {
   const V = WERELD_VELD, STAP = 7, RAND = 17, STEEN = WERELD_LEVEN.steen || [];
   const nat = f => V[f].nat || V[f].c;
+  /* een stad die je bouwt (tools/steden.py): het beeld b bij h met de plek op (x, y) daarin; halve maten van de voet, en wat je ervan ziet: half breed en zicht hoog */
+  const STAD = { b: 132, h: 182.4, x: 66, y: 162, rx: 40, ry: 17, half: 46, zicht: 104 };
   /* een gebouw: voet (midden x, y en halve maten rx, ry), wat je ervan ziet (links en rechts w, omhoog h) en z = zijn plek in de volgorde */
   /* een bord met eigen voeten (WERELD_LEVEN.voet: soort, land, x, y, rx, ry) gebruikt die; Kruisvuur leidt ze af uit de soort van het land */
   const MAAT = { hoeve: [52, 66], kelk: [24, 88], mijn: [34, 52], steen: [15, 28] };
   const VOET = (WERELD_LEVEN.voet || []).map(([soort, f, x, y, rx, ry], j) => ({ soort, f, j, x, y, rx, ry, w: MAAT[soort][0], h: MAAT[soort][1], z: y + 2, ...(soort === 'mijn' ? { dicht: true } : {}) }));
-  const GEBOUW = WERELD_LEVEN.voet ? [...V.flatMap((v, f) => (v.sl || []).map(([x, y], j) => ({ soort: 'stad', f, j, x, y: y - 2, rx: 31, ry: 16, w: 34, h: 82, z: y }))), ...VOET] : [
-    ...V.flatMap((v, f) => (v.sl || []).map(([x, y], j) => ({ soort: 'stad', f, j, x, y: y - 2, rx: 31, ry: 16, w: 34, h: 82, z: y }))),
+  const GEBOUW = WERELD_LEVEN.voet ? [...V.flatMap((v, f) => (v.sl || []).map(([x, y], j) => ({ soort: 'stad', f, j, x, y: y - 2, rx: STAD.rx, ry: STAD.ry, w: STAD.half, h: STAD.zicht, z: y }))), ...VOET] : [
+    ...V.flatMap((v, f) => (v.sl || []).map(([x, y], j) => ({ soort: 'stad', f, j, x, y: y - 2, rx: STAD.rx, ry: STAD.ry, w: STAD.half, h: STAD.zicht, z: y }))),
     ...V.flatMap((v, f) => v.t === 'Boerderij' ? [{ soort: 'hoeve', f, x: nat(f)[0] + 4, y: nat(f)[1] + 6, rx: 55, ry: 15, w: 52, h: 66, z: nat(f)[1] + 8 }] : []),
     ...WERELD_LEVEN.kelk.map(([x, y], j) => ({ soort: 'kelk', j, x, y: y - 4, rx: 33, ry: 12, w: 24, h: 88, z: y })),
     ...WERELD_LEVEN.mijn.map(([x, y]) => ({ soort: 'mijn', x, y: y + 1, rx: 38, ry: 11, w: 34, h: 52, z: y + 2, dicht: true /* zit in de rots: er is geen achter */ })),
@@ -92,5 +94,5 @@ const STAAN = (() => {
   /* alle plekken in gebied f waar ook iets anders dan een leger mag staan (de adelaar), met zijn halve breedte helemaal in beeld */
   const vrij = (f, half) => plekken(f).filter(q => veilig(q) && inbeeld(q.x, half));
 
-  return { vrij, STUK, POP, PAARD, GEBOUW, anker, rij, achter, raakt };
+  return { vrij, STUK, STAD, POP, PAARD, GEBOUW, anker, rij, achter, raakt };
 })();

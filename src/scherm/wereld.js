@@ -155,7 +155,7 @@ const WERELD = (() => {
     /* de adelaar van het zegel Eagle's Flight staat als een leger in zijn gebied (arend.js) */
     if (S.z.arend != null) { const [z, h] = AREND.opBord(S.z.arend); ding.push([z, `<g id="w-arend-${S.z.arend}" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${h}</g>`]); }
     ding.push(...ervoor(), ...DIEREN.dingen().map(([, h]) => [-1, h])); /* dieren staan altijd achter alles, zodat er nooit een voor een leger of zijn getal staat */
-    q += ding.sort((a, b) => a[0] - b[0]).map(d => d[1]).join('');
+    q += ding.sort((a, b) => a[0] - b[0]).map(([z, h]) => h.replace(/^\s*<(\w+)/, `<$1 data-z="${z}"`)).join('') /* data-z: wat beweegt komt er op zijn eigen diepte tussen (DIEPTE) */;
     /* het perkament rechts (Q koos het perkament, niet de toren): per ronde een kring. Een zegel dat open is ligt erop,
        de plek ernaast heeft de kleur van de eigenaar met zijn stuk erin. Het cijfer van deze ronde is rood. */
     if (S.zs && !opTafel() && !WB) S.zs.forEach((kz, i) => { const [x, y] = WERELD_LEVEN.zeg[i], open = i < (S.open || 0), h = open ? S.h[kz] : -1;
@@ -165,7 +165,7 @@ const WERELD = (() => {
       if (open && !weg.zegel.has(String(i))) q += `<image id="w-zegel-${i}" href="${SCHETSLAAG.zegelUrl(kz)}" x="${x - 48}" y="${y - 48}" width="96" height="96" class="w-zegel" data-k="${kz}" pointer-events="all" tabindex="0" role="button" aria-label="Zegel ${typeof ZK !== 'undefined' ? ZK[kz] : kz}"/>`;
       if (h >= 0 && !weg.zstuk.has(String(i))) q += `<g id="w-zstuk-${i}" transform="translate(${ROLX} ${y + 34}) scale(.8)">${leger(1, h, true)}</g>`; });
     k.querySelector('#w-vlak').innerHTML = GRENS.achter(grond);
-    k.querySelector('#w-dyn').innerHTML = q + '</g>'; S.a.forEach((n, f) => n && getalBij(f));
+    k.querySelector('#w-dyn').innerHTML = q + '</g>'; S.a.forEach((n, f) => n && getalBij(f)); if (typeof DIEPTE !== 'undefined') DIEPTE.terug();
     /* het licht van dit uur (uren.js) */
     UREN.zet(k, S.rd);
     INKT.teken(); TIL.teken(hoog); KIES.teken(licht);

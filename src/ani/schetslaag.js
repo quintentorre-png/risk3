@@ -103,9 +103,9 @@ const SCHETSLAAG = (() => {
   const stapelBeeld = (lijst, opw) => { B['k11-1'] = kaartDoek(1, false); return lijst.map((c, i) => { B['hr' + i] = kaartDoek(c, opw(c)); return 'hr' + i; }); };
   const kaarten = kaart => { B['opm-v'] = B['k7-1'] = kaartDoek(kaart, false); B['opm-a'] = kaartDoek(kaart, true); };
 
-  /* ---------- de zegels zijn edelstenen (Q, 28-12 20:45 UTC) ----------
+  /* ---------- de zegels zijn ronde tarotprenten (Q, 28-12 21:16 UTC) ----------
      Elk zegel heeft een eigen kleur, nooit die van een speler: van wie het is zie je aan de kaart waar het op ligt.
-     De beelden maakt tools/zegel_steen.py. Heilige Grond heeft per provincie een eigen beeld, met het cijfer op de steen. */
+     De beelden maakt tools/zegel_prent.py. Heilige Grond heeft per provincie een eigen beeld, met het cijfer op de steen. */
   const LEEN = { hs: 'kroon', heide: 'land' }; /* zegels uit oude potjes lenen een beeld */
   const zegelUrl = k => { const z = k.replace(/\d$/, ''), c = z === 'holy' && typeof S !== 'undefined' && S && S.z ? S.z.holy[k === 'holy2' ? 1 : 0] : -1;
     return `assets/zegel/${LEEN[z] || z}${c >= 0 ? c + 1 : ''}.webp`; };

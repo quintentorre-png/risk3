@@ -15,13 +15,14 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
   eis(!await T.evaluate(() => !document.querySelector('.tv-mee strong').textContent), 'de code staat op de tv');
   await tels[0].click('[data-doe=start]'); await tot(async () => (await Promise.all(tels.map(p => p.evaluate(() => document.body.classList.contains('telefoon'))))).every(x => x), 'de telefoons worden controllers');
   await T.evaluate(() => { tempo = +(location.search.match(/vlug/) ? 40 : 250); if (tempo < 100) ANI.inst.aan = false; });
+  for (const p of tels) await p.evaluate(() => { ANI.inst.aan = false; });   // een venster dat nog binnenschuift is geen venster dat niet past
   let licht = 0, stil = 0, vorige = '', tikken = 0; const einde = Date.now() + (+process.env.DUUR || 100) * 1000;
   while (Date.now() < einde) {
     const s = await T.evaluate(() => S && ({ rd: S.rd, einde: !!S.einde, n: ONLINE.n })); if (s && (s.einde || s.rd > rondes)) break;
     let deed = false;
     for (const [i, p] of tels.entries()) {
       const v = await p.evaluate(() => { const t = document.getElementById('tel'), d = DEALS.open(), r = d ? { left: 0, right: innerWidth } : t.getBoundingClientRect(); const uit = [...(d ? document.getElementById('deal') : t).querySelectorAll('button:not(.t-kaart),.t-kop strong,h2')].filter(b => { const q = b.getBoundingClientRect(); return q.width && (q.left < r.left - 1 || q.right > r.right + 1 || q.top < -1 || q.bottom > innerHeight + 1); }).map(b => b.textContent);
-        return { mag: d || t.classList.contains('mag'), kop: t.querySelector('.t-kop strong')?.textContent, soort: d ? 'weeg' + document.getElementById('deal').className.match(/f-\w+|kreeg|heeftpop/g).join('') : S.pol && S.pol.wacht ? 'deal' : S.vraag && S.vraag.t + (document.getElementById('landje') ? '-kaart' : '') + (ui.modus ? '-hand' : '') + TVRAAG.st.stap, uit, scrol: document.documentElement.scrollHeight - innerHeight }; });
+        return { mag: d || t.classList.contains('mag'), kop: t.querySelector('.t-kop strong')?.textContent, soort: d ? 'dealscherm-' + (document.querySelector('#deal .pop') ? 'plek' : WV.D.van !== undefined && !WV.D.anders ? 'kreeg' : WV.D.fase) : S.pol && S.pol.wacht ? 'deal' : S.vraag && S.vraag.t + (document.getElementById('landje') ? '-kaart' : '') + (ui.modus ? '-hand' : '') + TVRAAG.st.stap, uit, scrol: document.documentElement.scrollHeight - innerHeight }; });
       if (v.uit.length) fouten.push(`${v.soort}: buiten beeld op telefoon ${i}: ${v.uit.join(' | ')}`); if (v.scrol > 0) fouten.push('scrolt ' + v.scrol);
       const sl = (v.mag ? v.soort : 'wacht') + i; if (!gezien[sl]) { gezien[sl] = 1; await wacht(250); await foto(p, 'tel-' + sl); }
       /* een nieuw zegel leest iedereen op zijn eigen scherm; op de tv gaat het vanzelf weg */

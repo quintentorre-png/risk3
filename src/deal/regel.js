@@ -1,5 +1,5 @@
 /* REGEL · wat er in een deal zit, wat mag en wat de ander ervan vindt. Weet niets van het beeld.
-   De deal heet D. mij = wat ik krijg (de linker schaal), hem = wat de ander krijgt (de rechter schaal).
+   De deal heet D. mij = wat ik krijg (links), hem = wat de ander krijgt (rechts).
    D.straf = het gebied waar ik mee dreig, D.met = waarmee: 'oordeel' of 'aanval'. De vorm voor politiek.js komt uit voorstel(). */
 const WR = (() => {
   let ik = 0;

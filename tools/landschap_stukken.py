@@ -70,7 +70,6 @@ uit.sort(key=lambda q: q[1] + q[3])
 
 # de ruiters staan op hun beginlanden, zo ver mogelijk van wat er getekend is
 vrij = lambda f: max([VELD[f]['c'], *VELD[f]['sl']], key=lambda q: np.hypot(*(voet - q).T).min())
-s = BORD['steden']['0']
 j = lambda o: json.dumps(o, separators=(',', ':'))
 open('src/scherm/landschap-data.js', 'w').write('''/* gemaakt door tools/landschap_stukken.py, niet met de hand bewerken. LANDBORD: de maat van het bord, het plaatje, het hart (de hoofdstad), de molens en per speler zijn beginlanden.
    LANDSTUK: wat overeind kan, van achter naar voren: [x, y, breedte, hoogte] in bordmaten, dan de plek op assets/bord/rechtop.webp en eventueel hoeveel groter en hoeveel lager. */

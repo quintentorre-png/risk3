@@ -111,9 +111,11 @@ const SC = (() => {
   /* HEEL: de kaarten zijn hele beelden uit assets/kaart/heel/ (nummer-0 gewoon, nummer-1 de upgradekant; De Magiër heeft er geen).
      Voorlopig tot Q ze goedkeurt: nieuwe versie = de bestanden vervangen; HEEL op false geeft de oude getekende kaart terug. */
   const HEEL = true, heelPad = (c, up) => `assets/kaart/heel/${NR[c]}-${up && NR[c] !== 10 ? 1 : 0}.webp`;
+  const rugPad = p => `assets/kaart/rug/${p ?? (typeof scherm === 'undefined' ? 0 : scherm)}.webp`;
   const kaartSvg = (c, o = {}) => {
     const kop = `<svg class="ani-k" viewBox="-78 -130 156 262" xmlns="http://www.w3.org/2000/svg"><rect x="-72" y="-121" width="144" height="246" rx="9" fill="${INK}" opacity=".55"/>`;
-    if (o.rug) return kop + `<rect x="-72" y="-124" width="144" height="247" rx="9" fill="#16243f" ${LN} stroke-width="3"/><rect x="-64" y="-116" width="128" height="231" rx="5" fill="none" stroke="#e2b33c" stroke-width="2"/><image href="assets/zegel/achter.webp" x="-56" y="-56" width="112" height="112"/></svg>`;
+    /* de rug is van de eigenaar van de kaart (Q 28-12 13:56: elke speler een eigen rug), niet van wie kijkt: geef p mee */
+    if (o.rug) return kop + `<image href="${rugPad(o.p)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none"/></svg>`;
     if (HEEL) { const up = (o.goud || o.onder === 'upgrade') && NR[c] !== 10;
       return kop + `<image href="${heelPad(c, up)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none" style="clip-path:inset(0 round 9px)"/><rect x="-72" y="-124" width="144" height="247" rx="9" fill="none" ${LN} stroke-width="3"/></svg>`; }
     const naam = KAART[c][0], pl = PLAAT[naam], nr = romeins(NR[c]);
@@ -125,5 +127,5 @@ const SC = (() => {
       + `<text y="${o.onder ? 114 : 107}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-size="16" fill="${INK}">${nr}</text></svg>`;
   };
 
-  return { INK, LN, ster, klap, wolkjes, vlag, pijl, kaartSvg, HEEL, heelPad, NS, sch, sc, sprong, schot, inslag, zweef, rand, vlak, wegMet, el, middenVan, naarBord, fiche, letters, domLaag };
+  return { INK, LN, ster, klap, wolkjes, vlag, pijl, kaartSvg, HEEL, heelPad, rugPad, NS, sch, sc, sprong, schot, inslag, zweef, rand, vlak, wegMet, el, middenVan, naarBord, fiche, letters, domLaag };
 })();

@@ -56,7 +56,7 @@ const KAARTBLAD = (() => {
     const n = tel(), boven = S.af[scherm].at(-1), dik = k => Math.min(3, Math.ceil(k / 3));
     const een = (w, t, b) => `<button type="button" data-w="${w}" class="dik${dik(n[w])}" aria-label="${PLEK[w]}: ${n[w]} ${n[w] === 1 ? 'kaart' : 'kaarten'}"><span>${n[w] ? b : ''}<b>${n[w]}</b></span><small>${t}</small></button>`;
     stapels.classList.toggle('hoger', scherm !== 0);
-    const h = een('stapel', 'Trekken', '<img class="rug" src="assets/zegel/achter.webp" alt="">') + een('af', 'Afgelegd', boven ? beeld(boven, plus(S, scherm, boven)) : '');
+    const h = een('stapel', 'Trekken', `<img class="rug" src="${SC.rugPad(scherm)}" alt="">`) + een('af', 'Afgelegd', boven ? beeld(boven, plus(S, scherm, boven)) : '');
     if (stapels.dataset.h !== h) { stapels.dataset.h = h; stapels.innerHTML = h; }
   };
   /* scherm.js roept dit aan het eind van teken() aan */

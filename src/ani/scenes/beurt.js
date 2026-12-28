@@ -12,7 +12,7 @@
       const m = half ? { x: innerWidth / 2, y: innerHeight * .4 } : SC.middenVan(BORD.kaart());
       const eigen = typeof mens === 'function' && mens(e.p), voor = SC.kaartSvg(e.c, { goud: typeof S !== 'undefined' && S && plus(S, e.p, e.c) });
       const doet = e.hoe === 'aanval' ? `legt een kaart af om aan te vallen` : e.hoe === 'loop' ? `legt een kaart af om te bewegen` : `speelt ${KAART[e.c][0]}${e.sterk ? ' met extra mana' : ''}`;
-      const d = SC.el(eigen ? voor : SC.kaartSvg(e.c, { rug: true }), 'ani-kaart2 ani-speelt');
+      const d = SC.el(eigen ? voor : SC.kaartSvg(e.c, { rug: true, p: e.p }), 'ani-kaart2 ani-speelt');
       const bij = SC.el('<b></b><small></small>', 'ani-speelt-bij'); bij.firstChild.textContent = `${PN[e.p]} ${doet}`; bij.style.setProperty('--k', PC[e.p]); bij.style.setProperty('--t', PT[e.p]);
       gsap.set(bij, { left: m.x, top: m.y + d.offsetHeight / 2 + 6, xPercent: -50, opacity: 0, y: 12 });
       const duik = e.hoe === 'effect' ? { scale: .1, opacity: 0, rotation: 8, duration: .4, ease: 'power2.in' } : { y: m.y + 90, opacity: 0, rotation: 10, duration: .4, ease: 'power2.in' };
@@ -54,7 +54,7 @@
   ANI.scene('pas', { titel: 'Passen', code: 'b-passen', versies: {
     A(e) {
       const tl = gsap.timeline(), f = SC.fiche(e.p); if (!f) return tl;
-      const m = SC.middenVan(f), d = SC.el(SC.kaartSvg(0, { rug: true }), 'ani-kaart2');
+      const m = SC.middenVan(f), d = SC.el(SC.kaartSvg(0, { rug: true, p: e.p }), 'ani-kaart2');
       px(d, { x: m.x, y: m.y - 70, scale: .3, opacity: 0, rotation: -8 });
       tl.to(d, { opacity: 1, duration: .1 }).to(d, { y: m.y, rotation: 4, scale: .22, duration: .25, ease: 'power2.in' }).to(d, { opacity: 0, duration: .15 }).call(() => d.remove())
         .fromTo(f, { scale: .94 }, { scale: 1, duration: .25, ease: 'back.out(2)', clearProps: 'scale' }, .3);

@@ -15,7 +15,7 @@ const LANDSCHAP = (() => {
   /* een stuk dat overeind kan: hetzelfde plaatje, met zijn voet op het land. Molens en de stromende kelk gaan mee omhoog */
   const stuk = ([x, y, b, h, vx, vy, groter = 1, lager = 1]) => {
     const in_ = (px, py) => px > x - 20 && px < x + b + 20 && py > y - 20 && py < y + h + 20, P = (px, py, pb) => `left:${(px - x) / b * 100}%;top:${(py - y) / h * 100}%;width:${pb / b * 100}%`;
-    const erbij = (groter > 1 ? [] : LANDBORD.wiek).filter(w => in_(...w)).map(([wx, wy]) => `<img src="assets/bord/wiek.webp" alt="" class="l-wiek" style="${P(wx - 35.8, wy - 35.8, 71.7)}">`).join('');
+    const erbij = (groter > 1 || lager < 1 ? [] : LANDBORD.wiek).filter(w => in_(...w)).map(([wx, wy]) => `<img src="assets/bord/wiek.webp" alt="" class="l-wiek" style="${P(wx - 35.8, wy - 35.8, 71.7)}">`).join('');
     return `<i class="l-stuk" style="left:${X(x)};top:${Y(y)};width:${B(b)};height:${H(h)}"><u style="${vel(b / groter * LANDVEL[2], h / lager / groter * LANDVEL[2], vx, vy)}"></u>${erbij}</i>`;
   };
   const laag = document.createElement('div'); laag.id = 'land'; laag.setAttribute('aria-hidden', 'true');
@@ -36,7 +36,7 @@ const LANDSCHAP = (() => {
   const teken = t => {
     const [fx, fy, fs] = zweef(ANI.RM ? 40 : t), o = cam.over, m = (a, b) => a + (b - a) * o, h = innerHeight, S = staand();
     const deint = ANI.RM ? 0 : Math.sin(t * .22) * o, P = h * 2;
-    const x = 50 - (LANDBORD.hart[0] + m(fx, (S ? 0 : -265 - deint * 19) + cam.mx * 22)) / BW * 100, y = 50 - (LANDBORD.hart[1] + m(fy, S ? -75 : 0) - cam.duik * 146) / BH * 100, s = m(fs, S ? .9 : .92) * (1 + cam.duik * 1.1);
+    const x = 50 - (LANDBORD.hart[0] + m(fx, (S ? 0 : -265 - deint * 19) + cam.mx * 22)) / BW * 100, y = 50 - (LANDBORD.hart[1] + m(fy, S ? -75 : Math.min(0, innerWidth / h - 1.6) * 260) - cam.duik * 146) / BH * 100, s = m(fs, S ? .9 : .92) * (1 + cam.duik * 1.1);
     laag.style.perspective = P + 'px';
     vlak.style.transform = `translate(-50%,-50%) translateY(${(m(0, S ? .1 : .1) * h + cam.schok).toFixed(2)}px) rotateX(${(KANTEL * o * (1 - cam.duik * .55) - cam.my * o).toFixed(3)}deg) rotateZ(${(deint * .8 - cam.mx * 1.2 * o).toFixed(3)}deg) scale(${s.toFixed(4)}) translate(${x.toFixed(3)}%,${y.toFixed(3)}%)`;
     if (o) laag.style.setProperty('--kim', kim.getBoundingClientRect().top.toFixed(1) + 'px'); /* de horizon: waar het bord ophoudt */

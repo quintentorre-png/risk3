@@ -48,10 +48,11 @@ toppen = [next(r for r, s in zip(uit, stuk) if s[4] is p) for *_, p in top]
 VER = .6
 for q, s in zip(uit, stuk):
     if any(s[4] is p for p in stad) and s[1] < 5: q[1] = round(q[1] + q[3] * (1 - VER), 1); q[3] = round(q[3] * VER, 1); q += [1, VER]
-# en in repen, want een heel brede plaat die half buiten beeld staat wordt door de browser afgekapt
-for q in [q for q in uit if q[2] > 600]:
+# en in repen: van een plaat die links buiten beeld begint, tekent de browser rechts evenveel te weinig (Chromium, gezien 28-12).
+# Elke reep is daarom twee stappen breed en valt half over de volgende, dan is er nooit een kier
+for q in [q for q in uit if q[2] > 300]:
     uit.remove(q); d = int(q[2] // 110) + 1; stap = round(q[2] * z / d)
-    for i in range(d): uit.append([round(q[0] + i * stap / z, 1), q[1], round(min(stap + 1, q[2] * z - i * stap) / z, 1), q[3], q[4] + i * stap, *q[5:]])
+    for i in range(d): uit.append([round(q[0] + i * stap / z, 1), q[1], round(min(stap * 2, q[2] * z - i * stap) / z, 1), q[3], q[4] + i * stap, *(q[5:] + [1, 1])[:3]])
 
 voet = np.array([v[2:4] for v in LEVEN['voet']])
 # elke bergketen krijgt toppen die overeind komen: dezelfde getekende toppen, in rijen over het gebied

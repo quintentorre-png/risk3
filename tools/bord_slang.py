@@ -46,9 +46,10 @@ bord = {
     # het vaste paar van elke speler en de losse landen op de kaartjes A-D
     'thuis': [s['landen'] for s in D['spelers']],
     'stuk': [[D['kaartjes'][k]] for k in 'ABCD'],
-    # Q 28-12 15:19: naast je paar krijg je twee losse landen. Elke regel is een geldige verdeling: per speler [boerderij, mijn],
-    # nooit in je eigen kwart of naast je paar, en niet naast elkaar. Het spel loot één regel.
-    'lotingen': D['lotingen'],
+    # Q 28-12 15:19: naast je paar krijg je twee losse landen, een boerderij en een mijn. Elke regel bij boerderijen is een geldige
+    # verdeling over de vier plekken: nooit in je eigen kwart of naast je paar. Q 28-12 21:25: dat geldt niet voor de mijnen, die
+    # worden helemaal willekeurig verdeeld.
+    'loting': {'boerderijen': sorted({tuple(p[0] for p in l) for l in D['lotingen']}), 'mijnen': sorted(p[1] for p in D['lotingen'][0])},
     'con': prov,
     'cn': ['Noordwest', 'Noord', 'Oost', 'Zuidoost', 'Zuid', 'West'],
     'barbaren': {str(l['id']): l['barbaren'] for l in L if l['barbaren']},

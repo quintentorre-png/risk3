@@ -106,6 +106,7 @@ const stapper=(woord)=>`<div class="st0">${B('min','−','',ui.n<=1)}<b>${leg1(u
 const paneel=()=>{const v=S.vraag,W=$('paneel');let h='',f={};
  // De Geliefden gespeeld: meteen het dealvenster, met de kaart als wat jij biedt
  if(POL&&!S.einde&&v&&v.t==='bond'&&mens(v.p)&&v.p===scherm&&!ui.praat&&!S.pol.wacht){if(typeof DEALS!=='undefined'&&DEALS.kan())DEALS.bond();else ui.praat={soort:'deal',bond:1,geef:[{k:'kaart'}],vraag:[]}}
+ if(typeof DEALS!=='undefined'&&!(v&&v.t==='bond'))DEALS.geenBond();
  if(POL&&!S.einde&&typeof DEALS!=='undefined')DEALS.aanbod();
  if(POL&&!S.einde){if(S.pol.wacht)return paneelPraat(W);if(ui.praat&&v&&mens(v.p))return paneelMaak(W)}
  if(S.einde){const p=S.einde.p,z=openZ(S).filter(k=>S.h[k]===p);h=`<h2 style="font-size:40px;color:${PD[p]}">${PN[p]} wint!</h2><p>${S.einde.hoe==='zegels'?`${PN[p]} heeft ${z.length} zegels na ronde ${S.rd}: ${z.map(k=>zegel(S,k)[0]).join(', ')}.`:`Na ronde ${S.rd} heeft niemand 3 zegels, dus wint wie de meeste heeft. ${[0,1,2,3].sort((a,b)=>aantalZegels(S,b)-aantalZegels(S,a)).map(q=>`${PN[q]} heeft er ${aantalZegels(S,q)}`).join(', ')}.${[0,1,2,3].some(q=>q!==p&&aantalZegels(S,q)>=z.length)?S.o[0]===p?` Bovenaan staat het gelijk, dus wint ${PN[p]} met de hoofdstad.`:` Bovenaan staat het gelijk en niemand heeft de hoofdstad. ${PN[p]} heeft de meeste gebieden.`:''}`}</p>${B('nieuw','Nog een potje','go')}`;f={nieuw:naarBegin};return zet(W,h,f)}

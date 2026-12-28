@@ -17,9 +17,9 @@ const TONEEL = (() => {
   const opBord = p => { const P = BORD.scherm(p); return [(P.x - OX) / U, (P.y - OY) / U]; }, naarU = f => opBord(BORD.plek(f));
 
   /* ---------- de stukken ---------- */
-  const beeld = {}, haal = (p, r) => { const n = (r ? 'ruiter' : 'leger') + (p < 0 ? 'b' : p); if (!beeld[n]) { const i = beeld[n] = new Image(); i.onload = () => { vuil = true; }; i.src = `assets/gevecht/${n}.webp`; } return beeld[n]; };
+  const beeld = {}, haal = (p, r) => { const v = (r ? 'ruiter' : 'leger') + (p < 0 ? 'b' : p), n = NACHT.groot(v) || `assets/gevecht/${v}.webp`; /* 's nachts met de fakkel in de hand */ if (!beeld[n]) { const i = beeld[n] = new Image(); i.onload = () => { vuil = true; }; i.src = n; } return beeld[n]; };
   /* hetzelfde stuk met een rode snijrand en een beetje rood in het papier, voor een leger met De Heer (net als src/ani/boos.js op het bord) */
-  const roodBeeld = {}, haalRood = (p, r) => { const n = p + '/' + r, i = haal(p, r); if (roodBeeld[n] || !i.naturalWidth) return roodBeeld[n]; const W = i.naturalWidth, H = i.naturalHeight, maak = f => { const c = document.createElement('canvas'); c.width = W; c.height = H; f(c.getContext('2d')); return c; };
+  const roodBeeld = {}, haalRood = (p, r) => { const i = haal(p, r), n = i.src; if (roodBeeld[n] || !i.naturalWidth) return roodBeeld[n]; const W = i.naturalWidth, H = i.naturalHeight, maak = f => { const c = document.createElement('canvas'); c.width = W; c.height = H; f(c.getContext('2d')); return c; };
     const vorm = maak(c => { c.drawImage(i, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#b8281a'; c.fillRect(0, 0, W, H); });
     return roodBeeld[n] = maak(c => { c.drawImage(i, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgb(255,168,153)'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0); c.globalCompositeOperation = 'destination-over'; for (let k = 0; k < 16; k++) c.drawImage(vorm, Math.cos(k * Math.PI / 8) * 6, Math.sin(k * Math.PI / 8) * 6); }); };
   /* rood: welke kant De Heer heeft. boos: die kant wordt rood en wipt even onrustig van voet op voet */

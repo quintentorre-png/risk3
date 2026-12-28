@@ -35,7 +35,7 @@ const LEGER = (() => {
     const tween = (o, v) => { const t = gsap.to(o, v); tw.add(t); klaarOver((v.delay || 0) + v.duration * (1 + (v.repeat || 0))); return t; };
     const straks = (s, f) => { if (s <= 0) return f(); const t = gsap.delayedCall(s, f); tw.add(t); klaarOver(s); };
     const nieuw = (ruiter, s) => { const el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); vak.appendChild(el); const q = { ruiter: ruiter ? 1 : 0, el, s: Object.assign({ x: 0, y: 0, m: 1, a: 1 }, NUL, s), land: -9 }; kleed(q); return q; };
-    const kleed = q => { q.el.innerHTML = WERELD.stuk(q.ruiter, L.p); };
+    const kleed = q => { q.el.innerHTML = WERELD.stuk(q.ruiter, L.p, { f: !!q.fakkel }); }; L.herkleed = () => L.st.forEach(kleed); /* een ander uur (NACHT) */
     const toon = n => { L.toont = n; bord.innerHTML = n > 0 ? WERELD.schild(n, L.p) : ''; };
     const tik = n => { toon(n); L.schild.s = 1.3; tween(L.schild, { s: 1, duration: D(.25), ease: 'power2.out' }); };
     /* een gebouw waar een lopend stuk achterlangs gaat, wordt zo lang ervoor getekend; behalve als er een leger voor staat, want dan zou dat verdwijnen */
@@ -59,7 +59,7 @@ const LEGER = (() => {
       if (f === undefined) { const [x, y] = G(); P.forEach(p => { const [a, b] = OMWEG.opzij([x + p.x, y + p.y]); p.x = a - x; p.y = b - y; }); }
       /* elke plek krijgt het stuk dat er het dichtst bij staat, zodat er zo min mogelijk gelopen wordt */
       L.st = P.map(p => { let k = -1, b = 1e9; vrij.forEach((q, i) => { const d = q.plek ? Math.hypot(q.plek.x - p.x, q.plek.y - p.y) : 999; if (q.ruiter === p.ruiter && d < b) { b = d; k = i; } }); return vrij.splice(k, 1)[0]; });
-      L.st.forEach((q, i) => { q.plek = P[i]; vak.appendChild(q.el); if (q.loopt) return; const v = { x: P[i].x, y: P[i].y, m: P[i].m };
+      L.st.forEach((q, i) => { q.plek = P[i]; vak.appendChild(q.el); const fk = NACHT.drager(i, L.st.length); if (fk !== !!q.fakkel) { q.fakkel = fk; if (NACHT.vuur) kleed(q); } /* 's nachts heeft de voorste de fakkel */ if (q.loopt) return; const v = { x: P[i].x, y: P[i].y, m: P[i].m };
         if (f === undefined) { const [x, y] = G(); q.vast = OMWEG.achter([x + P[i].x, y + P[i].y]); /* het aanvalsleger kan achter een gebouw staan */ }
         if (!duur) Object.assign(q.s, v); else schuif(q, v, duur, na); });
       if (!duur) Object.assign(L.schild, { x: sx, y: sy }); else tween(L.schild, { x: sx, y: sy, duration: D(duur / GANG), delay: D(na), ease: 'power2.inOut', overwrite: 'auto' });
@@ -174,6 +174,6 @@ const LEGER = (() => {
   const stukken = (f, L) => { const plek = el => { const m = BORD.kaart().getScreenCTM().inverse().multiply(el.getScreenCTM()); return [m.e, m.f]; };
     if (L) return L.st.map(q => ({ ruiter: q.ruiter, plek: plek(q.el), pas: h => Object.assign(q.s, NUL, h) }));
     const e = document.getElementById('w-leger-' + f); return e ? [...e.querySelectorAll('.w-stuk')].map(s => { const r = s.dataset.r === '1'; return { ruiter: r ? 1 : 0, plek: plek(s), pas: h => pas(s, h, r) }; }) : []; };
-  return { herschik: () => levend.forEach(L => { L.schik(0); L.teken(); }), maak, pas, stukken, inveer, PLAT, schrik, spring, SPRONG, D, GANG, tempo: s => { snel = s || 1; }, /* hoe lang er nog iets beweegt; net onder nul kan er in dit beeld nog iets landen */
+  return { herkleed: () => levend.forEach(L => L.herkleed()), herschik: () => levend.forEach(L => { L.schik(0); L.teken(); }), maak, pas, stukken, inveer, PLAT, schrik, spring, SPRONG, D, GANG, tempo: s => { snel = s || 1; }, /* hoe lang er nog iets beweegt; net onder nul kan er in dit beeld nog iets landen */
     rest: () => { let r = -9; levend.forEach(L => { r = Math.max(r, L.tot - nu()); }); return r; } };
 })();

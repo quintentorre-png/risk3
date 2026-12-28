@@ -10,7 +10,7 @@ const BOOS = (() => {
     F.innerHTML = '<feColorMatrix type="matrix" result="kleur"/><feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="dik"/><feFlood flood-color="#b8281a"/><feComposite in2="dik" operator="in" result="rand"/><feMerge><feMergeNode in="rand"/><feMergeNode in="kleur"/></feMerge>'; return F; };
   const kleed = (L, k) => {
     if (!L || !L.g.isConnected) return; if (!L.boos) { if (k <= 0) return; L.boos = maak(); L.g.append(L.boos); }
-    zet(L.boos, k); const id = `url(#${L.boos.id})`; L.g.querySelectorAll('.w-stukken image').forEach(i => { if (k > 0) { if (i.getAttribute('filter') !== id) i.setAttribute('filter', id); } else i.removeAttribute('filter'); });
+    zet(L.boos, k); const id = `url(#${L.boos.id})`; L.g.querySelectorAll('.w-stukken image:not(.nt-x)').forEach(i => { if (k > 0) { if (i.getAttribute('filter') !== id) i.setAttribute('filter', id); } else i.removeAttribute('filter'); });
   };
   /* elk stuk wipt in zijn eigen, ongelijke ritme, met af en toe een stamp waar stof onder vandaan komt */
   const tl = (L, duur = 1.1) => {

@@ -14,11 +14,11 @@ const AREND = (() => {
     let best = null; for (const q of l) { const n = slecht(q); if (!best || n < best[0]) best = [n, [q.x, q.y]]; }
     return plekken[f] = best ? best[1] : [lx - half - 34, ly + 4]; };
   /* het staande stuk en het vliegende stuk, met de voet op 0,0. Het vliegende kijkt naar links */
-  const staat = `<image href="assets/bord/arend-staat.webp" x="${-B / 2}" y="${(4 - H).toFixed(1)}" width="${B}" height="${H.toFixed(1)}"/>`;
+  const staat = () => `<image href="${NACHT.beeld('arend-staat') || 'assets/bord/arend-staat.webp'}" x="${-B / 2}" y="${(4 - H).toFixed(1)}" width="${B}" height="${H.toFixed(1)}"/>`;
   const vliegt = `<image href="assets/bord/arend-vliegt.webp" x="${-VB / 2}" y="${(-VH * .8).toFixed(1)}" width="${VB}" height="${VH.toFixed(1)}"/>`;
   const schaduw = `<ellipse cx="2" cy="1" rx="${(B * .3).toFixed(1)}" ry="7" fill="#18121e" opacity=".36"/>`;
   const rand = f => { const d = WERELD_VELD[f].lijn || T[f].d; return `<path d="${d}" fill="none" stroke="#18121e" stroke-width="13" stroke-linejoin="round" opacity=".6"/><path d="${d}" fill="none" stroke="${KLEUR}" stroke-width="8" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#f4ead0" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="3 13" stroke-linecap="round"/>`; };
   /* [plek in de volgorde van het bord, het stuk]: net als een leger ligt hij op zijn y */
-  const opBord = f => { const [x, y] = plek(f); return [y, `<g pointer-events="none" transform="translate(${x} ${y})">${schaduw}${staat}</g>`]; };
-  return { KLEUR, plek, staat, vliegt, schaduw, rand, opBord };
+  const opBord = f => { const [x, y] = plek(f); return [y, `<g pointer-events="none" transform="translate(${x} ${y})">${schaduw}${staat()}</g>`]; };
+  return { KLEUR, plek, get staat() { return staat(); }, vliegt, schaduw, rand, opBord };
 })();

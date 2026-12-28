@@ -36,7 +36,7 @@ const RUST = (() => {
   const doe = (naam, veld) => {
     if (naam === 'loer') { const b = kies(T[veld].n.filter(b => S.a[b] > 0 && S.o[b] !== S.o[veld])); if (b === undefined) return null;
       const p = BORD.plek(veld), q = BORD.plek(b), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, r = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; return speel([veld, b], LOER, (u, i, k) => loer(u, i, k, k ? [-r[0], -r[1]] : r)); }
-    const m = DOE[naam], P = WERELD.rij(WERELD.stuks(S.a[veld])), wie = m.wie ? m.wie(P) : P.map((_, i) => i); if (!wie.length) return null;
+    const m = DOE[naam], P = WERELD.rij(WERELD.stuks(S.a[veld]), veld), wie = m.wie ? m.wie(P) : P.map((_, i) => i); if (!wie.length) return null;
     const w = kies(wie); return speel([veld], m.d, (u, i) => m.f(u, i, w, P));
   };
   const beurt = () => {

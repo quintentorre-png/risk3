@@ -42,6 +42,8 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/deal/seinen.js` | Seinen (`SEINEN`): los van het dealscherm. De knop is er alleen in je eigen beurt als een ander bijna wint. |
 | `src/scherm/huis.js`, `huis.css` | De huisstijl: `HUIS.woord()` schrijft een woord met de pen (geen Q, Y of cijfers), plus velours, gouden plaat (`.plaat`), naamband en arcering. Beelden staan in `assets/huis/`. Gebruik dit voor elk nieuw scherm. |
 | `src/scherm/titel.js`, `titel.css` | Het beginscherm (`TITEL`): de omslag met de stromende kelk, over de keuzes van `#begin`. |
+| `src/scherm/staan.js` | Waar poppetjes staan: nooit met de voet op een gebouw of bouwplek, wel ernaast, ervoor of erachter (`STAAN`). Nieuw gebouw op het bord? Zet zijn voet in `GEBOUW`. |
+| `assets/bord/hoog.webp` | Alles op het bord dat omhoog steekt, los van de grond. Ligt boven de grenslijn (`WERELD.HOOG`), zodat die achter toppen, stad, hoeven, kelken en mijnen langs loopt. |
 | `src/scherm/nevel.js`, `nevel.css` | Tarotwolken en sneeuwkristallen op het bord, en getekende rook boven gebouwen (`NEVEL.laag()`). Beelden staan in `assets/nevel/`. |
 | `src/scherm/wiebenje.css` | De kaarten bij "Wie ben jij?" op het beginscherm; `src/ani/menu.js` zet ze neer als kijkdoos. Je begint met vier computers; wie je kiest draait om naar de sterke kant (negatief). De computer speelt altijd op sterkte 2. |
 | `src/ani/kijkdoos.js` | Een tekening in losse lagen met diepte, wind en stromende lucht (`KIJKDOOS.doek(naam, voor, negatief)`). Met een muis kijk je zelf rond, op een telefoon volgt de kijker een vast pad. Een nieuwe doos is een regel in `dozen`, beelden in `assets/doos/`. |

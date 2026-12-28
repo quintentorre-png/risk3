@@ -30,7 +30,7 @@ const BEWAARD = (() => {
   const lees = ook => {
     try { const j = localStorage.getItem(SLEUTEL); if (!j) return null; const x = JSON.parse(j); if (!x || !x.S || x.S.einde && !ook) return null; if (j !== gezien) { goed = kan(x); gezien = j; } return goed ? x : null; } catch { return null; }
   };
-  const schrijf = x => { try { localStorage.setItem(SLEUTEL, JSON.stringify({ ...x, st: merk() })); } catch {} };
+  const schrijf = x => { try { localStorage.setItem(SLEUTEL, JSON.stringify({ ...x, st: merk() })); sessionStorage.setItem(TAB, 1); } catch {} };
   const wis = () => { try { localStorage.removeItem(SLEUTEL); } catch {} };
   /* het tempo mag je ook op het beginscherm kiezen */
   const tempo = t => { try { const x = JSON.parse(localStorage.getItem(SLEUTEL)); if (x && x.S) localStorage.setItem(SLEUTEL, JSON.stringify({ ...x, tempo: t })); } catch {} };

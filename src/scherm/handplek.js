@@ -6,7 +6,7 @@
    Beeld of tekst: één knop kiest wat je op al je kaarten ziet (Q, 28-12 21:32). Op een telefoon op zijn kant blijft de hand zoals hij was (kaartrand.js), de knoppen gelden er wel. */
 const HANDPLEK = (() => {
   const $$ = i => document.getElementById(i), BREED = 270; /* breedte van een kaart in tafelmaten voor hij verkleind wordt */
-  let laag = null, stand = 'rust', op = 0, laagte = false, oud = new Map(), klok = 0, muis = null;
+  let laag = null, stand = 'rust', op = 0, laagte = false, oud = new Map(), klok = 0, muis = null, stil = 0;
   const l = () => [...$$('hand').querySelectorAll('button[data-c]')], hier = () => KAARTRAND.aan() && !KAARTRAND.smal();
   /* breed = zichtbare breedte, stap = afstand tussen de kaarten, meer = hoeveel groter onder je muis */
   const maat = (n, s, ruim) => {
@@ -36,7 +36,7 @@ const HANDPLEK = (() => {
     for (const c of [...oud.keys()]) if (!k.some(b => b.dataset.c === c)) oud.delete(c);
     if (!k.some(b => +b.dataset.c === op)) op = 0;
     k.forEach(b => { b.style.cssText = ''; const p = oud.get(b.dataset.c); if (p) zet(b, p); });
-    if (nieuw !== stand) { stand = nieuw; if (stand !== 'rust') op = 0; laagte = stand === 'beurt' && !!muis && muis.y < innerHeight * .5; if (ANI.aan()) traag(); }
+    if (nieuw !== stand) { stil = performance.now() + 700; stand = nieuw; if (stand !== 'rust') op = 0; laagte = stand === 'beurt' && !!muis && muis.y < innerHeight * .5; if (ANI.aan()) traag(); }
     laag.classList.toggle('hand-midden', stand === 'beurt'); laag.classList.toggle('hand-gekozen', stand === 'gekozen'); laag.style.setProperty('--px', laag.offsetWidth / 2 + 9 + 'px');
     /* een kaart die er net bij is ligt meteen op zijn plek, anders komt hij uit de hoek linksboven aangeschoven */
     if (k.length) { reken(k).forEach((q, i) => { if (!oud.has(k[i].dataset.c)) zet(k[i], q); }); void k[0].offsetWidth; leg(); } return true;
@@ -57,7 +57,8 @@ const HANDPLEK = (() => {
     $$('kr-tekst').addEventListener('click', () => zetTekst(!tekst()));
     $$('kr-geluid').addEventListener('click', () => { const g = $$('geluid'); if (g) g.click(); knoppen(); });
     const hand = $$('hand'), kies = c => { if (!hier() || op === c) return; op = c; leg(); }, van = e => { const b = e.target.closest('button[data-c]'); return b ? +b.dataset.c : 0; };
-    hand.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') kies(van(e)); }); hand.addEventListener('pointerleave', () => kies(0));
+    /* schuiven de kaarten zelf onder een stille muis door, dan wijst niemand iets aan */
+    for (const t of ['pointerover', 'pointermove']) hand.addEventListener(t, e => { if (e.pointerType === 'mouse' && performance.now() > stil) kies(van(e)); }, { passive: true }); hand.addEventListener('pointerleave', () => kies(0));
     hand.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) kies(van(e)); }); hand.addEventListener('focusout', () => kies(0));
     const kijk = e => { muis = { y: e.clientY }; if (stand !== 'beurt' || !hier()) return; const laagst = laagte ? e.clientY < innerHeight * .82 && !e.target.closest?.('#hand') : e.clientY < innerHeight * .5; if (laagst !== laagte) { laagte = laagst; leg(); } };
     addEventListener('pointermove', kijk, { passive: true }); addEventListener('pointerdown', kijk, { passive: true });

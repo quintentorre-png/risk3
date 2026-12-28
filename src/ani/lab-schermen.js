@@ -39,6 +39,11 @@ const LABSCHERMEN = (() => {
     logboek: ['Het logboek in plaatjes', () => { LOGBOEK.open(); }],
     deal: ['Deal maken: de weegschaal', L => { toon(L.basis()); DEALS.begin(); }],
     laatste: ['De laatste ronde begint', async L => { const O = L.basis(), N = L.basis(); O.rd = REGELS.rondes - 1; N.rd = REGELS.rondes; toon(O); await L.stap(O, N); }],
+    uren: ['Van ochtend tot nacht: elke ronde een ander uur', async L => { toon(L.basis(), N => { N.rd = 0; }); for (let r = 1; r <= 7; r++) { if (NACHT.RONDE[r] === NACHT.RONDE[r - 1]) continue; S.rd = r; teken(); await wacht(5200); } }],
+    nachtgevecht: ['Een heel gevecht in de nacht', async L => {
+      const V = LAB.VOORBEELD, nacht = () => { const B = L.basis(); B.rd = 7; return B; }; toon(nacht()); await wacht(3500);
+      const doe = async ([O, N]) => { O.rd = N.rd = 7; await L.stap(O, N); }; await L.stap(nacht(), V.aanval(nacht())); for (const n of ['worp', 'doden', 'verover']) await doe(V[n](nacht()));
+    }],
     dieren: ['De dieren op het bord: een voor een', async L => { toon(L.basis()); for (let i = 0; i < DIEREN.LIJST.length; i++) { const t = DIEREN.doe(i); if (t) await t.then(); await wacht(400); } }],
     vogels: ['De vogels die af en toe overvliegen: een voor een', async L => { toon(L.basis()); for (const n in VOGELS.SOORT) { const t = VOGELS.vlieg(n); if (t) await t.then(); await wacht(400); } }],
     dealander: ['Een deal tussen twee anderen: alleen een melding', L => { const O = L.basis(), N = L.basis(); N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 1, naar: 2, ja: true, geef: [], vraag: [] }); return L.stap(O, N); }],

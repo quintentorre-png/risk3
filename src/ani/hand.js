@@ -31,7 +31,7 @@ const HAND = (() => {
         KAARTDRAAI.om(tl, k, .42, () => { if (typeof GELUID !== 'undefined') GELUID.speel('pas'); });
       });
       /* pas uitdelen als elke kant klaarstaat; duurt dat te lang, dan liggen ze meteen open */
-      KAARTDRAAI.klaar(h, alle.map(b => +b.dataset.c), 5000).then(goed => rij.forEach((tl, i) => { if (goed) tl.play(); else { draai[i].querySelector('.kd-rug')?.remove(); delete draai[i].dataset.rust; alle[i].style.opacity = ''; } }));
+      KAARTDRAAI.klaar(h, alle.map(b => +b.dataset.c), 1000).then(goed => rij.forEach((tl, i) => { if (goed) tl.play(); else { draai[i].querySelector('.kd-rug')?.remove(); delete draai[i].dataset.rust; alle[i].style.opacity = ''; } }));
     }
     vorige = nu; bezig = false; KAARTLEEF.laad(nu.split(',').map(Number));
   };

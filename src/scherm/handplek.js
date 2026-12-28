@@ -38,7 +38,8 @@ const HANDPLEK = (() => {
     k.forEach(b => { b.style.cssText = ''; const p = oud.get(b.dataset.c); if (p) zet(b, p); });
     if (nieuw !== stand) { stand = nieuw; if (stand !== 'rust') op = 0; laagte = stand === 'beurt' && !!muis && muis.y < innerHeight * .5; if (ANI.aan()) traag(); }
     laag.classList.toggle('hand-midden', stand === 'beurt'); laag.classList.toggle('hand-gekozen', stand === 'gekozen'); laag.style.setProperty('--px', laag.offsetWidth / 2 + 9 + 'px');
-    if (k.length) { void k[0].offsetWidth; leg(); } return true;
+    /* een kaart die er net bij is ligt meteen op zijn plek, anders komt hij uit de hoek linksboven aangeschoven */
+    if (k.length) { reken(k).forEach((q, i) => { if (!oud.has(k[i].dataset.c)) zet(k[i], q); }); void k[0].offsetWidth; leg(); } return true;
   };
 
   /* ---------- de knoppen boven Menu ---------- */
@@ -58,7 +59,7 @@ const HANDPLEK = (() => {
     const hand = $$('hand'), kies = c => { if (!hier() || op === c) return; op = c; leg(); }, van = e => { const b = e.target.closest('button[data-c]'); return b ? +b.dataset.c : 0; };
     hand.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') kies(van(e)); }); hand.addEventListener('pointerleave', () => kies(0));
     hand.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) kies(van(e)); }); hand.addEventListener('focusout', () => kies(0));
-    const kijk = e => { muis = { y: e.clientY }; if (stand !== 'beurt' || !hier()) return; const laagst = laagte ? e.clientY < innerHeight * .72 && !e.target.closest?.('#hand') : e.clientY < innerHeight * .5; if (laagst !== laagte) { laagte = laagst; leg(); } };
+    const kijk = e => { muis = { y: e.clientY }; if (stand !== 'beurt' || !hier()) return; const laagst = laagte ? e.clientY < innerHeight * .82 && !e.target.closest?.('#hand') : e.clientY < innerHeight * .5; if (laagst !== laagte) { laagte = laagst; leg(); } };
     addEventListener('pointermove', kijk, { passive: true }); addEventListener('pointerdown', kijk, { passive: true });
   };
   /* tekst en zetTekst: ook voor de schakelaars bij de knop Bord (Q, 28-12 22:20: alles voor een duidelijk scherm op één plek) */

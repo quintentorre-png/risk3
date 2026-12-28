@@ -39,7 +39,7 @@ const REGIE = (() => {
 
     /* gevecht */
     const og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
-    if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van], heer: ng.heer & 1 }); klaar.add(ng.van); }
+    if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van], n0: v.t === 'aanval' && a.naar === ng.naar && a.n || ng.n, nV0: O.a[ng.naar], heer: ng.heer & 1 }); klaar.add(ng.van); }
     /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): dat leger wordt boos. Zit hij al bij het begin, dan hoort het bij de aanval */
     if (ng && ng.heer && zelfde && (og.heer || 0) !== ng.heer) zeg('heer', { p: (ng.heer & ~(og.heer || 0)) & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
     if (ng && ng.st && !(zelfde && og.st && og.worp === ng.worp)) { /* ook de tweede en derde worp van een reeks */
@@ -221,7 +221,8 @@ const REGIE = (() => {
     BORD.leg(); syncPol(S);
     /* de schijnwerper gaat ook uit als het bord niet ingezoomd was: bij een gevecht op het slagveld blijft het bord heel in beeld,
        en dan bleef alles donker behalve de twee gebieden (Q, 28-12 13:35) */
-    if ((!S.g || S.vraag && S.vraag.t === 'loop') && !bezig) { if (BORD.ingezoomd() && !meekijk.blijf) BORD.camUit(); BORD.spot(null); }
+    const kijk = bezig ? null : VECHTVAK.camera(); if (kijk) BORD.cam(...kijk, ANI.RM ? 0 : .7); /* de camera gaat naar waar je aanvalt of vecht */
+    if ((!S.g || S.vraag && S.vraag.t === 'loop') && !bezig) { if (!kijk && BORD.ingezoomd() && !meekijk.blijf) BORD.camUit(); BORD.spot(null); }
     const g = S.g, balk = g && SLAGVELD.kijkt(g.p, g.v), sl = g ? `${g.van}>${g.naar}:${g.n}` : '';
     if (sl !== strijd.sleutel && !bezig) {
       if (strijd.l) strijd.l.weg(); strijd.l = null; strijd.sleutel = sl;

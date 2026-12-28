@@ -1,9 +1,9 @@
 /* TIL · mag je ergens iets neerzetten (legers, een stad), dan komen die gebieden een stukje van tafel als stukken karton, met alles wat erop staat.
-   De rest van het bord wordt een heel klein beetje donkerder (kies-til-2, goedgekeurd door Q 28-12 19:15 UTC). Alleen om iets neer te zetten:
-   bij aanvallen, bewegen en andere keuzes krijgt een gebied licht perkament (KIES), en in de opzet laat de inkt (INKT) al zien wat van jou is.
+   De rest van het bord wordt een heel klein beetje donkerder (kies-til-2, goedgekeurd door Q 28-12 19:15 UTC). Ook wie je kunt aanvallen komt zo omhoog
+   (Q, 28-12 21:08 UTC: bij De Heer net als bij De Magiër); het doel dat je koos krijgt een rode rand. Bij bewegen en andere keuzes krijgt een gebied licht perkament (KIES), en in de opzet laat de inkt (INKT) al zien wat van jou is.
    WERELD roept teken(gebieden) aan na elke tekening van het bord. Zolang er iets beweegt ligt alles weer plat. */
 const TIL = (() => {
-  const H = 21, DONKER = .17, INK = '#18121e', PERK = '#f4ead0', GOUD = '#ecc43e', SOORT = new Set(['plaats', 'plaats1', 'terug', 'bouw', 'oogst']);
+  const H = 21, DONKER = .17, INK = '#18121e', PERK = '#f4ead0', GOUD = '#ecc43e', ROOD = '#c8321f', SOORT = new Set(['plaats', 'plaats1', 'terug', 'bouw', 'oogst', 'aanval']);
   let nu = null;   // { g, l, h, sleutel, tw }
   const mag = () => !!S && S.rd > 0 && !!S.vraag && SOORT.has(S.vraag.t) && !ui.praat && !S.g;
   const wil = kan => mag() && kan.length > 0 && kan.length < 30;
@@ -26,7 +26,7 @@ const TIL = (() => {
     const s = l.join() + '|' + S.o.join();
     if (!nu || nu.sleutel !== s || !nu.g.isConnected) { const was = nu ? nu.h : 0; af(true); nu = { l, sleutel: s, h: was, g: maak(l) }; const n = nu; if (ANI.aan() && !ANI.RM) { if (was < H) n.tw = gsap.to(n, { h: H, duration: .35, ease: 'back.out(1.8)', onUpdate: () => zet(n) }); } else n.h = H; }
     if (nu.g.nextSibling !== d) d.before(nu.g);
-    nu.g.querySelector('.goud').setAttribute('d', [ui.f, ui.van, ui.naar].filter(f => l.includes(f)).map(V).join('')); zet(nu);
+    nu.g.querySelector('.goud').setAttribute('stroke', S.vraag.t === 'aanval' ? ROOD : GOUD); nu.g.querySelector('.goud').setAttribute('d', [ui.f, ui.van, ui.naar].filter(f => l.includes(f)).map(V).join('')); zet(nu);
   };
   return { teken, wil, af, get aan() { return !!nu; } };
 })();

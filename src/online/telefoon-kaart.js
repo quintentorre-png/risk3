@@ -20,7 +20,7 @@ const TKAART = (() => {
   const doek = document.createElement('canvas').getContext('2d'), binnen = (f, p) => doek.isPointInPath(new Path2D(T[f].d), p.x, p.y);
   /* je kaarten: de middelste groot en leesbaar, de buren steken er links en rechts naast uit */
   const waaier = (l, i0, h, uit = () => false) => { const w = h / 1.714;
-    return `<div class="t-kaarten" style="height:${h + 14}px">${l.map((c, i) => { const d = i - i0; return `<button type="button" class="t-kaart ${d ? '' : 'mid'} ${uit(c) ? 'uit' : ''}" data-tk="${i}" aria-label="${KAART[c][0]}" style="width:${w}px;height:${h}px;left:${195 - w / 2}px;z-index:${20 - Math.abs(d)};transform:translateX(${d * (w * .5 + 88) - Math.sign(d) * 20}px) scale(${d ? .72 : 1}) rotate(${d * 3}deg)">${KAARTLEEF.kaart(c, plus(S, scherm, c))}</button>`; }).join('')}</div>`; };
+    return `<div class="t-kaarten" style="height:${h + 14}px">${l.map((c, i) => { const d = i - i0; return `<button type="button" class="t-kaart ${d ? '' : 'mid'} ${uit(c) ? 'uit' : ''}" data-tk="${i}" aria-label="${KAART[c][0]}" style="width:${w}px;height:${h}px;left:${195 - w / 2}px;z-index:${20 - Math.abs(d)};transform:translateX(${d * (w * .5 + 88) - Math.sign(d) * 20}px) scale(${d ? .72 : 1}) rotate(${d * 3}deg)">${d ? KAARTLEEF.kaart(c, plus(S, scherm, c), '', { sym: 1 }) : KAARTLEEF.beide(c, plus(S, scherm, c))}</button>`; }).join('')}</div>`; }; /* de middelste met tekst en klein de pictogrammen erbij, de buren met pictogrammen */
   const stippen = (l, i0) => `<div class="t-stippen">${l.map((_, i) => `<i class="${i === i0 ? 'aan' : ''}"></i>`).join('')}</div>`;
   return { teken, glijd, raak, waaier, stippen };
 })();

@@ -35,13 +35,20 @@ const KAARTLEEF = (() => {
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
   const kant = (c, up) => { const nr = NR[c]; return [nr, !!up && nr !== 10]; }; /* De Magiër heeft geen sterke kant */
   /* het bewegende venster, met het nummer en het manahoekje er weer bovenop. svg: hij ligt over een kaart van SC.kaartSvg, die een rand om zich heen heeft */
-  const laag = (c, up, svg) => {
-    const [nr, st] = kant(c, up);
-    return `<span class="lk ${st ? 'sterk' : ''} ${svg ? 'op-svg' : ''}" aria-hidden="true">${KIJKDOOS.doek('kaart-' + nr, nr * 3, st).replace('<canvas', `<canvas style="height:${KAARTDOOS.hoog[nr] / 7.2}%"`)}`
-      + `${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}${nr === 3 && !st ? `<b style="background-image:url(${SC.heelPad(c, false)})"></b>` : ''}<span class="nr">${HUIS.woord(ROM[nr])}</span></span>`;
+  /* tekst: over de kaart met tekst (assets/kaart/heel/), waar het venster per kaart een eigen hoogte heeft. Zonder tekst ligt hij over de kaart met
+     pictogrammen (assets/kaart/sym/): daar is het venster altijd 428 hoog, dus we kijken door een raam van die maat naar hetzelfde bewegende beeld.
+     OOG = welk deel je dan ziet (0 = de bovenkant), gelijk aan de uitsnede van het stilstaande beeld */
+  const OOG = { 1: 8, 2: 8, 3: 8, 4: 40, 5: 60, 6: 22, 7: 45, 8: 30, 9: 72, 10: 12, 11: 20 };
+  const laag = (c, up, svg, tekst) => {
+    const [nr, st] = kant(c, up), H = KAARTDOOS.hoog[nr], doek = KIJKDOOS.doek('kaart-' + nr, nr * 3, st);
+    return `<span class="lk ${st ? 'sterk' : ''} ${svg ? 'op-svg' : ''} ${tekst ? '' : 'sym'}" aria-hidden="true">${tekst ? doek.replace('<canvas', `<canvas style="height:${H / 7.2}%"`) : `<span class="raam">${doek.replace('<canvas', `<canvas style="height:${(H / 4.28).toFixed(2)}%;top:${(-Math.max(0, H - 428) * OOG[nr] / 428).toFixed(2)}%"`)}</span>`}`
+      + `${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}${nr === 3 && !st ? `<b style="background-image:url(${tekst ? SC.heelPad(c, false) : SC.symPad(c, false)})"></b>` : ''}<span class="nr">${HUIS.woord(ROM[nr])}</span></span>`;
   };
   /* een hele kaart als plaatje met het venster eroverheen */
-  const kaart = (c, up, alt = '') => `<span class="lk-kaart"><img src="${SC.heelPad(c, up)}" alt="${alt}" draggable="false">${laag(c, up)}</span>`;
+  /* een hele kaart als plaatje met het venster eroverheen: de kaart met tekst, of met o.sym de kaart met pictogrammen */
+  const kaart = (c, up, alt = '', o = {}) => `<span class="lk-kaart"><img src="${o.sym ? SC.symPad(c, up) : SC.heelPad(c, up)}" alt="${alt}" draggable="false">${laag(c, up, false, !o.sym)}</span>`;
+  /* groot bekijken: de kaart met tekst, en klein in de hoek dezelfde kaart met pictogrammen (Q 28-12) */
+  const beide = (c, up, alt = '') => `<span class="lk-beide">${kaart(c, up, alt)}<span class="lk-klein">${kaart(c, up, '', { sym: 1 })}</span></span>`;
   const laad = l => KIJKDOOS.laad([...new Set(l.filter(c => c > 0).map(c => 'kaart-' + NR[c]))]);
-  return { laag, kaart, laad };
+  return { laag, kaart, beide, laad };
 })();

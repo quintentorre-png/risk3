@@ -24,14 +24,14 @@ const WERELD = (() => {
   };
 
   /* ---------- stukken ---------- */
-  /* een leger: één poppetje per leger, en elke vier poppetjes worden samen één paard (Q, 27-12).
+  /* een leger: één poppetje per leger, en elke vijf poppetjes worden samen één paard (Q, 28-12; STAAN.PAARD).
      De paarden staan achteraan, de losse poppetjes vooraan; het schildje geeft het precieze aantal. */
   /* een getal precies in het midden van een rondje. De letter zet cijfers niet midden op hun plek (een 1 heeft rechts veel lucht),
      dus reken met de inkt: LV en RV zijn de lucht links en rechts van elk cijfer 0 tot 9, in duizendsten van de lettergrootte */
   const LV = [31, 0, 31, 16, 16, 16, 16, 0, 31, 16], RV = [33, 85, 17, 23, 26, 22, 17, 24, 33, 16];
   const getal = (n, g) => { const t = String(n), dx = (RV[t.at(-1)] - LV[t[0]]) / 2000 * g; return `<text class="w-n" x="${dx.toFixed(2)}" y="${(.3 * g).toFixed(2)}" font-size="${g}" fill="#fff" text-anchor="middle">${t}</text>`; };
   /* welke stukken er bij n legers horen (1 = paard, 0 = los), en waar ze staan: rijen van hooguit vier, en bij veel stukken worden ze iets kleiner */
-  const stuks = n => [...Array(Math.floor(n / 4)).fill(1), ...Array(n % 4).fill(0)];
+  const stuks = n => [...Array(Math.floor(n / STAAN.PAARD)).fill(1), ...Array(n % STAAN.PAARD).fill(0)];
   /* in een gebied (f) zoekt STAAN de plekken, van achter naar voor; zonder gebied is het een losse groep in rijen */
   const rij = (l, f) => {
     const P = f === undefined ? null : STAAN.rij(l, f); if (P) return P;
@@ -148,5 +148,5 @@ const WERELD = (() => {
     UREN.zet(k, S.rd);
   };
 
-  return { ...(WB && WB.opening ? { opening: WB.opening } : {}), HOOG, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
+  return { ...(WB && WB.opening ? { opening: WB.opening } : {}), HOOG, gebouw, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
 })();

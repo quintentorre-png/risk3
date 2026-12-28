@@ -64,7 +64,9 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 #tafel #hand:not(.t-mag) button[data-c]{filter:brightness(.72);cursor:pointer}#tafel #hand:not(.t-mag):hover button[data-c]{filter:none}
 #tafel #hand.als-kaarten small{color:#fff!important;font-size:14px;text-shadow:0 1px 0 #18121e,0 0 4px #18121e;padding-bottom:4px}
 #tafel #hand button.t-weg{opacity:.25}
-#t-sleep{position:fixed;z-index:95;translate:-50% -55%;pointer-events:none;rotate:-3deg;filter:drop-shadow(0 14px 22px #000c)}#t-sleep i{display:none}
+#t-sleep{position:fixed;z-index:95;translate:-50% -55%;pointer-events:none;rotate:-3deg;border-radius:6%/3.6%;box-shadow:0 14px 26px #000a}
+/* zolang je sleept blijft de rest van je hand liggen */
+#tafel.sleept #hand button{pointer-events:none}#tafel.sleept #hand .t-weg .hk{visibility:hidden}
 /* het raam waar je een kaart in laat vallen */
 #t-ramen{position:absolute;left:var(--mid);top:60px;translate:-50% 0;width:min(1000px,calc(var(--r) - 330px));display:flex;align-items:flex-end;justify-content:center;gap:2.5%;pointer-events:none!important;opacity:0;transition:opacity .15s;z-index:50}
 #t-ramen.aan{opacity:1}#t-ramen div{position:relative;flex:0 1 23%;transition:scale .14s,filter .14s;transform-origin:50% 100%;filter:brightness(.82) drop-shadow(0 10px 26px #000b)}#t-ramen div[data-r="1"]{flex-basis:46%}

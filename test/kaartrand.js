@@ -23,6 +23,12 @@ const kijk = async (b, naam, w, h, tel) => {
   const midden = await p.evaluate(() => { const r = document.querySelectorAll('#hand button[data-c]')[2].getBoundingClientRect(); return [r.left + r.width * .2, r.top + 30 * TAFEL.schaal()]; }), om = tel && h > w, klik = async ([x, y]) => { const q = om ? [w - y, x] : [x, y]; tel ? await pag.touchscreen.tap(...q) : await pag.mouse.click(...q); await pag.waitForTimeout(350); };
   await klik(midden); eis(await p.evaluate(() => ui.kaart > 0 && document.getElementById('k-speel') && document.getElementById('k-speel').getBoundingClientRect().right <= innerWidth), 'een kaart aantikken geeft de drie keuzes'); if (beeld) await pag.screenshot({ path: `${beeld}/rand-${naam}-kaart.jpg`, type: 'jpeg', quality: 85 });
   await klik(await p.evaluate(() => { const a = BORD.scherm(PL[1].leg); return [a.x, a.y]; })); eis(await p.evaluate(() => !ui.kaart), 'naast de kaart tikken legt hem terug');
+  /* met de muis een kaart slepen: er hangt één kaart onder je muis, op kaartmaat, en loslaten naast de plekken doet niets */
+  if (!tel) {
+    await pag.mouse.move(...midden); await pag.mouse.down(); await pag.mouse.move(w / 2, h * .82, { steps: 6 });
+    eis(await p.evaluate(() => { const g = document.getElementById('t-sleep'), r = g && g.getBoundingClientRect(); return r && r.width > 80 * TAFEL.schaal() && r.height < 420 * TAFEL.schaal(); }), 'een gesleepte kaart blijft kaartmaat');
+    await pag.mouse.up(); eis(await p.evaluate(() => !document.getElementById('t-sleep') && !ui.kaart && S.vraag.p === 0), 'en ernaast loslaten legt hem terug'); await pag.waitForTimeout(450);
+  }
   const pas = await p.evaluate(() => { const r = document.getElementById('kr-pas').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await klik(pas); eis(await p.evaluate(() => S.vraag.p === 0 && ui.pas === 1), 'Pas vraagt één keer of je het zeker weet'); await klik(pas); eis(await p.evaluate(() => S.pas[0]), 'en dan heb je gepast');
   eis(!fout.length, 'geen fouten ' + fout.join('\n')); await c.close();

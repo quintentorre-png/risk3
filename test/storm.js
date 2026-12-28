@@ -1,11 +1,13 @@
 // STORM: hele online potjes in echte browsers waarbij op willekeurige momenten van alles misgaat.
-// node test/storm.js [aantal potjes] [zaad]   Heeft 'ws' en 'playwright' nodig (WS=pad mag). POORT, DUUR (seconden per potje) en KIJK=1 kunnen erbij.
+// node test/storm.js [aantal potjes] [zaad]   Heeft 'ws' en 'playwright' nodig (WS=pad mag). POORT, DUUR (seconden per potje), RUSTIG=1 en KIJK=1 kunnen erbij.
 // Elk potje: 1 tot 4 mensen, soms een tv, telefoons en gewone schermen door elkaar, computerspelers voor de rest.
 // Wat er misgaat: lijn van één of iedereen weg (dicht of stil), berichtjes kwijt, dubbel of te laat, verversen, sluiten en later terug,
 // telefoon op slot, twee tabbladen van dezelfde speler, twee mensen op dezelfde plek, de computer die iemand overneemt, stap terug, voorstellen buiten de beurt.
 // Goed is: geen fouten, het potje loopt altijd door tot het einde, en iedereen heeft dan precies dezelfde stand en zijn eigen plek.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'), wortel = path.join(__dirname, '..');
 const AANTAL = +process.argv[2] || 3, ZAAD = +process.argv[3] || Date.now() % 1e6, POORT = +process.env.POORT || 8150, DUUR = (+process.env.DUUR || 240) * 1000;
+/* RUSTIG=1: de schermen bewegen niet (zoals bij iemand die beweging uit heeft staan), dan past er veel meer spel in dezelfde tijd */
+const STIL = process.env.RUSTIG ? { reducedMotion: 'reduce' } : {};
 const SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml' }, bestand = new Map();
 /* alles één keer lezen: dan mag er aan de bron gewerkt worden terwijl de storm loopt */
 const lees = f => { if (!bestand.has(f)) { let d = null; try { d = fs.readFileSync(f); } catch {} bestand.set(f, d); } return bestand.get(f); };
@@ -38,7 +40,7 @@ const inPagina = () => {
     const mensen = 1 + (R() * 4 | 0), tv = R() < .5, fouten = [], log = [], t0 = Date.now(), zeg = x => { log.push(`${((Date.now() - t0) / 1000).toFixed(1)} ${x}`); if (process.env.KIJK) console.log('   ', log.at(-1)); };
     Object.assign(lijn.stand, { dood: false, verlies: kies([0, .05, .15]), dubbel: kies([0, .1, .3]), traag: kies([0, 0, .1]) });
     const spelers = [], rustig = kies([1, 2, 5]);
-    const maak = async (naam, soort) => { const tel = soort === 'tel', c = await b.newContext(tel ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true } : { viewport: { width: 1200, height: 720 } }); await c.route(/fonts\./, r => r.abort()); await c.addInitScript(inPagina);
+    const maak = async (naam, soort) => { const tel = soort === 'tel', c = await b.newContext(tel ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, ...STIL } : { viewport: { width: 1200, height: 720 }, ...STIL }); await c.route(/fonts\./, r => r.abort()); await c.addInitScript(inPagina);
       const s = { naam, soort, c, p: null, weg: 0 }; s.open = async u => { const p = s.p = await c.newPage(); p.on('pageerror', e => fouten.push(`${naam}: ${e.stack.slice(0, 400)}`)); await p.goto(u); s.dood = false; }; spelers.push(s); return s; };
     let code = '?', klaar = false, reden = '';
     try {

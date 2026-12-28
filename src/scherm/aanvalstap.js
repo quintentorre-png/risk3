@@ -17,10 +17,10 @@ const AANVALSTAP = (() => {
   const loop = (L, n, van) => L.voeg(WERELD.stuks(n).map((ruiter, i, l) => ({ ruiter, van: van[i % van.length] })), 'loop', true);
   const klaarThuis = () => { if (!thuis) return; thuis.L.weg(); if (thuis.klok) thuis.klok.kill(); thuis = null; };
   /* het gebied zelf toont wie er blijft */
-  const blijft = () => { const e = nu && groep(nu.van), n = nu && S.a[nu.van] - nu.n; if (e && e.dataset.blijft !== String(n)) { e.innerHTML = WERELD.leger(n, nu.p, false, nu.van); e.dataset.blijft = n; } };
+  const blijft = () => { const e = nu && groep(nu.van), n = nu && S.a[nu.van] - nu.n; if (e && e.dataset.blijft !== String(n)) { e.innerHTML = WERELD.leger(n, nu.p, false, nu.van); e.dataset.blijft = n; WERELD.getalBij(nu.van); } };
   const terug = () => {
     const { L, van, p, n } = nu, P = plekken(L); nu = null; L.weg(); klaarThuis(); const e = groep(van); if (!e || S.a[van] <= n || S.o[van] !== p) return;
-    const [x, y] = WERELD.legerPlek(van), H = LEGER.maak(S.a[van] - n, p, x, y, van); if (!H) return; loop(H, n, P); thuis = { L: H, van }; e.style.display = 'none';
+    const [x, y] = WERELD.legerPlek(van), H = LEGER.maak(S.a[van] - n, p, x, y, van); if (!H) return; loop(H, n, P); thuis = { L: H, van }; e.style.display = 'none'; WERELD.getalBij(van);
     const wacht = () => { if (thuis && thuis.L === H) { if (LEGER.rest() > .01) thuis.klok = gsap.delayedCall(.1, wacht); else { klaarThuis(); teken(); } } }; thuis.klok = gsap.delayedCall(.4, wacht);
   };
   /* na elke tekening van het bord, en als je een ander aantal kiest */
@@ -39,7 +39,7 @@ const AANVALSTAP = (() => {
       else if (erbij) { nu.n = k.n; if (erbij > 0) loop(nu.L, erbij, [WERELD.legerPlek(k.van)]); else nu.L.haal(-erbij, 'weg'); }
       blijft();
     }
-    if (thuis) { const e = groep(thuis.van); if (e) e.style.display = 'none'; }
+    if (thuis) { const e = groep(thuis.van); if (e) { e.style.display = 'none'; WERELD.getalBij(thuis.van); } }
   };
   /* voor de regie: waar het leger stond dat nu aanvalt, of niets */
   const stond = (van, naar) => laatst && laatst.van === van && laatst.naar === naar ? laatst.plek : null;

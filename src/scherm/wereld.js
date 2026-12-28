@@ -88,8 +88,10 @@ const WERELD = (() => {
   /* het perkament met de rondes: de zes kringen, de plek van het stuk ernaast, en per speler een lichte tint voor die plek */
   const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f2a3a8', '#fffdf6', '#77707f'];
   WERELD_LEVEN.zeg = [128, 296, 464, 632, 800, 968].map(y => [1477, y]);
-  const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; if (soort === 'zwaard') { const s = document.getElementById('w-zwaardschaduw-' + sleutel); if (s) s.style.display = aan ? 'none' : ''; } };
-  const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; } weg[s].clear(); } for (const k of [...stadHoud.keys()]) stadPas(...k.split('-'), null); const r = document.getElementById('w-arendrand'); if (r) r.style.display = ''; };
+  /* het getal van een leger ligt in een eigen laag boven alle legers en gebouwen, zodat er nooit iets voor staat. Het neemt alles over van het leger zelf: de plek, het aantal en of het er is */
+  const getalBij = f => { const e = document.getElementById('w-leger-' + f), g = document.getElementById('w-getal-' + f), s = e && e.querySelector('.w-schild'); if (!g || !s) return; g.innerHTML = s.outerHTML; g.style.display = e.style.display; };
+  const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; if (soort === 'leger') getalBij(sleutel); if (soort === 'zwaard') { const s = document.getElementById('w-zwaardschaduw-' + sleutel); if (s) s.style.display = aan ? 'none' : ''; } };
+  const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; if (s === 'leger') getalBij(k); } weg[s].clear(); } for (const k of [...stadHoud.keys()]) stadPas(...k.split('-'), null); const r = document.getElementById('w-arendrand'); if (r) r.style.display = ''; };
 
   /* ---------- tekenen ---------- */
   const opTafel = () => typeof TAFEL !== 'undefined' ? TAFEL.naast() : document.body.classList.contains('tafel'), isWeg = (soort, sleutel) => weg[soort].has(String(sleutel));
@@ -139,7 +141,7 @@ const WERELD = (() => {
     T.forEach((t, i) => {
       (V[i].sl || []).forEach((p, j) => ding.push([p[1], `<g data-stad="${i}-${j}" data-land="${i}" transform="translate(${p[0]} ${p[1] + 14})">${stadKern(i, j)}</g>`]));
       const [x, y] = legerPlek(i);
-      if (S.a[i]) ding.push([y, `<g id="w-leger-${i}" data-land="${i}" transform="translate(${x} ${y})" ${weg.leger.has(String(i)) ? 'style="display:none"' : ''}>${leger(S.a[i], S.o[i], false, i)}</g>`]);
+      if (S.a[i]) ding.push([y, `<g id="w-leger-${i}" data-land="${i}" transform="translate(${x} ${y})" ${weg.leger.has(String(i)) ? 'style="display:none"' : ''}>${leger(S.a[i], S.o[i], false, i)}</g>`], [4000 + y, `<g id="w-getal-${i}" data-land="${i}" transform="translate(${x} ${y})"></g>`]);
       /* het oordeel hangt als zwaard aan een touw boven het gebied (Q, ronde 2) en valt pas als het zover is */
       if (S.bom.some(b => b.f === i)) { const zw = typeof SCHETSLAAG !== 'undefined', b = zw ? zwaardPlek(i) : bomPlek(i);
         if (zw) ding.push([y - .5, `<ellipse id="w-zwaardschaduw-${i}" cx="${x}" cy="${y + 8}" rx="38" ry="10.5" fill="#18121e" opacity=".4" pointer-events="none" ${weg.zwaard.has(String(i)) ? 'style="display:none"' : ''}/>`]); /* onder het zwaard ligt altijd een kleine schaduw (Q, 28-12 20:37 UTC) */
@@ -163,7 +165,7 @@ const WERELD = (() => {
       if (open && !weg.zegel.has(String(i))) q += `<image id="w-zegel-${i}" href="${SCHETSLAAG.zegelUrl(kz)}" x="${x - 48}" y="${y - 48}" width="96" height="96" class="w-zegel" data-k="${kz}" pointer-events="all" tabindex="0" role="button" aria-label="Zegel ${typeof ZK !== 'undefined' ? ZK[kz] : kz}"/>`;
       if (h >= 0 && !weg.zstuk.has(String(i))) q += `<g id="w-zstuk-${i}" transform="translate(${ROLX} ${y + 34}) scale(.8)">${leger(1, h, true)}</g>`; });
     k.querySelector('#w-vlak').innerHTML = GRENS.achter(grond);
-    k.querySelector('#w-dyn').innerHTML = q + '</g>';
+    k.querySelector('#w-dyn').innerHTML = q + '</g>'; S.a.forEach((n, f) => n && getalBij(f));
     /* het licht van dit uur (uren.js) */
     UREN.zet(k, S.rd);
     INKT.teken(); TIL.teken(hoog); KIES.teken(licht);
@@ -175,9 +177,9 @@ const WERELD = (() => {
     const k = document.getElementById('kaart'); if (!k || !k.querySelector('#w-dyn')) return;
     if (WB) k.querySelectorAll(':scope>image,:scope>#w-tvzee>image').forEach(i => { if (i.id !== 'w-bezit') i.setAttribute('href', i.classList.contains('w-hoog') ? WB.hoog : WB.kaal); });
     k.querySelector('#w-bezit').setAttribute('href', BEZIT.opnieuw());
-    k.querySelectorAll('#w-dyn [id^="w-leger-"]').forEach(e => { const s = e.querySelector('.w-stukken'); if (s) e.innerHTML = leger(+s.dataset.n, +s.dataset.p, false, +e.dataset.land); });
+    k.querySelectorAll('#w-dyn [id^="w-leger-"]').forEach(e => { const s = e.querySelector('.w-stukken'); if (s) e.innerHTML = leger(+s.dataset.n, +s.dataset.p, false, +e.dataset.land); getalBij(e.dataset.land); });
     LEGER.herschik(); if (typeof S !== 'undefined' && S && !REGIE.bezig) { TIL.af(true); TEKEN(); }
   };
 
-  return { ...(WB && WB.opening ? { opening: WB.opening } : {}), get HOOG() { return hoogLaag(); }, herkleed, zicht, bordBeeld, gebouw, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, eigenKelk: !WB /* alleen Kruisvuur heeft die kelk */, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, stadPas, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
+  return { ...(WB && WB.opening ? { opening: WB.opening } : {}), get HOOG() { return hoogLaag(); }, herkleed, getalBij, zicht, bordBeeld, gebouw, ervoor, voor, getal, aan: true, kelkvorm: KELKVORM, eigenKelk: !WB /* alleen Kruisvuur heeft die kelk */, isWeg, plekken, teken, leger, stuks, rij, stuk, schildPlek, schild, stad, stadPas, zon, bomPlek, zwaardPlek, legerPlek, verberg, toonAlles, KLEUR, ROLX, ROLKLEUR };
 })();

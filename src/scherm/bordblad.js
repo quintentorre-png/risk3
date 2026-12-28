@@ -23,7 +23,7 @@ const BORDBLAD = (() => {
   const bouw = laag => {
     let vak = document.getElementById('kr-knoppen'); if (!vak) { vak = document.createElement('div'); vak.id = 'kr-knoppen'; laag.append(vak); }
     knop = document.createElement('button'); Object.assign(knop, { type: 'button', id: 'kr-bord', className: 'kr-knop' }); knop.setAttribute('aria-label', 'Beeld: maak het bord en de kaarten makkelijker te lezen'); knop.setAttribute('aria-expanded', 'false'); knop.setAttribute('aria-controls', 'bordblad');
-    knop.innerHTML = `<span class="kr-beeld"><svg viewBox="22 14 112 92">${popje(56, 100, 0)}${getal(104, 74, 3, 0)}</svg></span><em>Beeld.</em>`; vak.prepend(knop);
+    knop.innerHTML = `<span class="kr-beeld"><svg viewBox="30 28 98 76">${popje(56, 100, 0)}${getal(104, 74, 3, 0)}</svg></span><em>Beeld.</em>`; vak.prepend(knop);
     blad = document.createElement('div'); blad.id = 'bordblad'; blad.hidden = true; blad.setAttribute('role', 'group'); blad.setAttribute('aria-label', 'Beeld'); laag.append(blad);
     knop.addEventListener('click', e => { e.stopPropagation(); blad.hidden ? open() : dicht(); });
     blad.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'), r = b && RIJ.find(q => q.k === b.dataset.k); if (!r) return; const v = !r.aan(); b.setAttribute('aria-checked', v); r.zet(v); });

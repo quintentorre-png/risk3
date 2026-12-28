@@ -34,7 +34,7 @@ const REGIE = (() => {
     for (let p = 0; p < 4; p++) if (N.pas && O.pas && N.pas[p] && !O.pas[p]) zeg('pas', { p });
     if (v.t === 'weer' && a.c) zeg('kaart', { p: v.p, c: a.c, hoe: 'effect' });
     /* De Geliefden: wie er een kaart krijgt, en of je er zelf ook een trekt. De Herinnering: uit welke kaarten er gekozen is */
-    if (v.t === 'bond' && a.q != null) zeg('geliefden', { p: v.p, q: a.q, beide: !!v.sterk });
+    if (v.t === 'bond' && a.q != null) zeg('geliefden', { p: v.p, q: a.q, beide: false /* de gever trekt pas als de ander betaalt */ });
     if (v.t === 'kiesKaart' && v.wat === 'terug' && a.c) zeg('herinnering', { p: v.p, c: a.c, stapel: kaartKeus(O, v) });
 
     /* gevecht */

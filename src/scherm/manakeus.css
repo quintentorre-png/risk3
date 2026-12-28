@@ -1,32 +1,24 @@
-/* MANAKEUS · manakeus.js: twee kaarten, zonder en met mana. Maten in --u, zie groot.css */
-#manakeus header{position:absolute;left:0;right:0;top:calc(var(--u)*24);text-align:center}
-#manakeus small{display:block;font:700 calc(var(--u)*34)/1 Kopletter,serif;color:#ffd98a}#manakeus h2{font-size:calc(var(--u)*72)}
-.mk-paar{position:absolute;left:0;right:0;top:calc(50vh - var(--u)*296);display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*44);perspective:calc(var(--u)*1800)}
-.mk-paar em{font:700 calc(var(--u)*62)/1 Kopletter,serif;color:#ffd98a}
-.grootblad .mk-keus{display:grid;grid-template:minmax(0,384fr) 82fr 138fr/minmax(0,1fr);width:calc(var(--u)*366);height:calc(var(--u)*650);min-height:0;padding:calc(var(--u)*20);border:0;border-radius:calc(var(--u)*16);background:#eee4d3;color:#18121e;text-align:center;box-shadow:0 0 0 calc(var(--u)*7) #a99cc4,0 calc(var(--u)*16) calc(var(--u)*40) #000a;transition:scale .15s}
-.grootblad .mk-keus.b{box-shadow:0 0 0 calc(var(--u)*7) #35c9b4,0 0 calc(var(--u)*60) #35c9b488}
-.grootblad .mk-keus:hover{scale:1.05}.grootblad .mk-keus:focus-visible{outline:calc(var(--u)*6) solid #ffd23f;outline-offset:calc(var(--u)*9)}
-.mk-keus>*{min-width:0;border:calc(var(--u)*3) solid #18121e}.mk-keus>*+*{border-top:0}
-.mk-keus>b{display:grid;place-items:center;background:#d9cdc6;font:700 calc(var(--u)*40)/1 Kopletter,serif;padding-bottom:calc(var(--u)*7);white-space:nowrap}
-.mk-prijs{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--u)*47);line-height:1;white-space:nowrap}.b .mk-prijs{color:#0c6257}.mk-prijs i{display:inline-flex;margin-right:calc(var(--u)*10)}.mk-prijs img{width:1.15em;height:1.15em;margin-right:-.18em}
-.mk-veld{position:relative;overflow:hidden;background:#1b4a73}.mk-veld>svg{position:absolute;inset:0;width:100%;height:100%}
-.mk-doel{fill:#46dcc6;fill-opacity:.38;stroke:#46dcc6;stroke-width:8;stroke-linejoin:round}
-.mk-los{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:4%}.mk-los.koel{background:linear-gradient(#5d6f92,#2b2c4a)}.mk-los.warm{background:linear-gradient(#e9a13b,#a3283f)}.mk-los.land{background:linear-gradient(#e2b04a,#6f8f52)}
-.mk-los>span{position:relative;width:46%}.mk-los>span:only-child{width:50%}.mk-rug{display:block;width:100%;border-radius:calc(var(--u)*8);box-shadow:0 0 0 calc(var(--u)*2) #18121e,0 calc(var(--u)*8) calc(var(--u)*18) #0007}
-.mk-los i{position:absolute;left:0;right:0;bottom:-13%;display:flex;justify-content:center}.mk-los i img{width:52%;height:auto;min-width:0;filter:drop-shadow(0 calc(var(--u)*4) calc(var(--u)*3) #0008)}.mk-los i img:not(:only-child){width:40%}
-.mk-los.plat>span{rotate:-8deg}.mk-los.land img{width:46%;filter:drop-shadow(0 calc(var(--u)*6) calc(var(--u)*5) #0007)}.mk-los.land img:only-child{width:62%}
-.waaier>.mk-rug{position:absolute;width:52%;left:24%;top:14%;transform-origin:50% 130%}.waaier>.mk-rug:nth-child(1):not(:only-child){rotate:-17deg}.waaier>.mk-rug:nth-child(3){rotate:17deg}.waaier>.mk-rug:nth-child(2){translate:0 -5%;z-index:1}
-.mk-beurs{position:absolute;left:0;right:0;top:calc(50vh + var(--u)*382);display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*16)}.mk-beurs b,.mk-beurs strong{font:700 calc(var(--u)*36)/1 Kopletter,serif;white-space:nowrap}.mk-beurs span{display:flex}
-.mk-beurs i{width:calc(var(--u)*46);height:calc(var(--u)*46);transition:filter .2s}.mk-beurs i img{width:100%;height:100%;display:block;transition:translate .2s}
-#manakeus:has(.b:hover) .weg img{translate:0 -40%}#manakeus:has(.b:hover) .weg{filter:drop-shadow(0 0 calc(var(--u)*12) #7ff0dc)}
-.grootblad .mk-terug{position:absolute;left:calc(50vw - var(--u)*770);top:calc(50vh + var(--u)*320)}
-.mk-start{position:absolute;left:calc(50% - var(--u)*180);top:calc(50vh - var(--u)*310);width:calc(var(--u)*360);border-radius:calc(var(--u)*14);box-shadow:0 0 calc(var(--u)*60) #ffd98a66;pointer-events:none}
-@supports(height:100dvh){.mk-paar{top:calc(50dvh - var(--u)*296)}.mk-beurs{top:calc(50dvh + var(--u)*382)}.grootblad .mk-terug{top:calc(50dvh + var(--u)*320)}.mk-start{top:calc(50dvh - var(--u)*310)}}
+/* MANAKEUS · manakeus.js: twee kaarten met de tekening van de gespeelde kaart, zonder en met mana. Maten in --u, zie groot.css */
+#manakeus{background:#0a071259}
+#manakeus h2{position:absolute;left:50%;top:calc(var(--u)*14);translate:-50% 0;padding:calc(var(--u)*14) calc(var(--u)*44);color:#18121e;font-size:calc(var(--u)*56);line-height:1;white-space:nowrap}#manakeus :is(h2,.mk-keus) :is(svg,.hl){display:block}
+.mk-paar{position:absolute;left:0;right:0;top:calc(50vh - var(--u)*306);display:flex;justify-content:center;gap:calc(var(--u)*54)}
+.grootblad .mk-keus{--k:calc(var(--u)*640);position:relative;display:grid;grid-template:minmax(0,1fr) 12% 13%/minmax(0,1fr);width:calc(var(--k)*.583);height:var(--k);min-height:0;padding:calc(var(--k)*.028);border:0;border-radius:calc(var(--k)*.036);background:#efe5d2 url(../../assets/huis/papier.webp) 50%/cover;color:#18121e;text-align:center;box-shadow:0 0 0 2px #18121e,calc(var(--k)*.012) calc(var(--k)*.015) 0 #0007;rotate:-2deg;transition:scale .2s,rotate .2s}
+.grootblad .mk-keus.b{rotate:2deg}.grootblad .mk-keus:is(:hover,:focus-visible){scale:1.05;rotate:0deg;background-color:#efe5d2;color:#18121e}.grootblad .mk-keus:focus-visible{outline:calc(var(--u)*6) solid #ffd23f;outline-offset:calc(var(--u)*6)}
+.mk-keus>*{min-width:0;border:2.5px solid #18121e}.mk-keus>*+*{border-top:0;display:grid;place-items:center;line-height:1;white-space:nowrap}.mk-keus>b{font-size:calc(var(--k)*.056)}
+.mk-keus .mk-prijs{display:flex;justify-content:center;align-items:center;gap:calc(var(--k)*.014);font-size:calc(var(--k)*.047)}.mk-prijs i{height:calc(var(--k)*.09);aspect-ratio:1}.mk-prijs img,.mk-drup img{width:100%;height:100%;object-fit:contain;display:block}.mk-prijs i img{filter:brightness(0);opacity:.24}.mk-prijs i.vol img{filter:none;opacity:1}.mk-drup{position:fixed;z-index:3;pointer-events:none}
+/* de tekening, met de stukken ervoor */
+.mk-veld{position:relative;overflow:hidden}.mk-prent{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;transition:scale .6s}.mk-keus:hover .mk-prent{scale:1.07}
+.mk-stuk{position:absolute;bottom:-3%;height:53%;width:52%}.mk-stuk.l{left:1%}.mk-stuk.r{right:1%}.mk-stuk.om .mk-pop{scale:-1 1}
+.mk-pop,.mk-stad{position:absolute;bottom:0;height:100%;width:auto;max-width:none;left:50%;translate:-50% 0;filter:drop-shadow(3px 3px 0 #0006)}.mk-stad{bottom:4%;height:94%}
+.mk-rug{position:absolute;height:70%;width:auto;top:-14%;border-radius:4px;box-shadow:0 0 0 2px #18121e,3px 4px 0 #0005}.mk-stuk.l .mk-rug{left:2%;rotate:-13deg}.mk-stuk.r .mk-rug{right:2%;rotate:13deg}
+.mk-stuk.waaier{left:0;width:100%;height:60%;bottom:-6%}.waaier img{position:absolute;height:92%;width:auto;left:50%;bottom:0;translate:-50% 0;transform-origin:50% 130%;border-radius:4px;box-shadow:0 0 0 2px #18121e,3px 4px 0 #0005}.waaier img:nth-child(1):not(:only-child){rotate:-17deg}.waaier img:nth-child(3){rotate:17deg}.waaier img:nth-child(2){z-index:1}
+.mk-keus:hover .mk-stuk{animation:mk-hup .3s ease-in-out 2 alternate}@keyframes mk-hup{to{translate:0 -6%}}
+.mk-beurs{position:absolute;left:0;right:0;top:calc(50vh + var(--u)*362);display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*12);font:700 calc(var(--u)*40)/1 Kopletter,serif;white-space:nowrap}.mk-beurs img{height:1.1em;width:1.1em;object-fit:contain}
+.grootblad .mk-terug{position:absolute;left:calc(50vw - var(--u)*740);top:calc(50vh + var(--u)*40)}
+@supports(height:100dvh){.mk-paar{top:calc(50dvh - var(--u)*306)}.mk-beurs{top:calc(50dvh + var(--u)*362)}.grootblad .mk-terug{top:calc(50dvh + var(--u)*40)}}
+@media(prefers-reduced-motion:reduce){.mk-keus:hover .mk-stuk{animation:none}}
 @media(max-aspect-ratio:1/1){
-  #manakeus header{top:calc(50vh - var(--u)*330)}#manakeus small{font-size:calc(var(--u)*22)}#manakeus h2{font-size:calc(var(--u)*37)}
-  .mk-paar{top:calc(50vh - var(--u)*206);gap:calc(var(--u)*12)}.mk-paar em{position:absolute;z-index:2;display:grid;place-items:center;width:calc(var(--u)*50);height:calc(var(--u)*50);padding-bottom:calc(var(--u)*5);font-size:calc(var(--u)*28);background:#18121e;border:calc(var(--u)*3) solid #ffd98a;border-radius:50%}
-  .grootblad .mk-keus{width:calc(var(--u)*172);height:calc(var(--u)*352);grid-template-rows:minmax(0,212fr) 50fr 72fr;padding:calc(var(--u)*9);border-radius:calc(var(--u)*10);box-shadow:0 0 0 calc(var(--u)*4) #a99cc4}.grootblad .mk-keus.b{box-shadow:0 0 0 calc(var(--u)*4) #35c9b4,0 0 calc(var(--u)*30) #35c9b488}
-  .mk-keus>*{border-width:calc(var(--u)*2)}.mk-keus>b{font-size:calc(var(--u)*28);padding-bottom:calc(var(--u)*4)}.mk-prijs{font-size:calc(var(--u)*25)}.mk-prijs i{margin-right:calc(var(--u)*5)}
-  .mk-beurs{top:calc(50vh + var(--u)*182);gap:calc(var(--u)*8)}.mk-beurs b,.mk-beurs strong{font-size:calc(var(--u)*24)}.mk-beurs i{width:calc(var(--u)*24);height:calc(var(--u)*24)}.mk-beurs i:nth-child(n+2){margin-left:calc(var(--u)*-6)}
-  .grootblad .mk-terug{left:50%;translate:-50% 0;top:calc(50vh + var(--u)*262)}.mk-start{left:calc(50% - var(--u)*110);width:calc(var(--u)*220);top:calc(50vh - var(--u)*220)}
+  #manakeus h2{top:calc(50vh - var(--u)*270);font-size:calc(var(--u)*40);padding:calc(var(--u)*9) calc(var(--u)*14)}
+  .mk-paar{top:calc(50vh - var(--u)*190);gap:calc(var(--u)*14)}.grootblad .mk-keus{--k:calc(var(--u)*304)}
+  .mk-beurs{top:calc(50vh + var(--u)*140);font-size:calc(var(--u)*24)}.grootblad .mk-terug{left:50%;translate:-50% 0;top:calc(50vh + var(--u)*200)}
 }

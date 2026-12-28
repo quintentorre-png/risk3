@@ -12,7 +12,7 @@ const MANAKEUS = (() => {
   const uitsnede = (punten, steden, f, extra = '') => {
     const x = punten.reduce((t, p) => t + p[0], 0) / punten.length, y = punten.reduce((t, p) => t + p[1], 0) / punten.length - 20;
     const nieuw = steden.map((s, i) => { const p = PL[f].s[S.c[f].length + i]; return `<g transform="translate(${p[0]} ${p[1] + 14})">${WERELD.stad(s)}</g>`; }).join('');
-    return `<svg viewBox="${x - 125} ${y - 147} 250 294" preserveAspectRatio="xMidYMid slice"><rect x="-3000" y="-3000" width="8000" height="8000" fill="#1b4a73"/>${OBEELD.BORD0}<image href="${BEZIT.beeld(S.o)}" width="1635" height="1090"/>${extra}${OBEELD.stukken()}${nieuw}</svg>`; };
+    return `<svg viewBox="${x - 125} ${y - 147} 250 294" preserveAspectRatio="xMidYMid slice"><rect x="-3000" y="-3000" width="8000" height="8000" fill="#1b4a73"/>${OBEELD.BORD0}<image href="${BEZIT.beeld(S.o)}" width="1635" height="1090"/>${WERELD.HOOG}${extra}${OBEELD.stukken()}${nieuw}</svg>`; };
   /* een eigen gebied met minstens twee vrije bouwplekken; is dat er niet, dan staan de steden los op de kaart */
   const bouwveld = () => van(S, scherm).filter(f => PL[f].s.length >= S.c[f].length + 2 && plekken(S, f) - S.c[f].length >= 2)[0];
   const steden = l => { const f = bouwveld(); if (f === undefined) return `<div class="mk-los land">${l.map(s => `<img src="assets/stad/${s === 'boer' ? 'boerderij' : 'vesting'}.webp" alt="">`).join('')}</div>`; const n = S.c[f].length; return uitsnede([PL[f].leg, PL[f].s[n], PL[f].s[n + 1]], l, f); };

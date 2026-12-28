@@ -1,7 +1,7 @@
 /* LEGER · een leger dat uit losse stukken bestaat (Q koos dit op 28-12: "Wat de legers doen")
    Elk stuk heeft zijn eigen plek. Verandert het aantal, dan loopt elk stuk naar zijn nieuwe plek; niets wordt zomaar
    opnieuw getekend en niets verdwijnt opeens. De regie zet zo'n leger tijdens een animatie op de plek van het echte.
-   maak(n, p, x, y)      een leger van speler p, meteen op zijn plaats
+   maak(n, p, x, y, f)   een leger van speler p, meteen op zijn plaats; met gebied f staan de stukken zoals STAAN ze daar neerzet
    .voeg(lijst, hoe)     er komen stukken bij. hoe: 'val' ploft neer, 'loop' komt aangelopen (elk stuk met van: [x, y]), 'land' staat er en veert in
    .haal(k, hoe)         er gaan er k weg. hoe: 'val' valt om, 'weg' is gewoon vertrokken. Geeft terug wie dat waren en waar ze stonden
    Vier losse stukken springen vanzelf samen tot een paard, en een paard springt uiteen als er minder dan vier weg moeten.
@@ -22,10 +22,10 @@ const LEGER = (() => {
   };
   const NUL = { dx: 0, dy: 0, z: 0, r: 0, sx: 1, sy: 1 };
 
-  const maak = (n, p, x, y) => {
-    const g = BORD.maak('<g class="w-stukken"></g><g class="w-schild"></g>', x, y); if (!g) return null;
+  const maak = (n, p, x, y, f) => {
+    const g = BORD.maak(`<g class="w-stukken"></g>${f === undefined ? '' : `<g transform="translate(${-x} ${-y})">${WERELD.voor(f, n)}</g>`}<g class="w-schild"></g>`, x, y); if (!g) return null;
     const vak = g.firstChild, bord = g.lastChild, tw = new Set();
-    const L = { g, p, st: [], doel: 0, toont: 0, schild: { x: 0, s: 1 }, tot: 0, volg: false };
+    const L = { g, p, st: [], doel: 0, toont: 0, schild: { x: 0, y: 2, s: 1 }, tot: 0, volg: false };
     const klaarOver = s => { L.tot = Math.max(L.tot, nu() + s); };
     const tween = (o, v) => { const t = gsap.to(o, v); tw.add(t); klaarOver((v.delay || 0) + v.duration * (1 + (v.repeat || 0))); return t; };
     const straks = (s, f) => { if (s <= 0) return f(); const t = gsap.delayedCall(s, f); tw.add(t); klaarOver(s); };
@@ -35,10 +35,12 @@ const LEGER = (() => {
     const tik = n => { toon(n); L.schild.s = 1.3; tween(L.schild, { s: 1, duration: D(.25), ease: 'power2.out' }); };
     /* iedereen naar zijn plek in de rij; paarden staan vooraan in de lijst */
     const schik = (duur = .3, na = 0) => {
-      L.st.sort((a, b) => b.ruiter - a.ruiter); const P = WERELD.rij(L.st.map(q => q.ruiter)), sx = WERELD.schildX(P);
+      const P = WERELD.rij(L.st.map(q => q.ruiter).sort((a, b) => b - a), f), [sx, sy] = WERELD.schildPlek(P), vrij = L.st;
+      /* elke plek krijgt het stuk dat er het dichtst bij staat, zodat er zo min mogelijk gelopen wordt */
+      L.st = P.map(p => { let k = -1, b = 1e9; vrij.forEach((q, i) => { const d = q.plek ? Math.hypot(q.plek.x - p.x, q.plek.y - p.y) : 999; if (q.ruiter === p.ruiter && d < b) { b = d; k = i; } }); return vrij.splice(k, 1)[0]; });
       L.st.forEach((q, i) => { q.plek = P[i]; vak.appendChild(q.el); if (q.loopt) return; const v = { x: P[i].x, y: P[i].y, m: P[i].m };
         if (!duur) Object.assign(q.s, v); else tween(q.s, Object.assign(v, { duration: D(duur), delay: D(na), ease: 'power2.inOut', overwrite: 'auto' })); });
-      if (!duur) L.schild.x = sx; else tween(L.schild, { x: sx, duration: D(duur), delay: D(na), ease: 'power2.inOut', overwrite: 'auto' });
+      if (!duur) Object.assign(L.schild, { x: sx, y: sy }); else tween(L.schild, { x: sx, y: sy, duration: D(duur), delay: D(na), ease: 'power2.inOut', overwrite: 'auto' });
     };
     const abs = q => [gsap.getProperty(g, 'x') + q.s.x + q.s.dx, gsap.getProperty(g, 'y') + q.s.y + q.s.dy];
     /* vier losse stukken worden een paard */
@@ -113,7 +115,7 @@ const LEGER = (() => {
       const zet = q => { const s = q.s, v = inveer(t - q.land); q.el.setAttribute('transform', `translate(${(s.x + s.dx).toFixed(2)} ${(s.y + s.dy).toFixed(2)}) scale(${s.m.toFixed(3)})`); pas(q.el, v ? { z: s.z, r: s.r, sx: s.sx * v.sx, sy: s.sy * v.sy } : { z: s.z, r: s.r, sx: s.sx, sy: s.sy }, q.ruiter); q.el.setAttribute('opacity', s.a.toFixed(3)); if (s.wit !== undefined) q.el.style.filter = s.wit > .02 ? `brightness(${(1 + s.wit * 1.6).toFixed(2)})` : ''; };
       L.st.forEach(q => { zet(q); mx += q.s.dx; my += q.s.dy; k++; }); wezen.forEach(zet);
       if (!L.volg || !k) mx = my = 0; else { mx /= k; my /= k; }
-      bord.setAttribute('transform', `translate(${(L.schild.x + mx).toFixed(2)} ${(2 + my).toFixed(2)}) scale(${L.schild.s.toFixed(3)})`);
+      bord.setAttribute('transform', `translate(${(L.schild.x + mx).toFixed(2)} ${(L.schild.y + my).toFixed(2)}) scale(${L.schild.s.toFixed(3)})`);
     };
     /* een beweging van alle stukken samen: f(q, i, tween) */
     L.elk = f => L.st.forEach((q, i) => f(q, i, tween)); L.straks = straks; L.stof = stofje; L.abs = abs; L.geland = q => { q.land = nu(); };

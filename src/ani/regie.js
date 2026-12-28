@@ -146,7 +146,7 @@ const REGIE = (() => {
   const dek = (f, n, O, N) => {
     if (dekjes[f]) return dekjes[f];
     /* het echte leger gaat even uit beeld; een kopie met het oude aantal staat op zijn plek */
-    const [x, y] = BORD.plek(f), L = LEGER.maak(n, O.o[f], x, y); if (!L) return null;
+    const [x, y] = BORD.plek(f), L = LEGER.maak(n, O.o[f], x, y, f); if (!L) return null;
     WERELD.verberg('leger', f, true); L.nu = N.o[f]; return dekjes[f] = L;
   };
   /* erbij: een leeg gebied krijgt de kleur van de nieuwe eigenaar */

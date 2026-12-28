@@ -1,6 +1,6 @@
 /* De tv: het bord met een speler in elke hoek en rechts het perkament (ZIJ, opmaak in scherm/tafel.css). Alles staat op een tafel van 1600 bij 900 die in zijn geheel meeschaalt (tv.js). */
 body.tv{overflow:hidden;background:#1b3a5c}body.tv #kaart{position:fixed;inset:auto;left:var(--bx);top:var(--by);width:var(--bb)!important;height:var(--bh)!important;overflow:visible;background:none;border-radius:0}
-body.tv #w-rol,body.tv #w-tvzee~image:not(#w-bezit){display:none}
+body.tv #w-rol,body.tv #w-tvzee~image:not(#w-bezit,.w-hoog){display:none}
 #tvlaag{position:fixed;left:var(--tx);top:var(--ty);width:1600px;height:900px;transform:scale(var(--ts));transform-origin:0 0;z-index:81;pointer-events:none;color:#18121e;font:700 20px/1.2 "Alegreya Sans",sans-serif}
 #tv-kelken{position:absolute;left:0;top:0;height:900px}#tv-perkament{position:absolute;top:4px;height:892px;right:-3px}#tv-perkament .z-lijst{bottom:calc(var(--rol) + 14px)}
 #tvlaag .z-speler{zoom:1.45}

@@ -29,6 +29,17 @@
     a.kijk(1); b.kijk(-1); await pauze(500); a.knik(); a.knik(.45); b.knik(1.1, -.13); a.knik(1.7); b.hop(7, 2.2, 2); a.hop(6, 2.35, 2); await pauze(3000); c.kijk(-1); await pauze(700); b.kijk(1); await pauze(700); c.kijk(1); await pauze(500); b.kijk(-1); a.knik(.4); b.knik(.9, -.11); await pauze(1600); b.kijk(1); await pauze(300);
   } };
 
+  /* ac-domino-2 · een pesterijtje: drie staan op een rij en de vierde geeft een duw. Ze vallen om, staan op, draaien zich om en zijn boos */
+  D.domino = { rust: q => q.stuks === 4 && q.n === 4 && [q.f], speel: async ({ f, A: [x, y], ik, pauze, doe, to }) => {
+    const pest = ik[3], rij = ik.slice(0, 3), P = i => OMWEG.opzij([x - 52 + i * 31, y + 10]);
+    await doe(Promise.all([...rij.map((q, i) => q.loop(...P(i), i * .06, -1)), pest.loop(x + 52, y + 10, .1, -1)])); pest.kijk(1); await pauze(330); pest.kijk(-1); await pauze(380);
+    await doe(pest.naar({ r: .22 }, .16)); pest.naar({ r: -.26, x: pest.o.x - 9 }, .08, 'power2.in'); await pauze(80);
+    [2, 1, 0].forEach((k, i) => rij[k].naar({ r: -1.32 }, .3, 'power2.in', i * .1)); pest.naar({ r: 0, x: pest.o.x + 9 }, .2, 'sine.out', .1); await pauze(720); pest.hop(12, 0, 3); await pauze(850);
+    rij.forEach((q, i) => q.naar({ r: 0 }, .32, 'back.out(1.6)', i * .1)); await pauze(560); rij.forEach((q, i) => q.kijk(1, i * .05)); pest.kijk(-1); await pauze(300);
+    for (let k = 0; k < 6; k++) { rij[2 - k % 3].hap(1); if (k === 1) { pest.naar({ r: .16 }, .15); pest.loop(...OMWEG.opzij([pest.o.x + 24, pest.o.y]), .1, -1); } await pauze(150); }
+    rij.forEach(q => { q.o.t = .05; }); await pauze(500); rij.forEach(q => { q.o.t = 0; }); pest.o.r = 0; pest.kijk(1); await doe(Promise.all(ik.map((q, i) => q.thuisloop(.25 + i * .08)))); ik.forEach(q => q.kijk(1)); await pauze(280);
+  } };
+
   /* ac-tril · alleen tegenover een overmacht */
   D.trillen = { rust: q => { if (q.stuks !== 1 || q.n > 1 || q.p < 0) return null; const b = q.buren.filter(b => S.o[b] !== q.p && S.o[b] >= 0 && S.a[b] >= 5).sort((a, c) => S.a[c] - S.a[a])[0]; return b !== undefined && [q.f, b]; }, speel: async ({ ik: [a], kant, pauze, doe, to }) => {
     a.kijk(kant); await pauze(500); a.hop(12); to(a.o, { t: .06, duration: .5, delay: .4 }); await pauze(1500); a.o.t = .05; const [x, y] = OMWEG.opzij([a.o.x - kant * 24, a.o.y]); await doe(a.loop(x, y, 0, kant)); a.kijk(-kant); a.kijk(kant, .9); a.kijk(-kant, 1.7); a.kijk(kant, 2.3); await pauze(3000); to(a.o, { t: 0, duration: .4 }); await doe(a.thuisloop()); a.kijk(1); await pauze(280);

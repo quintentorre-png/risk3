@@ -3,7 +3,7 @@
    opnieuw getekend en niets verdwijnt opeens. De regie zet zo'n leger tijdens een animatie op de plek van het echte.
    maak(n, p, x, y, f)   een leger van speler p, meteen op zijn plaats; met gebied f staan de stukken zoals STAAN ze daar neerzet
    .voeg(lijst, hoe)     er komen stukken bij. hoe: 'val' ploft neer, 'loop' komt aangelopen (elk stuk met van: [x, y]; kort: een kleine stap mag vlugger), 'land' staat er en waggelt na
-   .haal(k, hoe)         er gaan er k weg. hoe: 'val' klapt achterover, 'weg' is gewoon vertrokken. Geeft terug wie dat waren en waar ze stonden
+   .haal(k, hoe)         er gaan er k weg. hoe: 'val' klapt achterover, 'waai' wordt weggeblazen, 'weg' is gewoon vertrokken. Geeft terug wie dat waren en waar ze stonden
    Vijf losse stukken (STAAN.PAARD) springen vanzelf samen tot een paard, en een paard springt uiteen als er minder dan vijf weg moeten.
    Stukken lopen nooit door een gebouw: OMWEG zoekt de weg eromheen.
    Een animatie verandert nooit de stand: dit is alleen wat je ziet. */
@@ -126,6 +126,11 @@ const LEGER = (() => {
         tween(q.s, { x: q.s.x + 9 * kant, y: q.s.y - 5, duration: D(.4), delay: w, ease: 'power2.out' });
         straks(w + D(.22), () => stofje([abs(q)[0] + 10 * kant, abs(q)[1] - 8], 5, .7));
         tween(q.s, { a: 0, duration: D(.25), delay: w + D(.6), onComplete: () => { q.el.remove(); wezen.delete(q); } });
+      }); else if (hoe === 'waai') weg.forEach((q, i) => {
+        /* weggeblazen door Het Oordeel (Q, 28-12 19:09 UTC): als losse kaarten tollen ze om hun as over de rand van het beeld */
+        stop(q); wezen.add(q); const [vx, , vb] = BORD.vbTekst().split(' ').map(Number), [ax] = abs(q), k = q.s.x > 2 ? 1 : q.s.x < -2 ? -1 : i % 2 ? -1 : 1, los = n => ((Math.sin(n * 127.1 + 9.7) * 43758.5453) % 1 + 1) % 1;
+        const o = { u: 0 }, { x, y, m, r } = q.s, ver = (k > 0 ? vx + vb - ax : ax - vx) + 90 + los(i + 3) * 120, hoog = 190 + los(i + 7) * 120, tol = 2 + Math.floor(los(i + 5) * 2);
+        tween(o, { u: 1, duration: D(1.5 + los(i) * .35), delay: D(Math.min(.3, i * .04)), ease: 'power1.out', onUpdate: () => { const u = o.u; Object.assign(q.s, { x: x + k * ver * u, y: y + (i % 2 ? 90 : 20) * u, z: Math.sin(u * Math.PI * .62) * hoog, r: r * (1 - u) + k * .9 * u, sx: k * Math.cos(u * Math.PI * 2 * tol), m: m * (1 + u * .9) }); }, onComplete: () => { q.el.remove(); wezen.delete(q); } });
       }); else weg.forEach(q => { stop(q); q.el.remove(); });
       if (L.doel > 0) tik(L.doel); else toon(0);
       if (L.st.length) schik(.3, hoe === 'val' ? .5 : 0);

@@ -130,7 +130,7 @@
 
   ANI.scene('mis', { titel: 'Niemand raak', versies: { A(e) { const o = e.ctx.opstelling(e.van, e.naar); return SC.zweef('mis', o.m, '#d3dedb', { maat: 34, duur: .6 }); } } });
 
-  /* verover: het aanvalsleger springt de grens over, stof, en de nieuwe kleur loopt één keer langs de rand */
+  /* verover: het aanvalsleger springt de grens over, de poppetjes juichen, en de nieuwe kleur loopt één keer langs de rand */
   ANI.scene('verover', { titel: 'Gebied veroverd', code: 'g-verover', versies: {
     A(e) {
       const tl = gsap.timeline(), kl = BORD.kleur(e.naar), b = BORD.plek(e.f);
@@ -155,13 +155,11 @@
           const sch = WERELD.schildPlek(P); gsap.to(L.schild, { x: b[0] + sch[0] - o.leger[0], y: b[1] + sch[1] - o.leger[1], duration: D(NEEM), ease: 'sine.inOut' });
         }, null, w).call(() => { e.ctx.zetLeger(e.uit, e.f, 0, 0); e.ctx.tel(e.f, e.n, 'stil'); land(); }, null, w + NEEM + .04);
       } else tl.call(land, null, e.samen ? .4 : 0);
-      /* de vlag ploft neer en is de bovenste laag (Q); daarna is het bord weer gewoon het bord */
-      if (e.strijd && e.naar >= 0) tl.call(() => {
-        const vl = SC.vlag(e.naar, [b[0] + 34, b[1] + 6], 1.15); if (!vl) return; e.ctx.tmp(vl);
-        gsap.timeline().fromTo(vl, { y: b[1] - 70, opacity: 0 }, { y: b[1] + 6, opacity: 1, duration: .2, ease: 'power3.in' }).call(() => SC.wolkjes([b[0] + 34, b[1] + 8], 5, '#f0e4c4', .8)).to(vl, { opacity: 0, duration: .3, delay: 1.1, onComplete: () => vl.remove() });
-      }, null, '>');
-      const r = SC.rand(e.f, kl, 13);
-      if (r) tl.fromTo(r, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: .55, ease: 'power1.inOut' }, '>-0.05').to(r, { opacity: 0, duration: .35, onComplete: () => SC.wegMet(r) });
+      const r = SC.rand(e.f, kl, 13), juich = e.strijd && e.naar >= 0, t1 = tl.duration();
+      /* jouw poppetjes staan er en juichen: om de beurt twee sprongen (st-verover-2a, goedgekeurd door Q 28-12 19:08 UTC; de vlag is weg) */
+      if (juich) tl.call(() => { BORD.spot(null); /* het hele bord weer licht */ const L = e.ctx.los(e.f); if (!L) return; const v = Math.min(.1, .4 / L.st.length);
+        for (let k = 0; k < 2; k++) L.elk((q, i, tw) => tw(q.s, { z: q.ruiter ? 18 : 26, duration: .22, delay: .1 + k * .75 + i * v, yoyo: true, repeat: 1, ease: 'power1.out', onComplete: () => L.geland(q) })); }, null, t1).to({}, { duration: 1.75 }, t1);
+      if (r) tl.fromTo(r, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: juich ? 1.2 : .55, ease: 'power1.inOut' }, juich ? t1 : '>-0.05').to(r, { opacity: 0, duration: .35, onComplete: () => SC.wegMet(r) });
       return tl;
     } } });
 

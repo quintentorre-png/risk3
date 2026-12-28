@@ -75,7 +75,7 @@ const WERELD = (() => {
   const voor = (f, n) => STAAN.GEBOUW.filter(g => STAAN.achter(f, stuks(n), g)).sort((a, b) => a.z - b.z).map(g => gebouw(g)).join('');
   const zon = `<circle r="22" fill="#18121e" stroke="#ecc43e" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M0-26L4-38L-4-38Z" fill="#ecc43e"/>`).join('')}<circle cx="-7" cy="-4" r="3" fill="#ecc43e"/><circle cx="7" cy="-4" r="3" fill="#ecc43e"/><path d="M-8 9Q0 3 8 9" stroke="#ecc43e" stroke-width="2.5" fill="none"/>`;
   const bomPlek = f => { const [x, y] = legerPlek(f); return [x - 46, y - 78]; };
-  const zwaardPlek = f => { const [x, y] = legerPlek(f); return [x, y - 200]; };
+  const zwaardPlek = f => { const [x, y] = legerPlek(f); return [x, y - 286]; }; /* waar de ring hangt; de punt hangt 196 lager, vlak boven de hoofden */
 
   /* animaties mogen een leger even uit beeld houden tot ze hem zelf hebben laten zien */
   const weg = { leger: new Set(), zwaard: new Set(), zegel: new Set(), zstuk: new Set(), arend: new Set() };

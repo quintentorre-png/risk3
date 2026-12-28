@@ -151,10 +151,10 @@ const REGIE = (() => {
   };
   /* erbij: een leeg gebied krijgt de kleur van de nieuwe eigenaar */
   const erbij = (f, lijst, hoe) => { const d = dekjes[f]; if (!d) return; if (!d.st.length) d.kleur(d.nu); d.voeg(lijst, hoe); };
-  /* tel(f, n, hoe): het leger gaat naar het nieuwe aantal. hoe bij meer: 'val', 'land' of 'stil'; bij minder: 'dood' (omvallen) of niets (vertrokken) */
+  /* tel(f, n, hoe): het leger gaat naar het nieuwe aantal. hoe bij meer: 'val', 'land' of 'stil'; bij minder: 'dood' (omvallen), 'waai' (weggeblazen) of niets (vertrokken) */
   const tel = (f, n, hoe) => {
     const d = dekjes[f]; if (!d || d.doel === n) return;
-    if (n > d.doel) erbij(f, WERELD.stuks(n - d.doel).map(ruiter => ({ ruiter })), hoe === 'val' || hoe === 'stil' ? hoe : 'land'); else d.haal(d.doel - n, hoe === 'dood' ? 'val' : 'weg');
+    if (n > d.doel) erbij(f, WERELD.stuks(n - d.doel).map(ruiter => ({ ruiter })), hoe === 'val' || hoe === 'stil' ? hoe : 'land'); else d.haal(d.doel - n, hoe === 'dood' ? 'val' : hoe === 'waai' ? 'waai' : 'weg');
   };
   /* neem(f, n): n legers vertrekken; geeft terug welke stukken dat zijn en waar ze stonden, zodat ze ergens anders kunnen aankomen */
   const neem = (f, n) => { const l = dekjes[f] ? dekjes[f].haal(n, 'weg') : [], P = stap && stap[0] === f ? stap[1] : null; if (P && P.length) { stap = null; l.forEach((q, i) => { q.van = P[i % P.length]; }); } return l; };
@@ -273,7 +273,7 @@ const REGIE = (() => {
       if (e.t === 'aanval') dek(e.van, e.van0, O, N);
       if (e.t === 'doden') dek(e.naar, e.nV0, O, N);
       if (e.t === 'oordeel-valt') dek(e.f, e.n0, O, N);
-      if (e.t === 'oordeel-leg') WERELD.verberg('zwaard', e.f, true);
+      if (e.t === 'oordeel-leg') { WERELD.verberg('zwaard', e.f, true); if (N.a[e.f] > 0) dek(e.f, N.a[e.f], N, N); }
       if (e.t === 'oordeel-schuift') WERELD.verberg('zwaard', e.naar, true);
       if (e.t === 'verover' && e.strijd) dek(e.f, O.a[e.f], O, N);
       if (e.t === 'mana' && typeof MANAPOT !== 'undefined') MANAPOT.houd(e.p, N.mana[e.p] - e.d);

@@ -55,7 +55,7 @@ const GELUID = (() => {
     plaats: () => bot(0, .2),
     bouw: () => { for (let i = 0; i < 3; i++) bot(i * .16, .4); },
     'oordeel-leg': () => toon(110, .8, 'sawtooth', .1, 0, 70),
-    'oordeel-valt': () => { dreun(.3, .9); ruis(1.1, 'lowpass', 1800, .5, .3, .35, 120); },
+    'oordeel-valt': () => { dreun(1.9, .9); ruis(1.1, 'lowpass', 1800, .5, .3, 1.95, 120); },
     'zegel-open': () => klok(0, 523),
     /* vleugelslagen, en een roep als hij aankomt */
     arend: () => { for (let i = 0; i < 4; i++) ruis(.2, 'lowpass', 900, .8, .2, i * .42, 260); [1.5, 1.72].forEach((t, i) => toon(2100 - i * 250, .3, 'triangle', .1, t, 1150)); },

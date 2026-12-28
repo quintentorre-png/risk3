@@ -114,12 +114,11 @@ const SCHETSLAAG = (() => {
     SCHETS.zet({ c: x, basis: new DOMMatrix(), haak: {} }); h.met(() => h.zegelB(z, 64), 70, 68);
     return ZU[z] = d.toDataURL('image/png');
   };
-  /* het zwaard van het oordeel, als los beeld voor op het bord: het hangt met de punt omlaag aan een touw */
-  let zwUrl = '';
-  const zwaardSvg = (s = .42) => {
-    if (!zwUrl) { const d = document.createElement('canvas'); d.width = 170; d.height = 430; const x = d.getContext('2d'); x.translate(85, 126); SCHETS.zet({ c: x, basis: new DOMMatrix(), haak: {} }); h.zwaard(1, 0, 0); zwUrl = d.toDataURL('image/png'); }
-    return `<g class="w-zwaard"><path d="M0-1400V${-118 * s}" stroke="#18121e" stroke-width="5" fill="none"/><path d="M0-1400V${-118 * s}" stroke="#b8935a" stroke-width="2.6" fill="none" stroke-dasharray="5 3"/><image href="${zwUrl}" x="${-85 * s}" y="${-126 * s}" width="${170 * s}" height="${430 * s}"/></g>`;
-  };
+  /* het zwaard van het oordeel aan zijn touw (st-valt-3, Q 28-12 19:09 UTC). 0,0 is het oog van de ring, de punt hangt 196 lager.
+     tw = het touw, kn = de knoop om de ring; de scènes in scenes/oordeel.js laten het touw rafelen en breken */
+  const INKT = '#18121e';
+  const zwaardTouw = `<path d="M0-1500V9" stroke="${INKT}" stroke-width="9" fill="none"/><path d="M0-1500V9" stroke="#c39a5c" stroke-width="5.4" fill="none"/><path d="M0-1500V9" stroke="#7a5730" stroke-width="5.4" stroke-dasharray="2.2 5" fill="none"/>`;
+  const zwaardSvg = () => `<g class="w-zwaard"><g class="tw">${zwaardTouw}</g><g class="kn"><rect x="-6.5" y="-15" width="13" height="13" rx="4" fill="#c39a5c" stroke="${INKT}" stroke-width="2.4"/><path d="M-6-11L6-8M-6-7L6-4" stroke="#7a5730" stroke-width="2"/></g><image href="assets/bord/zwaard.webp" x="-26" y="-10" width="52" height="208"/></g>`;
   /* de strook: elk open zegel krijgt het getekende zegel, met een rand in de kleur van de eigenaar */
   const kleedZegels = S => {
     if (!S || !S.h) return;
@@ -132,5 +131,5 @@ const SCHETSLAAG = (() => {
   /* het lettertype van de zegels moet er zijn voor het eerste zegel getekend wordt */
   if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Grenze Gotisch"').then(() => { for (const k in ZU) delete ZU[k]; if (typeof S !== 'undefined' && S) kleedZegels(S); }).catch(() => {});
 
-  return { speel, opBord, stapelBeeld, wie, kaarten, kaartDoek, zegelSleutel, zegelUrl, kleedZegels, zwaardSvg, h, W, H };
+  return { speel, opBord, stapelBeeld, wie, kaarten, kaartDoek, zegelSleutel, zegelUrl, kleedZegels, zwaardSvg, zwaardTouw, h, W, H };
 })();

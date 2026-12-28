@@ -37,7 +37,7 @@ const LABSCHERMEN = (() => {
     karakter: ['Poppetjes met karakter: alles achter elkaar', async L => {
       const veld = (g, o = {}) => T.map((t, f) => f).filter(f => f && T[f].t !== 'W' && g(f) && T[f].n.some(b => b && T[b].t !== 'W'))[o.k || 0], buur = f => T[f].n.filter(b => b && T[b].t !== 'W').sort((a, b) => Math.abs(WERELD.legerPlek(b)[0] - WERELD.legerPlek(f)[0]) - Math.abs(WERELD.legerPlek(a)[0] - WERELD.legerPlek(f)[0]))[0];
       const stad = veld(f => (WERELD_VELD[f].sl || []).length), schuur = veld(f => STAAN.GEBOUW.some(g => g.soort === 'hoeve' && g.f === f));
-      for (const [n, f, a, b] of [['klimmen', stad, 3], ['slapen', schuur, 3], ['praatje', schuur, 3], ['trillen', schuur, 1, 6], ['ongeduld', schuur, 3], ['afscheid', schuur, 1, 3], ['buigen', schuur, 3, 3], ['ruzie', schuur, 3, 3]]) {
+      for (const [n, f, a, b] of [['klimmen', stad, 3], ['slapen', schuur, 3], ['praatje', schuur, 3], ['domino', schuur, 4], ['trillen', schuur, 1, 6], ['ongeduld', schuur, 3], ['afscheid', schuur, 1, 3], ['buigen', schuur, 3, 3], ['ruzie', schuur, 3, 3]]) {
         const q = buur(f); toon(L.basis(), N => { N.o[f] = 0; N.a[f] = a; N.o[q] = 1; N.a[q] = b || 2; N.c[f] = n === 'klimmen' ? ['vest'] : []; if (n === 'afscheid') N.o[q] = 0; });
         const [A, B] = [WERELD.legerPlek(f), WERELD.legerPlek(q)]; BORD.cam((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 - 20, 2.4, .5); await wacht(700); POPPEN.doe(n, f, b ? q : undefined); do await wacht(200); while (POPPEN.bezig);
       }

@@ -2,7 +2,7 @@
    gebied S.z.arend, naast het leger dat er staat, en ligt net als een leger van achter naar voor tussen de gebouwen en de andere legers.
    Om het gebied ligt een rand in de kleur van het zegel; die verhuist met hem mee. Hoe hij vliegt staat in ani/scenes/arend.js. */
 const AREND = (() => {
-  const KLEUR = '#b5501b', B = 86, H = B * 340 / 321, VB = 108, VH = VB * 372 / 316;
+  const KLEUR = '#b5501b', B = 103, H = B * 340 / 321, VB = 130 /* 1,2 keer zo groot (Q, 28-12 19:10 UTC) */, VH = VB * 372 / 316;
   /* waar hij staat: op de grond, waar hij het leger van zijn gebied (klein of groot) en de legers van de buren het minst bedekt */
   const plekken = {}, kaders = {};
   const kader = f => kaders[f] || (kaders[f] = [1, 3, 7].flatMap(n => { const [x, y] = WERELD.legerPlek(f), l = WERELD.stuks(n), P = WERELD.rij(l, f), [sx, sy] = WERELD.schildPlek(P);

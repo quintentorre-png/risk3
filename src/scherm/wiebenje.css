@@ -1,7 +1,7 @@
 /* WIE BEN JIJ? · vier tarotkaarten zweven boven het landschap (menu.js zet ze neer, landschap.js is de achtergrond).
    --k = de breedte van een kaart; die volgt uit de ruimte, zodat alles altijd in beeld past. */
 #begin{display:block;max-width:none;margin:0;padding:0;height:100dvh;min-height:0;overflow:clip}
-#b-vel{--ink:#18121e;--rand:max(2px,.3dvh);--stip:conic-gradient(#d9cfca 25%,#bfb4b4 0 50%,#d9cfca 0 75%,#bfb4b4 0) 0 0/4px 4px;--k:min(15.2vw,calc((100dvh - 31dvh)/1.85));--gat:calc(var(--k)*.13);position:fixed;inset:0;z-index:4;display:grid;grid-template-rows:26dvh minmax(0,1fr);color:var(--ink);box-sizing:border-box;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);perspective:1600px;user-select:none}
+#b-vel{--ink:#18121e;--rand:max(2px,.3dvh);--stip:#f2e7cd url(../../assets/huis/papier.webp) 50% 50%/330px;--k:min(15.2vw,calc((100dvh - 31dvh)/1.85));--gat:calc(var(--k)*.13);position:fixed;inset:0;z-index:4;display:grid;grid-template-rows:26dvh minmax(0,1fr);color:var(--ink);box-sizing:border-box;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);perspective:1600px;user-select:none}
 #b-vel[hidden]{display:none}#b-vel .b-uitleg{position:absolute;clip-path:inset(50%)}
 /* de vraag staat op een vaan die in de wind waait (een doek van menu.js) */
 #b-kop{margin:0;justify-self:center;align-self:end;width:min(94vw,82dvh);height:28dvh;position:relative;font-size:0;z-index:0}#b-kop canvas{position:absolute;inset:0;width:100%;height:100%}

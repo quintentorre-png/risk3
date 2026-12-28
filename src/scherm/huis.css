@@ -1,7 +1,7 @@
-/* HUIS · de vormen van de huisstijl voor schermen: nachtblauw velours, gouden plaat, gestippelde naamband, bot en een inktlijn.
+/* HUIS · de vormen van de huisstijl voor schermen: nachtblauw velours, gouden plaat, naamband van perkament, bot en een inktlijn.
    Vlakke kleuren met arcering, geen verloop en geen gloed. De letters maakt HUIS.woord() in huis.js. */
 :root{--bot:#ece2d7;--goudplaat:#e9c25c;--arceer:repeating-linear-gradient(131deg,#0e10242e 0 2px,#0000 2px 6px);
---stippel:conic-gradient(#d6ccd0 25%,#b9aeb6 0 50%,#d6ccd0 0 75%,#b9aeb6 0) 0 0/6px 6px}
+--stippel:#f2e7cd url(../../assets/huis/papier.webp) 50% 50%/330px}
 .hw{height:1.36em;width:calc(var(--b)*1em);max-width:100%;fill:currentColor;overflow:visible;display:inline-block;vertical-align:-.36em;flex:none}
 .velours{background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px!important}
 /* de gouden plaat: een knop die iets doet */

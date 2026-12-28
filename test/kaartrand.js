@@ -1,6 +1,6 @@
 // node test/kaartrand.js: het speelscherm als tarotkaart op een laptop, een telefoon op zijn kant en een telefoon rechtop.
 // Kijkt of geen leger, bouwplek of gebied onder een kaart of zegel verdwijnt, of alles binnen beeld valt, en of een kaart kiezen, passen en kantelen werkt.
-// BEELD=map bewaart foto's.
+// BEELD=map bewaart foto's. Eén maat: node test/kaartrand.js telefoon (of laptop, klein, hoog, rechtop); zo kunnen ze ook naast elkaar draaien.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
@@ -27,4 +27,4 @@ const kijk = async (b, naam, w, h, tel) => {
   await klik(pas); eis(await p.evaluate(() => S.vraag.p === 0 && ui.pas === 1), 'Pas vraagt één keer of je het zeker weet'); await klik(pas); eis(await p.evaluate(() => S.pas[0]), 'en dan heb je gepast');
   eis(!fout.length, 'geen fouten ' + fout.join('\n')); await c.close();
 };
-(async () => { const b = await chromium.launch(); for (const x of [['laptop', 1600, 900, false], ['klein', 1280, 720, false], ['hoog', 1440, 900, false], ['telefoon', 844, 390, true], ['rechtop', 390, 844, true]]) await kijk(b, ...x).catch(e => { console.log('  MIS:', x[0], e.message); process.exitCode = 1; }); await b.close(); web.close(); })();
+(async () => { const b = await chromium.launch(); for (const x of [['laptop', 1600, 900, false], ['klein', 1280, 720, false], ['hoog', 1440, 900, false], ['telefoon', 844, 390, true], ['rechtop', 390, 844, true]].filter(x => !process.argv[2] || process.argv[2] === x[0])) await kijk(b, ...x).catch(e => { console.log('  MIS:', x[0], e.message); process.exitCode = 1; }); await b.close(); web.close(); })();

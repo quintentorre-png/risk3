@@ -9,8 +9,6 @@ body.half #kaart{position:absolute;inset:0;width:100%;height:100%;max-width:none
 .h-speler .z-kelk{display:flex;align-items:center;gap:2px;pointer-events:auto}.h-speler .z-kelk::before{display:none!important}.h-speler .z-kelk img{position:static;width:10px;height:14px;object-fit:contain;filter:none}
 .h-speler .z-kelk i{width:9px;height:13px;border-radius:2px;background:#16243f;border:1.5px solid currentColor;margin-left:4px}
 .h-speler.past{background:#77727e;color:#2b2630;border-color:#18121e}.h-speler.past .z-kelk{filter:none}
-.h0{left:11px;bottom:5px}.h1{left:11px;top:11px}.h2{right:11px;top:11px}.h3{right:11px;bottom:5px}
-/* de rand van het hele scherm (vaandel.js) vervangt die om de kaarten */
-body.half #tel::before{box-shadow:none}
+.h0{left:5px;bottom:5px}.h1{left:5px;top:5px}.h2{right:5px;top:5px}.h3{right:5px;bottom:5px}
 .h-strook{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 8px;box-sizing:border-box;background:#efe3c4;border-top:2.5px solid #18121e;border-bottom:2.5px solid #18121e;color:#4a3026}
 .h-strook b{font:700 18px/1 "Grenze Gotisch",serif;white-space:nowrap}.h-strook .z-rij{gap:2px}.h-strook .z-zegel{width:32px;height:32px}.h-strook .z-eig{width:15px;border-width:2px;aspect-ratio:1}

@@ -1,12 +1,11 @@
-/* VAANDEL · wie is er aan de beurt (Q, 28-12 01:14 UTC: het vaandel, en de rand van het scherm in die kleur).
+/* VAANDEL · wie is er aan de beurt (Q, 28-12 01:14 UTC: het vaandel; de gekleurde rand om het scherm wilde Q op 28-12 13:22 UTC weer weg).
    Op één vaste plek hangt een doek in de kleur van wie speelt, met de naam en wie er daarna komt: boven aan het perkament op de computer en de tv,
-   tussen de kelk en Menu op de telefoon. De rand van het hele scherm heeft dezelfde kleur.
+   tussen de kelk en Menu op de telefoon.
    Elke beurt valt het nieuwe doek eerst groot voor het bord en vliegt dan naar zijn plek: val(p) (keuze Q, 28-12 01:42 UTC).
    Elk element met de klasse vaandelplek krijgt een doek dat in zijn maat past. De scène 'beurt' roept naar(p) aan als het vaandel mag wisselen;
    bij() vult nieuwe plekken en haalt de stand bij als er geen animatie loopt. Dit onderdeel leest alleen de stand. */
 const VAANDEL = (() => {
-  const rand = document.createElement('div'); rand.id = 'beurtrand'; rand.hidden = true; rand.setAttribute('aria-hidden', 'true'); document.body.appendChild(rand);
-  let wie = -1, toen = 0, nr = 0, komt = -1; // komt: wiens doek er nu groot aan komt; de rand heeft dan al die kleur
+  let wie = -1, toen = 0, nr = 0, komt = -1; // komt: wiens doek er nu groot aan komt
   const loopt = () => typeof S !== 'undefined' && !!S && !S.einde && !(ONLINE.aan && ONLINE.lobby) && !document.getElementById('spel').hidden;
   const jij = p => !ONLINE.tv && !veel() && mens(p) && p === scherm;
   /* de volgende in de volgorde van deze ronde die nog niet gepast heeft */
@@ -41,9 +40,8 @@ const VAANDEL = (() => {
     }
     const s = e && e.querySelector('small'), t = regel(plek, wie); if (s && s.textContent !== t) s.textContent = t;
   };
-  const kleur = p => { rand.style.setProperty('--c', PC[p]); rand.style.setProperty('--r', PR[p]); };
   const teken = beweeg => {
-    const aan = loopt() && wie >= 0; if (aan) kleur(komt < 0 ? wie : komt); rand.hidden = !aan; if (aan && komt >= 0) return; /* het nieuwe doek is onderweg: de plek blijft zo lang leeg */
+    const aan = loopt() && wie >= 0; if (aan && komt >= 0) return; /* het nieuwe doek is onderweg: de plek blijft zo lang leeg */
     document.querySelectorAll('.vaandelplek').forEach(e => { if (aan) vul(e, beweeg); else { e.innerHTML = ''; delete e.dataset.sl; } });
   };
   /* de beurt gaat naar p. Volgen de beurten elkaar heel snel op (overslaan, kaartjes trekken), dan wisselt het doek zonder beweging */
@@ -60,14 +58,14 @@ const VAANDEL = (() => {
     let e = null;
     /* pas meten als de scène begint: het scherm kan intussen anders zijn */
     tl.call(() => {
-      komt = p; const plek = [...document.querySelectorAll('.vaandelplek')].find(x => x.offsetWidth), v = plek && plek.getBoundingClientRect(), G = groteMaat(v), t = plek ? regel(plek, p) : regel(rand, p);
+      komt = p; const plek = [...document.querySelectorAll('.vaandelplek')].find(x => x.offsetWidth), v = plek && plek.getBoundingClientRect(), G = groteMaat(v), t = regel(plek || document.body, p);
       e = doek(p, G.w, G.h, true); e.classList.add('groot'); e.style.cssText += `;left:${G.x}px;top:${G.y}px;width:${G.w}px;height:${G.h}px`; e.querySelector('small').textContent = t; SC.domLaag().appendChild(e);
       if (plek) document.querySelectorAll('.vaandelplek').forEach(q => { delete q.dataset.sl; [...q.children].forEach(o => { o.dataset.weg = 1; gsap.to(o, { y: q.offsetHeight * 1.4, rotation: 14, opacity: 0, duration: .35, ease: 'power2.in', onComplete: () => o.remove() }); }); });
       const val = gsap.timeline(); tl.add(val, 0);
       val.fromTo(e, { y: -G.y - G.h * 1.3 }, { y: 0, duration: .34, ease: 'power2.in' }, 0).to(e, { y: -G.h * .07, duration: .09, ease: 'power2.out' }).to(e, { y: 0, duration: .09, ease: 'power2.in' })
         .fromTo(e, { rotation: -2.5 }, { rotation: 0, duration: .5, ease: 'elastic.out(1.3,.4)' }, .34).to(e.querySelector('.touw'), { opacity: 0, duration: .1 }, .86);
       if (v) val.to(e, { x: v.left - G.x, y: v.top - G.y, scale: v.width / G.w, duration: .3, ease: 'power2.inOut' }, .88); else val.to(e, { opacity: 0, duration: .25 }, .93);
-    }, null, 0).call(() => kleur(p), null, .12).call(() => { naar(p, true); if (e) e.remove(); }, null, 1.19);
+    }, null, 0).call(() => { naar(p, true); if (e) e.remove(); }, null, 1.19);
     return tl;
   };
   const bij = () => { const wacht = ANI.straks || REGIE.bezig, p = loopt() ? OBEELD.beurtVan() : -1; if (!loopt()) wie = -1; else if ((!wacht || wie < 0) && p >= 0 && p !== wie) { naar(p); return; } teken(false); };

@@ -18,7 +18,7 @@ const MANAKEUS = (() => {
   const steden = l => { const f = bouwveld(); if (f === undefined) return `<div class="mk-los land">${l.map(s => `<img src="assets/stad/${s === 'boer' ? 'boerderij' : 'vesting'}.webp" alt="">`).join('')}</div>`; const n = S.c[f].length; return uitsnede([PL[f].leg, PL[f].s[n], PL[f].s[n + 1]], l, f); };
   const trekkers = ik => `<div class="mk-los ${ik ? 'warm' : 'koel'}"><span>${rug((scherm + 1) % 4)}<i>${[0, 1, 2, 3].filter(q => q !== scherm).map(q => OBEELD.stuk(q)).join('')}</i></span>${ik ? `<span>${rug()}<i>${OBEELD.stuk(scherm)}</i></span>` : ''}</div>`;
   const val = aan => { const f = S.vraag.alleen, d = doelen(S, scherm, f).sort((a, b) => Math.hypot(PL[a].leg[0] - PL[f].leg[0], PL[a].leg[1] - PL[f].leg[1]) - Math.hypot(PL[b].leg[0] - PL[f].leg[0], PL[b].leg[1] - PL[f].leg[1]))[0], [x, y] = PL[d].leg;
-    return uitsnede(aan ? [PL[f].leg, PL[d].leg] : [PL[f].leg], [], f, aan ? GRENS.achter(`<path class="mk-doel" d="${T[d].d}"/>`) : '').replace('</svg>', aan ? `<image href="assets/deal/t-aanval.webp" x="${x - 42}" y="${y - 92}" width="84" height="84"/></svg>` : '</svg>'); };
+    return uitsnede(aan ? [PL[f].leg, PL[d].leg] : [PL[f].leg], [], f, aan ? GRENS.achter(`<path class="mk-doel" d="${T[d].d}"/>`) : '').replace('</svg>', aan ? `<image href="${SYM.deal('aanval')}" x="${x - 42}" y="${y - 92}" width="84" height="84"/></svg>` : '</svg>'); };
   const oud = () => `<div class="mk-los warm waaier">${kaartKeus(S, { p: scherm, wat: 'terug' }).slice(-3).map(c => `<img class="mk-rug" src="${SC.heelPad(c, plus(S, scherm, c))}" alt="">`).join('')}</div>`;
 
   /* ---------- de momenten: vraag, prijs, en per kant de naam en het plaatje. a = zonder mana, b = met mana ---------- */

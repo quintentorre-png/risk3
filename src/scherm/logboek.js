@@ -14,9 +14,9 @@ const LOGBOEK = (() => {
     if (/oordeel/i.test(t)) return `<i style="background-image:url(${SC.heelPad(KAART.findIndex(k => k && k[0] === 'Het Oordeel'), false)});background-position:50% ${HOOG[8]}%"></i>`;
     if (/adelaar/.test(t)) return img(SCHETSLAAG.zegelUrl('arend'));
     if (/zegel/.test(t)) { const k = S.zs.find(k => t.includes(zegel(S, k)[0])); return img(k === undefined ? 'assets/zegel/achter.webp' : SCHETSLAAG.zegelUrl(k)); }
-    if (/deal|belofte|kaart/.test(t)) return img('assets/huis/m4.webp').replace('lb-los', 'lb-menu');
-    if (/vrede|niet aan/.test(t)) return img('assets/huis/m9.webp').replace('lb-los', 'lb-menu');
-    return img('assets/huis/klap2.webp');
+    if (/deal|belofte|kaart/.test(t)) return img(SYM.pad(/kaart/.test(t) ? 'kaart' : 'handdruk'));
+    if (/vrede|niet aan/.test(t)) return img(SYM.pad('duif'));
+    return img(SYM.pad(/bouwt/.test(t) ? 'stad' : /plaatst/.test(t) ? 'helm' : /loopt|beweegt/.test(t) ? 'laars' : 'zwaarden'));
   };
   /* van losse regels naar één zin per beurt */
   const SAAI = /^(krijgt \d|past|heeft geen kaarten|begint|trekt een kaart)/;

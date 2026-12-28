@@ -18,7 +18,7 @@ const SC = (() => {
 
   /* tekst die even boven een plek zweeft ("−2", "+3") */
   const zweef = (tekst, plek, kleur, o = {}) => {
-    const g = BORD.maak(`<text text-anchor="middle" font-family="Grenze Gotisch,Alegreya Sans,serif" font-weight="700" font-size="${o.maat || 46}" fill="${kleur}" stroke="#10282c" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${tekst}</text>`, plek[0], plek[1] - 34);
+    const g = BORD.maak(`<text text-anchor="middle" font-family="Kopletter,Alegreya Sans,serif" font-weight="700" font-size="${o.maat || 46}" fill="${kleur}" stroke="#10282c" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${tekst}</text>`, plek[0], plek[1] - 34);
     const tl = gsap.timeline(); if (!g) return tl;
     tl.fromTo(g, { opacity: 0, scale: .5, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .18, ease: 'back.out(3)' })
       .to(g, { y: plek[1] - 84, duration: o.duur || .8, ease: 'power1.out' }, 0)
@@ -93,11 +93,11 @@ const SC = (() => {
       return kop + `<image href="${o.tekst ? heelPad(c, up) : symPad(c, up)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none" style="clip-path:inset(0 round 9px)"/><rect x="-72" y="-124" width="144" height="247" rx="9" fill="none" ${LN} stroke-width="3"/></svg>`; }
     const naam = KAART[c][0], pl = PLAAT[naam], nr = romeins(NR[c]);
     const beeld = pl ? `<image href="assets/kaart/${pl}.webp" x="-63" y="-115" width="126" height="166" preserveAspectRatio="xMidYMid slice"/>`
-      : `<rect x="-63" y="-115" width="126" height="166" fill="#2a2338"/><text y="-12" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="64" fill="#e2b33c">${nr}</text>`;
+      : `<rect x="-63" y="-115" width="126" height="166" fill="#2a2338"/><text y="-12" text-anchor="middle" font-family="Kopletter,serif" font-weight="700" font-size="64" fill="#e2b33c">${nr}</text>`;
     return kop + `<rect x="-72" y="-124" width="144" height="247" rx="9" fill="${o.goud ? '#f4d98c' : '#efe3c4'}" ${LN} stroke-width="3"/>${beeld}<rect x="-63" y="-115" width="126" height="166" fill="none" ${LN} stroke-width="2.5"/>`
-      + `<text y="${o.onder ? 76 : 82}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="${naam.length > 13 ? 18 : 22}" fill="${INK}">${naam}</text>`
+      + `<text y="${o.onder ? 76 : 82}" text-anchor="middle" font-family="Kopletter,serif" font-weight="700" font-size="${naam.length > 13 ? 18 : 22}" fill="${INK}">${naam}</text>`
       + (o.onder ? `<text y="95" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-weight="700" font-size="11" fill="#5a4a30">${o.onder}</text>` : '')
-      + `<text y="${o.onder ? 114 : 107}" text-anchor="middle" font-family="Grenze Gotisch,serif" font-size="16" fill="${INK}">${nr}</text></svg>`;
+      + `<text y="${o.onder ? 114 : 107}" text-anchor="middle" font-family="Kopletter,serif" font-size="16" fill="${INK}">${nr}</text></svg>`;
   };
 
   return { INK, LN, klap, wolkjes, vlag, pijl, kaartSvg, HEEL, heelPad, symPad, rugPad, NS, sch, sc, sprong, zweef, rand, vlak, wegMet, el, middenVan, naarBord, fiche, letters, domLaag };

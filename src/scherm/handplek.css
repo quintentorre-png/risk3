@@ -16,7 +16,7 @@ body.kaartrand.kaarttekst #hand .hk:not(.dicht) .hk-tekst{display:block}body.kaa
 .kr-beeld{display:flex;align-items:center;justify-content:center;gap:3px;height:44px}.kr-beeld img{height:44px;width:auto;display:block}
 #kr-tekst img{border-radius:2.5px;box-shadow:0 0 0 1.5px #18121e;filter:grayscale(1) brightness(.72);scale:.84;transition:scale .2s}#kr-tekst img.op{filter:none;scale:1.05}
 .kr-knop.uit .kr-beeld img{filter:grayscale(1) opacity(.45)}.kr-knop.uit::after{content:"";position:absolute;left:16px;right:16px;top:24px;height:5px;background:#a3172a;border:2px solid #18121e;border-radius:4px;rotate:-24deg}
-.kr.taak #kr-knoppen{visibility:hidden}
+/* ook als je iets op het bord doet blijven ze staan: de schakelaars zijn er op elk moment (Q, 28-12 22:17) */
 /* een gekozen kaart staat in het midden, met de drie keuzes ernaast */
 #tafel.kr.hand-gekozen #paneel[data-t="beurt-kaart"]{bottom:60px}
 .kr.hand-midden #t-bericht,.kr.hand-gekozen #t-bericht{bottom:auto;top:64px;right:50%;translate:50%}

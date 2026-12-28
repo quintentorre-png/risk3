@@ -1,4 +1,6 @@
 /* LEGERBLAD · legerblad.js. Getekend op 390 breed en in zijn geheel geschaald, dus alle maten hier zijn gewone pixels */
+/* ligt er een vel, dan lopen de poppetjes eronderdoor en niet eroverheen */
+body:has(#legerblad:not([hidden])) #kaart-fx{z-index:39}
 #legerblad{position:fixed;z-index:40;transform-origin:0 0;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:18px 16px 16px;color:#f4ead0;background:#160f25;border:5px solid #ffd23f;border-radius:22px;overflow:clip;user-select:none;-webkit-user-select:none;text-align:center;font-family:"Alegreya Sans",sans-serif}
 #legerblad[hidden]{display:none}#legerblad.tel{border:0;border-radius:0;background:#0b1626;padding:12px 16px 14px;gap:9px}
 #legerblad button{margin:0;font:inherit;color:inherit;box-shadow:none;touch-action:manipulation}

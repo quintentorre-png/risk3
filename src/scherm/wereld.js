@@ -89,7 +89,7 @@ const WERELD = (() => {
   const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f2a3a8', '#fffdf6', '#77707f'];
   WERELD_LEVEN.zeg = [128, 296, 464, 632, 800, 968].map(y => [1477, y]);
   /* het getal van een leger ligt in een eigen laag boven alle legers en gebouwen, zodat er nooit iets voor staat. Het neemt alles over van het leger zelf: de plek, het aantal en of het er is */
-  const getalBij = f => { const e = document.getElementById('w-leger-' + f), g = document.getElementById('w-getal-' + f), s = e && e.querySelector('.w-schild'); if (!g || !s) return; g.innerHTML = s.outerHTML; g.style.display = e.style.display; };
+  const getalBij = f => { const e = document.getElementById('w-leger-' + f), g = document.getElementById('w-getal-' + f), s = e && e.querySelector('.w-schild'); if (!g || !e) return; g.innerHTML = s ? s.outerHTML : ''; /* iedereen op pad: geen getal */ g.style.display = e.style.display; };
   const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; if (soort === 'leger') getalBij(sleutel); if (soort === 'zwaard') { const s = document.getElementById('w-zwaardschaduw-' + sleutel); if (s) s.style.display = aan ? 'none' : ''; } };
   const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; if (s === 'leger') getalBij(k); } weg[s].clear(); } for (const k of [...stadHoud.keys()]) stadPas(...k.split('-'), null); const r = document.getElementById('w-arendrand'); if (r) r.style.display = ''; };
 
@@ -124,12 +124,12 @@ const WERELD = (() => {
     /* q = alles wat op het bord ligt; grond = de lijnen om gebieden, die altijd achter legers en gebouwen liggen (grens.js) */
     let q = '', grond = ''; const omlijn = (...a) => { grond += rand(...a); return ''; };
     /* de gebieden zelf: onzichtbaar, alleen om aan te tikken; meer niet */
-    const aanval = S.vraag && S.vraag.t === 'aanval', hoog = aanval && ui.naar !== undefined ? [ui.naar] : [...op], tilt = TIL.wil(hoog); /* het bord blijft licht als je iets kiest (Q, 28-12); wat je kunt kiezen wordt licht of komt omhoog */
+    const aanval = S.vraag && S.vraag.t === 'aanval', van = aanval && bezig ? LEGERBLAD.vanAanval() : undefined, hoog = !aanval || !bezig ? [...op] : [...new Set([...(van === undefined ? [] : [van]), ...(ui.naar !== undefined ? [ui.naar] : LEGERBLAD.nuAanval())])], tilt = TIL.wil(hoog); /* het bord blijft licht als je iets kiest (Q, 28-12); wat je kunt kiezen wordt licht of komt omhoog */
     grond += T.map((t, i) => { return `<path data-i="${i}" d="${t.d}" fill="#fff" fill-opacity="0" ${op.has(i) ? `class="w-kan kan" tabindex="0" role="button" aria-label="${naam(i)}"` : ''}/>`; }).join('');
     q += '<g pointer-events="none">';
-    /* wat je mag kiezen wordt licht als perkament (KIES), het doel van een aanval heeft een rode rand. Is het doel gekozen, dan alleen nog waar je ook vandaan kunt komen */
-    const licht = bezig && op.size < 30 && (!tilt || aanval && ui.naar !== undefined) && S.rd ? [...op].filter(f => !aanval || ui.naar === undefined || S.o[f] === S.vraag.p) : [];
-    grond += KIES.vlak(licht, tilt && !licht.length || !S.rd ? [] : kies1.filter(f => !(aanval && f === ui.naar))); if (aanval && ui.naar !== undefined && !tilt) omlijn(ui.naar, '#c8321f', 9); else if (!S.rd) kies1.forEach(f => omlijn(f, '#ecc43e', 11)); if (S.knal != null) omlijn(S.knal, '#ff7a4d', 13);
+    /* wat je mag kiezen wordt licht als perkament (KIES), bij een aanval heeft je eigen leger een gouden rand en het doel een rode */
+    const licht = bezig && hoog.length < 30 && !tilt && S.rd ? hoog.filter(f => f !== ui.naar && (!aanval || f !== van)) : [];
+    grond += KIES.vlak(licht, tilt || aanval || !S.rd ? [] : kies1); if (van !== undefined && !tilt) omlijn(van, '#ecc43e', 11); if (aanval && ui.naar !== undefined && !tilt) omlijn(ui.naar, '#c8321f', 9); else if (!S.rd) kies1.forEach(f => omlijn(f, '#ecc43e', 11)); if (S.knal != null) omlijn(S.knal, '#ff7a4d', 13);
     if (g) { omlijn(g.van, '#fff', 8); omlijn(g.naar, '#c8321f', 9); }
     /* de kelk van de hoofdstad ligt een laag boven de grenzen: het bord wordt daar nog eens getekend, zodat elke lijn achter de kelk door loopt. Pijlen, afspraken, steden en legers komen er weer boven (Q 27-12 19:15 UTC) */
     if (!WB) q += `<clipPath id="w-kelkknip"><path d="${KELKVORM}"/></clipPath><g clip-path="url(#w-kelkknip)">${bordBeeld()}${KELKLOOP}</g>`;

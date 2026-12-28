@@ -36,6 +36,9 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/uitleg.js` | De uitleg bij een gebied, zegel of speler: komt bij aanwijzen of tikken en gaat vanzelf weer weg. Los van de stand. Test: `node test/uitleg.js`. |
 | `src/scherm/zegelopen.js`, `zegelopen.css` | Gaat er een zegel open, dan vliegt het naar voren en zegt een kaartje wat de missie is. De eerste drie gaan open na de opzet, vlak voor ronde 1 (`eerst()`). Op één scherm wacht het spel tot je op Begrepen klikt. |
 | `src/scherm/eerstehand.js`, `eerstehand.css` | Je eerste vijf kaarten eerst heel groot, na de zegels en voor ronde 1 (`eerst()`). Het spel gaat pas verder als je op Verder klikt; in een kamer wacht niemand op een ander. Controle: `node test/eerstehand.js`. |
+| `src/scherm/handplek.js`, `handplek.css` | Waar je kaarten liggen op een laptop: klein linksonder, in je beurt een waaier in het midden, een gekozen kaart apart. Ook de knoppen boven Menu en `HANDPLEK.zetTekst()` (beeld of tekst op je kaarten). |
+| `src/ani/kaartdraai.js` | Een kaart omdraaien. Beide kanten liggen er vanaf het begin en het draaien wacht tot ze klaarstaan. Gebruik dit overal waar een kaart omdraait. |
+| `tools/kaart_lijn.py` | Trekt de zwarte lijn op alle kaartbeelden. Draai dit na `kaart-stil.cjs` en `kaart-sym.cjs`, anders is de lijn weer dun. |
 | `src/scherm/spelerkaart.js`, `spelerkaart.css` | De kaart van een speler (portret, zegels, legers, land, schuur, mana). `uitleg.js` bepaalt wanneer hij komt en gaat. Op de oude telefoonindeling blijft het kleine kaartje uit `uitlegkaart.js`. |
 | `src/scherm/zegelrij.js`, `zegelrij.css` | Gaan er meer zegels tegelijk open (de eerste drie), dan rolt er één vel open met alle missies naast elkaar; één klik en je speelt. |
 | `src/scherm/uitlegkaart.js`, `uitlegkaart.css` | Het kaartje van die uitleg (Q koos ontwerp Kaartje): wat erop staat en waar het ligt. Het plaatje is een levend stukje van het bord. |
@@ -61,7 +64,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/arend.js` | De adelaar van het zegel Eagle's Flight (`AREND`): hij staat als een kartonnen stuk naast het leger in het gebied `S.z.arend`. De vlucht aan het begin van een ronde is de scène `arend`. Beeld: `assets/bord/arend-staat.webp` en `arend-vliegt.webp`. |
 | `assets/zegel/`, `tools/zegel_prent.py` | De zegels zijn ronde tarotprenten met een kartonnen rand, elk met een eigen kleur en nooit die van een speler (Q, 28-12). Overal in het spel komt het beeld uit `SCHETSLAAG.zegelUrl(k)`; `achter.webp` is een dicht zegel, de Volle maan (Q, 28-12 22:16). Van wie een zegel is zie je aan de kaart waar het half op ligt. Het script maakt de beelden uit `ontwerp/zegels-prent/`. |
 | `src/scherm/inkt.js` | Tijdens de opzet is het bord een inkttekening en hebben alleen jouw landen kleur (`INKT`); in ronde I stroomt de kleur eroverheen. |
-| `src/scherm/til.js` | Mag je iets neerzetten, dan komen die gebieden een stukje omhoog (`TIL`). Ook wie je kunt aanvallen; niet bij bewegen. |
+| `src/scherm/til.js` | Mag je iets neerzetten, dan komen die gebieden een stukje omhoog (`TIL`). Ook bij aanvallen: eerst je eigen legers, dan de buren die je kunt aanvallen; niet bij bewegen. |
 | `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
 | `src/scherm/logboek.js`, `logboek.css` | De terugblik (`LOGBOEK`): wat er gebeurde in plaatjes, per bladzijde. Leest `S.log`; een nieuwe soort melding krijgt een plaatje in `beeld()`. |
 | `src/ani/film.js`, `terugblik.js`, `terugblik.css` | De terugblik na afloop: het hele potje als oorlog. `FILM` maakt van het oorlogslog een film, `TERUGBLIK` speelt hem af. |

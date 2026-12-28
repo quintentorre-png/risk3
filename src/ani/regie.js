@@ -39,7 +39,7 @@ const REGIE = (() => {
 
     /* gevecht */
     const og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
-    if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van], n0: v.t === 'aanval' && a.naar === ng.naar && a.n || ng.n, nV0: O.a[ng.naar], heer: ng.heer & 1 }); klaar.add(ng.van); }
+    if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van], n0: v.t === 'aanval' && a.naar === ng.naar ? O.a[a.van] : ng.n, nV0: O.a[ng.naar], heer: ng.heer & 1 }); klaar.add(ng.van); }
     /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): dat leger wordt boos. Zit hij al bij het begin, dan hoort het bij de aanval */
     if (ng && ng.heer && zelfde && (og.heer || 0) !== ng.heer) zeg('heer', { p: (ng.heer & ~(og.heer || 0)) & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
     if (ng && ng.st && !(zelfde && og.st && og.worp === ng.worp)) { /* ook de tweede en derde worp van een reeks */

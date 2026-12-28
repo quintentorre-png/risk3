@@ -2,6 +2,7 @@
    erheen, draaien een voor een om, en alle missies blijven naast elkaar staan tot je klikt (zegel-open-b, goedgekeurd door Q 28-12 20:15 UTC).
    Hier staat alleen hoe het vel eruitziet en beweegt; ZEGELOPEN bepaalt wanneer het komt en gaat. */
 const ZEGELRIJ = (() => {
+  const TEMPO = 1.3; // zo veel sneller dan de tijden hieronder (Q, 28-12 22:24 UTC)
   const LES = 'Heb je na een ronde drie zegels, dan win je.', klem = (x, a, b) => Math.max(a, Math.min(b, x));
   const zin = k => k === 'arend' ? 'Bezit het gebied waar de adelaar zit. Elke ronde vliegt hij verder.' : zegel(S, k)[1].split('. ')[0].replace(/\.?$/, '.');
   /* wie heeft er hoeveel: alleen als dat al iets zegt */
@@ -26,7 +27,7 @@ const ZEGELRIJ = (() => {
     const vast = () => { leg(); sch.forEach((d, i) => { gsap.set(d, { ...doel(i), rotation: 0 }); gsap.set(d.firstElementChild, { rotationY: 180 }); }); };
     leg();
     const heen = () => {
-      const t = gsap.timeline(); sch.forEach((d, i) => gsap.set(d, boven(i))); gsap.set(ok ? [...uit, ok] : uit, { opacity: 0 });
+      const t = gsap.timeline().timeScale(TEMPO); sch.forEach((d, i) => gsap.set(d, boven(i))); gsap.set(ok ? [...uit, ok] : uit, { opacity: 0 });
       t.fromTo(vel, { clipPath: 'inset(-6% 50% -6% 50%)' }, { clipPath: 'inset(-6% -6% -6% -6%)', duration: .9, ease: 'power2.inOut', clearProps: 'clipPath' }, .2);
       sch.forEach((d, i) => t.to(d, { ...doel(i), duration: .85, ease: 'power2.inOut' }, 1.5 + i * .16));
       sch.forEach((d, i) => {
@@ -40,7 +41,7 @@ const ZEGELRIJ = (() => {
     };
     /* het vel rolt dicht en elk zegel gaat naar zijn plek boven het bord */
     const terug = thuis => {
-      const t = gsap.timeline(); t.fromTo(vel, { clipPath: 'inset(-6% -6% -6% -6%)' }, { clipPath: 'inset(-6% 50% -6% 50%)', duration: .6, ease: 'power2.inOut' }, .15);
+      const t = gsap.timeline().timeScale(TEMPO); t.fromTo(vel, { clipPath: 'inset(-6% -6% -6% -6%)' }, { clipPath: 'inset(-6% 50% -6% 50%)', duration: .6, ease: 'power2.inOut' }, .15);
       sch.forEach((d, i) => t.to(d, { ...boven(i), duration: .75, ease: 'power2.inOut' }, i * .17).set(d, { autoAlpha: 0 }, i * .17 + .75).call(() => thuis(l[i]), null, i * .17 + .75));
       return t;
     };

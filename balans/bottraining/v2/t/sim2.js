@@ -11,11 +11,11 @@ src+=`
 function wie(n,mi,h){let m=n[0];for(let i=1;i<4;i++)if(n[i]>m)m=n[i];if(m<mi)return -1;if(h>=0&&n[h]===m)return h;let a=-1;for(let i=0;i<4;i++)if(n[i]===m){if(a>=0)return -1;a=i}return a}
 function telAl(S,l){const n=[0,0,0,0];for(let i=0;i<l.length;i++){const o=S.o[l[i]];if(o>=0)n[o]++}return n}
 function een(o){const n=[0,0,0,0];if(o>=0)n[o]=1;return n}
-function tellers(S,k){switch(k){case 'kroon':return [1,een(S.o[0])];case 'stad':{const n=[0,0,0,0];for(let f=0;f<33;f++)if(S.o[f]>=0)n[S.o[f]]+=S.c[f].length;return [REGELS.stadMin,n]}
- case 'land':{const n=[0,0,0,0];for(let f=0;f<33;f++)if(S.o[f]>=0)n[S.o[f]]++;return [REGELS.landMin,n]}
+function tellers(S,k){switch(k){case 'kroon':return BORDDATA.hoofdsteden>1?[BORDDATA.hoofdsteden,telAl(S,STEDEN)]:[1,een(S.o[0])];case 'stad':{const n=[0,0,0,0];for(let f=0;f<NV;f++)if(S.o[f]>=0)n[S.o[f]]+=S.c[f].length;return [REGELS.stadMin,n]}
+ case 'land':{const n=[0,0,0,0];for(let f=0;f<NV;f++)if(S.o[f]>=0)n[S.o[f]]++;return [REGELS.landMin,n]}
  case 'holy1':return [REGELS.deelMin,telAl(S,CON[S.z.holy[0]])];case 'holy2':return [REGELS.deelMin,telAl(S,CON[S.z.holy[1]])];
  case 'hs1':return [1,een(S.o[S.z.hs[0]])];case 'hs2':return [1,een(S.o[S.z.hs[1]])];
- case 'graan':return [REGELS.deelMin,telAl(S,BOER)];case 'heide':return [REGELS.heideMin,telAl(S,HEIDE)];case 'ring':return [REGELS.ringMin,telAl(S,RING)]}throw Error(k)}
+ case 'graan':return [REGELS.deelMin,telAl(S,BOER)];case 'arend':return [1,een(S.o[S.z.arend])];case 'heide':return [REGELS.heideMin,telAl(S,HEIDE)];case 'ring':return [REGELS.ringMin,telAl(S,RING)]}throw Error(k)}
 `}
 
 rep("const kanEffect=(S,p,c,sterk)=>{","const kanEffect=(S,p,c,sterk)=>{if(S.ban&&S.ban[p]&&S.ban[p].includes(c))return false;");

@@ -2,7 +2,7 @@
 // Een bot kijkt nooit naar de kaarten van een ander, alleen naar hoeveel het er zijn.
 const licht=S=>({...S,o:S.o.slice(),a:S.a.slice(),c:S.c.slice(),mana:S.mana.slice(),hand:S.hand.slice(),pas:S.pas.slice(),up:S.up.slice(),bom:S.bom.slice(),na:1});
 const bouwIn=(L,a)=>{if(!a.klaar)L.c[a.f]=[...L.c[a.f].filter((_,i)=>i!==a.weg),a.s]},zonder=(L,p,c)=>{const h=L.hand[p].slice();h.splice(h.indexOf(c),1);L.hand[p]=h;return L};
-const PER=20,AANTAL=3+4*PER+24,X=new Float64Array(AANTAL),BUUR=T.map(t=>t.n),ISD=T.map(t=>+(t.t==='D')),ISM=T.map(t=>+(t.t==='M')+(t.t==='C')),ISF=T.map(t=>t.b??+(t.t==='F')); // werkt op elk bord: hoofdsteden zijn soort C, een dubbele boerderij telt 2
+const PER=21,AANTAL=3+4*PER+24,X=new Float64Array(AANTAL),BUUR=T.map(t=>t.n),ISD=T.map(t=>+(t.t==='D')),ISM=T.map(t=>+(t.t==='M')+(t.t==='C')),ISF=T.map(t=>t.b??+(t.t==='F')); // werkt op elk bord: hoofdsteden zijn soort C, een dubbele boerderij telt 2
 // kans dat a aanvallers van v verdedigers winnen, uit een tabel
 const TAB={};const kansP=(tab,sys,a,v,ba,bv)=>{if(a>24)a=24;if(v>24)v=24;if(ba>7)ba=7;if(bv>7)bv=7;const i=((a*25+v)*8+ba)*8+bv;let k=tab[i];if(k<0)k=tab[i]=kans(sys,a,v,BONA[ba],BONV[bv])[0];return k};
 // code voor die tabel: het aantal schutterstorens (een woestijn telt als één) of vestingen (een berg en de hoofdstad tellen als één). BONA en BONV maken er de bonus van bonusA en bonusV van
@@ -32,8 +32,9 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
    for(let q=0;q<4;q++){if(q===o||q===h)continue;const b=BEST[f*4+q];if(b<=0)continue;let r=twee;const nu=N_[q]+w;if(nu<mi)continue;let ok=true;for(let s=0;s<4;s++)if(s!==q&&N_[s]-(s===o?w:0)>=nu){ok=false;break}if(ok&&b>KZ[q])KZ[q]=b}}
   for(let q=0;q<4;q++){const P=PQ[q];if(q===h){P[0]+=1/3;P[6]+=gev/3;P[7]+=Math.min(3,top-twee)/6}else{const y=N_[q]/Math.max(mi,top);P[8]+=y*y/3;P[9]+=KZ[q]/3}KZ[q]=0}
  }
- const orde=S.orde.length?S.orde:S.ord0,z0=S.fase!=='ronde'||!S.vraag?0:orde.indexOf(S.na||S.vraag.t!=='beurt'?VOLGT(S,orde):S.vraag.p);let mz=0,mn=0,w=-1;for(let q=0;q<4;q++){const z=PQ[q][0];if(z>mz+.01){mz=z;mn=1;w=q}else if(z>mz-.01)mn++}if(mn!==1)w=O[0]>=0?O[0]:-1;
- for(let q=0;q<4;q++){const P=PQ[q],h=S.hand[q].length;P[10]=Math.min(S.mana[q]+LOON[q],16)/8;P[11]=S.pas[q]?0:h/5;P[12]=S.pas[q]||!h?1:0;P[13]=orde.indexOf(q)/3;P[14]=S.up[q].length/3;P[15]=q===w?1:0;P[18]=S.pas[q]||!h?1:STAND(orde,q,z0)/3;P[19]=q===w&&(mz>.99&&S.rd>=REGELS.vanafRonde||S.rd>=REGELS.rondes)?1:0}
+ // de adelaar vliegt aan het begin van elke ronde weg: dat zegel telt nu, maar volgende ronde niet meer
+ const ar=O[S.z.arend],orde=S.orde.length?S.orde:S.ord0,z0=S.fase!=='ronde'||!S.vraag?0:orde.indexOf(S.na||S.vraag.t!=='beurt'?VOLGT(S,orde):S.vraag.p);let mz=0,mn=0,w=-1;for(let q=0;q<4;q++){const z=PQ[q][0];if(z>mz+.01){mz=z;mn=1;w=q}else if(z>mz-.01)mn++}if(mn!==1)w=O[0]>=0?O[0]:-1;
+ for(let q=0;q<4;q++){const P=PQ[q],h=S.hand[q].length;P[10]=Math.min(S.mana[q]+LOON[q],16)/8;P[11]=S.pas[q]?0:h/5;P[12]=S.pas[q]||!h?1:0;P[13]=orde.indexOf(q)/3;P[14]=S.up[q].length/3;P[15]=q===w?1:0;P[18]=S.pas[q]||!h?1:STAND(orde,q,z0)/3;P[20]=ar===q?1:0;P[19]=q===w&&(mz>.99&&S.rd>=REGELS.vanafRonde||S.rd>=REGELS.rondes)?1:0}
  x.fill(0);x[0]=S.rd/7;x[1]=S.rd>=REGELS.rondes?1:0;x[2]=S.rd===REGELS.rondes-1?1:0;
  VOLG.length=0;for(let q=0;q<4;q++)if(q!==p)VOLG.push(q);VOLG.sort((a,b)=>PQ[b][0]*3+PQ[b][1]*.3+PQ[b][15]-PQ[a][0]*3-PQ[a][1]*.3-PQ[a][15]);
  x.set(PQ[p],3);for(let i=0;i<3;i++)x.set(PQ[VOLG[i]],3+PER*(i+1));

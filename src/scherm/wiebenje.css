@@ -28,11 +28,13 @@
 #b-vel .wk[data-p="0"]{grid-column:1}#b-vel .wk[data-p="1"]{grid-column:2}#b-vel .wk[data-p="2"]{grid-column:3}#b-vel .wk[data-p="3"]{grid-column:4}#b-vel #start{grid-column:5}#start{--c:#efe4cc}#start:disabled{visibility:hidden;opacity:1}#start .wk-naam{font-size:calc(var(--k)*.108)}#start .wk-raam{background:#e6cf62}#start .wk-raam canvas{inset:auto;left:50%;top:0;height:100%;width:auto;aspect-ratio:327/482;translate:-50% 0}
 /* terug: een klein icoon linksboven, tegenover volledig scherm */
 #begin .b-icoon{position:fixed;top:max(8px,env(safe-area-inset-top));z-index:6;width:44px;height:44px;min-height:0;padding:11px;margin:0;border:0;background:none;box-shadow:none;cursor:pointer}#begin .b-icoon svg{display:block;width:22px;height:22px;fill:none;stroke:#f3ead6;stroke-width:2.6}.b-icoon path:first-child{stroke:#18121e;stroke-width:8;stroke-linecap:square}@media(hover:hover){#begin .b-icoon:hover path:last-child{stroke:#ffd23f}}#begin .b-icoon:focus-visible{outline:3px solid #ffe9a8}
-#b-terug{left:max(8px,env(safe-area-inset-left))}#b-vol{right:max(8px,env(safe-area-inset-right))}
+/* terug: een pijl van hetzelfde lint als de vaan */
+#begin #b-terug{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:6;width:clamp(84px,7.4vw,142px);min-height:0;padding:0;margin:0;border:0;background:none;box-shadow:none;cursor:pointer;transition:translate .25s cubic-bezier(.3,1.6,.5,1)}#b-terug img{display:block;width:100%;filter:drop-shadow(0 3px 0 #18121e55)}#begin #b-terug:active{translate:-6px 0}@media(hover:hover){#begin #b-terug:hover{translate:-8px 0}}#begin #b-terug:focus-visible{outline:3px solid #ffe9a8;outline-offset:4px;border-radius:8px}
+#b-vol{right:max(8px,env(safe-area-inset-right))}
 
 /* staand: twee bij twee, De Zegewagen breed eronder */
 @media(max-aspect-ratio:1/1){
-  #b-vel{--k:min(41vw,calc((100dvh - 41dvh)/3.62));--gat:calc(var(--k)*.1);grid-template-rows:21dvh minmax(0,1fr)}#b-kop{height:20dvh;width:min(96vw,56dvh);top:14px}
+  #b-vel{--k:min(41vw,calc((100dvh - 41dvh)/3.62));--gat:calc(var(--k)*.1);grid-template-rows:21dvh minmax(0,1fr)}#b-kop{height:20dvh;width:min(96vw,56dvh);top:24px}#begin #b-terug{width:76px;top:max(8px,env(safe-area-inset-top))}
   #b-rij{grid-template-columns:repeat(2,var(--k));align-self:start;margin-top:1dvh}#b-vel .wk[data-p="2"]{grid-area:2/1}#b-vel .wk[data-p="3"]{grid-area:2/2}#b-rij,#b-rij.klaar{translate:0 0}
   #b-naam label{grid-row:calc(1 + var(--r));grid-column:calc(1 + var(--kol))}#b-vel #start{grid-column:1/3;grid-row:3;width:100%;height:14.5dvh;--d:-.6deg}#start .wk-raam canvas{width:100%;height:auto;top:-8%;left:0;translate:0 0}#start .wk-naam{height:calc(var(--k)*.2)}
 }

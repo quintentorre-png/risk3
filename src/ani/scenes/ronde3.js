@@ -44,6 +44,7 @@
   ANI.scene('beurt', { titel: 'Wie is er aan de beurt', code: 'b-jij', versies: {
     A(e) {
       const tl = gsap.timeline(), f = SC.fiche(e.p), eigen = typeof mens === 'function' && mens(e.p) && e.p === ik();
+      tl.call(() => VAANDEL.naar(e.p), null, 0);
       if (f) tl.fromTo(f, { scale: 1.12 }, { scale: 1, duration: .35, ease: 'back.out(3)', clearProps: 'scale' }, 0);
       if (eigen) tl.add(SCHETSLAAG.speel('jiC', null, { p: e.p, vast: true, geenStuk: true, zet: { mijn: e.mijn || [] } }), 0);
       return tl;

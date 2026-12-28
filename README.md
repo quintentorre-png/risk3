@@ -36,6 +36,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/groot.css` | De klasse `.grootblad`: de basis voor grote keuzes over het hele scherm (`--u` = 1 maat, liggend 1600 bij 900, staand 390 bij 780). `GROOT` in `kaartkeus.js` zegt voor welke vragen zo'n blad er is; het gewone vel en het telefoonblad blijven dan weg. |
 | `src/scherm/kaartkeus.js` | Een kaart kiezen: De Magiër en De Herinnering. |
 | `src/scherm/slagveld.js` | Het gevecht (`SLAGVELD`): de balk onder het bord met de aantallen, de stenen en de knoppen. De scènes in `gevecht.js` roepen hem aan. Een gevecht waar niemand op dit scherm bij hoort, krijgt geen balk. |
+| `src/scherm/vaandel.js`, `vaandel.css` | Wie er aan de beurt is (`VAANDEL`): het doek met de naam en de rand van het scherm, allebei in de kleur van die speler. Een element met de klasse `vaandelplek` krijgt vanzelf een doek. De scène `beurt` roept `VAANDEL.naar(p)` aan. |
 | `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter een schermvullend blad met grote knoppen. Een nieuwe knop is een regel in `tegels()`. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |

@@ -10,7 +10,7 @@ const TV = (() => {
   /* op de tv ligt de zee door tot de rand van het scherm, zonder het perkament van het gewone bord */
   const bord = () => { const k = document.getElementById('kaart'); if (!k.querySelector('#w-dyn') || k.querySelector('#w-tvzee')) return; const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'w-tvzee'; g.innerHTML = OBEELD.BORD0; const oudBeeld = k.querySelector('image'); oudBeeld.before(g); };
   const perk = document.createElement('div'), kelken = document.createElement('div'), extra = document.createElement('div');
-  kelken.id = 'tv-kelken'; perk.id = 'tv-perkament'; kelken.style.width = M.r + 'px'; perk.style.width = M.k + 3 + 'px'; vel.style.setProperty('--k', M.k + 'px'); vel.append(kelken, perk, extra);
+  kelken.id = 'tv-kelken'; perk.id = 'tv-perkament'; kelken.style.width = M.r + 'px'; perk.style.width = M.k + 3 + 'px'; vel.style.setProperty('--k', M.k + 'px'); const vaan = document.createElement('div'); vaan.id = 'tv-vaandel'; vaan.className = 'vaandelplek'; vel.append(kelken, perk, vaan, extra);
   /* waar een zegel op het scherm ligt, voor de animaties */
   const zegelPlek = i => { const e = perk.querySelector(`.z-zegel[data-i="${i}"]`), r = e && e.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, b: r.width } : null; };
   /* wat er nu gebeurt, groot genoeg voor de bank: een gevecht of een voorstel dat op tafel ligt */
@@ -23,7 +23,7 @@ const TV = (() => {
   const teken = () => {
     if (!vel.isConnected) document.body.appendChild(vel); maat(); vel.hidden = !S || ONLINE.lobby; if (vel.hidden) return; bord();
     if (REGIE.bezig) return;   // eerst laten zien wat er gebeurt, dan pas de nieuwe getallen
-    ZIJ.kelken(kelken, S); ZIJ.perkament(perk, S); const h = S.einde ? eind() : gebeurt(); if (h !== oud) { oud = h; extra.innerHTML = h; }
+    ZIJ.kelken(kelken, S); ZIJ.perkament(perk, S); const h = S.einde ? eind() : gebeurt(); if (h !== oud) { oud = h; extra.innerHTML = h; } VAANDEL.bij();
   };
   /* het meedoescherm: de code om te scannen, de kamer en wie er al is */
   const mee = (qr, adres) => { const n = ONLINE.stoel.filter(s => s.id).length; maat(); vel.hidden = true;

@@ -68,9 +68,9 @@ const aanvalplan=(S,p,extra=0,min=.12,tweede=0,lijst=null)=>{let b=null;const L=
  return b};
 const besteVeld=(S,p,n,l=van(S,p))=>{const L=licht(S);let b=null;for(const f of l){L.a[f]+=n;const x=waarde(L,p);L.a[f]-=n;if(!b||x>b.x)b={x,f}}return b};
 const besteBouw=(S,p,legers=0,velden=bouwbaar(S,p))=>{const L=licht(S);let b=null;for(const f of velden){const c=L.c[f],v=vol(S,f),W=v?[...new Set(c)].map(s=>c.indexOf(s)):[-1];L.a[f]+=legers;for(const weg of W)for(const s of ['boer','toren','vest']){if(v&&c[weg]===s&&!legers)continue;const d=c.filter((_,i)=>i!==weg);d.push(s);L.c[f]=d;const x=waarde(L,p);if(!b||x>b.x)b={x,a:v?{f,s,weg}:{f,s}}}L.c[f]=c;L.a[f]-=legers}if(b&&!vrijePlek(S,p)&&!legers){const x=waarde(S,p);if(x>=b.x)b={x,a:{klaar:1}}}return b};
-// de opzet: probeer elke verdeling van de groepen die nog over zijn, en bij de grootste groep ook elke stad die daar past. Geeft het gebied voor de volgende groep
-const besteOpzet=(S,p,v)=>{let b=null;const L=licht(S),eerste=v.groepen.length===REGELS.startGroepen.length,ga=(i,vrij,een)=>{if(i===v.groepen.length){const w=waarde(L,p);if(!b||w>b.x)b={x:w,f:een};return}
-  for(const f of vrij){const c=L.c[f],rest=vrij; /* elke groep mag op elk eigen gebied (Q, 28-12 18:04) */L.a[f]+=v.groepen[i];for(const s of !i&&eerste&&!vol(S,f)&&plekken(S,f)?['boer','toren','vest']:[null]){L.c[f]=s?[...c,s]:c;ga(i+1,rest,i?een:f)}L.c[f]=c;L.a[f]-=v.groepen[i]}};ga(0,v.vrij);return b.f};
+// de opzet: probeer elke verdeling van de groepen die nog over zijn. Geeft het gebied voor de volgende groep; de stad kiest hij daarna, bij de vraag 'bouw'
+const besteOpzet=(S,p,v)=>{let b=null;const L=licht(S),ga=(i,vrij,een)=>{if(i===v.groepen.length){const w=waarde(L,p);if(!b||w>b.x)b={x:w,f:een};return}
+  for(const f of vrij){L.a[f]+=v.groepen[i];ga(i+1,vrij,i?een:f);L.a[f]-=v.groepen[i]} /* elke groep mag op elk eigen gebied (Q, 28-12 18:04) */};ga(0,v.vrij);return b.f};
 const eindBom=(S,f)=>{let g=f,n=0;while(S.pijl[g]!==undefined&&n++<NV)g=S.pijl[g];return g};
 const besteBom=(S,p,zwaar)=>{let b=null;const L=licht(S),bom=S.bom;for(let f=0;f<NV;f++){const g=eindBom(S,f);if(S.o[g]===p||S.o[g]<0&&!(zwaar&&S.a[g])||bom.some(y=>y.f===g))continue;L.bom=[...bom,{f:g,p,zwaar,t:S.beurt}];const x=waarde(L,p)+(S.pol?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
 const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde(M,p),a:{k:'pas'}};if(alle)alle.push(b);
@@ -113,7 +113,7 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'loop':{if(v.strijd&&v.uit!==undefined){const b=v.gedaan?null:vluchtStap(S,p,v);return b?b.a:{klaar:1}}
   if(v.strijd){const b=strijdStap(S,p,v);return b?b.a:{klaar:1}}
   const q=P.loop;if(q&&q.length){const s=q.shift();if((lopers(S,p,v)[s.van]?.[s.naar]||0)>=s.n)return s}delete P.loop;if(q)return {klaar:1};const [l]=looplan(S,p,v,1);return l[0]||{klaar:1}}
- case 'bouw':{const x=uit('bouw');if(x&&(x.klaar?!vrijePlek(S,p):bouwbaar(S,p).includes(x.f)&&vol(S,x.f)===(x.weg!==undefined)))return x;if(v.alleen!==undefined)return besteBouw(S,p,0,bouwVelden(S,v)).a;return besteBouw(S,p,v.legers||0).a}
+ case 'bouw':{const x=uit('bouw');if(x&&(x.klaar?!vrijePlek(S,p):bouwbaar(S,p).includes(x.f)&&vol(S,x.f)===(x.weg!==undefined)))return x;if(v.alleen!==undefined||v.opzet)return besteBouw(S,p,0,bouwVelden(S,v)).a;return besteBouw(S,p,v.legers||0).a}
  case 'heer':return {n:uit('heer')||2};
  case 'oogst':return {f:besteVeld(S,p,v.n,v.vrij).f};
  case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};

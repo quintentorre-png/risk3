@@ -33,7 +33,7 @@ const OBEELD = (() => {
     const l = []; T.forEach((t, i) => { S.c[i].forEach((c, j) => { const p = PL[i].s[j]; if (p) l.push([p[1], `<g transform="translate(${p[0]} ${p[1] + 14})">${WERELD.stad(c)}</g>`]); });
       const [x, y] = PL[i].leg; if (S.a[i]) l.push([y, `<g transform="translate(${x} ${y})">${WERELD.leger(S.a[i], S.o[i], false, i)}</g>`]);
       if (S.bom.some(b => b.f === i)) { const [a, b] = WERELD.bomPlek(i); l.push([y + 1, `<g transform="translate(${a} ${b})">${WERELD.zon}</g>`]); } });
-    l.push(...WERELD.ervoor(true)); if (S.z.arend != null) l.push([-1, GRENS.achter(AREND.rand(S.z.arend))], [4000, AREND.opBord(S.z.arend)]);
+    l.push(...WERELD.ervoor(true)); if (S.z.arend != null) l.push([-1, GRENS.achter(AREND.rand(S.z.arend))], AREND.opBord(S.z.arend));
     return l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('');
   };
   const stenen = (l, p, vanaf = 5) => `<div class="o-stenen" style="${vak(p)}">${l.map(n => `<span class="${n >= vanaf ? 'r' : ''}">${n}</span>`).join('')}</div>`;

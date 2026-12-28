@@ -89,5 +89,8 @@ const STAAN = (() => {
   /* staat het leger van gebied f (met stukken l) achter gebouw g langs? */
   const achter = (f, l, g) => { const [x, y] = V[f].t === 'Hoofdstad' ? [0, 1e9] : anker(f), P = y < g.z ? rij(l, f) : null; return !!P && P.some(q => q.y + y < g.y && raakt(g, q.x + x, q.y + y) > .01); };
 
-  return { STUK, POP, PAARD, GEBOUW, anker, rij, achter, raakt };
+  /* alle plekken in gebied f waar ook iets anders dan een leger mag staan (de adelaar), met zijn halve breedte helemaal in beeld */
+  const vrij = (f, half) => plekken(f).filter(q => veilig(q) && inbeeld(q.x, half));
+
+  return { vrij, STUK, POP, PAARD, GEBOUW, anker, rij, achter, raakt };
 })();

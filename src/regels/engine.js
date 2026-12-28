@@ -98,8 +98,8 @@ const doelen=(S,p,f)=>T[f].n.filter(n=>S.o[n]!==p);
 const aanvallers=(S,p)=>van(S,p).filter(f=>S.a[f]>1&&doelen(S,p,f).length);
 // Is een gebied vol, dan mag je er ook bouwen, maar dan vernietig je een stad die er al staat
 const bouwbaar=(S,p)=>van(S,p).filter(f=>plekken(S,f));
-// waar je bij deze vraag mag bouwen: bij `alleen` (de opzet) alleen daar, en alleen op een vrije plek
-const bouwVelden=(S,v)=>v.alleen!==undefined?[v.alleen].filter(f=>plekken(S,f)>S.c[f].length):bouwbaar(S,v.p);
+// waar je bij deze vraag mag bouwen: in de opzet op elke vrije plek die je hebt, bij `alleen` (een ouder potje) alleen daar
+const bouwVelden=(S,v)=>v.opzet&&v.alleen===undefined?van(S,v.p).filter(f=>plekken(S,f)>S.c[f].length):v.alleen!==undefined?[v.alleen].filter(f=>plekken(S,f)>S.c[f].length):bouwbaar(S,v.p);
 const vol=(S,f)=>S.c[f].length>=plekken(S,f);
 // Bewegen gaat per leger: 1 beweging is 1 leger, zo ver als het wil door aaneengesloten eigen gebied (Q, 27-12 20:49). Grenzen tellen niet.
 const lopers=(S,p,v)=>{ // zetten die nu mogen: {van:{naar:max}}
@@ -269,14 +269,14 @@ const ANTW={
  plaats1(S,v,a){eis(v.eigen?S.o[a.f]===v.p:S.o[a.f]>=0,'plaatsen');S.a[a.f]+=v.n;if(v.eigen){meld(S,v.p,`zet ${v.n} legers in ${naam(a.f)}`);return}const q=S.o[a.f];if(q!==v.p)meld(S,v.p,`zet ${v.n} legers bij ${PN[q]} in ${naam(a.f)}`);doe(S,{d:'schuif1',p:v.p,f:a.f,ver:v.ver})},
  pijl(S,v,a){if(a.f===undefined||a.f===null)return;const l=v.uit||[v.f];eis(l.includes(a.f)&&pijlen(S,a.f,v.ver).includes(a.naar),'pijl');meld(S,v.p,`legt een pijl van ${a.f} naar ${a.naar}`);zetPijl(S,a.f,a.naar)},
  oogst(S,v,a){eis(v.vrij.includes(a.f),'oogst');S.a[a.f]+=v.n;meld(S,v.p,`zet ${v.n} legers op ${naam(a.f)}`)},
- bouw(S,v,a){if(a.klaar){eis(v.alleen!==undefined||!vrijePlek(S,v.p),'niet bouwen');return}const c=S.c[a.f];eis(bouwVelden(S,v).includes(a.f)&&STAD[a.s],'bouwen');
+ bouw(S,v,a){if(a.klaar){eis(v.alleen!==undefined||!v.opzet&&!vrijePlek(S,v.p),'niet bouwen');return}const c=S.c[a.f];eis(bouwVelden(S,v).includes(a.f)&&STAD[a.s],'bouwen');
   if(vol(S,a.f)){eis(c[a.weg],'welke stad weg');meld(S,v.p,`breekt een ${STAD[c[a.weg]][0].toLowerCase()} af in ${naam(a.f)}`);c.splice(a.weg,1)}
   c.push(a.s);meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`);if(v.legers)S.a[a.f]+=v.legers},
  heer(S,v,a){const p=v.p;if(a.n===1)doe(S,{d:'aanval',p,heer:1,nr:1});else doe(S,{d:'aanval',p,nr:1},{d:'aanval',p,nr:2})},
- opzet(S,v,a){if(a.klaar){eis(!v.groepen.length,'nog groepen over');return}eis(v.vrij.includes(a.f)&&v.groepen.length,'opzet');const groot=v.groepen.length===REGELS.startGroepen.length;S.a[a.f]+=v.groepen.shift();
+ opzet(S,v,a){if(a.klaar){eis(!v.groepen.length,'nog groepen over');return}eis(v.vrij.includes(a.f)&&v.groepen.length,'opzet');S.a[a.f]+=v.groepen.shift();
   /* elke groep mag op elk eigen gebied, ook meer groepen op hetzelfde (Q, 28-12 18:04) */
-  /* waar je grootste groep komt mag je meteen een stad naar keuze zetten, als er een bouwplek vrij is (Q, 28-12 14:58) */
-  if(groot)doe(S,{d:'bouw',p:v.p,alleen:a.f,opzet:1},{d:'opzetVerder',v});else S.vraag=v},
+  /* na de vier groepen kies en plaats je als vijfde een stad, waar je wilt (Q, 28-12 18:29; dit vervangt de stad bij je grootste groep) */
+  if(!v.groepen.length)doe(S,{d:'bouw',p:v.p,opzet:1},{d:'opzetVerder',v});else S.vraag=v},
  loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');
   S.a[a.van]-=a.n;if(S.o[a.naar]!==v.p){v.nieuw=(v.nieuw||0)+1;neem(S,v.p,a.naar,a.n);meld(S,v.p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=a.n;v.over-=a.n;v.gedaan+=a.n;S.vraag=v},
  aanval(S,v,a){if(!a.van&&a.van!==0){if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&a.n>0&&a.n<S.a[a.van]&&(v.alleen===undefined||a.van===v.alleen)&&S.mana[v.p]>=(v.prijs||0),'aanvallen');S.mana[v.p]-=v.prijs||0;

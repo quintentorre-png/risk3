@@ -77,7 +77,7 @@ const WERELD = (() => {
   const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f2a3a8', '#fffdf6', '#77707f'];
   WERELD_LEVEN.zeg = [128, 296, 464, 632, 800, 968].map(y => [1477, y]);
   const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; };
-  const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; } weg[s].clear(); } };
+  const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; } weg[s].clear(); } const r = document.getElementById('w-arendrand'); if (r) r.style.display = ''; };
 
   /* ---------- tekenen ---------- */
   const opTafel = () => typeof TAFEL !== 'undefined' ? TAFEL.naast() : document.body.classList.contains('tafel'), isWeg = (soort, sleutel) => weg[soort].has(String(sleutel));
@@ -122,7 +122,7 @@ const WERELD = (() => {
     for (const f in S.pijl) q += pijl(legerPlek(+f), legerPlek(S.pijl[f]), '#c2281a', '#fff', 8);
     if (!g && !aanval && ui.van !== undefined && ui.naar !== undefined) q += pijl(legerPlek(ui.van), legerPlek(ui.naar), '#ecc43e', '#18121e', 9);
     if (POL) q += praatKaart(omlijn);
-    if (S.z.arend != null) grond += AREND.rand(S.z.arend);
+    if (S.z.arend != null) grond += `<g id="w-arendrand" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${AREND.rand(S.z.arend)}</g>`; /* vliegt hij nog, dan telt zijn nieuwe gebied pas als hij er staat */
     /* steden, legers en oordelen, van boven naar beneden zodat wat vooraan staat ook vooraan ligt */
     const ding = [];
     T.forEach((t, i) => {
@@ -137,8 +137,8 @@ const WERELD = (() => {
     if (S.z.hs.length) q += `<clipPath id="w-hsknip"><path d="${T[0].d}"/></clipPath>`;
     for (const f of S.z.hs) { const [x, y] = V[f].nat || V[f].c, m = .5;
       ding.push([Math.min(y + 30, legerPlek(f)[1] - 1), `<g id="w-hoofd-${f}" pointer-events="none"><ellipse cx="${x}" cy="${y + 44}" rx="84" ry="20" fill="#18121e" opacity=".42"/><g transform="translate(${x} ${y - 6}) scale(${m}) translate(-674 -512)"><g clip-path="url(#w-hsknip)">${bordBeeld()}</g><path d="${V[0].lijn || T[0].d}" fill="none" stroke="#18121e" stroke-width="7" stroke-linejoin="round"/></g></g>`]); }
-    /* de adelaar van het zegel Eagle's Flight zweeft boven zijn gebied (arend.js) */
-    if (S.z.arend != null) ding.push([4000, `<g id="w-arend-${S.z.arend}" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${AREND.opBord(S.z.arend)}</g>`]);
+    /* de adelaar van het zegel Eagle's Flight staat als een leger in zijn gebied (arend.js) */
+    if (S.z.arend != null) { const [z, h] = AREND.opBord(S.z.arend); ding.push([z, `<g id="w-arend-${S.z.arend}" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${h}</g>`]); }
     ding.push(...ervoor());
     q += ding.sort((a, b) => a[0] - b[0]).map(d => d[1]).join('');
     /* het perkament rechts (Q koos het perkament, niet de toren): per ronde een kring. Een zegel dat open is ligt erop,

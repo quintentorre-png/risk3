@@ -1,16 +1,12 @@
 /* LANDSCHAP · het bord achter het beginscherm en "Wie ben jij?" (landschap.js). Het vlak is het land zelf; alle maten erop zijn delen daarvan */
 #begin{position:relative;isolation:isolate}
-#land{position:fixed;inset:0;z-index:0;overflow:clip;background:#24486c;user-select:none;pointer-events:none;perspective-origin:50% 84%}
-.l-vlak{position:absolute;left:50%;top:50%;width:max(125vw,170dvh);aspect-ratio:1363/1046;transform:translate(-50%,-50%);will-change:transform}#land.over .l-vlak,#land.over .l-op{transform-style:preserve-3d}
+#land{position:fixed;inset:0;z-index:0;overflow:clip;background:#2a2430;user-select:none;pointer-events:none;perspective-origin:50% 84%}
+.l-vlak{position:absolute;left:50%;top:50%;width:max(220vw,300dvh);aspect-ratio:2402/1186;transform:translate(-50%,-50%);will-change:transform}#land.over .l-vlak,#land.over .l-op{transform-style:preserve-3d}
 .l-vlak>img,.l-stuk img{position:absolute;max-width:none;height:auto}
 .l-wiek{animation:l-wiek 26s linear infinite}@keyframes l-wiek{to{transform:rotate(360deg)}}
-/* buiten de tekening gaat de zee door: dezelfde zee, gespiegeld, dus zonder naad */
-.l-zee{position:absolute;display:none;background:url(../../assets/bord/zee.webp) 0 0/430.8% 100%}#land.over .l-zee{display:block}
-.l-zee.links,.l-zee.rechts{top:-21.7%;width:47.7%;height:143.4%;scale:-1 1}.l-zee.links{left:-100.6%}.l-zee.rechts{left:152.4%;background-position:100% 0}
-.l-zee.achter{left:-52.97%;top:-40.8%;width:205.43%;height:19.2%;background-size:100% 747%;scale:1 -1}
-.l-zee.voor{left:-52.97%;top:121.6%;width:205.43%;height:30%;background-size:100% 478%;background-position:0 100%;scale:1 -1}
+.l-kim{position:absolute;left:49%;top:0;width:2%;height:1px}
 .l-op{position:absolute;inset:0;visibility:hidden}#land.over .l-op{visibility:visible}
-.l-stuk{position:absolute;display:block;transform-origin:50% 100%;backface-visibility:hidden}.l-stuk u{position:absolute;inset:0;background:url(../../assets/bord/rechtop.webp) no-repeat}.l-volk img{width:100%;left:0;bottom:0}
+.l-stuk{position:absolute;display:block;transform-origin:50% 100%;backface-visibility:hidden;will-change:transform}.l-stuk u{position:absolute;inset:0;background:url(../../assets/bord/rechtop.webp) no-repeat}.l-volk img{width:100%;left:0;bottom:0}
 /* de lucht hangt aan de horizon (--kim) en komt dus vanzelf in beeld als de camera kantelt; twee wolkenbanken schuiven langs elkaar */
 .l-lucht,.l-bank{position:absolute;left:0;right:0;top:0;transform:translateY(calc(var(--kim,0px) + 3px - 100%));visibility:hidden}#land.over .l-lucht,#land.over .l-bank{visibility:visible}
 .l-lucht{height:60dvh;background:url(../../assets/titel/lucht.webp) 50% 100%/max(100vw,82dvh) auto #f9c651}

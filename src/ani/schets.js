@@ -3,7 +3,7 @@
    pas de schets of het script aan en draai het script opnieuw.
    Elke scène is S.naam = { d: duur in tellen, f: t => teken }. src/ani/schetslaag.js speelt ze af. */
 const SCHETS=(()=>{
-const VELD=WERELD_VELD,D=WERELD_LEVEN;
+const VELD=WERELD_VELD,D=WERELD_LEVEN,ANDER=typeof WERELD_BORD!=='undefined'; /* ANDER: een ander bord dan Kruisvuur */
 let BASIS=new DOMMatrix,HAAK={},WIE='Blauw',WZ=['hoofdstad','holy','boer'],WP=null,KOST=1,DOEL=24,RINGY=800;
 // ===== doek.js
 // Tekenkern van de schetsen. Alles staat op één canvas, in bordmaten (1635 bij 1090).
@@ -30,8 +30,10 @@ const stil=(t,...st)=>{let q=t;for(const [a,d] of st){if(t>a)q-=Math.min(d,t-a)*
 
 // ---------- doek ----------
 const met=(f,x=0,y=0,s=1,r=0,a=1,sy=s)=>{if(a<=.003)return;c.save();c.translate(x,y);if(r)c.rotate(r);if(s!==1||sy!==1)c.scale(s||1e-4,sy||1e-4);c.globalAlpha*=kl(a);f();c.restore()};
-const camera=(x,y,z=1,vrij=0)=>{if(!vrij){x=kl(x,W/2/z,W-W/2/z);y=kl(y,H/2/z,H-H/2/z)}c.translate(W/2,H/2);c.scale(z,z);c.translate(-x,-y)};
-const wereld=(f,[x,y,z,vrij]=[W/2,H/2,1],[k=0,t=0]=[])=>{if(HAAK.vast){f();return}c.save();if(k>.05){z=Math.max(z,1+k/500);c.translate(hz(Math.floor(t*40),1)*k,hz(Math.floor(t*40),2)*k)}camera(x,y,z,vrij);HAAK.cam&&HAAK.cam(x,y,z,vrij);f();c.restore()};
+/* KD: het venster waar de camera van een schets om draait en binnen blijft. Standaard het toneel van 1635 bij 1090; op een ander bord zet de schetslaag het thuisvenster van dat bord */
+const KD0={x:0,y:0,w:W,h:H};let KD=KD0;
+const camera=(x,y,z=1,vrij=0)=>{if(!vrij){x=kl(x,KD.x+KD.w/2/z,KD.x+KD.w-KD.w/2/z);y=kl(y,KD.y+KD.h/2/z,KD.y+KD.h-KD.h/2/z)}c.translate(KD.x+KD.w/2,KD.y+KD.h/2);c.scale(z,z);c.translate(-x,-y)};
+const wereld=(f,[x,y,z,vrij]=[KD.x+KD.w/2,KD.y+KD.h/2,1],[k=0,t=0]=[])=>{if(HAAK.vast){f();return}c.save();if(k>.05){z=Math.max(z,1+k/500);c.translate(hz(Math.floor(t*40),1)*k,hz(Math.floor(t*40),2)*k)}camera(x,y,z,vrij);HAAK.cam&&HAAK.cam(x,y,z,vrij);f();c.restore()};
 /* Q 28-12 13:28: het bord is altijd de achtergrond. Een donkere waas over het hele scherm wordt dus nooit dichter dan half; een lichtflits mag wel vol. */
 const somber=k=>{const [r,g,b]=rgb(k);return r+g+b<300};
 const vol=(kleur,a=1)=>{if(a<=0)return;if(somber(kleur))a=Math.min(a,.5);c.save();c.setTransform(BASIS);c.globalAlpha=kl(a);c.fillStyle=kleur;c.fillRect(-900,-400,W+1800,H+800);c.restore()};
@@ -43,7 +45,7 @@ const tekenBord=()=>{};
 const inVeld=(q,f)=>{c.save();c.clip(VP[q]);f();c.restore()};
 // donkere lucht boven het bord, voor als de camera omhoog kijkt
 const lucht=(t,k='#07050f',a=1)=>{c.save();c.globalAlpha*=a;c.fillStyle='#07050f';c.fillRect(-3000,-3000,8000,2992);const g=c.createLinearGradient(0,-10,0,190),q=rgb(k).join();g.addColorStop(0,`rgba(${q},1)`);g.addColorStop(1,`rgba(${q},0)`);c.fillStyle=g;c.fillRect(-3000,-12,8000,204);c.restore()};
-const LP=f=>{const v=VELD[f];return f===0?[672,655]:v.t==='Manabron'?[v.nat[0]+8,v.nat[1]+66]:v.t==='Boerderij'?[v.c[0],v.c[1]+48]:v.c};
+const LP=f=>{const v=VELD[f];return f===0&&!ANDER?[672,655]:v.t==='Manabron'?[v.nat[0]+8,v.nat[1]+66]:v.t==='Boerderij'?[v.c[0],v.c[1]+48]:v.c};
 
 // ---------- licht ----------
 const GL={};const rgb=k=>{k=k.replace('#','');return [0,2,4].map(i=>parseInt(k.substr(i,2),16))};
@@ -482,7 +484,7 @@ const vuurpijl=(t,t0,x,y,k)=>{const o=t-t0;if(o>0&&o<.6){const u=uit(o/.6);lijn(
 const zegelR=['hoofdstad','holy','boerderijen'];
 
 S.wiA={d:12,f(t){
- const cx=672,cy=404,q=sn(P(t,.2,1.6)),sam=inn(P(t,2.4,4.3)),K=4.35,k=t-K,kr=P(t,5.1,6),D_=6,d=t-D_,ver=io(P(t,6.7,8.2));
+ const cx=ANDER?VELD[0].c[0]:672,cy=ANDER?VELD[0].c[1]-146:404,q=sn(P(t,.2,1.6)),sam=inn(P(t,2.4,4.3)),K=4.35,k=t-K,kr=P(t,5.1,6),D_=6,d=t-D_,ver=io(P(t,6.7,8.2));
  wereld(()=>{tekenBord();WIEKEN(t);bezet();lucht(t,'#0b0f2c',q);
   nacht(.7*q*(1-P(k,.1,1.2)*.35),cx,cy+90,520,'#0b0f2c',.85);
   // ringen mana lopen over het land en de vlaggen gaan omhoog
@@ -1359,7 +1361,7 @@ S.weC={d:5,f(t){const v=io(P(t,1.75,2.75)),na=t-2.75,ruk=t>1.2&&t<2.75?Math.sin(
 // Tweede helft na Q's opmerkingen van 27-12: korter, geen getekende mensen, beeld van PixelLab waar het om een ding gaat.
 const HAND8=['k11-1','k5-1','k6-1','k7-1','k9-1'];
 const handO=()=>{},handOud=(q,n=5)=>HAND8.slice(0,n).forEach((k,i)=>kaart(k,W/2+(i-2)*128,1060+Math.abs(i-2)*13+(1-veer(kl(q*1.6-i*.12)))*330,186,{r:(i-2)*.08}));
-const kamer=(t,d,x,y,z,a=.3,b=.4)=>{const q=io(P(t,0,a))*(1-io(P(t,d-b-.05,d-.05)));return[mix(W/2,x,q),mix(H/2,y,q),1+(z-1)*q]};
+const kamer=(t,d,x,y,z,a=.3,b=.4)=>{const q=io(P(t,0,a))*(1-io(P(t,d-b-.05,d-.05)));return[mix(KD.x+KD.w/2,x,q),mix(KD.y+KD.h/2,y,q),1+(z-1)*q]};
 const hop8=(t,s,x,y,p,van=230,dy=.42)=>{const u=P(t,s,s+dy);if(u>0)stuk(p,x,y-(1-stuit(u))*van,{sch:u});stofring(t,s+dy*.38,x,y,7,110)};
 // een stuk uit een plaatje, op zijn eigen plek in het geheel: deel = [x0,y0,x1,y1] van 0 tot 1, voet van het geheel op (x,y)
 const uitsnede=(k,x,y,b,[a,o,e,u],ay=.89)=>{const i=pl(k);if(!i)return;const g=b*i.height/i.width;c.drawImage(i,a*i.width,o*i.height,(e-a)*i.width,(u-o)*i.height,x-b/2+a*b,y-g*ay+o*g,(e-a)*b,(u-o)*g)};
@@ -1534,7 +1536,7 @@ S.wcD={d:2.6,f(t){const zy=ZR[ZI][1],nx=NX,ny=zy+26,vl=P(t,.3,.72),bx=nx-50,B=[m
 /* de weg van de camera langs de boerderijen van de oogst */
 const OFPAD=()=>{const p=OF.map(f=>LP(f)).sort((a,b)=>a[0]-b[0]);return p.length>1?p:[p[0],[p[0][0]+1,p[0][1]]]};
 return {S,B,KL,DK,W,H,VELD,D,ZR,
- zet(o){if(o.c)c=o.c;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.wp!==undefined)WP=o.wp;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;if(o.doel!=null){DOEL=o.doel;O24=LP(DOEL)}if(o.ring){RINGV=o.ring;RINGY=o.ringY}if(o.volk)VOLK=o.volk;if(o.kv)KV=o.kv;if(o.stadk)STADK=o.stadk;if(o.lb)LB=o.lb;if(o.oud){OUD=o.oud;KIES=o.kies}if(o.mijn)MIJN8=o.mijn;if(o.zi!=null)ZI=o.zi;if(o.oudp!==undefined)OUDP=o.oudp;if(o.nwp!=null)NWP=o.nwp;if(o.stempel)STEMPEL=o.stempel;if(o.alles!=null)ALLES=o.alles;
+ zet(o){if(o.c)c=o.c;if(o.kader!==undefined)KD=o.kader||KD0;if(o.basis)BASIS=o.basis;if(o.haak)HAAK=o.haak;if(o.wie!=null)WIE=o.wie;if(o.wz)WZ=o.wz;if(o.wp!==undefined)WP=o.wp;if(o.mond)MOND=o.mond;if(o.kost!=null)KOST=o.kost;if(o.doel!=null){DOEL=o.doel;O24=LP(DOEL)}if(o.ring){RINGV=o.ring;RINGY=o.ringY}if(o.volk)VOLK=o.volk;if(o.kv)KV=o.kv;if(o.stadk)STADK=o.stadk;if(o.lb)LB=o.lb;if(o.oud){OUD=o.oud;KIES=o.kies}if(o.mijn)MIJN8=o.mijn;if(o.zi!=null)ZI=o.zi;if(o.oudp!==undefined)OUDP=o.oudp;if(o.nwp!=null)NWP=o.nwp;if(o.stempel)STEMPEL=o.stempel;if(o.alles!=null)ALLES=o.alles;
   if(o.of&&o.of.length){OF=o.of;const p=OF.map(f=>LP(f));OFM=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];OST=Math.min(.42,1.5/Math.max(1,OF.length-1))}},
  h:{P,mix,io,sn,veer,uit,inn,kl,golf,env,met,gloed,stofring,lijn,inkt,omdraai,meld,zegelB,schrift,vol,ring,wereld,LP,prent,nacht,deel,vonken,kaart,cirkel,stuk,mars,boog,bocht,inMond,mondLicht,vlag,zwaard,laarsI,langs,doemrand,dood,donkerVlek,rand,TAU,zwaardH,zwSchaduw,portret,vloei,VP,hz,kelk,mDrup}};
 })();

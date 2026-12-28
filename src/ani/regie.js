@@ -13,6 +13,8 @@ const REGIE = (() => {
   const RANG = { ronde: 1, 'zegel-open': 2, arend: 2, plaats: 4, zegel: 5, bijna: 5, beurt: 5, einde: 5 }, rang = e => e.t === 'mana' && e.d > 0 ? 3 : RANG[e.t] || 0;
   /* zo veel sneller speelt een stuk dan, zodat het samen kort blijft; en zo ver na elkaar beginnen de scènes binnen een stuk */
   const VLOT = { ronde: 1.7, mana: 1.3 }, TRAP = { 3: .05, 4: .04 };
+  /* deze beginnen pas als alles ervoor klaar is. Alleen '>' is niet genoeg: dat telt vanaf het geluid, en dat hoort bij het begin van de vorige scène */
+  const NA = new Set(['beurt', 'worp', 'doden', 'mis', 'verover', 'afgeslagen', 'terug']);
 
   /* loopt dit leger met De Opmars? Dat zegt de laatste kaart die deze speler speelde of aflegde */
   const metOpmars = (S, p) => { for (let i = S.log.length - 1; i >= 0; i--) { const l = S.log[i]; if (l[1] === p && /^(speelt|legt) /.test(l[2])) return l[2].startsWith('speelt De Opmars'); } return false; };
@@ -40,7 +42,7 @@ const REGIE = (() => {
     if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van] }); klaar.add(ng.van); }
     /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): de speren sluiten de twee gebieden af */
     if (ng && ng.heer && (!zelfde || (og.heer || 0) !== ng.heer)) zeg('heer', { p: (ng.heer & ~(zelfde ? og.heer || 0 : 0)) & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
-    if (ng && ng.st && !(zelfde && og.st)) {
+    if (ng && ng.st && !(zelfde && og.st && og.worp === ng.worp)) { /* ook de tweede en derde worp van een reeks */
       const bonus = [[], []];
       if (T[ng.van].t === 'D') bonus[0].push({ f: ng.van, wat: 'woestijn' });
       if (heeft(N, ng.van, 'toren')) bonus[0].push({ f: ng.van, wat: 'schutterstoren' });
@@ -282,7 +284,7 @@ const REGIE = (() => {
       if (e.begin && VLOT[e.t]) s.timeScale(VLOT[e.t]);
       if (e.begin !== undefined && e.begin !== stuk) { stuk = e.begin; vanaf = tl.duration(); hoeveel = 0; tl.add(s, vanaf); }
       else if (TRAP[e.begin]) tl.add(s, vanaf + Math.min(.4, ++hoeveel * TRAP[e.begin]));
-      else tl.add(s, e.t === 'beurt' ? tl.duration() : e.samen ? '<0.08' : '>');
+      else tl.add(s, NA.has(e.t) && !e.samen ? tl.duration() : e.samen ? '<0.08' : '>');
       if (e.t === 'kaart') extra = s.duration() / 2;   // de kaart kreeg twee keer zoveel tijd; de rest van de rij gaat daar niet sneller door
       if (s.houd && !(opties && opties.door)) wacht = { van: s.startTime(), tot: s.startTime() + s.houd, hint: s.hint, zelf: s.zelf };
       if (typeof GELUID !== 'undefined') tl.call(GELUID.speel, [e.t, e], s.startTime());

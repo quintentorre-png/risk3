@@ -73,10 +73,11 @@ const SC = (() => {
   /* ---------- getekende onderdelen met een inktlijn, zoals in de schetsen die Q koos (ontwerp/animaties) ---------- */
   const INK = '#18121e', LN = `stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"`;
   const ster = (R, n = 8, q = .42) => Array.from({ length: n * 2 }, (_, k) => { const a = k * Math.PI / n - Math.PI / 2, r = k % 2 ? R * q : R; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ');
-  /* de klap: een houtsnede die openspat en weer weg is (Q, 28-12). Twee beelden om en om, elke klap een beetje gedraaid */
+  /* de klap: een houtsnede die openspat en weer weg is (Q, 28-12). Lijnwerk, net als de klap in het grote gevecht (slagtoneel.js), dus op elk scherm scherp */
   let klapNr = 0;
   const klap = (plek, kleur, R = 44) => {
-    const n = klapNr++, g = BORD.maak(`<image href="assets/huis/klap${n % 2 ? 2 : ''}.webp" x="${-R * 1.9}" y="${-R * 1.9}" width="${R * 3.8}" height="${R * 3.8}"/>`, plek[0], plek[1]); if (!g) return;
+    const n = klapNr++, punt = (r0, r1, f) => Array.from({ length: 22 }, (_, i) => { const a = i * Math.PI / 11 + n, k = Math.sin((i + 1) * 12.9 + n * 4.1 + f) * .5 + .5, r = i % 2 ? r0 * (.85 + k * .3) : r1 * (.65 + k * .45); return (Math.cos(a) * r * R).toFixed(1) + ',' + (Math.sin(a) * r * R * .9).toFixed(1); }).join(' ');
+    const g = BORD.maak([[.78, 1.6, '#8e1f2f', .15], [.55, 1.12, '#f3c23a', .09], [.3, .68, '#fff6dc', .07]].map(([p, q, kl, l], i) => `<polygon points="${punt(p, q, i)}" fill="${kl}" stroke="${INK}" stroke-width="${(l * R).toFixed(1)}" stroke-linejoin="round"/>`).join(''), plek[0], plek[1]); if (!g) return;
     const r = (n % 3 - 1) * 13;
     gsap.timeline().fromTo(g, { scale: .2, rotation: r - 10, transformOrigin: '50% 50%' }, { scale: 1.1, rotation: r, duration: .13, ease: 'power2.out' }).to(g, { scale: 1, duration: .1 }).to(g, { opacity: 0, duration: .22 }, '+=.12').call(() => g.remove());
   };

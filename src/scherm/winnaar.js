@@ -10,6 +10,8 @@ const WINNAAR = (() => {
   const weg = () => { blad.hidden = true; blad.innerHTML = ''; };
   const teken = () => {
     if (typeof S === 'undefined' || !S || !S.einde) { gezien = null; if (!blad.hidden) weg(); return; }
+    const wacht = gezien !== S.einde.p + '/' + S.rd && !document.body.classList.contains('telefoon') && (ANI.straks || REGIE.bezig);
+    document.body.classList.toggle('uitslag-komt', !!wacht);   // het vel met de uitslag verklapt niets zolang de animatie nog speelt
     if (gezien === S.einde.p + '/' + S.rd || ANI.straks || REGIE.bezig || document.body.classList.contains('telefoon')) return;
     gezien = S.einde.p + '/' + S.rd; const p = S.einde.p;
     blad.innerHTML = `<div class="w-kaart"><div class="w-beeld"><img src="assets/huis/wereld.webp" alt="">${[0, 1, 2, 3].map(i => `<img class="w-dier w-d${i}" src="assets/huis/wereld${i}.webp" alt="">`).join('')}<img class="w-ruiter" src="assets/stuk/ruiter${p}.webp" alt=""></div></div>

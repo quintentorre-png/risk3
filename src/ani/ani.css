@@ -78,3 +78,7 @@ body.begint :is([id^=w-leger-],#w-inkt,[id^=w-arend]){display:none!important}bod
 /* De Herinnering: de afgelegde kaarten onderaan en de lantaarn erboven */
 .ani-herinnering{position:fixed;inset:0;pointer-events:none;overflow:hidden}.he-kaart{position:absolute;left:50%;bottom:calc(var(--h)*.12);height:var(--h);width:auto;border-radius:calc(var(--h)*.035);box-shadow:4px 7px 0 #0006}
 .he-lamp{position:absolute;left:50%;bottom:calc(var(--h)*1.18);height:100vh;display:flex;flex-direction:column;align-items:center;z-index:10}.he-lamp i{flex:1;width:5px;background:#c39a5c;border:solid #18121e;border-width:0 2px}.he-lamp img{height:calc(var(--h)*.62);filter:drop-shadow(4px 6px 0 #0006)}
+/* iemand wint (scenes/winst.js): de naam in zijn kleur, en alleen het bord en de hoeken blijven staan */
+.ani-winst>div{top:19%;font-size:calc(var(--h)*.16);gap:.4em}.ani-winst em{display:flex;flex:none;align-items:center;font-style:normal}.ani-winst .naam{color:var(--v)}.ani-winst .los{font:700 1.2em/1 Kopletter,serif;color:var(--v);white-space:pre;-webkit-text-stroke:.14em #f4ead0;paint-order:stroke}
+body.winst :is(#hand,#kr-daden,#let,.kr-beurt){opacity:0!important;pointer-events:none;transition:opacity .3s}
+body.uitslag-komt #paneel{visibility:hidden}

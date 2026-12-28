@@ -1,4 +1,4 @@
-/* De scènes die Q in ronde 2 koos: De Oogst, upgraden, winnen (de kroning) en een nieuw zegel.
+/* De scènes die Q in ronde 2 koos: De Oogst, upgraden, en een nieuw zegel.
    Het tekenwerk komt uit de schetsen (SCHETS); hier staat alleen wanneer ze spelen en met welke speler en gebieden. */
 (() => {
   const eigen = p => typeof mens === 'function' && mens(p);
@@ -19,21 +19,6 @@
   ANI.scene('upgrade', { titel: 'Een kaart krijgt zijn upgrade', code: 'k-upgrade', versies: {
     A(e) {
       return gsap.timeline().call(() => SCHETSLAAG.kaarten(e.c)).add(SCHETSLAAG.speel('upA', eigen(e.p) ? 4.4 : 3.6, { p: e.p }), 0);
-    } } });
-
-  /* winnen (schets wiA, de kroning): de zegels van de winnaar smelten samen boven de hoofdstad, de kroon valt, overal gaan vlaggen omhoog.
-     Wie verliest ziet hetzelfde: de animatie van de winnaar (Q). */
-  /* waar zegel i ligt, in bordmaten: op het speelscherm op het perkament, anders op zijn cirkel op het bord */
-  const zegelPlaats = i => {
-    const oud = WERELD_LEVEN.zeg[Math.min(i, WERELD_LEVEN.zeg.length - 1)], q = typeof TAFEL !== 'undefined' && TAFEL.naast() && TAFEL.zegelPlek(i);
-    if (!q) return oud; const m = SC.naarBord(q.x, q.y); return [m.x, m.y];
-  };
-  ANI.scene('einde', { titel: 'Iemand wint', code: 'z-winst', lang: true, versies: {
-    A(e) {
-      /* precies de zegels die de winnaar heeft, elk vanaf zijn eigen plek; op ronde 7 kunnen dat er ook minder dan drie zijn */
-      const N = e.ctx && e.ctx.N, z = N && N.h ? openZ(N).filter(k => N.h[k] === e.p) : [];
-      const wz = (z.length || N && N.h ? z : ['kroon', 'mana', 'graan']).map(SCHETSLAAG.zegelUrl); wz.forEach(SCHETSLAAG.haalZegel);
-      return SCHETSLAAG.speel('wiA', 10.5, { p: e.p, zet: { wz, wp: z.length ? z.map(k => zegelPlaats(N.zs.indexOf(k))) : null } });
     } } });
 
   /* lopen (schets wanA): elk stuk loopt van zijn eigen plek naar zijn eigen plek bij de buren, om gebouwen heen (LEGER, OMWEG).

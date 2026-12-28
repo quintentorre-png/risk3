@@ -2,11 +2,11 @@
    WR.zetIk(p) zegt wie er aan het scherm zit. Het wegen zelf staat in src/bots/politiek.js. */
 /* TEKEN · de losse beelden: de symbolen, de weegschaal, koppen en de kaart */
 const WT = (() => {
-  const pic = k => `<svg class="pic" viewBox="-22 -22 44 44" aria-hidden="true">${PIC[k] || IC[k] || ''}</svg>`;
+  const pic = k => SYM.img(SYM.naam(k) || k, 'pic');
   /* een stukje bord in een rondje, zodat je ziet over welk gebied het gaat */
   const plaatje = f => { const [x, y] = PL[f].leg; return `<svg class="gebied" viewBox="${x - 88} ${y - 95} 176 176" aria-hidden="true">${OBEELD.BORD0}${GRENS.achter(`<path d="${T[f].d}" fill="${S.o[f] < 0 ? '#fff' : PC[S.o[f]]}" fill-opacity=".22" stroke="${S.o[f] < 0 ? '#fff' : PC[S.o[f]]}" stroke-width="13"/>`)}</svg>`; };
   /* een symbool: het getekende rondje, met onderin over welk gebied of welke speler het gaat */
-  const munt = (id, t = {}) => `<span class="mu ${WR.dreigt(id) ? 'dr' : ''}"><img src="assets/deal/t-${id}.webp" alt="">${t.f !== undefined ? `<i class="plek">${plaatje(t.f)}</i>` : t.q !== undefined ? `<i class="plek wie" style="background:${PC[t.q]}"><img src="assets/stuk/leger${t.q}.webp" alt=""></i>` : ''}</span>`;
+  const munt = (id, t = {}) => `<span class="mu ${WR.dreigt(id) ? 'dr' : ''}"><img src="${SYM.deal(id)}" alt="">${t.f !== undefined ? `<i class="plek">${plaatje(t.f)}</i>` : t.q !== undefined ? `<i class="plek wie" style="background:${PC[t.q]}"><img src="assets/stuk/leger${t.q}.webp" alt=""></i>` : ''}</span>`;
   /* de kop van een speler met een gezicht (dezelfde koppen als in de animaties) */
   const KOP = {}; const kop = (p, st = 'rust', kx = 0) => { const s = p + st + kx; if (KOP[s]) return KOP[s]; const d = document.createElement('canvas'); d.width = d.height = 280; const x = d.getContext('2d'); SCHETSLAAG.wie(null); SCHETS.zet({ c: x, basis: new DOMMatrix(), haak: {} }); SCHETSLAAG.h.portret(p, 140, 136, 1.34, false, .2, st, kx, .4); return KOP[s] = d.toDataURL(); };
   const GEZICHT = { leeg: 'rust', ja: 'blij', twijfel: 'sluw', nee: 'boos', bang: 'bang', past: 'rust', vraag: 'verrast', wacht: 'sluw' };

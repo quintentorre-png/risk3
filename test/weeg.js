@@ -14,7 +14,7 @@ const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date
   const A = await nieuw('Anna', url, { viewport: { width: 1280, height: 800 } }); await A.click('[data-doe=open]'); await A.fill('#o-naam', 'Anna'); await A.click('[data-doe=nieuw]'); await A.waitForSelector('.oplek.ik'); const code = await A.evaluate(() => ONLINE.code);
   const B = await nieuw('Bram', `${url}#kamer=${code}`, { viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); await B.fill('#o-naam', 'Bram'); await B.click('[data-doe=naam]');
   for (const p of [A, B]) await tot(() => p.evaluate(() => ONLINE.echt(0) && ONLINE.echt(1)), 'iedereen zit');
-  await A.click('[data-doe=start]'); for (const p of [A, B]) await tot(() => p.evaluate(() => !ONLINE.lobby && !!S), 'het potje begint');
+  await A.click('[data-doe=start]'); for (const p of [A, B]) await tot(() => p.evaluate(() => !ONLINE.lobby && !!S), 'het potje begint'); await tot(async () => !(await A.$('#begin-dek')) && !(await B.$('#begin-dek')), 'de begin-animatie is voorbij');
   await B.evaluate(() => OSCHERM.kies('kaarten'));
   /* spelen tot Anna haar beurt heeft; dan blijft zij stilstaan */
   for (const p of [A, B]) await p.evaluate(() => { ANI.inst.aan = false; tempo = 20; window.RIJD = 1; setInterval(() => { if (!window.RIJD || !S || S.einde || !S.vraag) return; if (DEALS.open()) { document.querySelector('#deal [data-doe=negeer],#deal .kn[data-doe=dicht]')?.click(); return; } const w = S.pol.wacht; if (w) { if (w.nu && w.nu.geef && w.fase === 0 && w.nu.naar === ONLINE.plek()) DEALS.aanbod(); return; } if (S.vraag.p !== ONLINE.plek()) return; if (ONLINE.plek() === 0 && S.vraag.t === 'beurt' && S.rd >= 1) return; zeg(bedenk(S)); }, 40); });

@@ -98,7 +98,7 @@ const bocht=(pts,n=14)=>{const o=[];for(let i=0;i<pts.length-1;i++){const p=[pts
 const vlag=(p,x,y,t,s=1,q=1)=>met(()=>{lijn('M0 0V-74','#f0e4c4',4);const g=i=>golf(t,1.3,-i*.9)*4*(i/4),X=i=>3+i*13*q,p1=[0,1,2,3,4].map(i=>[X(i),-72+g(i)]),p2=[4,3,2,1,0].map(i=>[X(i),-40+g(i)]);inkt(veelh([...p1,...p2]),KL[p],4);cirkel(0,-77,5,GOUD,3)},x,y,s);
 const bezet=()=>{};
 const druppel=(x,y,s=1,r=0,a=1)=>met(()=>{inkt('M0-20C11-5 16 3 16 11A16 16 0 0 1-16 11C-16 3-11-5 0-20Z',MANA,4);inkt('M-8 11a8 8 0 0 0 6 8',null,3.4,'#fff')},x,y,s,r,a);
-const schrift=(s,x,y,g=60,{k='#fff',b=.16,a=1,f='"Grenze Gotisch",serif',ls=0}={})=>{c.save();c.globalAlpha*=kl(a);c.font=`700 ${g}px ${f}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=ls+'px';if(b){c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=g*b;c.strokeText(s,x,y)}c.fillStyle=k;c.fillText(s,x,y);c.restore()};
+const schrift=(s,x,y,g=60,{k='#fff',b=.16,a=1,f='Kopletter,serif',ls=0}={})=>{c.save();c.globalAlpha*=kl(a);c.font=`700 ${g}px ${f}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=ls+'px';if(b){c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=g*b;c.strokeText(s,x,y)}c.fillStyle=k;c.fillText(s,x,y);c.restore()};
 
 // ---------- kaarten ----------
 const rrect=(x,y,b,g,r)=>{const p=new Path2D;p.roundRect(x,y,b,g,r);return p};

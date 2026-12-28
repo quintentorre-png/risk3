@@ -83,8 +83,8 @@ const SCHETSLAAG = (() => {
       x.globalCompositeOperation = 'source-over'; x.fillStyle = '#efe3c4'; x.fillRect(0, 0, 420, 720);
       if (plaat) x.drawImage(plaat, -6 * k, -6 * k, 156 * k, 262 * k);
       const naam = KAART[kaart][0]; x.textAlign = 'center'; x.fillStyle = SC.INK;
-      x.font = `700 ${(naam.length > 13 ? 18 : 22) * k}px "Grenze Gotisch",serif`; x.fillText(naam, 210, (82 + 124) * k);
-      x.font = `600 ${16 * k}px "Grenze Gotisch",serif`; x.fillText(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][NR[kaart]] || '', 210, (107 + 124) * k);
+      x.font = `700 ${(naam.length > 13 ? 18 : 22) * k}px Kopletter,serif`; x.fillText(naam, 210, (82 + 124) * k);
+      x.font = `600 ${16 * k}px Kopletter,serif`; x.fillText(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][NR[kaart]] || '', 210, (107 + 124) * k);
       /* de kant met de upgrade is het negatief van de kaart (Q, 27-12) */
       if (goud) { x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(0, 0, 420, 720); x.globalCompositeOperation = 'source-over'; }
     };

@@ -1,11 +1,12 @@
-/* De twee lettertypes van het spel, zelf meegeleverd (SIL Open Font License), zodat het spel ook zonder Google Fonts klopt. Bron: @fontsource. */
+/* De lettertypes van het spel, zelf meegeleverd (SIL Open Font License), zodat het spel ook zonder Google Fonts klopt. Bron: @fontsource. */
 @font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(alegreya-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(alegreya-sans-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(alegreya-sans-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:800;font-display:swap;src:url(alegreya-sans-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(grenze-gotisch-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(grenze-gotisch-latin-700-normal.woff2) format("woff2")}
 /* overgetrokken van de namen op de Rider-Waite-kaarten van 1909: A tot en met Z, punt en vraagteken, verder niets (B, Q, X, Y, Z en ? bijgetekend in dezelfde hand) */
 @font-face{font-family:Kaartletter;font-display:block;src:url(kaartletter.woff2) format("woff2")}
 /* de cijfers bij de Kaartletter: Caudex (SIL Open Font License) */
 @font-face{font-family:Caudex;font-weight:700;font-display:swap;src:url(caudex.woff2) format("woff2")}
+/* de letter voor alle koppen en knoppen (st-letters, goedgekeurd door Q 28-12): de Kaartletter met cijfers, leestekens en ë, gemaakt met tools/kopletter.py.
+   Iets verkleind en rechtgezet, zodat hij in een regel van gewone hoogte in het midden staat */
+@font-face{font-family:Kopletter;font-weight:400 900;font-display:block;src:url(kopletter.woff2) format("woff2");size-adjust:75%;ascent-override:112%;descent-override:46%;line-gap-override:0%}

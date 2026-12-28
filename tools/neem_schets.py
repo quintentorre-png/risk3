@@ -40,7 +40,7 @@ doek = vervang(doek, r'^const bezet=.*$', 'const bezet=()=>{};', regex=True)
 doek = vervang(doek, 'const wereld=(f,[x,y,z,vrij]=[W/2,H/2,1],[k=0,t=0]=[])=>{c.save();', 'const wereld=(f,[x,y,z,vrij]=[W/2,H/2,1],[k=0,t=0]=[])=>{if(HAAK.vast){f();return}c.save();')
 doek = vervang(doek, '=>{const b=ruiter?66:44;', '=>{if(HAAK.geenStuk)return;const b=ruiter?66:44;')
 doek = vervang(doek, 'const stad=(k,x,y,b=88,o={})=>prent(', 'const stad=(k,x,y,b=88,o={})=>HAAK.geenStuk?0:prent(')
-doek = vervang(doek, "f='Goudy'", "f='\"Grenze Gotisch\",serif'")
+doek = vervang(doek, "f='Goudy'", "f='\"Kopletter\",serif'")
 doek = vervang(doek, 'c.font=`${g}px ${f}`', 'c.font=`700 ${g}px ${f}`')
 
 s1 = lees('s1.js')

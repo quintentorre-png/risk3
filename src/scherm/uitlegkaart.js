@@ -6,11 +6,11 @@ const UITLEGKAART = (() => {
   const svg = b => `<svg class="ic" viewBox="0 0 40 40" aria-hidden="true">${b}</svg>`, foto = (n, k = '') => `<img class="ic ${k}" src="assets/${n}.webp" alt="">`;
   const STER = 'M20 7L27.6 30.5L7.6 16H32.4L12.4 30.5Z';
   const IC = {
-    aanval: foto('deal/t-aanval'), boer: foto('stad/boerderij', 'groter'), vest: foto('stad/vesting', 'groter'), toren: foto('stad/schutterstoren', 'groter'), mana: foto('mana/druppel'),
-    berg: svg('<path d="M2 35L14 9L20 20L26 5L38 35Z" fill="#7d86b5" stroke="#18121e" stroke-width="2.6" stroke-linejoin="round"/><path d="M26 5L21.5 16L26 14L30 17Z" fill="#fff"/>'),
-    mijn: svg('<path d="M3 36V20A17 16 0 0 1 37 20V36Z" fill="#8a7f86" stroke="#18121e" stroke-width="2.6"/><path d="M11 36V23A9 9 0 0 1 29 23V36Z" fill="#18121e"/>'),
+    aanval: foto('sym/zwaarden'), boer: foto('stad/boerderij', 'groter'), vest: foto('stad/vesting', 'groter'), toren: foto('stad/schutterstoren', 'groter'), mana: foto('mana/druppel'),
+    berg: foto('sym/berg'),
+    mijn: foto('sym/mijn'),
     plek: svg(`<circle cx="20" cy="20" r="16.5" fill="#f4ead0" stroke="#18121e" stroke-width="2.6"/><path d="${STER}" fill="none" stroke="#a3172a" stroke-width="1.7" stroke-linejoin="round"/>`),
-    oordeel: svg('<path d="M17 13H23V31L20 38L17 31Z" fill="#cdd3e6" stroke="#18121e" stroke-width="2"/><path d="M9 10H31V14H9Z" fill="#d9a63a" stroke="#18121e" stroke-width="2"/><path d="M18 1H22V10H18Z" fill="#a3172a" stroke="#18121e" stroke-width="2"/>'),
+    oordeel: foto('sym/oordeel'),
     zegel: svg(`<circle cx="20" cy="20" r="17" fill="#ffd23f" stroke="#18121e" stroke-width="2.6"/><path d="${STER}" fill="#a3172a"/>`),
     gebied: svg('<path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5Z" fill="#6f9a4a" stroke="#18121e" stroke-width="2.6" stroke-linejoin="round"/>'),
     upgrade: svg('<rect x="9" y="3" width="22" height="34" rx="3" fill="#16243f" stroke="#18121e" stroke-width="2.6"/><path d="M20 10L27 20H23V29H17V20H13Z" fill="#ffd23f"/>'),

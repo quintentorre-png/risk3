@@ -8,8 +8,8 @@ const KAARTRAND = (() => {
   const RAND = 14, BIN = 1600 - 2 * RAND, BREEDST = 1948, HOOGST = 996, ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
   /* de hoek van elke speler, met de namen die de animaties kennen (zijkant.js) */
   const HOEK = [['links', 'onder'], ['links', 'boven'], ['rechts', 'boven'], ['rechts', 'onder']];
-  const DRUP = '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1C14 9 22 14 22 21.5A10 9.7 0 0 1 2 21.5C2 14 10 9 12 1Z" fill="#2ba9ae" stroke="#18121e" stroke-width="2.2"/><path d="M7 21Q7 25.5 11 26.5" fill="none" stroke="#e9fbf6" stroke-width="2" stroke-linecap="round"/></svg>';
-  const BLAD = '<svg viewBox="0 0 22 32" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="29" rx="3" fill="#f1e7cf" stroke="#18121e" stroke-width="2.5"/><path d="M11 9L16 16L11 23L6 16Z" fill="#18121e"/></svg>';
+  /* mana en kaarten: de vaste symbolen, in een svg zodat ze meeschalen met het cijfer ernaast */
+  const plaatje = (k, b) => `<svg viewBox="0 0 ${b} 32" aria-hidden="true"><image href="${SYM.pad(k)}" width="${b}" height="32"/></svg>`, DRUP = plaatje('druppel', 24), BLAD = plaatje('kaart', 24);
   const $$ = i => document.getElementById(i), veilig = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const aan = () => typeof WERELD !== 'undefined' && !!WERELD.opening;
   /* smal: een telefoon op zijn kant */

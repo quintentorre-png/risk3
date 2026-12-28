@@ -37,7 +37,7 @@ const LABSCHERMEN = (() => {
     menu: ['Het menu', () => { MENUBLAD.open(); }],
     logboek: ['Het logboek in plaatjes', () => { LOGBOEK.open(); }],
     deal: ['Deal maken: de weegschaal', L => { toon(L.basis()); DEALS.begin(); }],
-    dieren: ['De dieren op het bord: een voor een', async L => { toon(L.basis()); for (const i of [0, 5, 3, 7, 6, 2, 9, 10, 8, 1, 4]) { const t = DIEREN.doe(i); if (t) await t.then(); await wacht(400); } }],
+    dieren: ['De dieren op het bord: een voor een', async L => { toon(L.basis()); for (let i = 0; i < DIEREN.LIJST.length; i++) { const t = DIEREN.doe(i); if (t) await t.then(); await wacht(400); } }],
     vogels: ['De vogels die af en toe overvliegen: een voor een', async L => { toon(L.basis()); for (const n in VOGELS.SOORT) { const t = VOGELS.vlieg(n); if (t) await t.then(); await wacht(400); } }],
     dealander: ['Een deal tussen twee anderen: alleen een melding', L => { const O = L.basis(), N = L.basis(); N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 1, naar: 2, ja: true, geef: [], vraag: [] }); return L.stap(O, N); }],
     sein: ['Seinen als iemand bijna wint', L => { toon(L.basis(), N => { openZ(N).slice(0, 3).forEach(k => { N.h[k] = 1; }); }); SEINEN.open(); }],

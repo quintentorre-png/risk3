@@ -22,7 +22,7 @@ const inPagina = () => {
   window.zetLijn = s => { LIJNSTAAT = s; if (s === 'dicht') for (const w of alle) try { w.close(); } catch {} };
   addEventListener('load', () => { tempo = 25; if (window.ANI) ANI.inst.aan = false; try { ANI.inst.aan = Math.random() < .15; } catch {} window.TEL = { zet: 0, bod: 0, ja: 0, terug: 0 };
     setInterval(() => { if (typeof S === 'undefined' || !S || S.einde || !ONLINE.aan || ONLINE.lobby || ONLINE.tv || window.STIL) return; const over = Math.random() < .03 && document.querySelector('[data-doe=comp]'); if (over) { over.click(); return; } const w = S.pol && S.pol.wacht, ik = ONLINE.plek(); if (ik < 0) return;
-      /* de weegschaal: willekeurig symbolen neerleggen, versturen, antwoorden, brieven openen; intussen speelt het gewoon door */
+      /* het dealscherm: willekeurig dingen neerleggen, versturen, antwoorden, brieven openen; intussen speelt het gewoon door */
       if (DEALS.open()) { const l = sel => [...document.querySelectorAll(sel)], wil = x => x[Math.random() * x.length | 0], tik = e => e && e.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: e.getBoundingClientRect().x + 5, clientY: e.getBoundingClientRect().y + 5 })); TEL.weeg = (TEL.weeg || 0) + 1; const pop = l('#deal .pop [data-f],#deal .pop button');
         if (pop.length) tik(wil(pop)); else if (Math.random() < .5 && WV.D.fase === 'maak' && (WV.D.van === undefined || WV.D.anders)) WR.leg(WV.D, wil(['later', 'vriend']), wil(['mij', 'hem'])), WV.teken(); else tik(wil(l('#deal button[data-doe]:not(:disabled)'))); if (w || S.vraag && S.vraag.t === 'bond') return; }
       else if (Math.random() < .02) (document.querySelector('#dealbrieven:not([hidden]) button') || { click: () => DEALS.begin() }).click();

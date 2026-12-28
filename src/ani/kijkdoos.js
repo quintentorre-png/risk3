@@ -39,6 +39,8 @@ const KIJKDOOS = (() => {
   /* de kaarten van het beginscherm (titel.js): De Dwaas, Bekers Drie en De Magiër */
   for (const n of ['nieuw', 'samen', 'opties', 'strijd']) dozen['titel-' + n] = [{ b: '../titel/' + n, m: 1, soort: 'plaat', diep: 0, x: .5, b2: 1, o: 1 }];
 
+  /* de kaart Verder op het beginscherm: het Rad van Fortuin. Het binnenste van het rad ligt los en draait heel langzaam */
+  dozen['titel-verder'] = [{ b: '../titel/verder', m: 1, soort: 'plaat', diep: 0, x: .5, b2: 1, o: 1 }, { b: '../titel/verder-rad', diep: 0, x: .4875, b2: .4681, o: .6913, draai: .14 }];
   dozen['menu-gevecht'] = dozen['titel-strijd']; /* de kaart Gevecht in het menu leent het beeld van Ten strijde */
 
   const HOEK = `#version 300 es

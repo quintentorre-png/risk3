@@ -34,7 +34,7 @@ const REGIE = (() => {
     for (let p = 0; p < 4; p++) if (N.pas && O.pas && N.pas[p] && !O.pas[p]) zeg('pas', { p });
     if (v.t === 'weer' && a.c) zeg('kaart', { p: v.p, c: a.c, hoe: 'effect' });
     /* De Geliefden: wie er een kaart krijgt, en of je er zelf ook een trekt. De Herinnering: uit welke kaarten er gekozen is */
-    if (v.t === 'bond' && a.q != null) zeg('geliefden', { p: v.p, q: a.q, beide: !!v.sterk });
+    if (v.t === 'bond' && a.q != null) zeg('geliefden', { p: v.p, q: a.q, beide: false /* de gever trekt pas als de ander betaalt */ });
     if (v.t === 'kiesKaart' && v.wat === 'terug' && a.c) zeg('herinnering', { p: v.p, c: a.c, stapel: kaartKeus(O, v) });
 
     /* gevecht */
@@ -129,6 +129,7 @@ const REGIE = (() => {
       const veld = m => { const t = [...(m.geef || []), ...(m.vraag || [])].find(t => t && t.k === 'vrede' && t.f !== undefined); return t ? t.f : null; };
       for (const m of N.pol.praat) if (m.nr > laatst) {
         if (m.t === 'deal') zeg(m.ja ? 'deal' : 'deal-nee', { van: m.van, naar: m.naar, f: m.ja ? veld(m) : null, geef: m.geef, vraag: m.vraag });
+        else if (m.t === 'dreig' && m.ja) { if (dealVanMij(m)) zeg('deal', { van: m.van, naar: m.naar, f: null, geef: m.geef, vraag: m.vraag }); }   // hij ging overstag: dan is het gewoon een afspraak
         else if (m.t === 'dreig' && m.straf !== undefined) zeg('dreig', { van: m.van, naar: m.naar, f: m.straf });
         else if (m.t === 'breuk') zeg('verraad', { van: m.van, naar: m.naar, f: m.f === undefined ? null : m.f });
       }

@@ -58,5 +58,5 @@ const EERSTEHAND = (() => {
   /* in het lab: laten zien en op Verder wachten */
   const toon = () => new Promise(k => { ruim(); maak(0, null, S); nu.lab = k; });
   addEventListener('resize', () => requestAnimationFrame(() => { if (!nu || nu.weg) return; if (tl && tl.isActive()) tl.progress(1); const o = nu.d.querySelector('.op'); if (o) { o.classList.remove('op'); gsap.set(o, { clearProps: 'transform' }); } pas(); }));
-  return { eerst, houdt, toon, sluit, gezien: null, nu: () => nu };
+  return { eerst, houdt, toon, sluit, stop: ruim, gezien: null, nu: () => nu };
 })();

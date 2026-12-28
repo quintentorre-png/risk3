@@ -1,0 +1,63 @@
+/* DE ONTMOETING · het dealscherm (voorstel.js). --d is één maat van het scherm: breed 1/1600 van de tafel, staand 1/590 van de telefoon.
+   Alles wat maat heeft hangt daaraan, dus er schuift of scrolt nooit iets. */
+#deal{position:fixed;inset:0;z-index:95;display:none;color:#18121e;font:700 calc(var(--d)*25)/1.2 "Alegreya Sans",sans-serif;overflow:clip;user-select:none;-webkit-user-select:none}
+#deal.open{display:block}#deal.weg{display:block;pointer-events:none}
+#deal *{box-sizing:border-box}
+#deal button{font:inherit;color:inherit;cursor:pointer;min-height:0;min-width:0;margin:0;text-transform:none;letter-spacing:0}
+#deal button:focus-visible{outline:calc(var(--d)*5) solid #18121e;outline-offset:calc(var(--d)*3)}
+.dl-nacht{position:absolute;inset:0;background:rgba(13,9,19,.38);opacity:0}
+.dl-vel{background:#ece0c4;border:calc(var(--d)*4) solid #18121e;box-shadow:calc(var(--d)*7) calc(var(--d)*9) 0 #18121e66}
+.dl-kop{font:400 calc(var(--d)*34)/1.15 Kopletter,serif;white-space:nowrap}.dl-kop.dl-zin{white-space:normal;font-size:calc(var(--d)*27);max-width:calc(var(--d)*560);text-wrap:balance}
+#deal .dl-kn{flex:none;background:#f7efdc;border:calc(var(--d)*4) solid #18121e;border-radius:0;padding:0 calc(var(--d)*30) calc(var(--d)*3);height:calc(var(--d)*74);font:400 calc(var(--d)*32)/1 Kopletter,serif;white-space:nowrap;box-shadow:calc(var(--d)*4) calc(var(--d)*5) 0 #18121e55}
+#deal .dl-kn.ga{background:#e9b63c}#deal .dl-kn:hover{background:#fff8e6}#deal .dl-kn.ga:hover{background:#f6c958}#deal .dl-kn:disabled{opacity:.4;cursor:default;box-shadow:none}
+
+/* de twee grote poppetjes (pop.js) */
+.dl-pop{position:absolute;left:0;top:0;width:calc(var(--h)*.735);height:var(--h);margin-left:calc(var(--h)*-.3675);margin-top:calc(var(--h)*-.905);transform-origin:50% 90.5%;pointer-events:none}
+.dl-pop>i{position:absolute;left:22%;right:22%;bottom:6.5%;height:6%;border-radius:50%;background:#18121e55}
+.dl-pop>div{position:absolute;inset:0;transform-origin:50% 90.5%}
+.dl-pop img{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}
+.dl-pop img.rug,.dl-pop.om img.voor{visibility:hidden}.dl-pop.om img.rug{visibility:visible}
+.dl-pop.kwaad img.voor{filter:drop-shadow(0 0 calc(var(--h)*.008) #b8281a) drop-shadow(0 0 calc(var(--h)*.008) #b8281a) saturate(1.25)}
+
+/* het vak in het midden: boven het toneel, eronder wat ieder geeft, onderaan de knoppen */
+.o1{position:absolute;inset:0;margin:auto;height:fit-content /* niet met translate: GSAP schuift het vak zelf */;width:calc(var(--d)*1130)}
+.o1-toneel{position:relative;height:calc(var(--d)*352);overflow:hidden;border-bottom:calc(var(--d)*4) solid #18121e;background:#c9b98f}
+.o1-toneel>svg{position:absolute;inset:0;width:100%;height:100%}.o1-toneel>em{position:absolute;inset:0;background:#ece0c4;opacity:.3}
+#deal .o1-wissel{position:absolute;width:calc(var(--d)*104);height:calc(var(--d)*170);translate:-50% -100%;background:none;border:0;padding:0;z-index:3;box-shadow:none}
+.o1-onder{display:grid;grid-template-columns:1fr 1fr}
+.o1-kant{padding:0 calc(var(--d)*14) calc(var(--d)*8)}.o1-kant+.o1-kant{border-left:calc(var(--d)*4) solid #18121e}
+.o1-kant h3{margin:0 calc(var(--d)*-14) calc(var(--d)*14);padding:calc(var(--d)*3) calc(var(--d)*18) calc(var(--d)*7);background:var(--k);color:var(--t);border-bottom:calc(var(--d)*4) solid #18121e;display:flex;justify-content:space-between;align-items:baseline;font:400 calc(var(--d)*31)/1.2 Kopletter,serif;text-align:left}
+.o1-kant h3 span{font:800 calc(var(--d)*25)/1.2 "Alegreya Sans",sans-serif}
+.o1-zin{min-height:calc(var(--d)*46);margin:0;padding:calc(var(--d)*6) 0 0;text-align:center;font:700 calc(var(--d)*24)/1.15 "Alegreya Sans",sans-serif;text-wrap:balance}
+.o1-voet{display:flex;gap:calc(var(--d)*16);justify-content:center;align-items:center;min-height:calc(var(--d)*102);padding:calc(var(--d)*12) calc(var(--d)*16);border-top:calc(var(--d)*4) solid #18121e}
+.dl-tegels{display:flex;gap:calc(var(--d)*8);justify-content:center}
+#deal .dl-tegel{position:relative;flex:1 1 0;max-width:calc(var(--d)*130);height:calc(var(--d)*158);padding:calc(var(--d)*7) calc(var(--d)*3) calc(var(--d)*5);background:#f7efdc;border:calc(var(--d)*3) solid #18121e;border-radius:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.dl-tegel span{position:relative;height:calc(var(--d)*108);width:100%;display:grid;place-items:center}
+.dl-tegel b{font:800 calc(var(--d)*22)/1.05 "Alegreya Sans",sans-serif;white-space:nowrap}
+#deal .dl-tegel:hover{background:#fffaf0}#deal .dl-tegel[aria-pressed=true]{background:#f6d57c;box-shadow:inset 0 0 0 calc(var(--d)*4) #18121e}
+#deal .dl-tegel.dreig{background:#e9c3b4}#deal .dl-tegel.dreig[aria-pressed=true]{background:#d8543f}
+
+/* de dingen die je geeft (dingen.js): een kaart, of poppetjes die het voordoen */
+.dl-ding{position:absolute;pointer-events:none;z-index:4;filter:drop-shadow(2px 3px 0 #18121e55)}
+.d2{display:block;position:relative;width:100%}.d2 img{display:block;width:100%;height:auto;border-radius:6%/3.5%;box-shadow:0 0 0 calc(var(--d)*2) #18121e}
+.d2 u{position:absolute;right:-20%;bottom:-8%;width:58%;aspect-ratio:1;border-radius:50%;background:#2b2433;border:calc(var(--d)*3) solid #18121e;box-shadow:inset 0 0 0 calc(var(--d)*2) #b9a67c;color:#f4ead0;display:grid;place-items:center;text-decoration:none;font:400 calc(var(--d)*21)/1 Kopletter,serif}
+.d3{display:block;position:relative;width:100%;aspect-ratio:.94}.d3 img{position:absolute;bottom:0;height:96%;width:auto;max-width:none;transform-origin:50% 96%;filter:drop-shadow(0 calc(var(--d)*2) 0 #18121e55)}
+.d3 .a{left:-16%}.d3 .b{right:-16%}.d3 .a.buigt{transform:rotate(17deg) translateX(-9%)}.d3 .b.buigt{transform:rotate(-17deg) translateX(9%)}
+.d3 .land{position:absolute;left:-4%;bottom:-3%;width:108%;height:56%;filter:drop-shadow(0 calc(var(--d)*4) 0 #18121e99)}.d3.op img{height:80%;bottom:18%}.d3.op .a{left:-3%}.d3.op .b{right:-3%}
+.d3 .valt{height:104%;left:-10%;transform:rotate(38deg) translate(2%,2%)}.d3 .rijdt{height:100%;left:50%;transform:translateX(-50%) rotate(-7deg)}
+.dl-tegel .d2{width:calc(var(--d)*60)}.dl-tegel .d3{width:calc(var(--d)*98);margin:0 auto}.dl-tegels.vol b{font-size:calc(var(--d)*20)}.dl-tegels.vol .d3{width:calc(var(--d)*82)}
+
+/* een gebied aanwijzen: op het bord zelf, of (op een telefoon zonder bord) op een kaart in beeld */
+#dealveld{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+#deal .kies .dof{fill:#0d0913;fill-opacity:.58;pointer-events:none}#deal .kies .kan{fill:#f4ead0;fill-opacity:.1;cursor:pointer;outline:none}#deal .kies .kan:hover,#deal .kies .kan:focus-visible{fill-opacity:.55}
+.dl-balk{position:absolute;left:50%;bottom:calc(var(--d)*18);translate:-50% 0;display:flex;align-items:center;gap:calc(var(--d)*22);padding:calc(var(--d)*10) calc(var(--d)*14) calc(var(--d)*10) calc(var(--d)*28);white-space:nowrap}
+.dl-kaart{position:absolute;inset:0;background:#1b4a73;overflow:hidden}.dl-kaart>div{position:absolute;left:0;top:0;transform-origin:0 0}.dl-kaart .land{position:absolute;inset:0;width:100%;height:100%}
+
+/* staand: een telefoon die in een kamer meespeelt */
+#deal.staand .o1{width:calc(var(--d)*570)}#deal.staand .o1-toneel{height:calc(var(--d)*440)}#deal.staand .o1-onder{grid-template-columns:1fr}
+#deal.staand .o1-kant+.o1-kant{border-left:0;border-top:calc(var(--d)*4) solid #18121e}
+#deal.staand .o1-voet{flex-wrap:wrap}#deal.staand .o1-voet .dl-zin{width:100%;text-align:center}#deal.staand .dl-kn{padding-left:calc(var(--d)*22);padding-right:calc(var(--d)*22)}
+#deal.staand .dl-balk{flex-wrap:wrap;justify-content:center;width:calc(var(--d)*570);padding:calc(var(--d)*14)}#deal.staand .dl-balk .dl-kop{width:100%;text-align:center}
+
+/* Akkoord: twee poppetjes die voor elkaar buigen, in de melding onder het rondebord (ani/scenes/deals.js) */
+.dl-ja{display:flex;justify-content:center;height:100%}.dl-ja img{transform-origin:50% 100%}

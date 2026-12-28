@@ -141,5 +141,6 @@ const ZEGELOPEN = (() => {
     const wacht = ms => new Promise(k => setTimeout(k, ms)), l = [0, 1, 2], hang = (j, weg) => { WERELD.verberg('zegel', j, weg); arend(j, weg); }; l.forEach(j => hang(j, true));
     const v = ZEGELRIJ.maak(l, { knop: 'Ronde 1', plek: plekRij, om: j => arend(j, false) }); try { await v.heen(); v.vast(); await wacht(2500); await v.terug(j => hang(j, false)); } finally { v.el.remove(); l.forEach(j => hang(j, false)); }
   };
-  return { toonRij, houdt, eerst, kijkt, nu: () => nu };
+  /* weg uit het potje: wat je nog niet las komt terug als je verdergaat */
+  return { toonRij, houdt, eerst, kijkt, stop: () => { stop(); potje = null; }, nu: () => nu };
 })();

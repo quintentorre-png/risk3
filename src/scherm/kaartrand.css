@@ -107,17 +107,13 @@ body.kr-smal #legerblad.rand .lb-bouw{grid-template-columns:repeat(3,1fr);gap:7p
 body.kr-smal #legerblad.rand .lb-legers button{height:min(76px,calc(600px/var(--b)))}
 body.kaartrand.kr-smal:not(.telefoon) #seinknop{left:calc(var(--krx) - 580px*var(--kr));top:calc(var(--kry) - 370px*var(--kr));width:130px}body.kr-smal #seinknop{font-size:25px}
 /* onder het dealscherm ligt geen tweede vraag */
-#tafel.kr:has(#deal.open) #paneel{display:none}
+body:has(#deal.open) #tafel.kr #paneel{display:none}
 /* wat de anderen met elkaar afspreken: een klein vel boven Deal, op dezelfde plek als alle andere vragen */
 #tafel.kr #paneel[data-t$="-praat"]{left:auto;top:auto;right:252px;bottom:156px;translate:none;width:400px;box-sizing:border-box;padding:16px 18px;display:grid;gap:10px}
 #tafel.kr #paneel[data-t$="-praat"] h3{font-size:26px;margin:0}#tafel.kr #paneel[data-t$="-praat"] :is(p,.waarom){display:none}#tafel.kr #paneel[data-t$="-praat"] .zin{background:none;padding:0;margin:0;gap:8px;color:var(--inkt)}
 #tafel.kr #paneel[data-t$="-praat"] .rij{margin:0}#tafel.kr #paneel[data-t$="-praat"] .rij button{width:100%;font-size:18px;min-height:44px}
 #tafel.kr.smal #paneel[data-t$="-praat"]{right:322px;bottom:214px;width:640px;padding:26px 28px;gap:18px}#tafel.kr.smal #paneel[data-t$="-praat"] h3{font-size:42px}#tafel.kr.smal #paneel[data-t$="-praat"] .rij button{font-size:32px;min-height:84px}
 #tafel.kr #paneel[data-t$="-praat"] .zin.dreig{box-shadow:none}#tafel.kr.smal #paneel[data-t$="-praat"] .zin{zoom:1.9}
-/* deals op een telefoon op zijn kant: symbolen en knoppen op vingermaat, de weegschaal schuift daarvoor iets omhoog */
-#tafel.kr.smal #deal .la{zoom:1.42}#tafel.kr.smal #deal .stuk small{font-size:17px}#tafel.kr.smal #deal .uitleg{display:none}#tafel.kr.smal #deal .midden{translate:0 -76px}
-#tafel.kr.smal #deal .acties{min-height:76px;gap:20px}#tafel.kr.smal #deal .acties .kn{font-size:30px;padding:16px 28px 18px}#tafel.kr.smal #deal .acties span{font-size:28px;max-width:760px}#tafel.kr.smal #deal .onder small{font-size:26px}
-#tafel.kr.smal>#dealidee{zoom:1.28;top:168px;left:18px}#tafel.kr.smal #deal .onder{translate:0 -72px}#tafel.kr.smal #deal .duur button{font-size:24px;padding:16px 18px}
 
 /* wie er aan de beurt is (beurtbord.js): links van het rondebord, en rechts kleiner wie daarna komt. De portretten van de anderen zijn grijs */
 .kr-beurt{position:absolute;top:0;z-index:36;display:flex;align-items:center;gap:10px;border:3.5px solid var(--inkt);border-top:0;border-radius:0 0 14px 14px;padding:15px 16px 6px 9px;white-space:nowrap;pointer-events:none!important}.kr-beurt[hidden]{display:none}

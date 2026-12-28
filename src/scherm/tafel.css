@@ -89,14 +89,6 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 #tafel #paneel .tk{min-height:54px;padding:3px 1px;gap:0;line-height:1.05}#tafel #paneel .tk .ic{width:26px;height:26px}#tafel #paneel .tk small{font-size:12px}#tafel #paneel .tk i{top:4px;right:8px}
 #tafel #paneel:has(.tegels) h3{font-size:21px}#tafel #paneel:has(.tegels) h4{margin:0 0 -5px}#tafel #paneel:has(.tegels) .zin{margin:2px 0}
 
-/* kant-en-klare deals in het dealscherm (src/deal/idee.js): een rij knoppen tussen de schalen en de symbolen */
-#dealidee{position:absolute;left:0;right:0;top:566px;z-index:91;display:flex;justify-content:center;align-items:stretch;gap:12px;padding:0 150px;pointer-events:none;font:700 15px/1.25 "Alegreya Sans",system-ui,sans-serif;color:#f4ead0}
-#dealidee[hidden]{display:none}
-#dealidee>b{align-self:center;font-size:17px;opacity:.85}
-#dealidee button{pointer-events:auto;cursor:pointer;max-width:330px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 12px 9px;border-radius:10px;border:2px solid var(--c);background:rgba(16,14,26,.86);color:#f4ead0;font:inherit;min-height:0;box-shadow:0 3px 10px rgba(0,0,0,.45)}
-#dealidee button:hover,#dealidee button:focus-visible{background:rgba(44,38,64,.95)}
-#dealidee em{font-style:normal;align-self:flex-start;padding:0 8px;border-radius:5px;background:var(--c);color:var(--t)}
-#dealidee small{font-size:13px;color:#f3d56a}
 
 /* een gebiedsnaam in een tekst: ga erover of tik erop en het gebied licht op (src/scherm/veldnaam.js) */
 .veldnaam{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}

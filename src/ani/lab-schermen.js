@@ -26,6 +26,7 @@ const LABSCHERMEN = (() => {
       toon(N); WINNAAR.weg(); OORLOGSLOG.nu = L; TERUGBLIK.speel(() => { WINNAAR.weg(); klaar(); }).then(() => { OORLOGSLOG.nu = was; });
     })],
     titel: ['Het beginscherm', () => { begin(); TITEL.toon(); }],
+    verder: ['De kaart Verder: van het beginscherm terug in je potje', async L => { const N = L.basis(); begin(); TITEL.toon(); await wacht(1500); await TITEL.verder({ S: N, scherm: 0 }); while (!document.getElementById('begin').hidden) await wacht(200); await wacht(2500); }],
     wie: ['Van het beginscherm naar Wie ben jij: het land kantelt, de kaarten worden gedeeld', () => { begin(); keuze.mens = []; toonBegin(); TITEL.toon(); setTimeout(TITEL.kies, 900); }],
     wieterug: ['Van Wie ben jij terug naar het beginscherm', () => { begin(); keuze.mens = []; toonBegin(); TITEL.weg(); LANDSCHAP.zet('over'); MENU.toon(); setTimeout(MENU.terug, 700); }],
     tenstrijde: ['Ten strijde: van Wie ben jij door de wolken naar het bord', async () => {
@@ -36,7 +37,9 @@ const LABSCHERMEN = (() => {
     beeld: ['De knop Beeld: schakelaars voor een rustiger bord', async L => { toon(L.basis()); await wacht(300); BORDBLAD.open(); }],
     menu: ['Het menu', () => { MENUBLAD.open(); }],
     logboek: ['Het logboek in plaatjes', () => { LOGBOEK.open(); }],
-    deal: ['Deal maken: de weegschaal', L => { toon(L.basis()); DEALS.begin(); }],
+    deal: ['Een deal maken: de ontmoeting', L => { toon(L.basis()); DEALS.begin(); }],
+    dealkreeg: ['Een ander stelt jou een deal voor', L => { const N = L.basis(), v = (dealIdeeen(N, 1, 0, 1)[0] || { v: { van: 1, naar: 0, geef: [{ k: 'vrede' }], vraag: [{ k: 'later' }], tot: N.rd + 1 } }).v; N.pol.wacht = { rij: [], nu: { t: 'deal', ...v }, fase: 0 }; toon(N); DEALS.aanbod(); }],
+    dealdreig: ['Een ander dreigt', L => { const N = L.basis(); N.pol.wacht = { rij: [], nu: { t: 'dreig', van: 2, naar: 0, geef: [], vraag: [{ k: 'later' }], straf: N.o.indexOf(0), met: 'aanval', tot: N.rd + 1 }, fase: 0 }; toon(N); DEALS.aanbod(); }],
     laatste: ['De laatste ronde begint', async L => { const O = L.basis(), N = L.basis(); O.rd = REGELS.rondes - 1; N.rd = REGELS.rondes; toon(O); await L.stap(O, N); }],
     uren: ['Van ochtend tot nacht: elke ronde een ander uur', async L => { toon(L.basis(), N => { N.rd = 0; }); for (let r = 1; r <= 7; r++) { if (NACHT.RONDE[r] === NACHT.RONDE[r - 1]) continue; S.rd = r; teken(); await wacht(5200); } }],
     nachtgevecht: ['Een heel gevecht in de nacht', async L => {

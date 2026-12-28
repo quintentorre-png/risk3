@@ -12,7 +12,7 @@
 .titel-kaart:hover b,.titel-kaart:focus-visible b{background:repeating-linear-gradient(131deg,#0e10243a 0 2px,#0000 2px 6px) 0 100%/100% 34% no-repeat,#e9c25c}
 /* staand: twee kaarten naast elkaar en Opties breed eronder; met vier wordt het twee bij twee */
 @media(max-aspect-ratio:1/1){
-  #titel{padding-top:max(54px,5.5dvh)}#titel h1{justify-self:center;font-size:min(15.5vw,11dvh)}
+  #titel{padding-top:max(54px,5.5dvh)}#titel h1{justify-self:center;font-size:min(12.4vw,11dvh)}
   #titel nav,#titel[data-n="4"] nav{--k:min(43vw,25dvh);flex-wrap:wrap;align-content:center;align-items:center;gap:2.4dvh 4vw}.titel-raam{aspect-ratio:351/470}
   #titel:not([data-n="4"]) .titel-opties{width:calc(var(--k)*2 + 4vw);--d:-.6deg}#titel:not([data-n="4"]) .titel-opties .titel-raam{aspect-ratio:2.2}#titel:not([data-n="4"]) .titel-opties canvas{top:-26%}#titel:not([data-n="4"]) .titel-opties b{height:1.7em}
 }

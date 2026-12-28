@@ -13,7 +13,7 @@ const DRAAI = (() => {
       const vak = document.createElement('div'), f = document.createElement('iframe'); let gekanteld = false;
       document.body.style.cssText = 'margin:0;background:#17121f;overflow:hidden;overscroll-behavior:none';
       vak.style.cssText = 'position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-      f.id = 'draai'; f.title = 'Risk 3'; f.allow = 'fullscreen; autoplay; vibrate';
+      f.id = 'draai'; f.title = 'TAROT III'; f.allow = 'fullscreen; autoplay; vibrate';
       const leg = () => { const w = vak.clientWidth, h = vak.clientHeight, om = gekanteld && h > w; f.style.cssText = `position:absolute;left:0;top:0;border:0;width:${om ? h : w}px;height:${om ? w : h}px;transform-origin:0 0;transform:${om ? `translateX(${w}px) rotate(90deg)` : 'none'}`; };
       window.KANTEL = aan => { if (gekanteld !== aan) { gekanteld = aan; leg(); } };
       vak.append(f); document.body.replaceChildren(vak); document.body.hidden = false; addEventListener('resize', leg); leg(); f.src = location.href;

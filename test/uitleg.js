@@ -8,7 +8,7 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
   const b = await chromium.launch(), fouten = [];
   const open = async (w, h, tel) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!tel, isMobile: !!tel }), p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => fouten.push(e.message));
-    await p.goto(`http://localhost:${poort}/`); await p.waitForSelector('#start', { state: 'attached' });
+    await p.goto(`http://localhost:${poort}/${tel ? '?bord=kruisvuur' : ''}`) /* bord en kaarten los onder elkaar op een telefoon hoort bij het oude bord */; await p.waitForSelector('#start', { state: 'attached' });
     /* de computers spelen tot jij in ronde 3 aan de beurt bent */
     await p.evaluate(() => { ANI.inst.aan = false; for (let z = 1, klaar = false; !klaar; z++) { S = nieuwePol(nieuwSpel({ mens: [], soort: 'dobbel', sterkte: 1, zaad: z })); let n = 0; while (!S.einde && n++ < 5000 && !(klaar = S.rd === 3 && S.vraag.t === 'beurt' && S.vraag.p === 0)) zet2(S, bedenk(S)); } S.mens = [0]; scherm = 0; leeg(); verder(); });
     await wacht(500); return p;
@@ -29,7 +29,7 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
   await p.mouse.click(...await zeg(p, 2)); await wacht(100); await p.keyboard.press('Escape'); await wacht(60); eis(!await info(p) && !await donker(p), 'Esc sluit hem');
   await p.mouse.move(5, 400); await p.mouse.click(...await zeg(p, 2)); await wacht(100); await p.click('#u-terug'); await wacht(60); eis(!await info(p) && !await donker(p), 'de knop sluit hem');
   await wacht(800); await p.mouse.click(...await zeg(p, 2)); await wacht(100); await p.mouse.click(...await zeg(p, 2)); await wacht(700); eis(!await info(p) && !await donker(p), 'nog eens op het zegel klikken sluit hem ook');
-  await p.mouse.move(5, 400); await wacht(100); await p.evaluate(() => { S.vraag = { t: 'plaats', p: 0, over: 3, n: 3, gezet: {} }; teken(); }); const mijn = await p.evaluate(() => van(S, 0)[0]), n = await p.evaluate(f => S.a[f], mijn);
+  await p.mouse.move(5, 400); await wacht(100); await p.evaluate(() => { S.vraag = { t: 'plaats', p: 0, over: 3, n: 3, gezet: {} }; teken(); }); /* een eigen gebied waar geen kaart of knop overheen ligt */ const mijn = await p.evaluate(() => van(S, 0).find(f => { const q = WERELD_VELD[f].c, d = new DOMPoint(q[0], q[1]).matrixTransform(document.getElementById('kaart').getScreenCTM()), e = document.elementFromPoint(d.x, d.y); return e && e.closest('#kaart'); })), n = await p.evaluate(f => S.a[f], mijn);
   await p.mouse.move(...await veld(p, mijn)); await wacht(600); eis(await info(p), 'ook tijdens een keuze lees je de uitleg'); await p.mouse.click(...await veld(p, mijn)); await wacht(200); eis(await p.evaluate(f => S.a[f], mijn) === n + 1, 'en een gebied kiezen werkt gewoon');
 
   for (const [naam, w, h] of [['telefoon rechtop', 390, 844], ['telefoon op zijn kant', 844, 390]]) {

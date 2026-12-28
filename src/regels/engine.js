@@ -75,8 +75,8 @@ const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdst
 const arendPlekken=S=>{const l=T.map((_,f)=>f).filter(f=>f!==S.z.arend),b=l.filter(f=>S.o[f]<0&&S.a[f]>0),leeg=l.filter(f=>leegVeld(S,f)),m=Math.min(...l.map(f=>S.a[f]));return b.length?b:leeg.length?leeg:l.filter(f=>S.a[f]===m)};
 const vliegArend=S=>{S.z.arend=kies(S,arendPlekken(S));meld(S,-1,`De adelaar vliegt naar ${naam(S.z.arend)}`)};
 const openZ=S=>S.zs.slice(0,S.open);
-/* zegel i ligt bij het begin dicht: in welke ronde gaat het open? In ronde 2 het eerste, daarna elke ronde een */
-const zegelRonde=i=>i-REGELS.startOpen+2;
+/* in welke ronde gaat zegel i open? De eerste drie na de opzet, vlak voor ronde 1 (Q, 28-12 19:26): bij het neerzetten kent nog niemand de zegels. Daarna elke ronde een */
+const zegelRonde=i=>Math.max(1,i-REGELS.startOpen+2);
 const houder=(S,k)=>{const i=zegel(S,k),n=[0,1,2,3].map(i[3]),m=Math.max(...n),h=S.h[k];if(m<i[2])return -1;if(h>=0&&n[h]===m)return h;return n.filter(x=>x===m).length===1?n.indexOf(m):-1};
 const aantalZegels=(S,p)=>openZ(S).filter(k=>S.h[k]===p).length;
 const hertel=S=>{for(const k of openZ(S)){const w=houder(S,k);if(w!==S.h[k]){if(S.fase==='ronde'&&w>=0)meld(S,w,`pakt het zegel ${zegel(S,k)[0]}`);S.h[k]=w}}};
@@ -162,7 +162,7 @@ const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}=
  meld(S,S.start,'begint: de hoogste worp');
  /* Q 28-12 13:20: je trekt geen kaartje meer voor je extra land. Het spel loot het zelf, en iedereen ziet meteen waar hij begint. */
  for(const p of S.ord0){const l=S.los?S.los[p]:STUK[S.lot[p]];for(const f of l){S.o[f]=p;S.a[f]=REGELS.startMin}meld(S,p,`begint ook in ${l.map(naam).join(' en ')}`)}S.vrijStuk=[];
- doe(S,{d:'zegelsKlaar'},...S.ord0.map(p=>({d:'opzet',p})),{d:'ronde'});
+ doe(S,...S.ord0.map(p=>({d:'opzet',p})),{d:'zegelsKlaar'},{d:'ronde'});
  loop(S);return S};
 
 // Na een ronde, als de bommen ontploft zijn: wie 3 zegels heeft wint, na elke ronde (Q, 27-12 19:18). Lukt dat niemand, dan wint na de laatste ronde wie de meeste heeft. Bij gelijk bovenaan wint de eigenaar van de hoofdstad, ook als die minder zegels heeft.

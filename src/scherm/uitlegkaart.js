@@ -53,7 +53,7 @@ const UITLEGKAART = (() => {
   /* ---------- een zegel ---------- */
   const zegelBeeld = b => `<div class="beeld"><img src="${b}" alt=""></div>`;
   const zegelVel = k => {
-    if (!openZ(S).includes(k)) return vel(zegelBeeld('assets/zegel/achter.webp'), 'Dicht zegel', 'Nog van niemand', kleur(-1), `<p class="u-zin">Gaat open aan het begin van ronde ${String(k).replace('dicht', '')}.</p>`);
+    if (!openZ(S).includes(k)) return vel(zegelBeeld('assets/zegel/achter.webp'), 'Dicht zegel', 'Nog van niemand', kleur(-1), `<p class="u-zin">${+String(k).replace('dicht', '') < REGELS.startOpen ? 'Gaat open als iedereen zijn legers heeft neergezet.' : `Gaat open aan het begin van ronde ${zegelRonde(+String(k).replace('dicht', ''))}.`}</p>`);
     const z = zegel(S, k), h = S.h[k], zin = z[2] === 1 && k !== 'arend' ? z[1].split('. ')[0].replace(/\.?$/, '.') : z[1];
     const stand = z[2] === 1 ? '' : `<div class="stand">${[0, 1, 2, 3].map(p => `<span class="${p === h ? 'top' : ''}" style="${kleur(p)}" role="img" aria-label="${PN[p]} ${z[3](p)}">${z[3](p)}</span>`).join('')}</div>`;
     return vel(zegelBeeld(SCHETSLAAG.zegelUrl(k)), z[0].replace(/:.*/, ''), h < 0 ? 'Nog van niemand' : `Nu van ${PN[h]}`, kleur(h), `<p class="u-zin">${zin}</p>${stand}`);

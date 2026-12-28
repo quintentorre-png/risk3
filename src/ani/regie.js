@@ -118,7 +118,7 @@ const REGIE = (() => {
     if (O.h && N.h && !N.einde) for (let p = 0; p < 4; p++) if (aantalZegels(N, p) >= REGELS.winZegels && aantalZegels(O, p) < REGELS.winZegels) zeg('bijna', { p });
 
     /* ronde, beurt, einde */
-    if (N.rd !== O.rd && N.rd > 0) zeg('ronde', { rd: N.rd, laatste: N.rd >= REGELS.rondes, i: N.open > O.open ? N.open - 1 : -1, k: N.open > O.open ? N.zs[N.open - 1] : null });
+    if (N.rd !== O.rd && N.rd > 0) zeg('ronde', { rd: N.rd, laatste: N.rd >= REGELS.rondes, i: N.rd > 1 && N.open > O.open ? N.open - 1 : -1, k: N.rd > 1 && N.open > O.open ? N.zs[N.open - 1] : null });
     const nv = N.vraag, ov = O.vraag;
     if (!N.einde && nv && nv.t === 'beurt' && !(ov && ov.t === 'beurt' && ov.p === nv.p) && N.rd > 0 && !(v.p === nv.p && v.t !== 'beurt')) zeg('beurt', { p: nv.p, mijn: N.o.flatMap((q, f) => q === nv.p ? [f] : []) });
     if (N.einde && !O.einde) zeg('einde', { p: N.einde.p, hoe: N.einde.hoe });
@@ -258,7 +258,7 @@ const REGIE = (() => {
     if (!ANI.aan() || (opties && opties.vlug)) { sync(N); return Promise.resolve(0); }
     let ev; try { ev = verschil(O, N, v, a); } catch (e) { console.error(e); ev = []; }
     /* kijkt er iemand mee, dan draait het zegel straks om in zijn eigen kaartje (ZEGELOPEN), niet ook nog hier */
-    if (ZEGELOPEN.kijkt()) ev = ev.filter(e => e.t !== 'zegel-open');
+    if (ZEGELOPEN.kijkt()) ev = ev.filter(e => e.t !== 'zegel-open' && !(e.t === 'arend' && e.van == null));
     if (!ev.length) { sync(N); return Promise.resolve(0); }
     if (typeof POPPEN !== 'undefined') POPPEN.gebeurt(ev, N); /* de poppetjes reageren op de achtergrond, hier wacht niets op */
     BORD.laag(); stap = null;

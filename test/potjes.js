@@ -12,6 +12,7 @@ for(let i=0;i<N;i++){let S=nieuwePol(nieuwSpel({mens:[],soort:systeem,zaad:i*791
   const vrij=S.o.filter(x=>x<0).length,lus=v.t==='loop'?(v.nieuw||0):0;zet2(S,a);n++;if(v.t==='loop'){const w=vrij-S.o.filter(x=>x<0).length;if(!a.klaar&&w+lus>1)throw Error('twee lege gebieden in één beweging')}if(n>6000)throw Error('te lang '+i);if(n%300===0)S=JSON.parse(JSON.stringify(S));
   if(S.rd===5&&vr!==5){vr=5;const z=[0,1,2,3].map(p=>aantalZegels(S,p)),m=Math.max(...z);S.koploper=z.filter(x=>x===m).length===1?z.indexOf(m):-1}
   for(let f=0;f<NV;f++){const o=S.o[f],a=S.a[f],bezig=S.g&&S.g.naar===f;if(!Number.isInteger(a)||a<0||o>=0&&a<1&&!bezig||S.c[f].length>(T[f].s??SLOTS[T[f].t]))throw Error('kapotte stand '+i+' veld '+f+' '+o+' '+a+' '+v.t)}
+  if(!S.rd&&S.open)throw Error('zegel open tijdens de opzet');
   if(S.rd&&(S.open!==Math.min(6,S.rd+REGELS.startOpen-1)||new Set(S.zs).size!==6||S.zs[0]!=='kroon'||S.zs.slice(S.open).some(k=>S.h[k]>=0)))throw Error('zegels');
   /* Eagle's Flight: elke ronde een ander gebied, eerst barbaren, dan leeg, en het zegel is van wie daar zit */
   if(openZ(S).includes('arend')){const f=S.z.arend,was=S.arWas;if(S.h.arend!==S.o[f])throw Error('arend van wie');if(S.arRd!==(S.rd||1)){const l=S.o.map((_,i)=>i).filter(i=>i!==was),b=l.filter(i=>S.o[i]<0&&S.a[i]>0),e=l.filter(i=>leegVeld(S,i));

@@ -24,7 +24,7 @@
       /* het doel licht één keer rood op */
       const licht = t => { const r = SC.rand(e.naar, '#c8321f', 12); if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .15, yoyo: true, repeat: 1, repeatDelay: .3, onComplete: () => SC.wegMet(r) }, t); };
       if (balk(e.p, e.v)) { /* beide legers springen van het bord naar voren (SLAGVELD). Stond het aanvalsleger al bij de grens, dan begint het daar */
-        const zet = () => { e.ctx.neem(e.van, e.n); e.ctx.zetLeger(e.van, e.naar, e.p, e.n); }; if (e.klaar) zet(); else licht(0); const t = e.klaar ? 0 : .22;
+        const zet = () => { e.ctx.neem(e.van, e.n); e.ctx.zetLeger(e.van, e.naar, e.p, e.n); }; if (e.klaar) zet(); else licht(0); const kijk = VECHTVAK.camera(), ver = kijk && !e.klaar && !BORD.ingezoomd() && !ANI.RM, t = e.klaar ? 0 : ver ? .7 : .22; if (kijk && !e.klaar) tl.call(() => BORD.cam(...kijk, ver ? .65 : 0), null, 0); /* eerst zien waar het gebeurt */
         tl.call(() => { BORD.spot([e.van, e.naar]); if (!e.klaar) zet(); SLAGVELD.begin(e); }, null, t).to({}, { duration: 1.17 }, t);
         return e.heer ? tl.add(SLAGVELD.boos(0)) : tl;
       }

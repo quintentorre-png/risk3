@@ -221,7 +221,8 @@ const REGIE = (() => {
     BORD.leg(); syncPol(S);
     /* de schijnwerper gaat ook uit als het bord niet ingezoomd was: bij een gevecht op het slagveld blijft het bord heel in beeld,
        en dan bleef alles donker behalve de twee gebieden (Q, 28-12 13:35) */
-    if ((!S.g || S.vraag && S.vraag.t === 'loop') && !bezig) { if (BORD.ingezoomd()) BORD.camUit(); BORD.spot(null); }
+    const kijk = bezig ? null : VECHTVAK.camera(); if (kijk) BORD.cam(...kijk, ANI.RM ? 0 : .7); /* de camera gaat naar waar je aanvalt of vecht */
+    if ((!S.g || S.vraag && S.vraag.t === 'loop') && !bezig) { if (!kijk && BORD.ingezoomd()) BORD.camUit(); BORD.spot(null); }
     const g = S.g, balk = g && SLAGVELD.kijkt(g.p, g.v), sl = g ? `${g.van}>${g.naar}:${g.n}` : '';
     if (sl !== strijd.sleutel && !bezig) {
       if (strijd.l) strijd.l.weg(); strijd.l = null; strijd.sleutel = sl;

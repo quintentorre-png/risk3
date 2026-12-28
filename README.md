@@ -56,14 +56,15 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/arend.js` | De adelaar van het zegel Eagle's Flight (`AREND`): hij staat als een kartonnen stuk naast het leger in het gebied `S.z.arend`. De vlucht aan het begin van een ronde is de scène `arend`. Beeld: `assets/bord/arend-staat.webp` en `arend-vliegt.webp`. |
 | `assets/zegel/`, `tools/zegel_steen.py` | De zegels zijn edelstenen, elk met een eigen kleur en nooit die van een speler (Q, 28-12). Overal in het spel komt het beeld uit `SCHETSLAAG.zegelUrl(k)`; `achter.webp` is een dicht zegel. Van wie een zegel is zie je aan de kaart waar het half op ligt. Het script maakt de beelden uit `ontwerp/zegels-steen/`. |
 | `src/scherm/inkt.js` | Tijdens de opzet is het bord een inkttekening en hebben alleen jouw landen kleur (`INKT`); in ronde I stroomt de kleur eroverheen. |
-| `src/scherm/til.js` | Mag je iets neerzetten, dan komen die gebieden een stukje omhoog (`TIL`). Niet bij aanvallen of bewegen. |
+| `src/scherm/til.js` | Mag je iets neerzetten, dan komen die gebieden een stukje omhoog (`TIL`). Ook wie je kunt aanvallen; niet bij bewegen. |
 | `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
 | `src/scherm/logboek.js`, `logboek.css` | De terugblik (`LOGBOEK`): wat er gebeurde in plaatjes, per bladzijde. Leest `S.log`; een nieuwe soort melding krijgt een plaatje in `beeld()`. |
 | `src/scherm/winnaar.js`, `winnaar.css` | De kaart De Wereld na afloop (`WINNAAR`), na de scène `einde`. |
 | `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter liggen de keuzes als echte tarotscènes op velours. Een nieuwe kaart is een regel in `tegels()` en een doos `menu-…` in `src/ani/kijkdoos.js`. |
 | `src/scherm/beurtbord.js` | De bordjes naast de ronde: wie speelt en wie daarna komt. |
 | `src/scherm/inkt.js`, `opzetvak.js` | De opzet: het bord is een inkttekening waarin alleen jouw landen kleur hebben, met een klein vak op een vrije plek waarop staat wat je neerzet. De stad is de vijfde keuze. |
-| `src/scherm/kies.js`, `til.js` | Wat je kunt aantikken: licht perkament over het gebied, of het gebied komt omhoog. |
+| `src/scherm/kies.js`, `til.js` | Wat je kunt aantikken: licht perkament over het gebied, of het gebied komt omhoog (neerzetten en aanvallen). |
+| `src/scherm/vechtvak.js` | Aanvallen (`VECHTVAK`): waar het vel ligt, 1,5 keer zo groot naast het gevecht, en waar de camera heen gaat (`camera()`, gevraagd door `REGIE.sync`). `BORD.straks(p)` zegt waar een punt ligt als de camera is aangekomen. |
 | `src/scherm/dieren.js` | De dieren op het bord (schapen, geiten, een haan). Ze houden het spel nooit op. |
 | `src/ani/melding.js` | Een klein bericht met een portret, voor deals van anderen. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |

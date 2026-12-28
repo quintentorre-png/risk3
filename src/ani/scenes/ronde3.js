@@ -2,19 +2,29 @@
    De Herinnering (hrA), een nieuwe ronde (roB), wie er aan de beurt is en een zegel dat wisselt (wcD).
    De tekeningen komen uit SCHETS; hier staat alleen wanneer ze spelen en met welke gebieden, spelers en kaarten. */
 (() => {
-  const STADNAAM = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };
   const plekVan = e => { const L = PL[e.f]; return (L.s && L.s[e.plek]) || L.leg; };
   const ik = () => typeof scherm !== 'undefined' ? scherm : 0;
   const opTafel = () => typeof TAFEL !== 'undefined' && TAFEL.naast();
   /* op het speelscherm liggen de zegels op de papieren zijkanten: zeg de schetsen waar zegel i daar ligt, in bordmaten */
   const zegelNaarBord = i => { const q = ONLINE.tv ? TV.zegelPlek(i) : opTafel() && TAFEL.zegelPlek(i); if (!q || !SCHETS.ZR) return; const m = BORD.kaart().getScreenCTM().inverse(), b = new DOMPoint(q.x, q.y).matrixTransform(m); SCHETS.ZR[i][0] = b.x; SCHETS.ZR[i][1] = b.y; };
 
-  /* een stad bouwen: hij stampt uit de grond omhoog (Kolonisten); bij Het Beloofde Land daalt hij neer in een baan licht */
+  /* een stad bouwen: hij stampt uit de grond omhoog (Kolonisten); bij Het Beloofde Land daalt hij neer in een baan licht.
+     De schets tekent alleen stof en licht. De stad zelf beweegt op zijn eigen plek op het bord (WERELD.stadPas), zodat hij vanaf het eerste beeld
+     achter de legers ligt die ervoor staan en voor de legers erachter (Q, 28-12 19:08 UTC). Stond er al een stad, dan zakt die eerst de grond in */
+  const { P: deel, uit, veer, inn, io } = SCHETSLAAG.h;
+  const stadOp = (e, t) => {
+    const oud = u => u < 1 && e.was ? { soort: e.was, knip: true, t: `translate(0 ${(inn(u) * 190).toFixed(1)})` } : { soort: null };
+    if (e.licht) { const a = deel(t, 1.7, 1.9); return a > 0 ? { soort: e.soort, a: +a.toFixed(3), t: `translate(0 ${(-330 * (1 - io(deel(t, 1.75, 2.5)))).toFixed(1)})` } : oud(deel(t, 1.3, 1.7)); }
+    const u = deel(t, .35, .8); if (u <= 0) return oud(deel(t, .12, .35));
+    const s = .2 + .8 * veer(u), na = t > .8 ? Math.exp(-(t - .8) * 8) * Math.cos((t - .8) * 26) * .13 : 0;
+    return { soort: e.soort, knip: true, t: `translate(0 ${((1 - uit(u)) * 110).toFixed(1)}) scale(${(s * (1 + na * .7)).toFixed(3)} ${(s * (1 - na)).toFixed(3)})` };
+  };
   ANI.scene('bouw', { titel: 'Een stad bouwen', code: 'k-bouwen', versies: {
     A(e) {
-      const q = plekVan(e), zet = { stadk: STADNAAM[e.soort] || 'vesting', kv: [q[0], q[1] + 14], lb: [q[0], q[1] + 14] };
-      return gsap.timeline().add(SCHETSLAAG.speel(e.licht ? 'laB' : 'boB', e.licht ? 2.8 : null, { p: e.p, zet }))
-        .call(() => WERELD.verberg('stad', e.f + '-' + e.plek, false));
+      const q = plekVan(e), sl = e.licht ? 'laB' : 'boB', d = SCHETS.S[sl].d, duur = e.licht ? 2.8 : d, k = { t: 0 };
+      return gsap.timeline().add(SCHETSLAAG.speel(sl, duur, { p: e.p, geenStuk: true, zet: { kv: [q[0], q[1] + 14], lb: [q[0], q[1] + 14] } }), 0)
+        .to(k, { t: d, duration: duur, ease: 'none', onUpdate: () => WERELD.stadPas(e.f, e.plek, stadOp(e, k.t)) }, 0)
+        .call(() => WERELD.stadPas(e.f, e.plek, null));
     } } });
 
   /* De Geliefden: het hart sluit zich en de kaarten gaan naar jullie toe; trek je zelf niet, dan blijft jouw helft leeg */

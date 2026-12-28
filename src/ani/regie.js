@@ -280,7 +280,9 @@ const REGIE = (() => {
       if (e.t === 'arend') WERELD.verberg('arend', e.naar, true);
       if (e.t === 'zegel' && e.naar >= 0) WERELD.verberg('zstuk', e.i, true);
       if ((e.t === 'deal' || e.t === 'dreig') && e.f != null) polWeg(e.t, e.f);
-      if (e.t === 'bouw') WERELD.verberg('stad', e.f + '-' + e.plek, true);
+      /* wat er stond blijft staan tot de scène het weghaalt */
+      if (e.t === 'bouw' || e.t === 'sloop') WERELD.stadPas(e.f, e.plek, { soort: e.t === 'bouw' ? e.was : e.soort });
+      if (e.t === 'oordeel-valt') O.c[e.f].forEach((soort, j) => WERELD.stadPas(e.f, j, { soort }));
       if (e.t === 'terug' && e.n0 != null) dek(e.van, e.n0, O, N);
     }
     let stuk = -1, vanaf = 0, hoeveel = 0;

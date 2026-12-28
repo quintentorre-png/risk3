@@ -57,8 +57,6 @@
       const barst = BORD.maak(`<g>${scheur(0, 0)}</g>`, q[0], grond - 6), z = BORD.maak(`<clipPath id="oo-knip"><rect x="-500" y="-3000" width="1000" height="${3000 + grond}"/></clipPath><g clip-path="url(#oo-knip)"><g>${zw()}</g></g>`, 0, 0);
       if (!z) return tl;
       e.ctx.tmp(z); e.ctx.tmp(barst); barst.parentNode.prepend(barst);
-      /* wat er gebouwd was blijft staan tot de klap */
-      const weg = O.c[e.f].map((s, j) => N.c[e.f].includes(s) ? null : [s, WERELD_VELD[e.f].sl[j]]).filter(x => x && x[1]).map(([s, p]) => { const g = BORD.maak(WERELD.stad(s), p[0], p[1] + 14); e.ctx.tmp(g); g.parentNode.prepend(g); return g; });
       const zg = z.querySelector('g>g'), touw = zg.querySelectorAll('path'), bg = barst.firstChild;
       const doek = { d: 3.9, f(t) {
         const c = ANI.ctx, x = q[0], s = t - KLAP, rek = k01(t / .75);
@@ -73,7 +71,7 @@
         .to(zg, { y: q[1] + 9, duration: .75, ease: 'power1.in' }, 0).to(zg, { x: q[0] + 3, duration: .06, yoyo: true, repeat: 11, ease: 'none' }, 0)
         .call(() => touw.forEach(p => p.setAttribute('d', p.getAttribute('d').replace(/M0-1400/, 'M0-74'))), null, .75)
         .set(zg, { x: q[0] }, .75).to(zg, { y: q[1] + 106, duration: KLAP - .75, ease: 'power3.in' }, .75)
-        .call(() => { weg.forEach(g => g.remove()); ANI.hitstop(110); ANI.schud(BORD.kaart(), 13, 520); e.ctx.tel(e.f, e.n, 'dood'); }, null, KLAP)
+        .call(() => { O.c[e.f].forEach((_, j) => WERELD.stadPas(e.f, j, null)); /* wat er gebouwd was bleef staan tot de klap (regie) */ ANI.hitstop(110); ANI.schud(BORD.kaart(), 13, 520); e.ctx.tel(e.f, e.n, 'dood'); }, null, KLAP)
         .fromTo(zg, { rotation: 4, svgOrigin: '0 122' }, { rotation: 0, duration: .9, ease: 'elastic.out(1.6,.18)' }, KLAP)
         .to(bg, { scale: 1, duration: .25, ease: 'power3.out' }, KLAP).to(bg, { opacity: 0, duration: .7 }, WEG)
         .to(zg, { y: q[1] - 900, duration: .8, ease: 'power2.in' }, WEG);

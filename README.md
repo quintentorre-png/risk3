@@ -59,7 +59,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `lib/letters/` | De twee lettertypen, zelf meegeleverd (vrije licentie OFL). |
 | `lib/qr/` | Maakt de QR-code van een kamer. |
 | `lib/gsap/` | GSAP 3.15, zelf meegeleverd zodat het spel niet van een andere site afhangt. Gratis, ook de plugins (standaardlicentie van GSAP). |
-| `test/` | `node test/potjes.js 40` speelt hele potjes en controleert de stand. `node test/regie.js 8` controleert dat de animatieregie elke stap aankan. |
+| `test/` | `node test/potjes.js 40` speelt hele potjes en controleert de stand. `node test/regie.js 8` controleert dat de animatieregie elke stap aankan. `node test/hand.js` kijkt in een echte browser of je kaarten er altijd liggen: na verversen, tijdens onderhandelen en in een ander venster. |
 | `tools/` | `maak_kaart.py`, `bundel.py` (alles in één bestand, zelden nodig). |
 | `balans/` | Het materiaal van de balanstests en de bottraining. |
 | `ontwerp/` | Alles wat voor het spel ontworpen is: borden, steden, zegels, speelkaarten, spelregels, de lijst met animatievoorstellen. Niets hiervan wordt door het spel geladen. |

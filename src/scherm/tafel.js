@@ -112,7 +112,6 @@ const TAFEL = (() => {
   };
 
   addEventListener('resize', () => { if (laag) { maat = ''; tekenTafel(); if (typeof BORD !== 'undefined') BORD.leg(); } });
-  if (typeof S !== 'undefined' && S && S.vraag !== undefined) try { teken(); } catch (e) { console.error(e); }
   /* voor de animaties: het midden van zegel i op het scherm, en de plek waar het lag voor het van eigenaar wisselde (eenmalig) */
   const zegelPlek = i => plek[i] ? { x: plek[i].left + plek[i].width / 2, y: plek[i].top + plek[i].height / 2, b: plek[i].width } : null;
   return { deal, kanDeal, teken: tekenTafel, actief, naast, meet, zegelPlek, schaal: () => schaal };

@@ -14,7 +14,7 @@ body.kaartrand:not(.tv):not(.telefoon) #spel:not([hidden]){background:#17121f}
 /* ---------- de vier hoeken: speler met zijn zegels ---------- */
 .kr-hoek{position:absolute;display:flex;gap:16px;pointer-events:none;z-index:8}.kr-hoek.links{left:24px}.kr-hoek.rechts{right:24px;flex-direction:row-reverse}.kr-hoek.boven{top:24px;align-items:flex-start}
 .kr-hoek.onder{bottom:24px;flex-direction:column-reverse;align-items:flex-start}.kr-hoek.onder.rechts{align-items:flex-end}
-#tafel.kr .z-speler{position:relative;inset:auto;--b:96px;--h:78px;--n:min(18.5px,calc(112px/var(--l)))}#tafel.kr .z-speler.ik{--b:124px;--h:98px;--n:min(24px,calc(146px/var(--l)))}
+#tafel.kr .z-speler{position:relative;inset:auto;--b:96px;--h:78px;--n:min(18.5px,calc(112px/var(--l)))}#tafel.kr .z-speler.ik{--b:118px;--h:84px;--n:min(23px,calc(139px/var(--l)))}
 #tafel.kr .z-naam em{margin:-2px -5px 0;background:var(--k);color:var(--t);border-top:2px solid var(--inkt);border-bottom:2px solid var(--inkt)}
 #tafel .kr-st{display:flex;align-items:center;justify-content:center;gap:.38em;font-size:21px;line-height:1;padding:5px 0}#tafel .kr-st span{display:flex;align-items:center;gap:.26em}#tafel .kr-st svg{height:1em;width:auto;display:block;overflow:visible}.ik .kr-st{font-size:27px!important}
 #tafel.kr .z-speler.nu .z-naam{box-shadow:0 0 0 6px var(--k),0 0 0 8.5px var(--inkt)}

@@ -75,3 +75,6 @@
 /* het begin (scenes/begin.js): het bord ligt nog leeg en in kleur */
 .ani-begin>div{font-size:calc(var(--h)*.17);gap:.42em}.ani-begin em{display:flex}#begin-dek{position:fixed;inset:0;z-index:200}
 body.begint :is([id^=w-leger-],#w-inkt,[id^=w-arend]){display:none!important}body.begint :is(#legerblad,#hand,#let,#samen-wacht){visibility:hidden}
+/* De Herinnering: de afgelegde kaarten onderaan en de lantaarn erboven */
+.ani-herinnering{position:fixed;inset:0;pointer-events:none;overflow:hidden}.he-kaart{position:absolute;left:50%;bottom:calc(var(--h)*.12);height:var(--h);width:auto;border-radius:calc(var(--h)*.035);box-shadow:4px 7px 0 #0006}
+.he-lamp{position:absolute;left:50%;bottom:calc(var(--h)*1.18);height:100vh;display:flex;flex-direction:column;align-items:center;z-index:10}.he-lamp i{flex:1;width:5px;background:#c39a5c;border:solid #18121e;border-width:0 2px}.he-lamp img{height:calc(var(--h)*.62);filter:drop-shadow(4px 6px 0 #0006)}

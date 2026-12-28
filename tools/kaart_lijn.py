@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 
 INKT, LICHT, S = (24, 18, 30, 255), (232, 240, 238, 255), 3
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-NAAM = {1: 883, 2: 773, 3: 773, 4: 773, 5: 773, 6: 830, 7: 773, 8: 759, 9: 823, 10: 773, 11: 773}  # onderkant van het naamvak op de kaart met tekst
+NAAM = {1: 883, 2: 773, 3: 773, 4: 773, 5: 773, 6: 830, 7: 773, 8: 759, 9: 773, 10: 773, 11: 773}  # onderkant van het naamvak op de kaart met tekst
 
 
 def golf(zaad):

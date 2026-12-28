@@ -1090,7 +1090,7 @@ S.staA={d:11.5,f(t){const naar=io(P(t,2.2,8));
   VOLK.forEach(([p,f,n],k)=>{const [x,y]=LP(f);for(let j=0;j<Math.max(1,n);j++){const s=7.3+p*.32+(k%2)*.14+j*.08,u=P(t,s,s+.42);if(u<=0)continue;stuk(p,x+(n?HOEK[j][0]:0),y+(n?HOEK[j][1]:0)-(1-inn(u))*420,{ruiter:!n,sch:u,sy:u<1?1.12:1-Math.exp(-(t-s-.42)*8)*.22,sx:u<1?.94:1+Math.exp(-(t-s-.42)*8)*.16});stofring(t,s+.42,x+(n?HOEK[j][0]:0),y+(n?HOEK[j][1]:0),6,130)}});
   if(t>8.6){for(const [i_,s] of [[0,8.7],[1,9]]){const [x,y]=D.zeg[i_],u=P(t,s,s+.7);if(u>0){omdraai('B',WZ[i_],x,y,50+Math.sin(u*PI)*30,u,t);if(u>=1)stofring(t,s+.7,x,y,9,130,'#ffe7a0',8)}}}
  },[mix(W/2,W/2,naar),H/2,mix(1.12,1,naar)],[env(t,3.1,6.4,.2,.4)*2.4,t]);
- const u=P(t,8.9,9.5)*(1-P(t,10.9,11.4));if(u>0){vol('#070a22',.45*u);gloed(700,500,720,'#ffd36b',.35*u);met(()=>{met(()=>kroonT(.95),0,-190);schrift('Risk 3',0,0,250,{b:.1,k:GOUD});inkt('M-330 130Q0 100 330 130',null,12);inkt('M-330 130Q0 100 330 130',null,5,GOUD)},700,560,mix(1.7,1,uit(P(t,8.9,9.35))),0,u)}
+ const u=P(t,8.9,9.5)*(1-P(t,10.9,11.4));if(u>0){vol('#070a22',.45*u);gloed(700,500,720,'#ffd36b',.35*u);met(()=>{met(()=>kroonT(.95),0,-190);schrift('TAROT III',0,0,200,{b:.1,k:GOUD});inkt('M-330 130Q0 100 330 130',null,12);inkt('M-330 130Q0 100 330 130',null,5,GOUD)},700,560,mix(1.7,1,uit(P(t,8.9,9.35))),0,u)}
 }};
 
 // ---------- een zegel wisselt van eigenaar ----------

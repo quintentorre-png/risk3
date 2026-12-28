@@ -1,4 +1,6 @@
-# Risk 3
+# TAROT III
+
+(Heette tot 28-12 Risk 3. De repo, het webadres en de opslagsleutels `risk3-…` houden die naam, anders breken links en lopende potjes.)
 
 Een fantasy-bordspel over gebieden, mana en zegels, voor 4 spelers op de kaart Kruisvuur. Dit is de online versie: alleen, samen op één scherm, of ieder op een eigen scherm (zie Online samen spelen). De rest speelt de computer.
 

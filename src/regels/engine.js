@@ -271,9 +271,8 @@ const ANTW={
   if(vol(S,a.f)){eis(c[a.weg],'welke stad weg');meld(S,v.p,`breekt een ${STAD[c[a.weg]][0].toLowerCase()} af in ${naam(a.f)}`);c.splice(a.weg,1)}
   c.push(a.s);meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`);if(v.legers)S.a[a.f]+=v.legers},
  heer(S,v,a){const p=v.p;if(a.n===1)doe(S,{d:'aanval',p,heer:1,nr:1});else doe(S,{d:'aanval',p,nr:1},{d:'aanval',p,nr:2})},
- opzet(S,v,a){if(a.klaar){eis(!v.groepen.length,'nog groepen over');return}eis(v.vrij.includes(a.f)&&v.groepen.length,'opzet');const groot=v.groepen.length===REGELS.startGroepen.length;S.a[a.f]+=v.groepen.shift();v.vrij=v.vrij.filter(f=>f!==a.f);
-  /* op De slang heb je drie landen voor vier groepen: heeft elk land er een, dan mag de rest op elk eigen land */
-  if(!v.vrij.length&&v.groepen.length)v.vrij=van(S,v.p);
+ opzet(S,v,a){if(a.klaar){eis(!v.groepen.length,'nog groepen over');return}eis(v.vrij.includes(a.f)&&v.groepen.length,'opzet');const groot=v.groepen.length===REGELS.startGroepen.length;S.a[a.f]+=v.groepen.shift();
+  /* elke groep mag op elk eigen gebied, ook meer groepen op hetzelfde (Q, 28-12 18:04) */
   /* waar je grootste groep komt mag je meteen een stad naar keuze zetten, als er een bouwplek vrij is (Q, 28-12 14:58) */
   if(groot)doe(S,{d:'bouw',p:v.p,alleen:a.f,opzet:1},{d:'opzetVerder',v});else S.vraag=v},
  loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');

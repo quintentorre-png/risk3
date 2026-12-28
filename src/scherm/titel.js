@@ -4,21 +4,21 @@
 const TITEL = (() => {
   const begin = document.getElementById('begin'); if (!begin) return { toon() {}, weg() {}, extra() {} };
   /* een kaart: [woorden, naam voor de schermlezer, eigenschappen, tekening (een doos van KIJKDOOS)] */
-  const kaart = ([woorden, naam, eigen, beeld]) => `<button type="button" class="t-kaart ${beeld}" aria-label="${naam}" ${eigen}><span class="t-raam">${KIJKDOOS.doek(beeld, beeld.length * 3)}</span><b>${woorden.split(' ').map(w => `<span>${w}</span>`).join(' ')}</b></button>`;
+  const kaart = ([woorden, naam, eigen, beeld]) => `<button type="button" class="titel-kaart ${beeld}" aria-label="${naam}" ${eigen}><span class="titel-raam">${KIJKDOOS.doek(beeld, beeld.length * 3)}</span><b>${woorden.split(' ').map(w => `<span>${w}</span>`).join(' ')}</b></button>`;
   /* het bord: de kaart in de wijde zee, met draaiende molens en de stromende kelk. Maten in delen van het land (1363 bij 1046, vanaf 22,22) */
   const X = x => (x - 22) / 13.63 + '%', Y = y => (y - 22) / 10.46 + '%', B = b => b / 13.63 + '%', beeld = (n, x, y, b, eigen = '') => `<img src="assets/bord/${n}.webp" alt="" draggable="false" style="left:${X(x)};top:${Y(y)};width:${B(b)}" ${eigen}>`;
-  const land = () => `<div class="t-land" aria-hidden="true">${beeld('zee', -700, -205, 2800)}${ANI.RM ? '' : beeld('kelkloop', 610.6, 385.5, 132)}${WERELD_LEVEN.wiek.map(([x, y]) => beeld('wiek', x - 35.8, y - 35.8, 71.7, 'class="t-wiek"')).join('')}</div>`;
+  const land = () => `<div class="titel-land" aria-hidden="true">${beeld('zee', -700, -205, 2800)}${ANI.RM ? '' : beeld('kelkloop', 610.6, 385.5, 132)}${WERELD_LEVEN.wiek.map(([x, y]) => beeld('wiek', x - 35.8, y - 35.8, 71.7, 'class="titel-wiek"')).join('')}</div>`;
   const heeftVol = document.fullscreenEnabled || document.webkitFullscreenEnabled;
   const ICOON = ['M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6', 'M3 9h6V3M21 9h-6V3M3 15h6v6M21 15h-6v6'];
   const laag = document.createElement('div'); laag.id = 'titel';
   laag.innerHTML = `${land()}<h1 aria-label="Risk 3"><span aria-hidden="true">RISK III.</span></h1>
     <nav>${kaart(['NIEUW SPEL', 'Nieuw spel', 'data-titel="nieuw"', 'titel-nieuw'])}<i hidden></i>${kaart(['OPTIES', 'Opties', 'data-titel="opties"', 'titel-opties'])}</nav>
-    ${heeftVol ? '<button type="button" class="t-vol" data-titel="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path/><path/></svg></button>' : ''}`;
+    ${heeftVol ? '<button type="button" class="titel-vol" data-titel="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path/><path/></svg></button>' : ''}`;
   begin.prepend(laag);
-  const icoon = () => { const k = laag.querySelector('.t-vol'); if (!k) return; const vol = document.fullscreenElement || document.webkitFullscreenElement; k.setAttribute('aria-label', vol ? 'Verklein' : 'Volledig scherm'); k.title = vol ? 'Verklein' : 'Volledig scherm'; k.querySelectorAll('path').forEach(p => p.setAttribute('d', ICOON[vol ? 1 : 0])); };
+  const icoon = () => { const k = laag.querySelector('.titel-vol'); if (!k) return; const vol = document.fullscreenElement || document.webkitFullscreenElement; k.setAttribute('aria-label', vol ? 'Verklein' : 'Volledig scherm'); k.title = vol ? 'Verklein' : 'Volledig scherm'; k.querySelectorAll('path').forEach(p => p.setAttribute('d', ICOON[vol ? 1 : 0])); };
   icoon(); for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, icoon);
 
-  const kaarten = () => [...laag.querySelectorAll('.t-kaart')], stil = () => ANI.RM || !ANI.aan();
+  const kaarten = () => [...laag.querySelectorAll('.titel-kaart')], stil = () => ANI.RM || !ANI.aan();
   let bezig = null;
   const klaar = () => { if (bezig) { bezig.kill(); bezig = null; } gsap.set(kaarten(), { clearProps: 'transform' }); };
   const weg = () => { klaar(); laag.hidden = true; };

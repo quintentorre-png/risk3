@@ -1,29 +1,29 @@
 /* TITEL · het levende bord met daarop de naam en de tarotkaarten (titel.js). --k = de breedte van een kaart; alles past altijd in beeld */
 #titel{position:fixed;inset:0;z-index:5;background:#24486c;overflow:clip;--ink:#18121e;--rand:max(2px,.35dvh);--stip:conic-gradient(#d9cfca 25%,#bfb4b4 0 50%,#d9cfca 0 75%,#bfb4b4 0) 0 0/4px 4px;color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr);padding:3.4dvh max(3vw,env(safe-area-inset-right)) max(2.8dvh,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left));box-sizing:border-box;user-select:none}#titel[hidden]{display:none}
-.t-land{position:absolute;left:50%;top:50%;width:max(125vw,170dvh);aspect-ratio:1363/1046;translate:-50% -50%;animation:t-vlieg 80s ease-in-out infinite alternate;will-change:transform}
-.t-land img{position:absolute;max-width:none;height:auto}.t-wiek{animation:t-wiek 26s linear infinite}@keyframes t-wiek{to{transform:rotate(360deg)}}
-@keyframes t-vlieg{0%{transform:translate(-3%,17%)}50%{transform:translate(4%,20%) scale(1.04)}100%{transform:translate(-5%,14%)}}
+.titel-land{position:absolute;left:50%;top:50%;width:max(125vw,170dvh);aspect-ratio:1363/1046;translate:-50% -50%;animation:titel-vlieg 80s ease-in-out infinite alternate;will-change:transform}
+.titel-land img{position:absolute;max-width:none;height:auto}.titel-wiek{animation:titel-wiek 26s linear infinite}@keyframes titel-wiek{to{transform:rotate(360deg)}}
+@keyframes titel-vlieg{0%{transform:translate(-3%,17%)}50%{transform:translate(4%,20%) scale(1.04)}100%{transform:translate(-5%,14%)}}
 #titel h1{position:relative;justify-self:start;margin:0;padding:max(5px,.7dvh);background:#efe4cc;border:var(--rand) solid var(--ink);box-shadow:.6dvh .9dvh 0 #18121ea8;font:400 min(13dvh,10vw)/1 Kaartletter,serif;color:var(--ink);letter-spacing:0}
 #titel h1 span{display:block;padding:.17em .55em .15em;border:var(--rand) solid var(--ink);background:var(--stip);white-space:nowrap}
 #titel nav{--k:min(36dvh,25vw);position:relative;display:flex;justify-content:center;align-items:end;gap:calc(var(--k)*.16)}#titel[data-n="4"] nav{--k:min(35dvh,20vw)}
-.t-kaart{appearance:none;font:inherit;color:inherit;cursor:pointer;flex:none;width:var(--k);box-sizing:border-box;margin:0;padding:calc(var(--k)*.034);background:#efe4cc;border:var(--rand) solid var(--ink);border-radius:calc(var(--k)*.035);box-shadow:calc(var(--k)*.03) calc(var(--k)*.045) 0 #18121ea8;rotate:var(--d);translate:0 1%;transition:translate .2s,rotate .2s,scale .2s}
-.t-kaart:nth-child(1){--d:-5deg}.t-kaart:nth-child(2){--d:1deg}.t-kaart:nth-child(3){--d:4deg}.t-kaart:nth-child(4){--d:-2deg}
-.t-raam{display:block;position:relative;overflow:hidden;aspect-ratio:351/440;border:var(--rand) solid var(--ink);background:#ead65a}.t-raam canvas{position:absolute;left:-2%;top:-1.5%;width:104%;height:auto;aspect-ratio:341/498}
-.titel-samen .t-raam{background:#7fb5bd}.titel-samen canvas{aspect-ratio:354/570}.titel-opties canvas{aspect-ratio:354/508}.menu-kamer .t-raam{background:#7fb5bd}.menu-kamer canvas{aspect-ratio:351/440;width:108%;left:-4%;top:0}
-.t-kaart b{height:2.7em;box-sizing:border-box;display:grid;align-content:center;justify-items:center;gap:.16em;font:400 calc(var(--k)*.128)/1 Kaartletter,serif;border:var(--rand) solid var(--ink);border-top:0;background:var(--stip);padding-top:.08em}.titel-opties b{font-size:calc(var(--k)*.15);height:2.304em}
-.t-kaart:hover,.t-kaart:focus-visible{translate:0 -3%;rotate:0deg;scale:1.045;z-index:1;background:#efe4cc;color:inherit;border-color:var(--ink)}.t-kaart:focus-visible{outline:4px solid #ffe9a8;outline-offset:3px}
-.t-kaart:hover b,.t-kaart:focus-visible b{background:repeating-linear-gradient(131deg,#0e10243a 0 2px,#0000 2px 6px) 0 100%/100% 34% no-repeat,#e9c25c}
+.titel-kaart{appearance:none;font:inherit;color:inherit;cursor:pointer;flex:none;width:var(--k);box-sizing:border-box;margin:0;padding:calc(var(--k)*.034);background:#efe4cc;border:var(--rand) solid var(--ink);border-radius:calc(var(--k)*.035);box-shadow:calc(var(--k)*.03) calc(var(--k)*.045) 0 #18121ea8;rotate:var(--d);translate:0 1%;transition:translate .2s,rotate .2s,scale .2s}
+.titel-kaart:nth-child(1){--d:-5deg}.titel-kaart:nth-child(2){--d:1deg}.titel-kaart:nth-child(3){--d:4deg}.titel-kaart:nth-child(4){--d:-2deg}
+.titel-raam{display:block;position:relative;overflow:hidden;aspect-ratio:351/440;border:var(--rand) solid var(--ink);background:#ead65a}.titel-raam canvas{position:absolute;left:-2%;top:-1.5%;width:104%;height:auto;aspect-ratio:341/498}
+.titel-samen .titel-raam{background:#7fb5bd}.titel-samen canvas{aspect-ratio:354/570}.titel-opties canvas{aspect-ratio:354/508}.menu-kamer .titel-raam{background:#7fb5bd}.menu-kamer canvas{aspect-ratio:351/440;width:108%;left:-4%;top:0}
+.titel-kaart b{height:2.7em;box-sizing:border-box;display:grid;align-content:center;justify-items:center;gap:.16em;font:400 calc(var(--k)*.128)/1 Kaartletter,serif;border:var(--rand) solid var(--ink);border-top:0;background:var(--stip);padding-top:.08em}.titel-opties b{font-size:calc(var(--k)*.15);height:2.304em}
+.titel-kaart:hover,.titel-kaart:focus-visible{translate:0 -3%;rotate:0deg;scale:1.045;z-index:1;background:#efe4cc;color:inherit;border-color:var(--ink)}.titel-kaart:focus-visible{outline:4px solid #ffe9a8;outline-offset:3px}
+.titel-kaart:hover b,.titel-kaart:focus-visible b{background:repeating-linear-gradient(131deg,#0e10243a 0 2px,#0000 2px 6px) 0 100%/100% 34% no-repeat,#e9c25c}
 /* volledig scherm: een klein icoon, met genoeg ruimte eromheen om te raken */
-#titel .t-vol{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:2;width:44px;height:44px;padding:11px;margin:0;border:0;background:none;box-shadow:none;cursor:pointer}.t-vol svg{display:block;width:22px;height:22px;fill:none;stroke:#f3ead6;stroke-width:2.6}.t-vol path:first-child{stroke:var(--ink);stroke-width:6.5;stroke-linecap:square}.t-vol:hover path:last-child{stroke:#ffd23f}#titel .t-vol:focus-visible{outline:3px solid #ffe9a8}
+#titel .titel-vol{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:2;width:44px;height:44px;padding:11px;margin:0;border:0;background:none;box-shadow:none;cursor:pointer}.titel-vol svg{display:block;width:22px;height:22px;fill:none;stroke:#f3ead6;stroke-width:2.6}.titel-vol path:first-child{stroke:var(--ink);stroke-width:6.5;stroke-linecap:square}.titel-vol:hover path:last-child{stroke:#ffd23f}#titel .titel-vol:focus-visible{outline:3px solid #ffe9a8}
 /* staand: twee kaarten naast elkaar en Opties breed eronder; met vier wordt het twee bij twee */
 @media(max-aspect-ratio:1/1){
   #titel{padding-top:max(54px,5.5dvh)}#titel h1{justify-self:center;font-size:min(15.5vw,11dvh)}
-  #titel nav,#titel[data-n="4"] nav{--k:min(43vw,25dvh);flex-wrap:wrap;align-content:center;align-items:center;gap:2.4dvh 4vw}.t-raam{aspect-ratio:351/470}
-  #titel:not([data-n="4"]) .titel-opties{width:calc(var(--k)*2 + 4vw);--d:-.6deg}#titel:not([data-n="4"]) .titel-opties .t-raam{aspect-ratio:2.2}#titel:not([data-n="4"]) .titel-opties canvas{top:-26%}#titel:not([data-n="4"]) .titel-opties b{height:1.7em}
-  .t-land{width:205dvh;animation-name:t-vliegstaand}
+  #titel nav,#titel[data-n="4"] nav{--k:min(43vw,25dvh);flex-wrap:wrap;align-content:center;align-items:center;gap:2.4dvh 4vw}.titel-raam{aspect-ratio:351/470}
+  #titel:not([data-n="4"]) .titel-opties{width:calc(var(--k)*2 + 4vw);--d:-.6deg}#titel:not([data-n="4"]) .titel-opties .titel-raam{aspect-ratio:2.2}#titel:not([data-n="4"]) .titel-opties canvas{top:-26%}#titel:not([data-n="4"]) .titel-opties b{height:1.7em}
+  .titel-land{width:205dvh;animation-name:titel-vliegstaand}
 }
-@keyframes t-vliegstaand{0%{transform:translate(3%,5%)}100%{transform:translate(-4%,10%)}}
-@media(prefers-reduced-motion:reduce){.t-land,.t-wiek{animation:none}.t-land{transform:translate(0,17%)}.t-kaart{transition:none}}
+@keyframes titel-vliegstaand{0%{transform:translate(3%,5%)}100%{transform:translate(-4%,10%)}}
+@media(prefers-reduced-motion:reduce){.titel-land,.titel-wiek{animation:none}.titel-land{transform:translate(0,17%)}.titel-kaart{transition:none}}
 /* de keuzes erna liggen op velours in plaats van op het bord */
 #begin.legging #bk{display:none}#begin.legging::before{background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px}
 /* het blad met de keuzes: bot met een dubbele inktlijn, en het past altijd in beeld */

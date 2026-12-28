@@ -9,8 +9,8 @@
    Een animatie verandert nooit de stand: dit is alleen wat je ziet. */
 const LEGER = (() => {
   const levend = new Set(); let snel = 1;
-  /* GANG: alles wat een leger loopt, gaat 0,7 keer zo snel als eerst (Q, 28-12 17:44 UTC). Overal waar troepen over het bord gaan telt dit mee */
-  const GANG = .7, D = s => s / snel, nu = () => gsap.globalTimeline.time();
+  /* GANG: alles wat een leger loopt, gaat 0,8 keer zo snel als eerst (Q, 28-12 17:44 UTC: 0,7 keer; om 18:58 weer 1,15 keer zo snel). Overal waar troepen over het bord gaan telt dit mee */
+  const GANG = .8, D = s => s / snel, nu = () => gsap.globalTimeline.time();
   /* De stukken zijn stijf karton op een houten voetje (Q koos de mantels op 28-12). Karton veert en rekt niet. Het waggelt op de rand van zijn voet,
      het draait plat om zijn as (sx van 1 naar -1) en het klapt achterover op tafel (sy naar PLAT). */
   const PLAT = .3;

@@ -27,7 +27,7 @@ const RUST = (() => {
   /* speel een beweging op één of twee legers. Verandert het leger intussen, dan houdt hij op */
   const speel = (velden, d, f) => {
     const n = velden.map(v => S.a[v]), van = velden.map(v => S.o[v]), o = { u: 0 };
-    const t = gsap.to(o, { u: d, duration: d, ease: 'none', onUpdate: () => {
+    const t = gsap.to(o, { u: d, duration: d / 1.15 /* Q, 28-12 18:58 UTC: iets vlugger */, ease: 'none', onUpdate: () => {
       const goed = typeof S !== 'undefined' && S && velden.every((v, k) => S.a[v] === n[k] && S.o[v] === van[k] && !WERELD.isWeg('leger', v));
       velden.forEach((v, k) => stukken(v).forEach((s, i) => LEGER.pas(s, goed ? f(o.u, i, k) : null, s.dataset.r === '1')));
       if (!goed) t.kill();
@@ -45,6 +45,7 @@ const RUST = (() => {
   const beurt = () => {
     gsap.delayedCall(3 + Math.random() * 1.5, beurt); if (!mag()) return;
     const velden = S.a.flatMap((n, f) => n > 0 && f !== laatst && !WERELD.isWeg('leger', f) ? [f] : []); if (!velden.length) return;
+    if (Math.random() < .3 && [...velden].sort(() => Math.random() - .5).some(POPPEN.rust)) return; /* iets met karakter: slapen, een praatje, trillen */
     const f = kies(velden), namen = [...Object.keys(DOE), 'loer'].sort(() => Math.random() - .5); laatst = f;
     namen.some(n => doe(n, f));
   };

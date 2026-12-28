@@ -260,6 +260,7 @@ const REGIE = (() => {
     /* kijkt er iemand mee, dan draait het zegel straks om in zijn eigen kaartje (ZEGELOPEN), niet ook nog hier */
     if (ZEGELOPEN.kijkt()) ev = ev.filter(e => e.t !== 'zegel-open');
     if (!ev.length) { sync(N); return Promise.resolve(0); }
+    if (typeof POPPEN !== 'undefined') POPPEN.gebeurt(ev, N); /* de poppetjes reageren op de achtergrond, hier wacht niets op */
     BORD.laag(); stap = null;
     for (const e of ev) if ((e.t === 'aanval' || e.t === 'loop') && !stap) { const P = AANVALSTAP.stond(e.van, e.naar); if (P) { stap = [e.van, P]; e.klaar = P; } }
     let wacht = null, extra = 0;   // wacht: de gespeelde kaart van een ander, die blijft liggen tot je hem wegklikt

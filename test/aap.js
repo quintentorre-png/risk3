@@ -24,7 +24,7 @@ web.listen(0, async () => {
     if (s.k !== stand) { stand = s.k; sinds = Date.now(); }
     if (Date.now() - sinds > STILTE) { fout++; console.log('STIL:', s.v, 'deal open', s.dealt, 'te klikken:', s.l.map(x => x.n + '/' + x.t).join(', ').slice(0, 900), '\n laatst:', laatst.slice(-25).join(' ')); if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO }); break; }
     const wijs = s.l.filter(x => /ok|verder|klaar|sluit|niet|over/i.test(x.n + x.t)), rij = R() < .35 && wijs.length ? wijs : s.l; if (!rij.length) { await p.waitForTimeout(150); continue; }
-    const x = rij[R() * rij.length | 0]; klikken++; gedaan[x.n] = (gedaan[x.n] || 0) + 1; laatst.push(x.n);
+    const x = (R() < .7 && rij.filter(x => !/^(tok|kijk|kr-deal|dicht)/.test(x.n)).length ? rij.filter(x => !/^(tok|kijk|kr-deal|dicht)/.test(x.n)) : rij).sort(() => R() - .5)[0]; klikken++; gedaan[x.n] = (gedaan[x.n] || 0) + 1; laatst.push(x.n);
     if (TEL) await q.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); e && e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window })); }, x); else await p.mouse.click(x.x, x.y);
     await p.waitForTimeout(process.env.RUSTIG ? 40 : 120);
     if (fouten.length) { fout++; console.log('na:', laatst.slice(-8).join(' ')); }

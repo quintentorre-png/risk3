@@ -16,8 +16,8 @@ const FILM = (() => {
     const nieuw = (p, r, x, y, m, t) => { const a = { p, r, m, x, y, x0: x, y0: y, t0: t, t1: 1e9, s: [], e: [] }; acts.push(a); return a; };
     const loop = (a, t, d, x, y, P, mijn) => { if (!P && Math.hypot(x - a.x, y - a.y) < 1) return; const A = P ? P.op(0) : 0, B = P ? P.op(1) : 0; a.s.push({ t0: t, t1: t + d, P, mijn, a: P ? [a.x - A[0], a.y - A[1]] : [a.x, a.y], b: P ? [x - B[0], y - B[1]] : [x, y] }); a.x = x; a.y = y; };
     const doe = (a, k, t, d, o) => a.e.push({ k, t0: t, t1: t + d, ...o }), weg = (a, k, t, d, o) => { doe(a, k, t, d, o); a.t1 = t + d; };
-    const vak = (f, n) => { const [x, y] = plek(f); return WERELD.rij(WERELD.stuks(n), f).map(q => ({ r: q.ruiter, m: q.m, x: x + q.x, y: y + q.y })); };
-    const groep = (n, x, y) => WERELD.rij(WERELD.stuks(n)).map(q => ({ r: q.ruiter, m: q.m * .94, x: x + q.x, y: y + q.y }));
+    const vak = (f, n) => { const [x, y] = plek(f); return WERELD.rij(WERELD.stuks(n), f, true).map(q => ({ r: q.ruiter, m: q.m, x: x + q.x, y: y + q.y })); };
+    const groep = (n, x, y) => WERELD.rij(WERELD.stuks(n), undefined, true).map(q => ({ r: q.ruiter, m: q.m * .94, x: x + q.x, y: y + q.y }));
     const dichtst = (l, s, test) => { let b = -1, w = 1e9; l.forEach((a, i) => { if (test && !test(a)) return; const d = Math.hypot(a.x - s.x, a.y - s.y); if (d < w) { w = d; b = i; } }); return b; };
     /* zet deze poppetjes op deze plekken. Past het aantal niet (vijf losse worden een paard, of andersom), dan wisselt er een; is er niemand over, dan valt een nieuwe op het bord */
     const zet = (t, d, l, vakken, p, P) => { const over = [...l], uit = [], leeg = [];

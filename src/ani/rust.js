@@ -37,9 +37,9 @@ const RUST = (() => {
   const doe = (naam, veld) => {
     if (naam === 'loer') { const b = kies(T[veld].n.filter(b => S.a[b] > 0 && S.o[b] !== S.o[veld])); if (b === undefined) return null;
       const p = BORD.plek(veld), q = BORD.plek(b), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, r = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; /* wie dan op de voet van een gebouw zou stappen, wiebelt op zijn plek */
-      const kan = [veld, b].map((v, k) => WERELD.rij(WERELD.stuks(S.a[v]), v).map(s => { const m = BORD.plek(v), z = (k ? -14 : 14) * s.m; return OMWEG.vrij([m[0] + s.x + r[0] * z, m[1] + s.y + r[1] * z]); }));
+      const kan = [veld, b].map((v, k) => WERELD.rij(WERELD.zicht(S.a[v]), v).map(s => { const m = BORD.plek(v), z = (k ? -14 : 14) * s.m; return OMWEG.vrij([m[0] + s.x + r[0] * z, m[1] + s.y + r[1] * z]); }));
       return speel([veld, b], LOER, (u, i, k) => loer(u, i, k, !(kan[k] || [])[i] ? [0, 0] : k ? [-r[0], -r[1]] : r)); }
-    const m = DOE[naam], P = WERELD.rij(WERELD.stuks(S.a[veld]), veld), wie = m.wie ? m.wie(P) : P.map((_, i) => i); if (!wie.length) return null;
+    const m = DOE[naam], P = WERELD.rij(WERELD.zicht(S.a[veld]), veld), wie = m.wie ? m.wie(P) : P.map((_, i) => i); if (!wie.length) return null;
     const [mx, my] = BORD.plek(veld), w = kies(naam === 'ruil' ? wie.filter(i => OMWEG.pad([mx + P[i].x, my + P[i].y], [mx + P[i + 1].x, my + P[i + 1].y]).recht) : wie); if (w === undefined) return null; return speel([veld], m.d, (u, i) => m.f(u, i, w, P));
   };
   const beurt = () => {

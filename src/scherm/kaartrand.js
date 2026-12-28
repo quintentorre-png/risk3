@@ -22,6 +22,7 @@ const KAARTRAND = (() => {
     const maak = (id, html = '') => { const e = document.createElement('div'); e.id = id; e.innerHTML = html; l.appendChild(e); return e; };
     maak('kr-lijst'); spelers = maak('kr-spelers'); tablet = maak('kr-tablet');
     daden = maak('kr-daden', '<button type="button" class="kr-kaartje" id="kr-deal"><i></i><em>Deal.</em></button><button type="button" class="kr-kaartje" id="kr-pas"><i></i><em></em></button>');
+    BORDBLAD.bouw(l);
     /* telefoon: veeg over de hand en de kaart onder je vinger is groot te zien; loslaten kiest hem, of laat hem liggen om te lezen als je niet aan de beurt bent */
     const hand = $$('hand'); let veegt = null, eerst = null;
     const onder = e => document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('#hand button[data-c]')).find(Boolean);

@@ -1,7 +1,0 @@
-/* de beweging van de nevel, de sneeuw en de rook (nevel.js) */
-.nevel>g>g{animation-iteration-count:infinite;animation-timing-function:linear;will-change:transform}
-.nv-drijf{animation-name:nv-drijf}@keyframes nv-drijf{0%{transform:translateX(-120px) scale(0)}12%{transform:translateX(-90px) scale(1)}88%{transform:translateX(90px) scale(1)}100%{transform:translateX(120px) scale(0)}}
-.nevel .nv-hang{animation-name:nv-hang;animation-timing-function:ease-in-out}@keyframes nv-hang{0%,100%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
-.nv-val{animation-name:nv-val}@keyframes nv-val{0%{transform:translate(0,-8px);opacity:0}15%{opacity:1}35%{transform:translate(9px,22px)}65%{transform:translate(-6px,54px)}85%{opacity:1}100%{transform:translate(6px,84px);opacity:0}}
-.nv-tol{animation:nv-tol 4s ease-in-out infinite alternate}@keyframes nv-tol{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
-.nevel .nv-rook{animation-name:nv-rook;animation-timing-function:ease-out;transform-origin:0 0}@keyframes nv-rook{0%{transform:scale(.35,0);opacity:0}8%{opacity:1}45%{transform:scale(.9,.85) skewX(-5deg);opacity:1}72%{transform:translate(5px,-9px) scale(1.05,1) skewX(-12deg);opacity:.95}100%{transform:translate(17px,-26px) scale(1.3,1.02) skewX(-20deg);opacity:0}}

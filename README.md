@@ -60,6 +60,8 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/til.js` | Mag je iets neerzetten, dan komen die gebieden een stukje omhoog (`TIL`). Ook wie je kunt aanvallen; niet bij bewegen. |
 | `src/scherm/uren.js` | De kleur van het uur per ronde (`UREN`), 's nachts met licht achter de ramen. |
 | `src/scherm/logboek.js`, `logboek.css` | De terugblik (`LOGBOEK`): wat er gebeurde in plaatjes, per bladzijde. Leest `S.log`; een nieuwe soort melding krijgt een plaatje in `beeld()`. |
+| `src/scherm/cijfers.js` | De cijfers per speler op het scherm van de winnaar (`CIJFERS`), geteld uit het oorlogslog. |
+| `src/ani/oorlogslog.js` | Schrijft tijdens het spelen op wat er op het bord gebeurt (`OORLOGSLOG`), bijgehouden in `teken()`; is na te spelen. Test: `node test/oorlogslog.js`. |
 | `src/scherm/winnaar.js`, `winnaar.css` | De kaart De Wereld na afloop (`WINNAAR`), na de scène `einde`. |
 | `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter liggen de keuzes als echte tarotscènes op velours. Een nieuwe kaart is een regel in `tegels()` en een doos `menu-…` in `src/ani/kijkdoos.js`. |
 | `src/scherm/beurtbord.js` | De bordjes naast de ronde: wie speelt en wie daarna komt. |

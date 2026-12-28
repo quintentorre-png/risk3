@@ -35,8 +35,8 @@ const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date
   eis(await T.evaluate(() => !document.querySelector('#hand button') && !document.querySelector('#paneel').getClientRects().length), 'de tv toont geen kaarten en geen vragen');
   eis(await A.evaluate(() => scherm === 0) && await B.evaluate(() => scherm === 1), 'ieder ziet zijn eigen kant'); await foto(T, '3-tv'); await foto(A, '3-anna'); await foto(B, '3-bram');
 
-  console.log('de lijn valt weg'); lijn.stand.dood = true; lijn.verbreek(); await wacht(1500);
-  eis(await B.evaluate(() => !document.getElementById('obalk').hidden), 'je ziet dat er geen verbinding is'); await foto(B, '4-weg'); lijn.stand.dood = false; lijn.verbreek();
+  console.log('de lijn valt weg'); lijn.stand.dood = true; lijn.verbreek();
+  await tot(() => B.evaluate(() => !document.getElementById('obalk').hidden), 'je ziet dat er geen verbinding is'); await foto(B, '4-weg'); lijn.stand.dood = false; lijn.verbreek();
   const n0 = (await staat(T)).n; await tot(async () => (await staat(T)).n > n0 + 8, 'het gaat vanzelf verder');
   console.log('Bram ververst'); await B.reload(); await tot(async () => { const s = await staat(B); return s.plek === 1 && !s.lobby && s.s; }, 'Bram zit weer in het potje'); await speel(B);
   console.log('de tv ververst'); await T.reload(); await tot(async () => (await staat(T)).s, 'de tv doet weer mee'); await speel(T);

@@ -19,6 +19,7 @@ const VOORAF = (() => {
   const kaarten = () => kaartBelofte || (kaartBelofte = (async () => {
     const l = nummers('kaart/rug', '', 4); for (const m of ['sym', 'heel']) for (let n = 1; n <= 11; n++) for (const k of n === 10 ? [0] : [0, 1]) l.push(`assets/kaart/${m}/${n}-${k}.webp`);
     await Promise.all(l.slice(0, 4).map(beeld)); for (const n of l.slice(4)) { await beeld(n); await even(); }
+    for (let n = 1; n <= 11; n++) { KIJKDOOS.laad(['kaart-' + n]); await even(); } /* en de bewegende tekeningen, want een getrokken kaart leeft meteen */
   })().catch(e => console.warn('vooraf kaarten', e)));
   let gereed = false, belofte = null;
   const begin = () => belofte || (belofte = (async () => {

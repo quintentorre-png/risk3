@@ -16,5 +16,6 @@ const BRON = path.resolve(process.argv[2] || '/mnt/project-files/kaartsymbolen')
     const el = await p.$('#k .k'); await el.screenshot({ path: path.join(UIT, `${n}-${up}.webp`), type: 'webp', quality: 88, omitBackground: true });
   }
   await b.close(); fs.unlinkSync(path.join(BRON, '_sym.html'));
+  require('child_process').execFileSync('python3', [require('path').join(__dirname, 'kaart_lijn.py')], { stdio: 'inherit' }); /* de zwarte lijn hoort op elke kaart */
   console.log('klaar: 21 kaarten in assets/kaart/sym/');
 })();

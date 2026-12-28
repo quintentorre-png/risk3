@@ -20,8 +20,14 @@ const TITEL = (() => {
   let bezig = null;
   const klaar = () => { if (bezig) { bezig.kill(); bezig = null; } gsap.set([kop, ...kaarten()], { clearProps: 'transform,visibility' }); };
   const weg = () => { klaar(); laag.hidden = true; };
+  /* de kaart Verder ligt vooraan, maar alleen als er een potje klaarligt (bewaard.js) */
+  const tel = () => { laag.dataset.n = kaarten().length; };
+  const verderKaart = (x = BEWAARD.lees()) => {
+    const er = laag.querySelector('.titel-verder'); if (er) er.remove();
+    if (x) laag.querySelector('nav').insertAdjacentHTML('afterbegin', kaart(['VERDER', x.S.rd ? `Verder met je potje, ronde ${x.S.rd}` : 'Verder met je potje', 'data-titel="verder"', 'titel-verder'])); tel();
+  };
   /* de kaarten worden op het bord gedeeld. terug: je komt van "Wie ben jij?", dan beweegt de camera mee */
-  const toon = terug => { klaar(); laag.hidden = false; if (!terug) { LANDSCHAP.zet('boven'); if (typeof MENU !== 'undefined') MENU.weg(); } KIJKDOOS.wek(); setTimeout(() => VOORAF.gereed ? LANDSCHAP.warm() : VOORAF.begin(), 900); if (stil()) return;
+  const toon = terug => { klaar(); verderKaart(); laag.hidden = false; if (!terug) { LANDSCHAP.zet('boven'); if (typeof MENU !== 'undefined') MENU.weg(); } KIJKDOOS.wek(); setTimeout(() => VOORAF.gereed ? LANDSCHAP.warm() : VOORAF.begin(), 900); if (stil()) return;
     bezig = gsap.timeline().from(kaarten(), { x: innerWidth * .4, y: -innerHeight * 1.2, rotation: 50, duration: .6, stagger: .12, ease: 'power3.out', clearProps: 'transform' }, terug ? .35 : 0);
     if (terug) bezig.from(kop, { y: -innerHeight * .4, duration: .5, ease: 'back.out(1.4)', clearProps: 'transform' }, .4); };
   /* Nieuw spel: de andere kaarten waaien weg, deze komt naar het midden en draait om. Achterop liggen er vier: MENU deelt ze uit */
@@ -39,8 +45,22 @@ const TITEL = (() => {
       .to(b, { rotationY: 90, transformPerspective: 1400, duration: .2, ease: 'power1.in' }, .3)
       .set(b, { visibility: 'hidden' }).call(() => MENU.deel({ x, y, b: r.width * 1.06 }), null, '<');
   };
-  laag.addEventListener('click', e => { const b = e.target.closest('[data-titel]'); if (!b) return; if (b.dataset.titel === 'opties') MENUBLAD.opties(); else kies(); });
+  /* Verder: de kaart gaat omhoog, de camera duikt het bord in, en achter de wolken ligt je potje zoals je het achterliet */
+  const verder = async lab => {
+    if (wacht || bezig && bezig.kiest) return; if (lab) verderKaart(lab); const x = lab || BEWAARD.lees(), b = laag.querySelector('.titel-verder'); if (!x || !b) return verderKaart();
+    if (stil()) { weg(); hervat(x); return; }
+    wacht = true; klaar(); gsap.to(b, { y: -14, duration: .25, ease: 'power2.out' }); await VOORAF.klaar(1200); wacht = false; if (laag.hidden) return;
+    klaar(); const r = b.getBoundingClientRect(); bezig = gsap.timeline(); bezig.kiest = true; LANDSCHAP.duik(1);
+    bezig.to(kaarten().filter(k => k !== b), { x: i => innerWidth * (.7 + i * .15), y: i => -innerHeight * (.25 + i * .3), rotation: 70, duration: .5, stagger: .05, ease: 'power2.in' }, 0)
+      .to(kop, { y: -innerHeight * .45, rotation: -4, duration: .45, ease: 'back.in(1.3)' }, 0)
+      .to(b, { x: innerWidth / 2 - r.left - r.width / 2, y: innerHeight * .5 - r.top - r.height / 2, scale: 1.06, rotation: 5, duration: .42, ease: 'power2.out' }, 0)
+      .to(b, { y: -innerHeight * 1.2, duration: .4, ease: 'power2.in' }, .55);
+    gsap.delayedCall(.35, () => LANDSCHAP.wolken(() => { weg(); LANDSCHAP.zet('boven'); hervat(x); }));
+  };
+  const doe = { opties: () => MENUBLAD.opties(), nieuw: () => kies(), verder };
+  laag.addEventListener('click', e => { const b = e.target.closest('[data-titel]'); if (b) doe[b.dataset.titel](); });
   /* extra kaarten, zoals samen online spelen (lobby.js); ze komen tussen Nieuw spel en Opties */
-  const extra = l => { laag.querySelector('nav i').outerHTML = l.map(kaart).join(''); laag.dataset.n = kaarten().length; };
-  return { toon, weg, kies, extra };
+  const extra = l => { laag.querySelector('nav i').outerHTML = l.map(kaart).join(''); tel(); };
+  verderKaart();
+  return { toon, weg, kies, verder, extra };
 })();

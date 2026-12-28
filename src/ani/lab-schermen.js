@@ -26,6 +26,7 @@ const LABSCHERMEN = (() => {
       toon(N); WINNAAR.weg(); OORLOGSLOG.nu = L; TERUGBLIK.speel(() => { WINNAAR.weg(); klaar(); }).then(() => { OORLOGSLOG.nu = was; });
     })],
     titel: ['Het beginscherm', () => { begin(); TITEL.toon(); }],
+    verder: ['De kaart Verder: van het beginscherm terug in je potje', async L => { const N = L.basis(); begin(); TITEL.toon(); await wacht(1500); await TITEL.verder({ S: N, scherm: 0 }); while (!document.getElementById('begin').hidden) await wacht(200); await wacht(2500); }],
     wie: ['Van het beginscherm naar Wie ben jij: het land kantelt, de kaarten worden gedeeld', () => { begin(); keuze.mens = []; toonBegin(); TITEL.toon(); setTimeout(TITEL.kies, 900); }],
     wieterug: ['Van Wie ben jij terug naar het beginscherm', () => { begin(); keuze.mens = []; toonBegin(); TITEL.weg(); LANDSCHAP.zet('over'); MENU.toon(); setTimeout(MENU.terug, 700); }],
     tenstrijde: ['Ten strijde: van Wie ben jij door de wolken naar het bord', async () => {
@@ -40,6 +41,11 @@ const LABSCHERMEN = (() => {
     dealkreeg: ['Een ander stelt jou een deal voor', L => { const N = L.basis(), v = (dealIdeeen(N, 1, 0, 1)[0] || { v: { van: 1, naar: 0, geef: [{ k: 'vrede' }], vraag: [{ k: 'later' }], tot: N.rd + 1 } }).v; N.pol.wacht = { rij: [], nu: { t: 'deal', ...v }, fase: 0 }; toon(N); DEALS.aanbod(); }],
     dealdreig: ['Een ander dreigt', L => { const N = L.basis(); N.pol.wacht = { rij: [], nu: { t: 'dreig', van: 2, naar: 0, geef: [], vraag: [{ k: 'later' }], straf: N.o.indexOf(0), met: 'aanval', tot: N.rd + 1 }, fase: 0 }; toon(N); DEALS.aanbod(); }],
     laatste: ['De laatste ronde begint', async L => { const O = L.basis(), N = L.basis(); O.rd = REGELS.rondes - 1; N.rd = REGELS.rondes; toon(O); await L.stap(O, N); }],
+    uren: ['Van ochtend tot nacht: elke ronde een ander uur', async L => { toon(L.basis(), N => { N.rd = 0; }); for (let r = 1; r <= 7; r++) { if (NACHT.RONDE[r] === NACHT.RONDE[r - 1]) continue; S.rd = r; teken(); await wacht(5200); } }],
+    nachtgevecht: ['Een heel gevecht in de nacht', async L => {
+      const V = LAB.VOORBEELD, nacht = () => { const B = L.basis(); B.rd = 7; return B; }; toon(nacht()); await wacht(3500);
+      const doe = async ([O, N]) => { O.rd = N.rd = 7; await L.stap(O, N); }; await L.stap(nacht(), V.aanval(nacht())); for (const n of ['worp', 'doden', 'verover']) await doe(V[n](nacht()));
+    }],
     dieren: ['De dieren op het bord: een voor een', async L => { toon(L.basis()); for (let i = 0; i < DIEREN.LIJST.length; i++) { const t = DIEREN.doe(i); if (t) await t.then(); await wacht(400); } }],
     vogels: ['De vogels die af en toe overvliegen: een voor een', async L => { toon(L.basis()); for (const n in VOGELS.SOORT) { const t = VOGELS.vlieg(n); if (t) await t.then(); await wacht(400); } }],
     dealander: ['Een deal tussen twee anderen: alleen een melding', L => { const O = L.basis(), N = L.basis(); N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 1, naar: 2, ja: true, geef: [], vraag: [] }); return L.stap(O, N); }],

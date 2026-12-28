@@ -8,13 +8,13 @@
   const KANT = [[190, 325], [232, 325], [232, 345], [247, 345], [247, 308], [293, 308], [293, 335], [312, 335], [312, 302], [357, 302], [357, 335], [378, 335], [378, 310], [425, 310], [425, 345], [440, 345], [440, 325], [475, 325], [475, 480], [190, 480]];
   D.klimmen = { speel: async ({ f, ik: [h], pauze, doe, sp, leeft }) => {
     const j = S.c[f].indexOf('vest'), [sx, sy] = WERELD_VELD[f].sl[j], b = sy + 14, p = S.o[f], M = STAAN.STAD, u = M.b / 660, g = S.g, kant = g ? Math.sign(WERELD.legerPlek(g.van)[0] - sx) || 1 : 1;
-    const muur = BORD.maak(`<clipPath id="kar-kant"><polygon points="${KANT.map(([x, y]) => `${(x * u - M.x).toFixed(1)},${(y * u - M.y).toFixed(1)}`).join(' ')}"/></clipPath><g clip-path="url(#kar-kant)">${WERELD.stad('vest')}</g>`, sx, b), toon = a => muur.setAttribute('opacity', a); toon(0); sp.ruim.push(() => muur.remove());
-    h.hop(18); await pauze(480); await doe(h.loop(sx, b + 5)); h.kijk(kant);
+    /* op de toren staat hij voor de stad en achter de kantelen */ const muur = DIEPTE.maak(`<clipPath id="kar-kant"><polygon points="${KANT.map(([x, y]) => `${(x * u - M.x).toFixed(1)},${(y * u - M.y).toFixed(1)}`).join(' ')}"/></clipPath><g clip-path="url(#kar-kant)">${WERELD.stad('vest')}</g>`, sy + .2, sx, b), toon = a => muur.setAttribute('opacity', a); toon(0); sp.ruim.push(() => muur.remove());
+    h.hop(18); await pauze(480); await doe(h.loop(sx, b + 5)); h.kijk(kant); h.o.op = sy + .1;
     await doe(h.sprong({ x: sx, y: b - 57, m: .82 }, 22, .6)); await pauze(220); gsap.delayedCall(.29, () => leeft() && toon(1)); await doe(h.sprong({ x: sx, y: b - 84, m: .74 }, 26, .55));
     /* zolang er gevochten wordt kijkt hij uit over de aanvallers, en af en toe springt hij op */
     h.knik(0, .1); let n = 0; do { await pauze(700); if (n % 4 === 1) h.hop(12, 0, 3); if (n % 4 === 2) { h.kijk(-kant); h.kijk(kant, .6); } n++; } while (S.g && S.g.naar === f || REGIE.bezig || n < 4);
     if (S.o[f] !== p) { await doe(h.naar({ a: 0 }, .3)); return; }
-    h.hop(14, 0, 3); await pauze(1250); toon(0); await doe(h.sprong({ x: sx, y: b + 7, m: 1 }, 30, .65)); await doe(h.thuisloop()); h.kijk(1); await pauze(260);
+    h.hop(14, 0, 3); await pauze(1250); toon(0); await doe(h.sprong({ x: sx, y: b + 7, m: 1 }, 30, .65)); h.o.op = null; await doe(h.thuisloop()); h.kijk(1); await pauze(260);
   } };
 
   /* ac-schuur · er dommelt er een tegen de schuur, tot de ander hem wakker maakt */

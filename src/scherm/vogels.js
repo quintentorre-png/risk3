@@ -29,8 +29,8 @@ const VOGELS = (() => {
       e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); lijf.setAttribute('transform', `translate(0 ${(hef + Math.sin(t * 1.7) * 3).toFixed(1)}) scale(${kant} 1) rotate(${hoek.toFixed(1)})`); };
     zet(); return bezig = gsap.to(w, { u: 1, duration: duur, ease: 'none', onUpdate: zet, onComplete: () => { g.innerHTML = ''; bezig = null; } });
   };
-  const kies = () => { const l = (S.rd >= 6 ? ['uil'] : DAG).filter(n => n !== vorige || S.rd >= 6); return vorige = l[Math.floor(Math.random() * l.length)]; };
-  const straks = t => gsap.delayedCall(t, () => { const nu = DIEREN.rust(); if (nu) vlieg(kies()); straks(nu ? 45 + Math.random() * 40 : 6); });
+  const kies = () => { const l = NACHT.vuur ? ['uil'] : DAG.filter(n => n !== vorige); return vorige = l[Math.floor(Math.random() * l.length)]; };
+  const straks = t => gsap.delayedCall(t, () => { const nu = DIEREN.rust(); if (nu) vlieg(kies()); straks(nu ? (45 + Math.random() * 40) / (NACHT.diep >= .2 ? .4 : 1) /* in de avond en de nacht 0,4 keer zoveel vogels (Q, 28-12) */ : 6); });
   if (typeof WERELD_BORD !== 'undefined') addEventListener('load', () => { for (const n in SOORT) for (const i of [0, 1]) new Image().src = `assets/dier/v-${n}${i}.webp`; straks(20); });
   return { laag, vlieg, SOORT };
 })();

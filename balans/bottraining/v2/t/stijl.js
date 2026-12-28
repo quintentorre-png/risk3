@@ -1,0 +1,11 @@
+// merk je de speelstijlen, en zijn ze even sterk? node stijl.js N [uit] : per stijl winst en gedrag per potje. Met 'uit' spelen alle vier zonder stijl
+const G=require('./spel.js'),SOORT=['bekers','keizer','keizerin','zwaarden'];
+const PERM=[];for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let c=0;c<4;c++)for(let d=0;d<4;d++)if(new Set([a,b,c,d]).size===4)PERM.push([a,b,c,d]);
+exports.doe=t=>{const u={};for(const s of SOORT)u[s]={n:0,wint:0};const plus=(s,k,x=1)=>u[s][k]=(u[s][k]||0)+x;
+ for(let i=0;i<t.n;i++){const z=t.van+i,st=PERM[z%24].map(x=>SOORT[x]);
+  const S=G.speel({zaad:z,stoelen:st.map(()=>({net:'b8.json',praat:1,...t.x})),start:S=>{if(t.uit==='een')S.pol.stijl=st.map((s,p)=>p===(z>>3)%4?s:'');else if(t.uit!=='uit')S.pol.stijl=st},op:(S,a,d)=>{const v=S.vraag;
+   if(d){const p=st[d.v.van];plus(p,d.v.straf===undefined?'dealvraag':'dreigt');if(d.o.ja&&d.v.straf===undefined){plus(p,'deal');plus(st[d.v.naar],'deal')}return}
+   const p=st[v.p];if(v.t==='aanval'&&a.naar!==undefined)plus(p,S.o[a.naar]>=0?'valtSpelerAan':'valtRestAan');if(v.t==='bouw'&&a.s)plus(p,'bouwt_'+a.s)}});
+  for(let p=0;p<4;p++){const s=st[p];plus(s,'n');if(t.uit==='een'&&p===(z>>3)%4){plus(s,'alleen');if(S.einde.p===p)plus(s,'alleenwint')}plus(s,'breekt',S.pol.breuk[p]);plus(s,'houdtwoord',S.pol.trouw[p]);if(S.einde.p===p)plus(s,'wint');G.T.forEach((x,f)=>{if(S.o[f]===p){plus(s,'eindland');plus(s,'eindmana',G.manaVan(S,f))}})}}return u};
+if(require.main===module){const N=+process.argv[2],T=[];for(let i=0;i<N/8;i++)T.push({van:+(process.argv[4]||6e8)+i*8,n:8,uit:process.argv[3]});require('./pool.js')(__filename,T).then(r=>{const u={};for(const x of r)for(const s in x){u[s]=u[s]||{};for(const k in x[s])u[s][k]=(u[s][k]||0)+x[s][k]}
+ const K=['wint','valtSpelerAan','valtRestAan','bouwt_boer','bouwt_toren','bouwt_vest','deal','dealvraag','dreigt','houdtwoord','breekt','eindland','eindmana'];if(u.keizer.alleen)console.log('een met stijl tegen drie gewone:',SOORT.map(s=>s+' '+(u[s].alleenwint/u[s].alleen).toFixed(3)+' van '+u[s].alleen).join(', '));console.log(''.padEnd(14),SOORT.map(s=>s.padStart(9)).join(''));for(const k of K)console.log(k.padEnd(14),SOORT.map(s=>((u[s][k]||0)/u[s].n).toFixed(2).padStart(9)).join(''))})}

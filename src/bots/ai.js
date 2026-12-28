@@ -50,7 +50,7 @@ const reken=(M,x)=>{const n1=M.b1.length,n2=M.b2.length;for(let i=0;i<n1;i++)h1[
  for(let j=0;j<AANTAL;j++){const v=x[j];if(v!==0)for(let i=0,r=j*n1;i<n1;i++)h1[i]+=v*M.w1[r+i]}
  for(let i=0;i<n2;i++)h2[i]=M.b2[i];for(let j=0;j<n1;j++){const v=h1[j];if(v>0)for(let i=0,r=j*n2;i<n2;i++)h2[i]+=v*M.w2[r+i]}
  let y=M.b3;for(let j=0;j<n2;j++)if(h2[j]>0)y+=h2[j]*M.w3[j];return 1/(1+Math.exp(-y))};
-const waarde=(S,p)=>reken(S.net&&S.net[p]||NET,kenmerken(S,p))+(S.sterkte===0?.12*(Math.random()-.5):S.ruis?S.ruis[p]*(Math.random()-.5):0);
+const waarde=(S,p)=>reken(S.net&&S.net[p]||NET,kenmerken(S,p))+(S.sterkte===0?.12*(Math.random()-.5):S.ruis?S.ruis[p]*(Math.random()-.5):0)+(S.pol&&S.pol.stijl?stijlX(S,p):0);
 const NUT=[0,1,1.6,3.4,2.2,1.8,3.2,3,.8,4,2.6,2.4,2.6];
 // de kaart die je het minst mist
 const laagste=(S,p)=>{let b=null;const h=S.hand[p];for(const c of new Set(h)){const x=waarde({...S,hand:S.hand.map((l,q)=>{if(q!==p)return l;const k=l.slice();k.splice(k.indexOf(c),1);return k})},p);if(!b||x>b.x)b={x,c}}return b.c};

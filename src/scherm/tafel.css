@@ -65,13 +65,14 @@ body.tafel:not(.tv):not(.telefoon) #kaart{position:absolute;inset:0;width:100%;h
 #tafel #hand:not(.t-mag) button[data-c]{filter:brightness(.72);cursor:pointer}#tafel #hand:not(.t-mag):hover button[data-c]{filter:none}
 #tafel #hand.als-kaarten small{color:#fff!important;font-size:14px;text-shadow:0 1px 0 #18121e,0 0 4px #18121e;padding-bottom:4px}
 #tafel #hand button.t-weg{opacity:.25}
-#t-sleep{position:fixed;z-index:95;translate:-50% -55%;pointer-events:none;rotate:-3deg;filter:drop-shadow(0 14px 22px #000c);transition:scale .12s}#t-sleep.raak{scale:1.08;rotate:0deg}#t-sleep i{display:none}
+#t-sleep{position:fixed;z-index:95;translate:-50% -55%;pointer-events:none;rotate:-3deg;filter:drop-shadow(0 14px 22px #000c);transition:scale .12s}#t-sleep.raak{scale:.5;rotate:0deg;translate:-50% 10%}#t-sleep i{display:none}
 /* het raam waar je een kaart in laat vallen */
-#t-ramen{position:absolute;left:var(--mid);top:70px;translate:-50% 0;width:min(600px,calc(var(--r) - 400px));pointer-events:none!important;opacity:0;transition:opacity .15s;z-index:50}
-#t-ramen.aan{opacity:1}#t-ramen img{display:block;width:100%;filter:drop-shadow(0 10px 30px #000a)}
-#t-ramen span{position:absolute;bottom:13%;translate:-50% 0;background:#18121e;color:#fff;border-radius:9px;padding:5px 12px;font:700 23px/1 "Grenze Gotisch",serif;transition:scale .12s,background .12s,color .12s;white-space:nowrap}
-#t-ramen span[data-r="0"]{left:19%}#t-ramen span[data-r="1"]{left:50%;bottom:9%}#t-ramen span[data-r="2"]{left:81%}
-#t-ramen[data-raak="0"] span[data-r="0"],#t-ramen[data-raak="1"] span[data-r="1"],#t-ramen[data-raak="2"] span[data-r="2"]{background:#ffd23f;color:#18121e;scale:1.2;box-shadow:0 0 18px 4px #ffd23f99}
+#t-ramen{position:absolute;left:var(--mid);top:60px;translate:-50% 0;width:min(1000px,calc(var(--r) - 330px));display:flex;align-items:flex-end;justify-content:center;gap:2.5%;pointer-events:none!important;opacity:0;transition:opacity .15s;z-index:50}
+#t-ramen.aan{opacity:1}#t-ramen div{position:relative;flex:0 1 23%;transition:scale .14s,filter .14s;transform-origin:50% 100%;filter:brightness(.82) drop-shadow(0 10px 26px #000b)}#t-ramen div[data-r="1"]{flex-basis:46%}
+#t-ramen img{display:block;width:100%}
+#t-ramen span{position:absolute;left:50%;bottom:-14px;translate:-50% 0;background:#18121e;color:#fff;border-radius:9px;padding:5px 12px;font:700 24px/1 "Grenze Gotisch",serif;transition:background .12s,color .12s;white-space:nowrap}
+#t-ramen[data-raak="0"] div[data-r="0"],#t-ramen[data-raak="1"] div[data-r="1"],#t-ramen[data-raak="2"] div[data-r="2"]{scale:1.07;filter:brightness(1.25) saturate(1.2) drop-shadow(0 0 26px #ffd23fcc)}
+#t-ramen[data-raak="0"] div[data-r="0"] span,#t-ramen[data-raak="1"] div[data-r="1"] span,#t-ramen[data-raak="2"] div[data-r="2"] span{background:#ffd23f;color:#18121e}
 @media(prefers-reduced-motion:reduce){.z-speler.nu .z-kelk::before{animation:none}#tafel #hand{transition:none}}
 /* in je eigen beurt staat bij elke tegenstander dat je met hem kunt praten: tik op de naam */
 #tafel.kan-deal .z-speler:not(.ik) .z-naam::after{content:"deal of dreig";position:absolute;left:50%;top:100%;translate:-50% 2px;background:#ffd23f;color:#18121e;border:2px solid #18121e;border-radius:8px;padding:1px 8px 2px;font:800 12px/1.2 "Alegreya Sans",sans-serif;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}

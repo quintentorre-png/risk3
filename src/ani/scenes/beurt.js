@@ -5,7 +5,8 @@
 
   /* kaart: komt uit de hoek van de speler, staat even groot midden op het bord en duikt erin */
   ANI.scene('kaart', { titel: 'Een kaart spelen', code: 'k-spelen', versies: {
-    /* Twee keer zo langzaam als eerst, en groter (Q, 27-12 20:33). Bij `tl.houd` wacht de regie tot je de kaart van een ander wegklikt. */
+    /* Twee keer zo langzaam als eerst, en groter (Q, 27-12 20:33). Bij `tl.houd` wacht de regie tot je de kaart van een ander wegklikt.
+       Q, 28-12 00:57: nog steeds te snel en te kort. De kaart is nu groter, het donker eromheen houdt de aandacht erbij, en online blijft hij 6 seconden liggen. */
     A(e) {
       const tl = gsap.timeline(), van = SC.middenVan(SC.fiche(e.p)), half = document.body.classList.contains('half');
       const m = half ? { x: innerWidth / 2, y: innerHeight * .4 } : SC.middenVan(BORD.kaart());
@@ -20,7 +21,10 @@
       if (eigen) { /* je eigen kaart: net wat sneller (Q) */
         tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .56, ease: 'back.out(1.5)' })
           .call(() => ANI.burst(m.x, m.y, 12, [PC[e.p], '#fff'], 5, { soort: 'gloed', s: 7, life: .5 }))
-          .to(d, { scale: 1.05, duration: .44, ease: 'sine.inOut' });
+          .to(bij, { opacity: 1, y: 0, duration: .25 }, '<')
+          .to(d, { scale: 1.03, duration: .44, ease: 'sine.inOut' });
+        /* ook je eigen kaart blijft even liggen, in echte tijd en zonder klik (Q, 28-12 00:57: het ging veel te snel) */
+        tl.houd = tl.duration(); tl.hint = bij.lastChild; tl.zelf = 1700;
       } else { /* een tegenstander (k-tegen): met de rug naar je toe, draait midden op het bord om, met een klap (Q) */
         tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .6, ease: 'power3.out' })
           .to(d, { scaleX: 0, y: m.y - 14, duration: .2, ease: 'power2.in' }, '+=.24')

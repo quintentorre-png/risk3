@@ -265,7 +265,7 @@ const REGIE = (() => {
       const s = ANI.maak(e.t, Object.assign({ ctx }, e)); if (!s) continue;
       tl.add(s, e.samen ? '<0.08' : '>');
       if (e.t === 'kaart') extra = s.duration() / 2;   // de kaart kreeg twee keer zoveel tijd; de rest van de rij gaat daar niet sneller door
-      if (s.houd && !(opties && opties.door)) wacht = { van: s.startTime(), tot: s.startTime() + s.houd, hint: s.hint };
+      if (s.houd && !(opties && opties.door)) wacht = { van: s.startTime(), tot: s.startTime() + s.houd, hint: s.hint, zelf: s.zelf };
       if (typeof GELUID !== 'undefined') tl.call(GELUID.speel, [e.t, e], s.startTime());
     }
     const duur = tl.duration();
@@ -293,7 +293,7 @@ const REGIE = (() => {
       if (wacht) {
         tl.call(() => { if (!wacht || dek0) return; dek0 = SC.el('', ''); dek0.id = 'ani-dek'; dek0.addEventListener('click', weg); addEventListener('keydown', opToets, true); }, null, wacht.van);
         tl.call(() => { if (!wacht) return; tl.pause(); clearTimeout(grens);
-          const kijkt = !ONLINE.aan && !document.getElementById('lab') && typeof S !== 'undefined' && S && S.mens.length; if (kijkt) wacht.hint.textContent = matchMedia('(hover:none)').matches ? 'Tik om verder te gaan' : 'Klik om verder te gaan'; else vanzelf = setTimeout(weg, 3500); }, null, wacht.tot);
+          const kijkt = !ONLINE.aan && !document.getElementById('lab') && typeof S !== 'undefined' && S && S.mens.length; if (kijkt && !wacht.zelf) wacht.hint.textContent = matchMedia('(hover:none)').matches ? 'Tik om verder te gaan' : 'Klik om verder te gaan'; else vanzelf = setTimeout(weg, wacht.zelf || 6000); }, null, wacht.tot);
       }
       const klaar = () => { if (af) return; af = true; clearTimeout(grens); los(); removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); res(duur / ts * 1000 / ANI.inst.tempo); };
       bezig = { tl, klaar, nr, los };

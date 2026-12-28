@@ -18,7 +18,8 @@ const TAFEL = (() => {
     const bericht = maak('div', 't-bericht', laag); bericht.append($$('let'));
     knoppen = maak('div', 't-knoppen', laag);
     ramen = maak('div', 't-ramen', laag); ramen.setAttribute('aria-hidden', 'true');
-    ramen.innerHTML = '<img src="assets/tafel/raam-breed.webp" alt=""><span data-r="0">Aanvallen</span><span data-r="1">Spelen</span><span data-r="2">Bewegen</span>';
+    /* drie ramen van glas in lood, zoals in het gekozen ontwerp: rood = aanvallen, blauw = spelen, groen = bewegen (Q, 28-12 00:57: het rode en groene raam waren weg) */
+    ramen.innerHTML = [['tel/raam-aanval', 'Aanvallen'], ['tafel/raam-breed', 'Spelen'], ['tel/raam-loop', 'Bewegen']].map(([b, w], i) => `<div data-r="${i}"><img src="assets/${b}.webp" alt=""><span>${w}</span></div>`).join('');
     laag.append($$('paneel'), $$('hand'));
     /* een zegel of een naam op het papier aantikken doet hetzelfde als de oude knop */
     laag.addEventListener('click', e => {
@@ -75,8 +76,7 @@ const TAFEL = (() => {
   };
 
   /* ---------- slepen ---------- */
-  const raak = e => { const r = ramen.firstChild.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top - 30 || e.clientY > r.bottom + 20) return -1;
-    const t = (e.clientX - r.left) / r.width; return t < .31 ? 0 : t > .69 ? 2 : 1; };
+  const raak = e => [...ramen.children].findIndex(d => { const r = d.getBoundingClientRect(); return e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 30 && e.clientY <= r.bottom + 30; });
   const pak = e => {
     const b = e.target.closest('button[data-c]'), v = typeof S !== 'undefined' && S && S.vraag;
     if (!b || !$$('hand').dataset.mag || !v || v.t !== 'beurt' || ui.praat) return;

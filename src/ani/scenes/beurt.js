@@ -23,8 +23,7 @@
           .call(() => ANI.burst(m.x, m.y, 12, [PC[e.p], '#fff'], 5, { soort: 'gloed', s: 7, life: .5 }))
           .to(bij, { opacity: 1, y: 0, duration: .25 }, '<')
           .to(d, { scale: 1.03, duration: .44, ease: 'sine.inOut' });
-        /* ook je eigen kaart blijft even liggen, in echte tijd en zonder klik (Q, 28-12 00:57: het ging veel te snel) */
-        tl.houd = tl.duration(); tl.hint = bij.lastChild; tl.zelf = 1700;
+        /* je eigen kaart blijft niet liggen: je weet wat je speelde. Alleen de kaart van een ander blijft staan, als info (Q, 28-12 14:20) */
       } else { /* een tegenstander (k-tegen): met de rug naar je toe, draait midden op het bord om, met een klap (Q) */
         tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .6, ease: 'power3.out' })
           .to(d, { scaleX: 0, y: m.y - 14, duration: .2, ease: 'power2.in' }, '+=.24')

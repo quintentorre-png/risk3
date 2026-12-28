@@ -18,7 +18,11 @@ const LABSCHERMEN = (() => {
     titel: ['Het beginscherm', () => { begin(); TITEL.toon(); }],
     wie: ['Van het beginscherm naar Wie ben jij: het land kantelt, de kaarten worden gedeeld', () => { begin(); keuze.mens = []; toonBegin(); TITEL.toon(); setTimeout(TITEL.kies, 900); }],
     wieterug: ['Van Wie ben jij terug naar het beginscherm', () => { begin(); keuze.mens = []; toonBegin(); TITEL.weg(); LANDSCHAP.zet('over'); MENU.toon(); setTimeout(MENU.terug, 700); }],
-    tenstrijde: ['Ten strijde: van Wie ben jij door de wolken naar het bord', () => { begin(); keuze.mens = [0]; toonBegin(); TITEL.weg(); LANDSCHAP.zet('over'); MENU.toon(); setTimeout(() => document.getElementById('start').click(), 700); }],
+    tenstrijde: ['Ten strijde: van Wie ben jij door de wolken naar het bord', async () => {
+      begin(); keuze.mens = [0]; toonBegin(); TITEL.weg(); LANDSCHAP.zet('over'); MENU.toon(); await wacht(700);
+      document.getElementById('start').click(); while (!document.getElementById('begin').hidden) await wacht(200); await wacht(3000);
+      clearTimeout(klok); REGIE.stop();
+    }],
     menu: ['Het menu', () => { MENUBLAD.open(); }],
     logboek: ['Het logboek in plaatjes', () => { LOGBOEK.open(); }],
     deal: ['Deal maken: de weegschaal', L => { toon(L.basis()); DEALS.begin(); }],

@@ -35,7 +35,7 @@ let S=null,ui={},stapelTerug=[],klok=null,vlug=false,scherm=0,tempo=900,logVan=0
 const leeg=()=>ui={};
 // ONLINE (src/online/kamer.js): bij samen spelen op afstand is alleen de speler op dit scherm een 'mens', en gaat elke nieuwe stand naar de anderen
 const mens=p=>ONLINE.aan?ONLINE.mens(p):S.mens.includes(p),veel=()=>!ONLINE.aan&&S.mens.length>1;
-const bewaar=(v,a)=>{if(ONLINE.aan){ONLINE.stuur(v,a);return}try{localStorage.setItem('risk3-potje',JSON.stringify({S,scherm,tempo,logVan}))}catch{}};
+const bewaar=(v,a)=>{if(document.getElementById('lab'))return;/* het lab laat het bewaarde potje met rust */if(ONLINE.aan){ONLINE.stuur(v,a);return}try{localStorage.setItem('risk3-potje',JSON.stringify({S,scherm,tempo,logVan}))}catch{}};
 const kl=(p,t=PN[p])=>`<b style="--c:${p<0?'#fff':PC[p]}">${t}</b>`,leg1=n=>n+(n===1?' leger':' legers');
 const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
 

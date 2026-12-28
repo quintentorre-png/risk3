@@ -32,7 +32,7 @@
 
 /* staand: twee bij twee, De Zegewagen breed eronder */
 @media(max-aspect-ratio:1/1){
-  #b-vel{--k:min(41vw,calc((100dvh - 41dvh)/3.62));--gat:calc(var(--k)*.1);grid-template-rows:21dvh minmax(0,1fr)}#b-kop{height:20dvh;width:min(98vw,56dvh)}
+  #b-vel{--k:min(41vw,calc((100dvh - 41dvh)/3.62));--gat:calc(var(--k)*.1);grid-template-rows:21dvh minmax(0,1fr)}#b-kop{height:20dvh;width:min(96vw,56dvh);top:14px}
   #b-rij{grid-template-columns:repeat(2,var(--k));align-self:start;margin-top:1dvh}#b-vel .wk[data-p="2"]{grid-area:2/1}#b-vel .wk[data-p="3"]{grid-area:2/2}#b-rij,#b-rij.klaar{translate:0 0}
   #b-naam label{grid-row:calc(1 + var(--r));grid-column:calc(1 + var(--kol))}#b-vel #start{grid-column:1/3;grid-row:3;width:100%;height:14.5dvh;--d:-.6deg}#start .wk-raam canvas{width:100%;height:auto;top:-8%;left:0;translate:0 0}#start .wk-naam{height:calc(var(--k)*.2)}
 }

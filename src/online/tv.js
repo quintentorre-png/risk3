@@ -6,7 +6,7 @@ const TV = (() => {
   const vel = document.createElement('div'); vel.id = 'tvlaag'; vel.setAttribute('aria-hidden', 'true'); let oud = '';
   /* het venster: de tafel past er altijd helemaal in, de zee loopt door tot de rand */
   const maat = () => { const s = Math.min(innerWidth / B, innerHeight / H), x = (innerWidth - B * s) / 2, y = (innerHeight - H * s) / 2, z = document.body.style; if (maat.t === [s, x, y].join()) return; maat.t = [s, x, y].join();
-    for (const [k, v] of [['--ts', s], ['--tx', x + 'px'], ['--ty', y + 'px'], ['--bx', x - M.vb.x * BS * s + 'px'], ['--by', y - M.vb.y * BS * s + 'px'], ['--bb', 1635 * BS * s + 'px'], ['--bh', 1090 * BS * s + 'px']]) z.setProperty(k, v); BORD.leg(); };
+    for (const [k, v] of [['--ts', s], ['--tx', x + 'px'], ['--ty', y + 'px'], ['--bx', x - M.vb.x * BS * s + 'px'], ['--by', y - M.vb.y * BS * s + 'px'], ['--bb', (typeof WERELD_BORD !== 'undefined' ? WERELD_BORD.maat[0] : 1635) * BS * s + 'px'], ['--bh', (typeof WERELD_BORD !== 'undefined' ? WERELD_BORD.maat[1] : 1090) * BS * s + 'px']]) z.setProperty(k, v); BORD.leg(); };
   /* op de tv ligt de zee door tot de rand van het scherm, zonder het perkament van het gewone bord */
   const bord = () => { const k = document.getElementById('kaart'); if (!k.querySelector('#w-dyn') || k.querySelector('#w-tvzee')) return; const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'w-tvzee'; g.innerHTML = OBEELD.BORD0; const oudBeeld = k.querySelector('image'); oudBeeld.before(g); };
   const perk = document.createElement('div'), kelken = document.createElement('div'), extra = document.createElement('div');

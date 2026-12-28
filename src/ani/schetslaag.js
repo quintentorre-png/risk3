@@ -6,7 +6,7 @@ const SCHETSLAAG = (() => {
   const { S: SC_, B, KL, DK, W, H, h } = SCHETS;
   const beeld = (sleutel, pad) => { const i = new Image(); i.onload = () => { B[sleutel] = i; }; i.src = pad; return i; };
   /* de beelden die de schetsen nodig hebben, uit de beelden van het spel zelf */
-  beeld('kaart', 'assets/bord/kaart.webp'); beeld('z-achter', 'assets/zegel/achter.webp');
+  beeld('kaart', typeof WERELD_BORD !== 'undefined' ? WERELD_BORD.kaal : 'assets/bord/kaart.webp'); beeld('z-achter', 'assets/zegel/achter.webp');
   const STUK = [0, 1, 2, 3].map(p => beeld('leger' + p, `assets/stuk/leger${p}.webp`));
   [0, 1, 2, 3].forEach(p => beeld('ruiter' + p, `assets/stuk/ruiter${p}.webp`));
   beeld('legerb', 'assets/stuk/legerb.webp');

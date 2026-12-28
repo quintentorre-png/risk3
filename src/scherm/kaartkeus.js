@@ -1,6 +1,7 @@
 /* KAARTKEUS · kies een kaart, schermvullend (Q, 28-12 00:55 UTC: een combinatie van A en B). Onderaan ligt een rij met je kaarten, erboven zie
    je de gekozen kaart groot: bij De Magiër nu en straks, bij De Herinnering alleen de kaart. Bekijken en kiezen zijn twee dingen: een kaart
    aantikken, aanwijzen, vegen of de pijltjes laat hem zien, pas de grote knop kiest hem. Het blad leest alleen de stand en antwoordt met zeg(). */
+const GROOT = ['kiesKaart']; // vragen met een eigen schermvullend blad: het gewone vel en de telefoon laten die over
 const KAARTKEUS = (() => {
   /* wat er verandert, in één korte zin; de hele tekst staat op de kaart zelf */
   const l6 = `${REGELS.loop} beweging`, l10 = `${REGELS.loopUpgrade} beweging, ook door anderen heen`;
@@ -33,7 +34,7 @@ const KAARTKEUS = (() => {
   const teken = () => {
     if (!nodig() || typeof ANI !== 'undefined' && ANI.straks) { if (!blad.hidden) { blad.hidden = true; blad.innerHTML = ''; sleutel = ''; } return; }
     const v = S.vraag, l = kaartKeus(S, v).sort((a, b) => NR[a] - NR[b]), sl = [S.beurt, v.p, v.wat, v.prijs, S.toeval, l].join(); if (sl === sleutel) return;
-    sleutel = sl; lijst = l; vast = kijk = l[0]; const terug = v.wat === 'terug';
+    sleutel = sl; lijst = l; vast = kijk = l[l.length - 1 >> 1]; const terug = v.wat === 'terug';
     blad.hidden = false;
     blad.innerHTML = `<i class="kk-maat"></i><h2>${terug ? 'Welke kaart pak je?' : v.prijs ? 'Nog een kaart sterker?' : 'Welke kaart wordt sterker?'}</h2><div class="kk-paar"></div>
       <div class="kk-doe"><button type="button" class="g-knop goud" data-k="ok">${terug ? 'Pak deze' : v.prijs ? `Deze ook <span>${druppels(v.prijs)}</span>` : 'Maak sterker'}</button>${v.prijs ? '<button type="button" class="g-knop" data-k="klaar">Nee, klaar</button>' : ''}</div>

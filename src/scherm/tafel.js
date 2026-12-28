@@ -67,7 +67,7 @@ const TAFEL = (() => {
     for (const k of [...document.querySelectorAll('#kop button:not(#geluid,#vol,#labknop)')]) knoppen.append(k);
     /* het vel met de vraag: alleen als er iets te kiezen of te weten valt. Speelt de computer, dan zie je dat aan de gouden rand om zijn naam en op het bord. */
     const p = $$('paneel');
-    p.hidden = !S.einde && !wacht && (!v || !mens(v.p));
+    p.hidden = !S.einde && !wacht && (!v || !mens(v.p) || v.p === scherm && GROOT.includes(v.t));
     p.dataset.t = !v || S.einde ? 'einde' : v.t + (ui.praat || wacht ? '-praat' : ui.kaart ? '-kaart' : ui.pas ? '-pas' : '');
     $$('hand').classList.toggle('t-mag', !!$$('hand').dataset.mag);
     $$('hand').classList.toggle('t-laag', opties().length > 0);

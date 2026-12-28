@@ -1,6 +1,6 @@
 /* GROOT · keuzes die het hele scherm vullen. Alles is getekend in ontwerpmaten: --u is één maat, op een liggend scherm 1600 bij 900, op een
    staand scherm 390 bij 780. Er scrolt nooit iets. */
-.groot{--u:min(100vw/1600,100vh/900);position:fixed;inset:0;z-index:72;overflow:clip;color:#f4ead0;background:radial-gradient(circle at 50% 42%,#33225af2,#0a0712fa 78%);user-select:none;-webkit-user-select:none;font-family:"Alegreya Sans",sans-serif}
+.groot{--u:min(100vw/1600,100vh/900);position:fixed;inset:0;z-index:72;overflow:clip;color:#f4ead0;background:radial-gradient(circle at 50% 42%,#33225a,#0a0712 78%);user-select:none;-webkit-user-select:none;font-family:"Alegreya Sans",sans-serif}
 @supports(height:100dvh){.groot{--u:min(100vw/1600,100dvh/900)}}
 @media(max-aspect-ratio:1/1){.groot{--u:min(100vw/390,100dvh/780)}}
 .groot[hidden]{display:none}
@@ -17,7 +17,7 @@
 .kk-maat{position:absolute;width:calc(var(--u)*100);height:0;visibility:hidden}
 #kaartkeus h2{position:absolute;left:0;right:0;top:calc(var(--u)*22)}
 .kk-paar{position:absolute;left:0;right:0;top:calc(50vh - var(--u)*350);display:flex;justify-content:center;align-items:flex-start;gap:calc(var(--u)*46);perspective:calc(var(--u)*1800)}
-.kk-paar figure{margin:0;width:calc(var(--u)*290);display:grid;gap:calc(var(--u)*12);justify-items:center}
+.kk-paar figure{margin:0;width:calc(var(--u)*290);display:grid;grid-template-columns:100%;gap:calc(var(--u)*12);justify-items:center}
 .kk-paar figure img{width:100%;display:block;border-radius:calc(var(--u)*14);box-shadow:0 0 0 calc(var(--u)*4) #18121e}
 .kk-paar figcaption{width:calc(var(--u)*380);text-align:center;font-weight:700;font-size:calc(var(--u)*30);line-height:1.1}
 .kk-paar .na img{box-shadow:0 0 0 calc(var(--u)*6) #ffd23f,0 0 calc(var(--u)*50) #ffd23f80}.kk-paar .na figcaption{color:#ffe08a}
@@ -29,7 +29,7 @@
 .kk-doe{position:absolute;right:calc(50vw - var(--u)*770);top:calc(50vh - var(--u)*150);display:grid;gap:calc(var(--u)*24);width:calc(var(--u)*350)}
 @media(max-aspect-ratio:1/1){
   #kaartkeus h2{top:calc(var(--u)*16)}
-  .kk-paar{top:calc(50vh - var(--u)*318);gap:calc(var(--u)*6)}.kk-paar figure{width:calc(var(--u)*166);gap:calc(var(--u)*10)}.kk-paar figcaption{width:calc(var(--u)*176);font-size:calc(var(--u)*19)}
+  .kk-paar{top:calc(50vh - var(--u)*318);gap:calc(var(--u)*6)}.kk-paar figure{width:calc(var(--u)*162);gap:calc(var(--u)*10)}.kk-paar figcaption{width:calc(var(--u)*176);font-size:calc(var(--u)*19)}
   .kk-paar>i{width:calc(var(--u)*30);height:calc(var(--u)*30);margin-top:calc(var(--u)*-40)}.kk-paar figure:only-child{width:calc(var(--u)*196)}
   .kk-rij{bottom:auto;top:calc(50vh + var(--u)*62);height:calc(var(--u)*200)}.groot .kk-rij button{width:calc(var(--u)*100);left:calc(50% - var(--u)*50)}.kk-rij button.kijk{translate:0 0;scale:1.2;transform-origin:50% 50%}.kk-rij button:not(.kijk){scale:.86}.groot .kk-rij button{transform-origin:50% 50%}
   .kk-doe{left:0;right:0;top:auto;bottom:calc(50vh - var(--u)*376);width:auto;display:flex;flex-direction:row-reverse;justify-content:center;gap:calc(var(--u)*10)}

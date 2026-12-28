@@ -5,7 +5,7 @@ const GROOT = ['kiesKaart']; // vragen met een eigen schermvullend blad: het gew
 const KAARTKEUS = (() => {
   /* wat er verandert, in één korte zin; de hele tekst staat op de kaart zelf */
   const l6 = `${REGELS.loop} beweging`, l10 = `${REGELS.loopUpgrade} beweging, ook door anderen heen`;
-  const NIEUW = { 1: ['Uit je aflegstapel, 2 mana', 'Ook uit je deck, gratis'], 3: ['4 mana', '7 mana'], 4: ['Alles gaat kapot', 'En 1 mana per dood leger'], 5: ['2 legers, pijl 1 ver', '4 legers, pijl 2 ver'], 6: ['Een stad en 2 legers', 'Een stad en 4 legers'], 7: [l6, l10], 8: ['Zelf ook trekken: 3 mana', 'Zelf ook trekken: gratis'], 9: [l6, l10], 10: ['1 keer doorvallen, 1 mana', '2 keer doorvallen, gratis'], 11: ['1 leger per boerderij', 'Eerst 3 extra legers'] };
+  const NIEUW = { 1: ['Uit je aflegstapel, 2 mana', 'Ook uit je deck, gratis'], 3: ['4 mana', '7 mana'], 4: ['Alles gaat kapot', 'En 1 mana per dood leger'], 5: ['2 legers, pijl 1 ver', '4 legers, pijl 2 ver'], 6: ['Een stad en 2 legers', 'Een stad en 4 legers'], 7: [l6, l10], 8: ['Zelf ook trekken: 3 mana', 'Zelf ook trekken: gratis'], 9: [l6, l10], 10: ['1 keer doorvallen, 3 mana', '2 keer doorvallen, gratis'], 11: ['1 leger per boerderij', 'Eerst 3 extra legers'] };
   const blad = document.createElement('div'); blad.id = 'kaartkeus'; blad.className = 'grootblad'; blad.hidden = true; blad.setAttribute('role', 'dialog'); blad.setAttribute('aria-label', 'Kies een kaart'); document.body.appendChild(blad);
   const $$ = s => blad.querySelector(s), staand = () => innerHeight > innerWidth;
   let lijst = [], vast = 0, kijk = 0, sleutel = '', sleep = null, geveegd = 0;

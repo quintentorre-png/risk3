@@ -7,13 +7,13 @@ const TVRAAG = (() => {
   const schoon = () => { st.stap = ''; st.c = null; };
   const knop = (id, t, doe, k = '', uit = false) => ({ id, t, doe, k, uit });
   const druk = id => () => { const b = document.getElementById('k-' + id); if (b) b.click(); };
-  const wieIs = p => p < 0 ? 'Barbaren' : PN[p], mana = n => n ? `${n} mana` : 'gratis';
+  const wieIs = p => p < 0 ? 'Barbaren' : PN[p];
   const zetUi = x => { Object.assign(ui, x); teken(); };
 
   /* een kaart gebruiken: aanvallen, spelen of bewegen */
   const mag = (doe, c) => doe === 'aanval' ? aanvallers(S, scherm).length > 0 : doe === 'loop' ? Object.keys(lopers(S, scherm, { over: REGELS.loop })).length > 0 : kanEffect(S, scherm, c, false);
   const gebruik = (doe, c) => { if (!mag(doe, c)) return false; if (doe !== 'speel') { schoon(); zeg({ k: doe, c }); return true; }
-    if (c !== 2 && kanEffect(S, scherm, c, true)) { st.stap = 'dubbel'; st.c = c; teken(); } else { schoon(); zeg({ k: 'effect', c }); } return true; };
+    schoon(); if (!MANAKEUS.speel(c)) zeg({ k: 'effect', c }); return true; };
 
   /* terug binnen de vraag, of anders de vorige zet ongedaan maken */
   const terugStap = v => { if (st.stap) return () => { schoon(); teken(); }; 
@@ -38,12 +38,11 @@ const TVRAAG = (() => {
     bom: v => ({ kop: 'Waar valt het oordeel?', kan: T.map((_, i) => i), ok: f => zeg({ f }) }),
     beurt: v => { const p = scherm;
       if (st.stap === 'pas') return { kop: 'Passen?', html: '<p class="t-zin">Je kaarten gebruik je deze ronde dan alleen nog in gevechten.</p>', knoppen: [knop('ok', 'Ja, ik pas', () => { schoon(); zeg({ k: 'pas' }); }, 'reus')] };
-      if (st.stap === 'dubbel' && S.hand[p].includes(st.c)) { const c = st.c, a = kost(S, p, c, false), b = kost(S, p, c, true); return { kop: KAART[c][0], html: `<div class="t-dubbel"><img src="${SC.heelPad(c, plus(S, p, c))}" alt=""></div>`, knoppen: [knop('een', `Spelen<small>${mana(a)}</small>`, () => { schoon(); zeg({ k: 'effect', c }); }, 'reus'), knop('twee', `${KAART[c][5].replace(/\.$/, '')}<small>${mana(b)}</small>`, () => { schoon(); zeg({ k: 'effect', c, sterk: true }); }, 'groot')] }; }
       return { kop: 'Jouw beurt', beurt: 1, hand: S.hand[p] }; },
     aanval: v => { if (vast(v) && ui.van === undefined) ui.van = v.alleen; const niet = v.nr === 2 || !kanTerug() ? [knop('niet', 'Niet', () => zeg({}))] : [];
       if (ui.naar !== undefined) { const w = kans(S.gevechtsoort, ui.n, S.a[ui.naar], bonusA(S, { van: ui.van, naar: ui.naar, heer: v.heer }), bonusV(S, ui.naar))[0], vrij = leegVeld(S, ui.naar); return hoeveel('Met hoeveel?', vrij ? 'Neem het over' : 'Aanvallen', () => zeg({ van: ui.van, naar: ui.naar, n: ui.n }), `<p class="t-zin">${vrij ? 'Daar is niemand.' : `Daar ${S.a[ui.naar] === 1 ? 'staat 1 leger' : `staan ${S.a[ui.naar]} legers`} van ${S.o[ui.naar] < 0 ? 'de barbaren' : PN[S.o[ui.naar]]}. Je wint ongeveer ${pct(w)} van de 100 keer.`}</p>`); }
       if (ui.van === undefined) return { kop: 'Van waar val je aan?', kan: aanvallers(S, scherm), ok: f => zetUi({ van: f }), woord: 'Hiervandaan', extra: niet };
-      return { kop: v.prijs ? `Doorvallen voor ${v.prijs} mana?` : v.alleen !== undefined ? 'Doorvallen?' : 'Wie val je aan?', kan: doelen(S, scherm, ui.van), ok: f => zetUi({ naar: f, max: S.a[ui.van] - 1, n: S.a[ui.van] - 1 }), woord: 'Hierheen', extra: niet }; },
+      return { kop: v.alleen !== undefined ? 'Wie val je nu aan?' : 'Wie val je aan?', kan: doelen(S, scherm, ui.van), ok: f => zetUi({ naar: f, max: S.a[ui.van] - 1, n: S.a[ui.van] - 1 }), woord: 'Hierheen', extra: niet }; },
     loop: v => { const l = lopers(S, scherm, v), klaar = [knop('klaar', 'Klaar', () => zeg({ klaar: 1 }))]; if (vast(v) && ui.van === undefined && l[v.uit]) ui.van = v.uit; if (ui.van !== undefined && !l[ui.van]) ui.van = ui.naar = undefined;
       if (ui.naar !== undefined) return hoeveel('Met hoeveel?', 'Verplaats', () => zeg({ van: ui.van, naar: ui.naar, n: ui.n }));
       if (!Object.keys(l).length) return { kop: 'Klaar met bewegen', html: '', knoppen: [knop('ok', 'Klaar', () => zeg({ klaar: 1 }), 'reus')] };

@@ -104,7 +104,7 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'plaats':{if(!v.over)return {klaar:1};const z=P.zet;if(z&&z.length){const f=z.shift();if(S.o[f]===p)return {f,n:1}}const n=v.over>4?2:1;return {f:besteVeld(S,p,n).f,n}}
  case 'terug':{const l=terugPlek(S);let b=null;for(const f of l){const L=licht(S);L.o[f]=p;L.a[f]=REGELS.terugLegers;const x=waarde(L,p);if(!b||x>b.x)b={x,f}}return {f:b.f}}
  case 'beurt':{const b=beurtplan(S,p);S.plan=b.plan||{};return b.a}
- case 'aanval':{if(v.alleen!==undefined){const l=[];aanvalplan(S,p,1,.12,0,l);const k=l.filter(r=>r.a.van===v.alleen).sort((a,b)=>b.x-a.x)[0];return k&&k.x>waarde(S,p)?k.a:{}} // doorvallen met De Heer: alleen vanuit het veroverde gebied
+ case 'aanval':{if(v.alleen!==undefined){const l=[],M=licht(S);M.mana[p]-=v.prijs||0;aanvalplan(M,p,1,.12,0,l);const k=l.filter(r=>r.a.van===v.alleen).sort((a,b)=>b.x-a.x)[0];return k&&k.x>waarde(S,p)?k.a:{}} // doorvallen met De Heer: alleen vanuit het veroverde gebied
   const x=uit('aanval');if(x&&doelen(S,p,x.van).includes(x.naar)&&S.a[x.van]>x.n)return x;const b=aanvalplan(S,p,v.heer?1:0);return b&&b.x>waarde(S,p)?b.a:{}}
  case 'loop':{if(v.strijd&&v.uit!==undefined){const b=v.gedaan?null:vluchtStap(S,p,v);return b?b.a:{klaar:1}}
   if(v.strijd){const b=strijdStap(S,p,v);return b?b.a:{klaar:1}}

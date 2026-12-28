@@ -1,5 +1,5 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
-const REGELS={doorMana:1,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
+const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
  loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,reeks:3,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
@@ -12,7 +12,7 @@ const KAART=[null,
 ["Het Beloofde Land",0,null,"Bouw een stad en verplaats daarna met 6 beweging. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Je krijgt 10 beweging in plaats van 6, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
 ["De Geliefden",0,3,"Kies een andere speler. Die trekt 1 kaart. Je mag er een belofte voor vragen, maar geen mana.","Zelf een kaart trekken is gratis.","Trek zelf ook 1 kaart."],
 ["De Opmars",0,null,"Plaats 3 legers en verplaats met 6 beweging. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Je krijgt 10 beweging in plaats van 6, en je mag door gebieden van andere spelers heen lopen, maar er niet stoppen. Ook als je hem aflegt in een gevecht."],
-["De Heer",0,null,"Val aan. Je raakt dit hele gevecht op 4, 5 en 6. Win je, dan mag je voor 1 mana één keer doorvallen naar een gebied naast het veroverde. Een leeg gebied overnemen telt ook als winst. Je mag hem ook spelen in een gevecht dat al loopt, als aanvaller of als verdediger: dan raak je de rest van dat gevecht op 4, 5 en 6.","Doorvallen is gratis en mag 2 keer."],
+["De Heer",0,null,"Val aan. Je raakt dit hele gevecht op 4, 5 en 6. Win je, dan mag je voor 3 mana één keer doorvallen naar een gebied naast het veroverde. Een leeg gebied overnemen telt ook als winst. Je mag hem ook spelen in een gevecht dat al loopt, als aanvaller of als verdediger: dan raak je de rest van dat gevecht op 4, 5 en 6.","Doorvallen is gratis en mag 2 keer."],
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij die je hebt.","Plaats eerst 3 legers op één van je boerderijen, en daarna 1 leger op elke boerderij die je hebt."]];
 const NR=[0,3,10,1,8,2,11,4,9,5,7,6,7]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee
@@ -191,7 +191,7 @@ const STAP={
  heer(S,{p}){vraag(S,{t:'heer',p})},
  kiesKaart(S,x){if(kaartKeus(S,x).length)vraag(S,{t:'kiesKaart',...x})},
  trekEen(S,{p}){trek(S,p,1);meld(S,p,'trekt een kaart')},
- // De Heer: na een gewonnen gevecht mag je doorvallen vanuit het veroverde gebied, voor 1 mana (met de upgrade gratis en 2 keer)
+ // De Heer: na een gewonnen gevecht mag je doorvallen vanuit het veroverde gebied, voor 3 mana (Q, 28-12; met de upgrade gratis en 2 keer)
  door(S,{p,f,door,gratis}){const prijs=gratis?0:REGELS.doorMana;if(S.o[f]===p&&S.a[f]>1&&doelen(S,p,f).length&&S.mana[p]>=prijs)vraag(S,{t:'aanval',p,heer:1,nr:2,alleen:f,prijs,door:door-1,gratis})},
  weer(S){const p=S.g.v;if(p>=0&&weerKaart(S,p))vraag(S,{t:'weer',p})},
  worp(S){const g=S.g;if(g.st)g.vorig={st:g.st,vanaf:g.vanaf,raak:g.raak,dood:g.dood,keus:g.keus,gen:g.genegeerd,bonus:g.bonus};g.kaart=[false,false];g.st=g.raak=null;g.genegeerd=[false,false];

@@ -88,9 +88,9 @@ const SC = (() => {
   const kaartSvg = (c, o = {}) => {
     const kop = `<svg class="ani-k" viewBox="-78 -130 156 262" xmlns="http://www.w3.org/2000/svg"><rect x="-72" y="-121" width="144" height="246" rx="9" fill="${INK}" opacity=".55"/>`;
     /* de rug is van de eigenaar van de kaart (Q 28-12 13:56: elke speler een eigen rug), niet van wie kijkt: geef p mee */
-    if (o.rug) return kop + `<image href="${rugPad(o.p)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none"/></svg>`;
+    if (o.rug) return kop + `<image decoding="sync" href="${rugPad(o.p)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none"/></svg>`;
     if (HEEL) { const up = (o.goud || o.onder === 'upgrade') && NR[c] !== 10;
-      return kop + `<image href="${o.tekst ? heelPad(c, up) : symPad(c, up)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none" style="clip-path:inset(0 round 9px)"/><rect x="-72" y="-124" width="144" height="247" rx="9" fill="none" ${LN} stroke-width="3"/></svg>`; }
+      return kop + `<image decoding="sync" href="${o.tekst ? heelPad(c, up) : symPad(c, up)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none" style="clip-path:inset(0 round 9px)"/><rect x="-72" y="-124" width="144" height="247" rx="9" fill="none" ${LN} stroke-width="3"/></svg>`; }
     const naam = KAART[c][0], pl = PLAAT[naam], nr = romeins(NR[c]);
     const beeld = pl ? `<image href="assets/kaart/${pl}.webp" x="-63" y="-115" width="126" height="166" preserveAspectRatio="xMidYMid slice"/>`
       : `<rect x="-63" y="-115" width="126" height="166" fill="#2a2338"/><text y="-12" text-anchor="middle" font-family="Kopletter,serif" font-weight="700" font-size="64" fill="#e2b33c">${nr}</text>`;

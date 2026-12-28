@@ -30,7 +30,8 @@
       }
       /* met De Heer worden ze eerst boos, en dan stormen ze */
       const heer = e.heer && !kort(e.p, e.v) ? .9 : 0; if (heer) tl.add(BOOS.tl(e.ctx.los(e.van), heer), 0);
-      if (!kort(e.p, e.v)) { tl.add(BORD.cam(o.m[0], o.m[1], 2.1, .6), 0).call(() => BORD.spot([e.van, e.naar]), null, .1); }
+      /* ook bij een gevecht van anderen zoomt de camera in, iets minder dichtbij: je ziet ze vechten, zonder stenen (Q, 28-12 21:10) */
+      tl.add(BORD.cam(o.m[0], o.m[1], kort(e.p, e.v) ? 1.8 : 2.1, kort(e.p, e.v) ? .8 : .6), 0).call(() => BORD.spot([e.van, e.naar]), null, .1);
       tl.call(() => { storm(e, o); if (e.heer) { BOOS.kleed(e.ctx.los(e.van), 0); BOOS.kleed(e.ctx.strijd.l, 1); } }, null, heer).to({}, { duration: STORM + TERUG + .04 }, heer);
       licht(heer + .25);
       return tl.to({}, { duration: .1 });
@@ -40,14 +41,14 @@
   ANI.scene('worp', { titel: 'Dobbelstenen', code: 'g-dobbel', versies: {
     A(e) {
       if (balk(e.g.p, e.g.v)) return SLAGVELD.worp(e);
-      const tl = gsap.timeline(), g = e.g, st = e.ctx.zetStenen(g, e.soort); if (!st) return tl;
-      const snel = kort(g.p, g.v), laatste = !snel && (e.nA === 1 || e.nV === 1), traag = laatste ? 1.5 : 1;
-      st.lijst.forEach(s => { const q = s.el.querySelector('.st-ster'); if (q) gsap.set(q, { scale: 0, transformOrigin: '50% 50%' }); });
-      if (snel) { /* alleen een kluwen stof en de uitslag */
-        tl.call(() => SC.wolkjes(st.o.m, 7, '#f0e4c4', 1.2)).from(st.groep, { opacity: 0, scale: .6, duration: .18, transformOrigin: '50% 50%' });
-        st.lijst.forEach(s => { const q = s.el.querySelector('.st-ster'); if (q) tl.to(q, { scale: 1, duration: .12 }, .16); });
-        return tl.to({}, { duration: .12 });
+      const tl = gsap.timeline(), g = e.g;
+      if (kort(g.p, g.v)) { /* een gevecht van anderen: geen stenen, de legers slaan op de grens op elkaar in */
+        const o = e.ctx.opstelling(g.van, g.naar), midden = [(o.leger[0] + o.b[0]) / 2, (o.leger[1] + o.b[1]) / 2];
+        return tl.call(() => { SC.wolkjes(midden, 8, '#f0e4c4', 1.3); SC.klap(midden, 38); ANI.schud(BORD.kaart(), 3, 220); LEGER.schrik(document.getElementById('w-leger-' + g.naar), o.u); }).to({}, { duration: .55 });
       }
+      const st = e.ctx.zetStenen(g, e.soort); if (!st) return tl;
+      const laatste = e.nA === 1 || e.nV === 1, traag = laatste ? 1.5 : 1;
+      st.lijst.forEach(s => { const q = s.el.querySelector('.st-ster'); if (q) gsap.set(q, { scale: 0, transformOrigin: '50% 50%' }); });
       /* waar je extra steen vandaan komt (g-bonus): kort en hard, zwaarden = aanval, schild = verdediging */
       (e.bonus || [[], []]).forEach((l, w) => l.forEach((b, i) => {
         const kl = w ? '#6fc3ff' : '#ff6a3d', pl = BORD.plek(b.f), r = SC.rand(b.f, kl, 15);
@@ -104,7 +105,7 @@
       let nA = e.nA0, nV = e.nV0, t = 0;
       const klappen = [];
       for (let i = 0; i < Math.max(e.dA, e.dV); i++) { if (i < e.dV) klappen.push(0); if (i < e.dA) klappen.push(1); }
-      const stap = snel ? .05 : groot ? .24 : klappen.length >= 3 ? .1 : .22; /* drie of meer: een roffel (g-reeks) */
+      const stap = snel ? .2 : groot ? .24 : klappen.length >= 3 ? .1 : .22; /* drie of meer: een roffel (g-reeks) */
       klappen.forEach((w, i) => {
         const doel = w ? o.leger : o.b, kracht = 1 + Math.min(i, 5) * .12;
         const bron = van(w), plek = [doel[0] + ((i * 37) % 50 - 25), doel[1] + ((i * 23) % 26 - 6)];

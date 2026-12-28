@@ -9,7 +9,8 @@ const SLAGVELD = (() => {
   let links = 0, midden = '', kies = false, over = null, bezig = false, wie = '';   // links: welke kant (0 aanval, 1 verdediging) links staat
 
   /* wie kijkt er echt mee? Een mens aan dit scherm die meevecht, of de tv als er een mens meevecht */
-  const kijkt = (p, v) => { const m = q => q >= 0 && (ONLINE.tv ? ONLINE.echt(q) : mens(q)); return typeof S !== 'undefined' && !!S && !document.getElementById('lab') && (m(p) || m(v)); };
+  const kijkt = (p, v) => { const m = q => q >= 0 && (ONLINE.tv ? ONLINE.echt(q) : mens(q)), echt = q => q >= 0 && (ONLINE.aan ? ONLINE.echt(q) : S.mens.includes(q)), hoe = ANI.inst.gevecht; /* Opties, Gevecht: ook een gevecht van anderen volledig zien */
+    return typeof S !== 'undefined' && !!S && !document.getElementById('lab') && (m(p) || m(v) || hoe === 'altijd' || hoe === 'mens' && (echt(p) || echt(v))); };
   const naamVan = p => p < 0 ? 'Barbaren' : PN[p], kant = w => $$(`.sv-kant[data-w="${w}"]`);
 
   /* ---------- de balk ---------- */

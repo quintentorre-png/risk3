@@ -229,7 +229,7 @@ const REGIE = (() => {
       if (g && g.n > 0) { const o = opstelling(g.van, g.naar); strijd.l = LEGER.maak(g.n, g.p, o.leger[0], o.leger[1]); }
     }
     if (g && g.heer & 1) BOOS.kleed(strijd.l, 1); /* met De Heer blijft het aanvalsleger rood tot het gevecht klaar is */
-    const ws = balk ? '' : worpSleutel(g);
+    const ws = balk || g && alleenKijken(g) ? '' : worpSleutel(g); /* kijk je alleen mee, dan zie je de legers vechten en geen stenen (Q, 28-12 21:10) */
     if (ws !== strijd.worp && !bezig) {
       if (strijd.stenen) strijd.stenen.groep.remove(); strijd.stenen = null; strijd.worp = ws;
       if (ws) strijd.stenen = legStenen(g, S.gevechtsoort);
@@ -248,6 +248,8 @@ const REGIE = (() => {
 
   /* ---------- speel: alle gebeurtenissen achter elkaar, en dan verder ---------- */
   let bezig = null, beurtNr = 0;
+  /* een gevecht tussen anderen, dat dit scherm niet volledig toont (zelfde regel als `kort` in scenes/gevecht.js) */
+  const alleenKijken = g => typeof mens === 'function' && typeof S !== 'undefined' && !!S && S.mens.length > 0 && !SLAGVELD.kijkt(g.p, g.v) && !mens(g.p) && !(g.v >= 0 && mens(g.v));
   /* MEEKIJKEN (Q, 28-12 21:01): doet een ander iets op het bord, dan zoomt de camera daar een beetje op in, zodat je meteen ziet waar het gebeurt.
      Tussen twee zetten van dezelfde speler blijft hij even staan (blijf), anders gaat het beeld steeds heen en weer; daarna zoomt hij rustig uit. */
   const meekijk = { blijf: false, klok: null, Z: 1.5, SOORT: new Set(['loop', 'plaats', 'bouw', 'sloop', 'verover', 'oogst', 'terug']) };

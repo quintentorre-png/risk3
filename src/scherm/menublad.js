@@ -13,12 +13,14 @@ const MENUBLAD = (() => {
       geluid: ['geluid', 'GELUID', () => { $$('geluid').click(); teken(); }, true, aan ? 'aan' : 'uit'],
       vol: heeftVol() && ['vol', opVol() ? 'KLEINER' : 'VOL SCHERM', () => { dicht(); volKnop(); }, true, '', opVol() ? 'Verklein' : 'Volledig scherm'],
       tempo: [['rustig', 'tempo', 'snel'][snel] || 'tempo', 'TEMPO', () => { tempo = TEMPO[(snel + 1) % TEMPO.length][1]; if (S) bewaar(); teken(); if (S) verder(); }, true, (TEMPO[snel] || TEMPO[1])[0].toLowerCase()],
+      /* hoe je gevechten van anderen ziet (Q, 28-12 21:10): alleen inzoomen, volledig met stenen als er een mens meevecht, of altijd volledig */
+      gevecht: ['gevecht', 'GEVECHT', () => { const l = ['zoom', 'mens', 'altijd']; ANI.inst.gevecht = l[(l.indexOf(ANI.inst.gevecht) + 1) % 3]; ANI.bewaar(); teken(); }, true, { zoom: 'inzoomen', mens: 'vol bij mensen', altijd: 'altijd vol' }[ANI.inst.gevecht] || 'inzoomen', 'Gevechten van anderen'],
       regels: ['regels', 'REGELS', () => { dicht(); spelregels(); }, true, '', 'Spelregels'],
     };
   };
   const tegels = () => {
     /* vanaf het beginscherm (de kaart Opties) is er nog geen potje: dan liggen er alleen de instellingen */
-    if (vanBegin) { const alles = instel(); return [alles.geluid, alles.tempo, alles.regels, ...alles.vol ? [alles.vol] : []]; }
+    if (vanBegin) { const alles = instel(); return [alles.geluid, alles.tempo, alles.gevecht, alles.regels, ...alles.vol ? [alles.vol] : []]; }
     const speelt = scherm >= 0 && mens(scherm), zelf = instel(), l = [
       ['deal', 'DEAL', () => { dicht(); DEALS.begin(); }, typeof DEALS !== 'undefined' && DEALS.kan() && !DEALS.open(), '', 'Deal of dreig'],
       ['zegels', 'ZEGELS', zegels, S.zs && S.open > 0],
@@ -28,7 +30,7 @@ const MENUBLAD = (() => {
     ];
     if (zelf.vol) l.push(zelf.vol);
     if (!$$('deals').hidden && $$('deals').innerHTML) l.push(['afspraken', 'AFSPRAKEN', () => { dicht(); dialoog(`<h2>Afspraken</h2>${$$('deals').innerHTML}<div class="rij" style="margin-top:14px">${B('dicht', 'Sluit', 'go')}</div>`); }, true]);
-    l.push(zelf.tempo, zelf.regels);
+    l.push(zelf.tempo, zelf.gevecht, zelf.regels);
     if (ONLINE.aan) l.push(['kamer', 'KAMER', () => { dicht(); MENUBLAD.kamer(); }, true, ONLINE.code]);
     else l.push(['stoppen', 'STOPPEN', () => { dicht(); stopPotje(); }, true, '', 'Stop dit potje']);
     return l;

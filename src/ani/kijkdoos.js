@@ -39,6 +39,8 @@ const KIJKDOOS = (() => {
   /* de kaarten van het beginscherm (titel.js): De Dwaas, Bekers Drie en De Magiër */
   for (const n of ['nieuw', 'samen', 'opties', 'strijd']) dozen['titel-' + n] = [{ b: '../titel/' + n, m: 1, soort: 'plaat', diep: 0, x: .5, b2: 1, o: 1 }];
 
+  dozen['menu-gevecht'] = dozen['titel-strijd']; /* de kaart Gevecht in het menu leent het beeld van Ten strijde */
+
   const HOEK = `#version 300 es
 layout(location=0) in vec2 a;uniform vec4 vak;uniform vec2 heel,as;uniform float sp,hoek;out vec2 uv;
 void main(){uv=vec2(mix(a.x,1.-a.x,sp),a.y);vec2 p=vak.xy+a*vak.zw;if(hoek!=0.){vec2 m=(vak.xy+vak.zw*as)*heel,q=p*heel-m;p=(m+vec2(q.x*cos(hoek)-q.y*sin(hoek),q.x*sin(hoek)+q.y*cos(hoek)))/heel;}gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1);}`;

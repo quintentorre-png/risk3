@@ -6,7 +6,7 @@
    eigen klok, zodat tijdlijnen, bogen en veren er gratis bij zitten. */
 const ANI = (() => {
   const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
-  const inst = { aan: true, vol: true, tempo: 1 };
+  const inst = { aan: true, vol: true, tempo: 1, gevecht: 'zoom' }; /* gevecht: hoe je gevechten van anderen ziet: 'zoom' (inzoomen, geen stenen), 'mens' (volledig als er een mens meevecht) of 'altijd' (Q, 28-12 21:10) */
   try { Object.assign(inst, JSON.parse(localStorage.getItem('risk3-ani') || '{}')); } catch {}
   const bewaar = () => { try { localStorage.setItem('risk3-ani', JSON.stringify(inst)); } catch {} };
   /* aan(): mogen er nu animaties spelen? Niet in een verborgen tabblad, niet als het spel vooruitspoelt. */

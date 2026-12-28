@@ -32,20 +32,20 @@ for i,q in enumerate(S):
         if soort=='gevecht': nn=np.array(nacht(o,fx,fy,h*.95))
         if soort=='gevecht':
             mk=np.zeros((h,w)); Y,X=np.mgrid[0:h,0:w]; yy=((Y+.5-pl[1])/k-.5); xx=((X+.5-pl[0])/k-.5); mk=np.clip(nd.map_coordinates(nd.gaussian_filter(m.astype(float),.5),[yy,xx],order=1)*2-.5,0,1)[...,None]
-            d=np.array(o).astype(float); nn=nn*(1-mk)+d*mk; Image.fromarray(nn.astype('uint8'),'RGBA').save(f'uit/mg-{n}.webp',quality=88,method=5)
+            d=np.array(o).astype(float); nn=nn*(1-mk)+d*mk; Image.fromarray(nn.astype('uint8'),'RGBA').save(f'stukken/mg-{n}.webp',quality=88,method=5)
         else:
-            o.save(f'uit/mf-{n}d.webp',quality=88,method=5); nacht(o,fx,fy,h*.95).save(f'uit/mf-{n}n.webp',quality=88,method=5)
+            o.save(f'stukken/mf-{n}d.webp',quality=88,method=5); nacht(o,fx,fy,h*.95).save(f'stukken/mf-{n}n.webp',quality=88,method=5)
             u=BORD[g][0]/w; uit[n]=[round((fx-w/2)*u,1),round((fy-h*M.VOET)*u,1),round((bb[2]-bb[0])*k*u,1),round((bb[3]-bb[1])*k*u,1)]
             if i==0:       # vier standen van de vlam: de top zwiept, de voet blijft staan
                 K=8.; W,H=bb[2]-bb[0],bb[3]-bb[1]; big=np.array(G(fl.crop(bb),(int(W*K)+80,int(H*K)+80),(40,60),K,14)).astype(np.float32); hh,ww=big.shape[:2]; Y,X=np.mgrid[0:hh,0:ww].astype(np.float32)
                 for j,(z,sy) in enumerate(((0,1),(1,1.09),(-.6,.94),(-1.1,1.05))):
                     u_=np.clip((hh-20-Y)/hh,0,1); sx=z*u_**1.6*26+np.sin(u_*7+j*1.7)*u_*7; yy=hh-20-(hh-20-Y)/sy; al=big[...,3:]/255; pr=np.dstack([big[...,:3]*al,big[...,3]]); r=np.dstack([nd.map_coordinates(pr[...,c],[yy,X-sx],order=1) for c in range(4)]); r[...,:3]/=np.maximum(r[...,3:]/255,.01)
-                    Image.fromarray(np.clip(r,0,255).astype('uint8'),'RGBA').resize((ww//2,hh//2),Image.LANCZOS).save(f'uit/vlam{j}.webp',quality=90,method=5)
+                    Image.fromarray(np.clip(r,0,255).astype('uint8'),'RGBA').resize((ww//2,hh//2),Image.LANCZOS).save(f'stukken/vlam{j}.webp',quality=90,method=5)
                 uit['vlam']=[ww/K/W,hh/K/H,(60+H*K/2)/hh]
     print(n,bb,uit[n])
-json.dump(uit,open('uit/fakkel.json','w'),default=float); print(json.dumps(uit,default=float))
-P=[Image.open(f'uit/{f}-{n}.webp').convert('RGBA') for f,sf in (('mf','d'),('mf','n')) for n in [x+sf for x in ('leger0','leger1','leger2','leger3','legerb')]]+[Image.open(f'uit/mf-ruiter{x}n.webp').convert('RGBA') for x in '0123b']
+json.dump(uit,open('stukken/fakkel.json','w'),default=float); print(json.dumps(uit,default=float))
+P=[Image.open(f'stukken/{f}-{n}.webp').convert('RGBA') for f,sf in (('mf','d'),('mf','n')) for n in [x+sf for x in ('leger0','leger1','leger2','leger3','legerb')]]+[Image.open(f'stukken/mf-ruiter{x}n.webp').convert('RGBA') for x in '0123b']
 o=Image.new('RGBA',(1500,1100),(52,60,80,255))
 for i,q in enumerate(P): q=q.resize((q.width*340//q.height,340)) ; o.alpha_composite(q,((i%5)*290,(i//5)*350))
-for j in range(4): o.alpha_composite(Image.open(f'uit/vlam{j}.webp').convert('RGBA').resize((60,100)),(1430,j*110))
+for j in range(4): o.alpha_composite(Image.open(f'stukken/vlam{j}.webp').convert('RGBA').resize((60,100)),(1430,j*110))
 o.convert('RGB').save('../f/mf.png')

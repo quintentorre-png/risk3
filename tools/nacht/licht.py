@@ -52,7 +52,7 @@ print('ramen',nr); json.dump([[round(a,1),round(b,1)] for a,b,_ in pl],open('ple
 def groep(n,z): return np.random.default_rng(z).integers(0,3,n+1)
 g=groep(nr,5); kl=np.array([[255,214,107],[255,190,82],[255,232,150]])[np.random.default_rng(8).integers(0,3,nr+1)]
 for q in range(3):
-    m=(ram>0)&(g[ram]==q); o=np.zeros((H2,W2,4),np.uint8); o[...,:3]=kl[ram]; o[...,3]=m*255; Image.fromarray(o).save(f'uit/ramen{q}.webp',quality=90,method=5,alpha_quality=90)
+    m=(ram>0)&(g[ram]==q); o=np.zeros((H2,W2,4),np.uint8); o[...,:3]=kl[ram]; o[...,3]=m*255; Image.fromarray(o).save(f'stukken/ramen{q}.webp',quality=90,method=5,alpha_quality=90)
 # ---- maanlicht op schuim en sneeuw, sterren in het water, goud in de mijn
 sch=np.isin(V2,[i for i,t in enumerate(TY) if t=='Manaveld'])&(a2.min(2)>.55)&(h2[...,3]<.5)
 sch=nd.binary_erosion(np.isin(V2,[i for i,t in enumerate(TY) if t=='Manaveld']),iterations=9)&sch
@@ -74,7 +74,7 @@ for i,(x,y) in enumerate(zet):
 goud=np.isin(V2,[i for i,t in enumerate(TY) if t=='Mijn'])&(a2[...,0]>.6)&(a2[...,1]>.4)&(a2[...,2]<.35)
 for q in range(3):
     o=np.zeros((H2,W2,4),np.uint8); m=sch&(vl*3//1==q); o[m]=[214,236,255,255]; o[ster[q]]=[255,250,226,255]; m=goud&(np.kron(np.random.default_rng(9).random((H2//14+2,W2//14+2)),np.ones((14,14)))[:H2,:W2]*3//1==q); o[m]=[255,206,84,255]
-    Image.fromarray(o).save(f'uit/glim{q}.webp',quality=90,method=5)
+    Image.fromarray(o).save(f'stukken/glim{q}.webp',quality=90,method=5)
 # ---- lichtkringen: een veld van 0 tot 1 per soort licht
 Y,X=np.mgrid[0:h,0:w].astype(np.float32)
 def kring(P,R,plat=.72):
@@ -114,7 +114,7 @@ def kleur(l,s,a,b): u=ss(a,b,lum)[...,None]; return np.array(s,np.float32)*(1-u)
 def bewaar(naam,D,Dh=None):
     L=np.clip(D/np.maximum(art,.012),0,1); L=np.where(art<.05,np.median(L,axis=(0,1)),L); 
     grond=nd.median_filter(L,(1,1,1)); q=(grond*255).astype(np.uint8)
-    Image.fromarray(q).save(f'uit/licht-{naam}.webp',quality=82,method=5)
+    Image.fromarray(q).save(f'stukken/licht-{naam}.webp',quality=82,method=5)
     Image.fromarray((np.clip(art*L,0,1)*255).astype(np.uint8)).save(f'proef-{naam}.png')
 def tint(a,s): g=a@np.array([.3,.59,.11],np.float32); return a*(1-s)+g[...,None]*s
 def maak():

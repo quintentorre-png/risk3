@@ -14,7 +14,7 @@ def vak(f,i):   # i = 0..7, het vel in vier bij twee vakken rond de dingen
         if q!=j and g[q]<=900 and cx0-12<=(o[q][1].start+o[q][1].stop)/2<=cx1+12 and abs(o[q][0].stop-o[j][0].start)<40: m|=(l==q+1)
     b[~m]=0; return Image.fromarray(b,'RGBA')
 def zet(naam,f,i,k=2):
-    q=vak(f,i); q=q.crop(q.getchannel('A').getbbox()); o=groter(q,((q.width+4)*k,(q.height+4)*k),(2*k,2*k),k,30); o.save(f'uit/{naam}.webp',quality=88,method=6); print(naam,o.size)
+    q=vak(f,i); q=q.crop(q.getchannel('A').getbbox()); o=groter(q,((q.width+4)*k,(q.height+4)*k),(2*k,2*k),k,30); o.save(f'stukken/{naam}.webp',quality=88,method=6); print(naam,o.size)
 for i,n in enumerate(['uil','wolf','vos','egel','uilv0','uilv1','vleer0','vleer1']): zet(n,'nacht',i)
 for i,n in enumerate(['schaap','varken','hond','ezel','gans','geit','haan','haas']): zet('sl-'+n,'slaap',i)
 for n,b in(('fakkel',0),('kamp',4)):
@@ -25,12 +25,12 @@ for n,b in(('fakkel',0),('kamp',4)):
         a=np.array(f)[...,3]>40; ys=slice(b_[3]-8,b_[3]); xs=np.nonzero(a[ys].any(0))[0]; cx=round((xs.min()+xs.max()+1)/2)
         q=f.crop((cx-W_//2,b_[3]-H_+3,cx+W_//2,b_[3]+3)); uit.append(groter(q,(W_*2,H_*2),(0,0),2,24))
     for v in range(3):
-        r=[uit[j] for j in ([0,1,3,2],[2,0,1,3],[1,2,3,0])[v]]; r[0].save(f'uit/{n}{v}.webp',save_all=True,append_images=r[1:],duration=[150,130,170,140],loop=0,quality=85,method=5)
-    uit[1].save(f'uit/{n}-stil.webp',quality=88); print(n,uit[0].size)
+        r=[uit[j] for j in ([0,1,3,2],[2,0,1,3],[1,2,3,0])[v]]; r[0].save(f'stukken/{n}{v}.webp',save_all=True,append_images=r[1:],duration=[150,130,170,140],loop=0,quality=85,method=5)
+    uit[1].save(f'stukken/{n}-stil.webp',quality=88); print(n,uit[0].size)
 for n in('zon','maan'):
     im=Image.open(f'/home/claude/risk3/ontwerp/animaties/img/{n}.webp').convert('RGBA')
     if n=='maan':
         a=np.array(im); Y,X=np.mgrid[0:420,0:420]; im=im
         a[np.hypot(X-199,Y-160)>147,3]=0; Image.fromarray(a).save('/tmp/maan.png')
         im=Image.fromarray(a); im=im.crop(im.getchannel('A').getbbox())
-    im.thumbnail((300,300)); im.save(f'uit/{n}.webp',quality=88)
+    im.thumbnail((300,300)); im.save(f'stukken/{n}.webp',quality=88)

@@ -6,7 +6,7 @@
    bij() vult nieuwe plekken en haalt de stand bij als er geen animatie loopt. Dit onderdeel leest alleen de stand. */
 const VAANDEL = (() => {
   let wie = -1, toen = 0, nr = 0, komt = -1; // komt: wiens doek er nu groot aan komt
-  const loopt = () => typeof S !== 'undefined' && !!S && !S.einde && !(ONLINE.aan && ONLINE.lobby) && !document.getElementById('spel').hidden;
+  const loopt = () => typeof S !== 'undefined' && !!S && !S.einde && !(ONLINE.aan && ONLINE.lobby) && !document.getElementById('spel').hidden && !(S.vraag && S.vraag.t === 'zegels');
   const jij = p => !ONLINE.tv && !veel() && mens(p) && p === scherm;
   /* de volgende in de volgorde van deze ronde die nog niet gepast heeft */
   const daarna = p => { const o = S.orde && S.orde.length === 4 ? S.orde : [0, 1, 2, 3], i = o.indexOf(p); if (!S.rd || i < 0) return -1;

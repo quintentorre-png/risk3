@@ -5,10 +5,4 @@
 .zo-vlieg{position:absolute;left:-100px;top:-100px;width:200px;height:200px;perspective:900px;pointer-events:none}
 .zo-vlieg>div{position:absolute;inset:0;transform-style:preserve-3d}
 .zo-vlieg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden}.zo-vlieg .voor{transform:rotateY(180deg)}
-#zegelopen #zo-ok{display:block;width:calc(100% - 20px*var(--u));min-height:calc(56px*var(--u));margin:0 calc(10px*var(--u)) calc(10px*var(--u));font-size:calc(23px*var(--u));color:#18121e;background:#ffd23f;border:2.5px solid #18121e;border-radius:10px;box-shadow:0 3px 0 #18121e}
-/* breed: het zegel links, de tekst ernaast */
-.breed .zo-vel{width:calc(610px*var(--u))}
-.breed .kader{display:grid;grid-template-columns:calc(200px*var(--u)) 1fr;grid-template-rows:auto auto 1fr auto auto}
-.breed .kader>*{grid-column:2}.breed .kaartje .beeld{grid-column:1;grid-row:1/-1;height:auto;border:0;border-right:2px solid #18121e}.breed .kaartje .beeld img{height:calc(172px*var(--u))}
-.breed .kaartje h2{font-size:calc(34px*var(--u))}.breed .kaartje .u-zin{font-size:calc(21px*var(--u));align-content:center}
-.breed .kaartje .stand{padding-inline:calc(40px*var(--u))}
+#zegelopen #zo-ok{width:calc(100% - 20px*var(--u));margin:0 calc(10px*var(--u)) calc(11px*var(--u))}

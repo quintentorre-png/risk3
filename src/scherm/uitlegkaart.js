@@ -51,7 +51,7 @@ const UITLEGKAART = (() => {
     return vel(prent(f), hoofdletter(naam(f)), o >= 0 ? `${PN[o]}, ${leg1(a)}` : a ? meer(a, 'barbaar', 'barbaren') : 'Van niemand', o < 0 && a ? '--k:#3f8f4f;--t:#fff' : kleur(o), l.length ? regels(l) : ''); };
 
   /* ---------- een zegel ---------- */
-  const zegelBeeld = b => `<div class="beeld"><img src="${b}" alt=""></div>`;
+  const zegelBeeld = b => `<div class="beeld velours"><img src="${b}" alt=""></div>`;
   const zegelVel = k => {
     if (!openZ(S).includes(k)) return vel(zegelBeeld('assets/zegel/achter.webp'), 'Dicht zegel', 'Nog van niemand', kleur(-1), `<p class="u-zin">${+String(k).replace('dicht', '') < REGELS.startOpen ? 'Gaat open als iedereen zijn legers heeft neergezet.' : `Gaat open aan het begin van ronde ${zegelRonde(+String(k).replace('dicht', ''))}.`}</p>`);
     const z = zegel(S, k), h = S.h[k], zin = z[2] === 1 && k !== 'arend' ? z[1].split('. ')[0].replace(/\.?$/, '.') : z[1];
@@ -62,7 +62,7 @@ const UITLEGKAART = (() => {
   /* ---------- een speler ---------- */
   const speler = p => {
     const l = van(S, p), n = aantalZegels(S, p), deals = document.body.classList.contains('half') && !$$('deals').hidden ? `<div class="deals">${$$('deals').innerHTML}</div>` : '';
-    return vel(`<div class="beeld"><img class="stuk" src="assets/stuk/ruiter${p}.webp" alt=""></div>`, PN[p], S.pas[p] && S.rd ? 'Heeft gepast' : meer(l.reduce((x, f) => x + S.a[f], 0), 'leger', 'legers'), kleur(p), regels([
+    return vel(`<div class="beeld velours"><img class="stuk" src="assets/stuk/ruiter${p}.webp" alt=""></div>`, PN[p], S.pas[p] && S.rd ? 'Heeft gepast' : meer(l.reduce((x, f) => x + S.a[f], 0), 'leger', 'legers'), kleur(p), regels([
       [IC.zegel, meer(n, 'zegel', 'zegels')], [IC.gebied, meer(l.length, 'gebied', 'gebieden')], [IC.mana, `+${manaPlus(S, p)} mana per ronde`], [IC.boer, `+${meer(legerPlus(S, p), 'leger', 'legers')} per ronde`],
       ...(S.up[p].length ? [[IC.upgrade, S.up[p].map(c => KAART[c][0]).join(', ')]] : [])]) + deals);
   };
@@ -74,7 +74,12 @@ const UITLEGKAART = (() => {
     if (d.soort === 'speler') return document.querySelector(`.z-speler[data-p="${d.wat}"]`);
     const i = String(d.wat).startsWith('dicht') ? +d.wat.slice(5) : S.zs.indexOf(d.wat); return $$('w-zegel-' + i);
   };
+  /* een zegel op een groot scherm: de kaart op zijn kant, in het midden onder de zegelbalk (st-kaartje, goedgekeurd door Q 28-12 19:34 UTC) */
+  const balk = () => { const e = $$('kr-tablet'), r = e && e.getBoundingClientRect(); return r && r.width ? r : null; };
+  const lig = d => d.soort === 'zegel' && innerWidth >= 700 && !document.body.classList.contains('half') && !document.body.classList.contains('telefoon') && !!balk();
+  const onderBalk = el => { const r = balk(); el.style.setProperty('--u', Math.max(.62, Math.min(innerHeight / 900, innerWidth / 1600) * 1.05).toFixed(3)); el.style.left = klem((r.left + r.right - el.offsetWidth) / 2, 8, innerWidth - el.offsetWidth - 8) + 'px'; el.style.top = r.bottom + 6 + 'px'; };
   const leg = (el, d) => {
+    if (lig(d)) { onderBalk(el); return; }
     const B = innerWidth, H = innerHeight, half = document.body.classList.contains('half'), maat = u => el.style.setProperty('--u', u.toFixed(3)), past = u => { maat(u); const h = el.offsetHeight; if (h > H - 16) maat(u * (H - 16) / h); };
     if (half) { /* telefoon: over de kaarten, zodat het bord vrij blijft. Op zijn kant is dat rechts, anders onderaan */
       const ligt = B > H, vak = ligt ? Math.min(B * .42, Math.max(250, H * .65)) : B; past(Math.min(1, (vak - 16) / 272));
@@ -85,5 +90,5 @@ const UITLEGKAART = (() => {
     const rechts = r.right + lucht + w < eind - 6;
     el.style.left = klem(rechts ? r.right + lucht : r.left - lucht - w, 8, B - w - 8) + 'px'; el.style.top = klem((r.top + r.bottom) / 2 - h / 2, 8, H - h - 8) + 'px';
   };
-  return { html, leg };
+  return { html, leg, lig };
 })();

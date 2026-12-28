@@ -18,20 +18,17 @@ const UITLEG = (() => {
     if (z) { const i = +z.dataset.i; return { soort: 'zegel', wat: i < S.open ? S.zs[i] : 'dicht' + i }; }
     return n ? { soort: 'speler', wat: +n.dataset.p } : f ? { soort: 'veld', wat: +f.dataset.i } : null;
   };
-  /* bij een zegel wordt alles donker, behalve de gebieden waar het om gaat. Een los gebied krijgt alleen een witte rand */
+  /* de gebieden waar het om gaat worden licht als perkament, zonder rand, en de rest van het bord blijft zoals het is (st-kaartje, goedgekeurd door Q 28-12 19:34 UTC) */
   const licht = () => {
     const k = $$('kaart'), d = nu || open && speelt() && { soort: 'zegel', wat: open }, z = d && d.soort === 'zegel' && openZ(S).includes(d.wat) ? zegel(S, d.wat)[4] : null, los = d && d.soort === 'veld' ? d.wat : -1, s = z ? d.wat + z.join() : los >= 0 ? 'veld' + los : '';
     let g = $$('w-uitleg');
     if (s === gelicht && (g || !s)) return;
     gelicht = s; if (g) g.remove();
-    if (!s || !WERELD.kelkvorm) return;
-    const f = los >= 0 ? [los] : z.length ? z : T.map((_, i) => i), maat = 'x="-900" y="-500" width="4300" height="2300"', vlak = kl => `<rect ${maat} fill="${kl}"/>`, kelk = kl => `<path d="${WERELD.kelkvorm}" fill="${kl}"/>`;
-    const lijn = (kl, w) => f.map(i => `<path d="${WERELD_VELD[i].lijn || T[i].d}" stroke="${kl}" stroke-width="${w}"/>`).join('');
-    /* het donker en de lijn liggen op de grond, onder legers en gebouwen (grens.js); wat op andere gebieden staat wordt zelf donker (data-land, zie wereld.js) */
+    if (!s) return;
+    /* het licht ligt op de grond, onder legers en gebouwen */
     g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'w-uitleg'; g.setAttribute('pointer-events', 'none');
-    const dof = z && z.length ? `<style>#kaart #w-dyn [data-land]${f.map(i => `:not([data-land="${i}"])`).join('')}{filter:brightness(.68)}#kaart #w-wolken{opacity:.6}</style>` : '';
-    g.innerHTML = dof + (z ? `<mask id="w-gat" maskUnits="userSpaceOnUse" ${maat}>${vlak('#fff')}${f.map(i => `<path d="${T[i].d}" fill="#000"/>`).join('')}${WERELD.eigenKelk ? kelk(f.includes(0) ? '#000' : '#fff') : ''}</mask><g opacity=".32" mask="url(#w-gat)">${vlak('#0a0c1c')}</g>` : '')
-      + (los >= 0 || z.length ? GRENS.achter(`<g fill="none" stroke-linejoin="round">${lijn('#18121e', 13)}${lijn(z ? '#ffd23f' : '#fff', 7)}</g>`) : '');
+    g.innerHTML = `<g class="licht" opacity=".48"><path d="${(z || [los]).map(i => T[i].d).join('')}" fill="#f4ead0"/></g>`;
+    if (ANI.aan() && !ANI.RM) gsap.from(g, { opacity: 0, duration: .3 });
     const dyn = k.querySelector('#w-dyn'); if (dyn) dyn.before(g);
   };
   const teken = () => {
@@ -39,7 +36,7 @@ const UITLEG = (() => {
     if (nu && !speelt()) nu = null;
     /* boven alles, los van de laag van de tafel: die bestaat niet als je alleen op een telefoon speelt */
     if (i.parentNode !== document.body) document.body.append(i);
-    i.hidden = !nu; i.classList.toggle('vast', !!(nu && nu.vast)); i.classList.toggle('muis', !!(nu && nu.muis));
+    i.hidden = !nu; i.classList.toggle('vast', !!(nu && nu.vast)); i.classList.toggle('muis', !!(nu && nu.muis)); i.classList.toggle('lig', !!nu && UITLEGKAART.lig(nu));
     const h = nu ? UITLEGKAART.html(nu) + (nu.vast ? '<button type="button" class="go" id="u-terug">Terug naar het spel</button>' : '') : '';
     if (h !== inhoud) { inhoud = h; i.innerHTML = h; }
     if (nu) UITLEGKAART.leg(i, nu);
@@ -97,6 +94,6 @@ const UITLEG = (() => {
   addEventListener('keydown', e => { if (e.key === 'Escape' && nu) { weg(); e.preventDefault(); } });
   /* in volledig scherm houdt de browser Esc voor zichzelf */
   for (const s of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(s, weg);
-  addEventListener('resize', () => { if (nu) UITLEGKAART.leg($$('info'), nu); });
+  addEventListener('resize', () => requestAnimationFrame(() => { if (nu) teken(); }));
   return { teken, belicht, tik, weg, nu: () => nu };
 })();

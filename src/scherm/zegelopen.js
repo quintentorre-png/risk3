@@ -14,14 +14,15 @@ const ZEGELOPEN = (() => {
   /* ---------- het kaartje en waar het ligt ---------- */
   const breed = () => innerWidth >= 700 && !document.body.classList.contains('telefoon');
   const maak = (k, knop) => {
-    const l = document.createElement('div'); l.id = 'zegelopen'; l.classList.toggle('breed', breed()); l.classList.toggle('dicht', document.body.classList.contains('telefoon') && !document.body.classList.contains('half'));
+    const l = document.createElement('div'); l.id = 'zegelopen'; l.classList.toggle('lig', breed()); l.classList.toggle('dicht', document.body.classList.contains('telefoon') && !document.body.classList.contains('half'));
     l.innerHTML = `<div class="zo-vel" role="dialog" aria-modal="true" aria-label="Nieuw zegel">${UITLEGKAART.html({ soort: 'zegel', wat: k })}</div><div class="zo-vlieg" hidden><div><img src="assets/zegel/achter.webp" alt=""><img class="voor" src="${SCHETSLAAG.zegelUrl(k)}" alt=""></div></div>`;
     if (knop) l.querySelector('.kader').insertAdjacentHTML('beforeend', '<button type="button" class="go" id="zo-ok">Begrepen</button>');
     document.body.appendChild(l); return l;
   };
-  /* breed: onder het midden van het bord, of hoger als daar juist de gebieden liggen waar het om gaat */
+  /* onder de zegelbalk (uitlegkaart.js). Is er geen balk, dan onder het midden van het bord, of hoger als daar juist de gebieden liggen waar het om gaat */
   const leg = (l, k) => {
-    const el = l.firstElementChild, B = innerWidth, H = innerHeight, maat = u => el.style.setProperty('--u', u.toFixed(3));
+    const el = l.firstElementChild; if (UITLEGKAART.lig({ soort: 'zegel' })) { UITLEGKAART.leg(el, { soort: 'zegel', wat: k }); return; }
+    const B = innerWidth, H = innerHeight, maat = u => el.style.setProperty('--u', u.toFixed(3));
     if (!breed()) {
       if (document.body.classList.contains('half')) { UITLEGKAART.leg(el, { soort: 'zegel', wat: k }); return; }
       maat(Math.min(1.2, (B - 24) / 272)); const h = el.offsetHeight; if (h > H - 20) maat(Math.min(1.2, (B - 24) / 272) * (H - 20) / h);
@@ -43,12 +44,13 @@ const ZEGELOPEN = (() => {
   const heen = (l, i, dicht) => {
     const v = l.querySelector('.zo-vlieg'), d = v.firstElementChild, vel = l.firstElementChild, b = plekKaart(l), a = plekRij(i) || b, m = b.b / 200;
     v.hidden = false; vel.style.visibility = 'hidden'; gsap.set(v, { x: a.x, y: a.y, scale: a.b / 200 }); gsap.set(d, { rotationY: dicht ? 0 : 180 });
+    /* eerst groot in het midden, daar draait het rustig om en blijft het even staan; dan wordt het het plaatje op de kaart */
+    const g = Math.min(innerWidth * .6, innerHeight * .42) / 200;
     return gsap.timeline()
-      .to(v, { scale: a.b / 200 * 1.3, duration: .18, ease: 'power2.out' })
-      .to(v, { x: b.x, duration: .85, ease: 'power2.inOut' }, .18).to(v, { y: b.y, duration: .85, ease: 'back.inOut(1.2)' }, .18)
-      .to(v, { scale: m * 1.25, duration: .5, ease: 'power2.out' }, .18).to(v, { scale: m, duration: .35, ease: 'power2.in' }, .68)
-      .to(d, { rotationY: 540, duration: .85, ease: 'power2.inOut' }, .18)
-      .set(vel, { visibility: 'visible' }).set(v, { autoAlpha: 0 }).fromTo(vel, { scale: .97 }, { scale: 1, duration: .2, ease: 'back.out(3)', clearProps: 'transform' });
+      .to(v, { x: innerWidth / 2, y: innerHeight / 2, scale: g, duration: .75, ease: 'power2.inOut' }).to(d, { rotationY: 540, duration: 1, ease: 'power2.inOut' }, .5)
+      .to(v, { x: b.x, y: b.y, scale: m, duration: .65, ease: 'power2.inOut' }, 2.4)
+      .set(vel, { visibility: 'visible' }, 2.6).fromTo(vel, { y: -26, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'power3.out', clearProps: 'transform,opacity' }, 2.6)
+      .set(v, { autoAlpha: 0 }, 3.06);
   };
   const terug = (l, i) => {
     const v = l.querySelector('.zo-vlieg'), van = plekKaart(l), r = plekRij(i), t = gsap.timeline(); if (!r) return t.to(l.firstElementChild, { opacity: 0, duration: .15 });
@@ -113,7 +115,7 @@ const ZEGELOPEN = (() => {
     return !!nu && !ONLINE.aan;
   };
   addEventListener('keydown', e => { if (e.key === 'Escape' && nu && !ONLINE.tv && !(tl && tl.isActive())) { e.preventDefault(); sluit(); } });
-  addEventListener('resize', () => { if (laag && nu) { laag.classList.toggle('breed', breed()); leg(laag, nu.k); } });
+  addEventListener('resize', () => requestAnimationFrame(() => { if (laag && nu) { if (tl && tl.isActive()) tl.progress(1); laag.classList.toggle('lig', breed()); leg(laag, nu.k); } }));
 
   /* in het lab, en als er alleen computers spelen: heen, even lezen, en terug */
   ANI.scene('zegel-open', { titel: 'Een nieuw zegel gaat open', code: 'z-open', lang: true, versies: {

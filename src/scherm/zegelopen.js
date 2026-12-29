@@ -16,7 +16,7 @@ const ZEGELOPEN = (() => {
   const breed = () => innerWidth >= 700 && !document.body.classList.contains('telefoon');
   const maak = (k, knop) => {
     const l = document.createElement('div'); l.id = 'zegelopen'; l.classList.toggle('lig', breed()); l.classList.toggle('dicht', document.body.classList.contains('telefoon') && !document.body.classList.contains('half'));
-    l.innerHTML = `<div class="zo-vel" role="dialog" aria-modal="true" aria-label="Nieuw zegel">${UITLEGKAART.html({ soort: 'zegel', wat: k })}</div><div class="zo-vlieg" hidden><div><img src="assets/zegel/achter.webp" alt=""><img class="voor" src="${SCHETSLAAG.zegelUrl(k)}" alt=""></div></div>`;
+    l.innerHTML = `<div class="zo-vel" role="dialog" aria-modal="true" aria-label="Nieuw zegel">${UITLEGKAART.html({ soort: 'zegel', wat: k })}</div><div class="zo-vlieg" hidden><div class="kt-lijf">${KAARTDRAAI.ring}<img src="assets/zegel/achter.webp" alt=""><img class="voor" src="${SCHETSLAAG.zegelUrl(k)}" alt=""></div></div>`;
     if (knop) l.querySelector('.kader').insertAdjacentHTML('beforeend', '<button type="button" class="go" id="zo-ok">Begrepen</button>');
     document.body.appendChild(l); return l;
   };

@@ -7,12 +7,14 @@
                         die niet gewoon een img is, o.van = het adres van de kant die eerst boven ligt als er geen rug op ligt, o.duur = hoelang,
                         o.wijze = hoe (zie kaartvel.js), o.svg = de rug is een tekening van SC.kaartSvg
      rand               de zijkanten van het karton, voor kaarten die de browser zelf draait (portret, beginscherm, "Wie ben jij?"): zie .kt-rand in speelkaarten.css
+     ring               hetzelfde voor iets ronds: de zegels
    Q, 29-12 00:58: de kaart was halverwege nog steeds even weg, want een plat vlak op zijn kant is niets. Nu is hij van karton (kaartvel.js).
    Alleen zonder videokaart draait hij nog op de oude, platte manier. */
 const KAARTDRAAI = (() => {
   const OP = .24, NEER = .34, DUUR = .72;
   const rug = p => `<span class="kd-rug"><img src="${SC.rugPad(p)}" alt="" decoding="sync" draggable="false"></span>`;
   const rand = '<i class="kt-rand"></i><i class="kt-rand r"></i>';
+  const ring = Array.from({ length: 36 }, (_, i) => `<i class="kt-ring" style="--a:${i * 10}deg"></i>`).join('');
   const even = () => new Promise(k => setTimeout(k, 0));
   const klaar = (e, kaarten, max = 9000) => {
     const beelden = [...e.querySelectorAll('img')].map(i => i.decode().catch(() => {})); beelden.push(KAARTVEL.laad(...new Set([...e.querySelectorAll('.kd-rug img,.lk-kaart>img,.hk .ani-k image')].map(i => i.getAttribute('src') || i.getAttribute('href')))));
@@ -30,5 +32,5 @@ const KAARTDRAAI = (() => {
     return tl.call(() => { v = van && naar && KAARTVEL.vel(k, van, naar, o.wijze, o.svg); if (!v) plat(k, open); }, null, t)
       .to(w, { p: 1, duration: duur, ease: 'none', onUpdate: () => { if (v) v.zet(w.p); } }, t + .001).call(() => { if (na) na(); }, null, t + duur * .5).call(() => { if (v) open(); }, null, t + duur + .002);
   };
-  return { rug, rand, klaar, om, duur: DUUR };
+  return { rug, rand, ring, klaar, om, duur: DUUR };
 })();

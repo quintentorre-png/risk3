@@ -42,20 +42,18 @@ const HANDPLEK = (() => {
     if (k.length) { reken(k).forEach((q, i) => { if (!oud.has(k[i].dataset.c)) zet(k[i], q); }); void k[0].offsetWidth; leg(); } return true;
   };
 
-  /* ---------- de knoppen boven Menu ---------- */
+  /* ---------- de knop boven Menu; geluid staat alleen in het menu (Q, 29-12 01:00) ---------- */
   const tekst = () => !!ANI.inst.kaarttekst;
   const zetTekst = aan => { ANI.inst.kaarttekst = !!aan; ANI.bewaar(); knoppen(); KIJKDOOS.wek(); };
   const knoppen = () => {
-    const e = $$('kr-knoppen'); if (!e) return; const t = tekst(), g = ANI.inst.geluid !== false, c = +(l()[0] || { dataset: { c: 5 } }).dataset.c, s = [t, g, c].join(); document.body.classList.toggle('kaarttekst', t); if (e.dataset.s === s) return; e.dataset.s = s;
+    const e = $$('kr-knoppen'); if (!e) return; const t = tekst(), c = +(l()[0] || { dataset: { c: 5 } }).dataset.c, s = [t, c].join(); document.body.classList.toggle('kaarttekst', t); if (e.dataset.s === s) return; e.dataset.s = s;
     const vul = (id, beeld, woord, zegt, uit) => { const k = $$(id); k.innerHTML = `<span class="kr-beeld">${beeld}</span><em>${woord}</em>`; k.setAttribute('aria-label', zegt); k.classList.toggle('uit', !!uit); };
     vul('kr-tekst', `<img class="${t ? '' : 'op'}" src="${SC.symPad(c, false)}" alt=""><img class="${t ? 'op' : ''}" src="${SC.heelPad(c, false)}" alt="">`, t ? 'Tekst.' : 'Beeld.', t ? 'Je kaarten tonen de tekst. Klik voor de plaatjes' : 'Je kaarten tonen de plaatjes. Klik voor de tekst');
-    vul('kr-geluid', '<img src="assets/sym/hoorn.webp" alt="">', g ? 'Geluid.' : 'Stil.', g ? 'Zet het geluid uit' : 'Zet het geluid aan', !g);
   };
 
   const bouw = la => {
-    laag = la; const e = document.createElement('div'); e.id = 'kr-knoppen'; e.innerHTML = '<button type="button" class="kr-knop" id="kr-tekst"></button><button type="button" class="kr-knop" id="kr-geluid"></button>'; laag.append(e);
+    laag = la; const e = document.createElement('div'); e.id = 'kr-knoppen'; e.innerHTML = '<button type="button" class="kr-knop" id="kr-tekst"></button>'; laag.append(e);
     $$('kr-tekst').addEventListener('click', () => zetTekst(!tekst()));
-    $$('kr-geluid').addEventListener('click', () => { const g = $$('geluid'); if (g) g.click(); knoppen(); });
     const hand = $$('hand'), kies = c => { if (!hier() || op === c) return; op = c; leg(); }, van = e => { const b = e.target.closest('button[data-c]'); return b ? +b.dataset.c : 0; };
     /* schuiven de kaarten zelf onder een stille muis door, dan wijst niemand iets aan */
     for (const t of ['pointerover', 'pointermove']) hand.addEventListener(t, e => { if (e.pointerType === 'mouse' && performance.now() > stil) kies(van(e)); }, { passive: true }); hand.addEventListener('pointerleave', () => kies(0));

@@ -16,7 +16,7 @@ const WV = (() => {
   /* ---------- maten: breed (tafel) en staand (telefoon in een kamer) ---------- */
   const BREED = { w: 1130, h: 352, ik: 235, hij: 725, ding: 160, grond: 332, top: 118, schaal: 1, klein: [[925, 306], [1035, 306]], m: .52, uit: 170, kijk: [600, 187, 118] }, STAAND = { w: 562, h: 436, ik: 88, hij: 474, ding: 116, grond: 418, top: 222, schaal: .84, klein: [[222, 176], [340, 176]], m: .44, uit: 150, kijk: [330, 256, 150] };
   const u = n => n * d;
-  const meet = () => { const st = innerWidth < innerHeight * .8; M = st ? STAAND : BREED; d = st ? Math.min(innerWidth / 590, innerHeight / 1130) : Math.min(innerWidth / 1600, innerHeight / (innerHeight < 500 ? 745 : 800), innerWidth / 1150); wortel.style.setProperty('--d', d + 'px'); wortel.classList.toggle('staand', st); };
+  const meet = () => { const st = innerWidth < innerHeight * .8; M = st ? STAAND : BREED; d = st ? Math.min(innerWidth / 590, innerHeight / 1180) : Math.min(innerWidth / 1600, innerHeight / (innerHeight < 500 ? 790 : 800), innerWidth / 1150); wortel.style.setProperty('--d', d + 'px'); wortel.classList.toggle('staand', st); };
 
   /* ---------- het toneel ---------- */
   const toneel = () => vel.querySelector('.o1-toneel');
@@ -54,13 +54,15 @@ const WV = (() => {
   const mening = () => { D.naar = q; if (D.fase !== 'maak' || kreeg()) return { st: 'leeg' }; try { return WR.mening(D, q); } catch (e) { console.warn(e); return { st: 'leeg' }; } };
   /* een kaart geven kan alleen in je eigen beurt; gaat die voorbij terwijl je kiest, dan wordt het een kaart later */
   const klopt = () => { if (D.van === undefined && D.fase === 'maak') D.hem.forEach(t => { if (t.k === 'kaart' && WR.magNiet(D, 'kaart', 'hem', bus.mijnBeurt())) t.k = 'later'; }); };
+  /* veel dingen of een lang antwoord maken het vak hoger dan een korte telefoon. Dan wordt het hele vak kleiner, en dat blijft zo tot het sluit: niet heen en weer springen */
+  const pas = () => { const z = +vel.style.zoom || 1; vel.style.zoom = 1; vel.style.zoom = Math.min(z, (innerHeight - 8) / vel.offsetHeight); };
   const teken = () => {
     if (!open || !vel) return; klopt(); const m = mening(), dr = D.straf !== undefined, l = k => DEALDING.tegels(D, k, q, bus.mijnBeurt()), mn = PN[q];
     const ond = vel.querySelector('.o1-onder'), st = m.st === 'vraag' && mens_(q) || m.st === 'wacht' ? 'leeg' : m.st;
     if (D.van !== undefined && !D.anders || D.fase === 'ja' || D.fase === 'mens' || D.fase === 'weg') ond.innerHTML = kant(WR.ik, dr && D.van === undefined ? 'Jij dreigt' : 'Jij geeft', '', regel(dr && D.van === undefined ? anders_() : DEALDING.woorden(D.hem) || 'Niets')) + kant(q, `${mn} ${dr && D.van !== undefined ? 'dreigt' : 'geeft'}`, '', regel([dr && D.van !== undefined ? anders_() : '', DEALDING.woorden(D.mij)].filter(Boolean).join('. ') || 'Niets'));
     else { const a = l('hem'), b = l('mij'), dreig = D.van === undefined && !D.bond ? tegel({ id: 'dreigA', dreig: 1, t: 'Dreig' }, 'hem') : '', rij = (x, n) => `<div class="dl-tegels ${n > 4 ? 'vol' : ''}">${x}</div>`;
       ond.innerHTML = kant(WR.ik, dr ? 'Jij dreigt' : 'Jij geeft', '', rij(a.map(x => tegel(x, 'hem')).join('') + dreig, a.length + !!dreig) + regel(dr ? anders_() : DEALDING.woorden(D.hem))) + kant(q, `${mn} geeft`, woord || WOORD[st] || '', rij(b.map(x => tegel(x, 'mij')).join(''), b.length) + regel(DEALDING.woorden(D.mij))); }
-    vel.querySelector('.o1-voet').innerHTML = voet(); toonDingen(); if (bezig) return;
+    vel.querySelector('.o1-voet').innerHTML = voet(); pas(); toonDingen(); if (bezig) return;
     P[WR.ik].voelt(dr && D.van === undefined ? 'kwaad' : 'leeg');
     if (D.fase === 'maak') P[q].voelt(kreeg() ? dr ? 'kwaad' : 'leeg' : st);
     if (D.van === undefined) AND().filter(r => r !== q).forEach(r => P[r].voelt([...D.mij, ...D.hem].some(t => t.k === 'aanval' && t.q === r) ? 'bang' : 'leeg')); };

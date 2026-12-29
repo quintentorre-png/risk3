@@ -21,7 +21,7 @@
 
 /* het vak in het midden: boven het toneel, eronder wat ieder geeft, onderaan de knoppen */
 .o1{position:absolute;inset:0;margin:auto;height:fit-content /* niet met translate: GSAP schuift het vak zelf */;width:calc(var(--d)*1130)}
-.o1-toneel{position:relative;height:calc(var(--d)*352);overflow:hidden;border-bottom:calc(var(--d)*4) solid #18121e;background:#c9b98f}
+.o1-toneel{position:relative;isolation:isolate;height:calc(var(--d)*352);overflow:hidden;border-bottom:calc(var(--d)*4) solid #18121e;background:#c9b98f}
 .o1-toneel>svg{position:absolute;inset:0;width:100%;height:100%}.o1-toneel>em{position:absolute;inset:0;background:#ece0c4;opacity:.3}
 #deal .o1-wissel{position:absolute;width:calc(var(--d)*104);height:calc(var(--d)*170);translate:-50% -100%;background:none;border:0;padding:0;z-index:3;box-shadow:none}
 .o1-onder{display:grid;grid-template-columns:1fr 1fr}
@@ -45,7 +45,7 @@
 .d3 .a{left:-16%}.d3 .b{right:-16%}.d3 .a.buigt{transform:rotate(17deg) translateX(-9%)}.d3 .b.buigt{transform:rotate(-17deg) translateX(9%)}
 .d3 .land{position:absolute;left:-4%;bottom:-3%;width:108%;height:56%;filter:drop-shadow(0 calc(var(--d)*4) 0 #18121e99)}.d3.op img{height:80%;bottom:18%}.d3.op .a{left:-3%}.d3.op .b{right:-3%}
 .d3 .valt{height:104%;left:-10%;transform:rotate(38deg) translate(2%,2%)}.d3 .rijdt{height:100%;left:50%;transform:translateX(-50%) rotate(-7deg)}
-.dl-tegel .d2{width:calc(var(--d)*60)}.dl-tegel .d3{width:calc(var(--d)*98);margin:0 auto}.dl-tegels.vol b{font-size:calc(var(--d)*20)}.dl-tegels.vol .d3{width:calc(var(--d)*82)}
+.dl-tegel .d2{width:calc(var(--d)*60)}.dl-tegel .d3{width:calc(var(--d)*98);margin:0 auto}.dl-tegels.vol b{font-size:calc(var(--d)*17)}.dl-tegels.vol .d3{width:calc(var(--d)*82)}
 
 /* een gebied aanwijzen: op het bord zelf, of (op een telefoon zonder bord) op een kaart in beeld */
 #dealveld{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
@@ -56,7 +56,7 @@
 /* staand: een telefoon die in een kamer meespeelt */
 #deal.staand .o1{width:calc(var(--d)*570)}#deal.staand .o1-toneel{height:calc(var(--d)*440)}#deal.staand .o1-onder{grid-template-columns:1fr}
 #deal.staand .o1-kant+.o1-kant{border-left:0;border-top:calc(var(--d)*4) solid #18121e}
-#deal.staand .o1-voet{flex-wrap:wrap}#deal.staand .o1-voet .dl-zin{width:100%;text-align:center}#deal.staand .dl-kn{padding-left:calc(var(--d)*22);padding-right:calc(var(--d)*22)}
+#deal.staand .o1-voet{flex-wrap:wrap}#deal.staand .o1-voet .dl-zin{width:100%;text-align:center}#deal.staand .dl-kn{padding-left:calc(var(--d)*15);padding-right:calc(var(--d)*15)}
 #deal.staand .dl-balk{flex-wrap:wrap;justify-content:center;width:calc(var(--d)*570);padding:calc(var(--d)*14)}#deal.staand .dl-balk .dl-kop{width:100%;text-align:center}
 
 /* Akkoord: twee poppetjes die voor elkaar buigen, in de melding onder het rondebord (ani/scenes/deals.js) */

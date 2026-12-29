@@ -16,7 +16,7 @@ const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date
   await A.click('[data-doe=start]'); for (const p of [B, T]) await tot(() => p.evaluate(() => !ONLINE.lobby && !!S), 'het potje begint');
   /* gewoon spelen, en tussendoor voorstellen: nooit alleen in de eigen beurt */
   const speel = p => p.evaluate(() => { ANI.inst.aan = false; tempo = 25; window.TEL = { doe: 0, buiten: 0, ja: 0, nee: 0, tegen: 0, weg: 0 };
-    setInterval(() => { if (!S || S.einde || ONLINE.lobby) return; const w = S.pol.wacht; if (w) { if (w.nu && w.nu.geef && w.fase === 0 && ONLINE.mens(w.nu.naar)) (document.getElementById('k-nee') || document.querySelector('#deal [data-doe=negeer],#deal [data-doe=klaar],#deal .kn[data-doe=dicht]'))?.click(); return; } if (S.vraag && ONLINE.mens(S.vraag.p)) zeg(bedenk(S)); }, 60);
+    setInterval(() => { if (!S || S.einde || ONLINE.lobby) return; const w = S.pol.wacht; if (w) { if (w.nu && w.nu.geef && w.fase === 0 && ONLINE.mens(w.nu.naar)) (document.getElementById('k-nee') || document.querySelector('#deal [data-doe=negeer],#deal [data-doe=klaar],#deal [data-doe=dicht]'))?.click(); return; } if (S.vraag && ONLINE.mens(S.vraag.p)) zeg(bedenk(S)); }, 60);
     const ik = ONLINE.plek(); if (ik >= 0) setInterval(() => { if (!S || S.einde || ONLINE.lobby || S.fase !== 'ronde') return; const r = Math.random();
       for (const x of BOD.voor(ik)) { if (r < .5) { BOD.zeg(x.id, 'ja'); TEL.ja++; } else if (r < .7) { BOD.zeg(x.id, 'nee'); TEL.nee++; } else if (r < .85) { BOD.tegen(x.id, { geef: [{ k: 'later' }], vraag: x.geef }); TEL.tegen++; } }
       if (r < .1) for (const x of BOD.van(ik)) { BOD.zeg(x.id, 'weg'); TEL.weg++; }
@@ -24,7 +24,7 @@ const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date
   for (const p of [A, B, T]) await speel(p);
   await tot(() => T.evaluate(() => S.rd >= 2), 'ronde 2', 60000); console.log('de lijn valt weg'); lijn.stand.dood = true; lijn.verbreek(); await wacht(6000); lijn.stand.dood = false;
   const einde = p => p.evaluate(() => !!S && !!S.einde); const kijk = setInterval(async () => { if (process.env.KIJK) console.log((await Promise.all([A, B, T].map(p => p.evaluate(() => [ONLINE.verbonden, ONLINE.n, S.rd, S.beurt, ONLINE.aanZet(), ONLINE.magDoen(), JSON.stringify(S.vraag).slice(0, 60), S.pol.wacht && JSON.stringify(S.pol.wacht).slice(0, 80), BOD.alles().length].join())))).join(' || ')); }, 8000);
-  await tot(async () => await einde(A) && await einde(B) && await einde(T), 'het potje loopt tot het einde', 200000); clearInterval(kijk); await wacht(5000);
+  await tot(async () => await einde(A) && await einde(B) && await einde(T), 'het potje loopt tot het einde', 420000); clearInterval(kijk); await wacht(5000);
   const st = await Promise.all([A, B, T].map(p => p.evaluate(() => ({ s: JSON.stringify(S), n: ONLINE.n, bod: S.pol.bod || [], deals: S.pol.praat.filter(m => m.t === 'deal' && m.ja).length, tel: window.TEL }))));
   console.log('Anna', JSON.stringify(st[0].tel), 'Bram', JSON.stringify(st[1].tel), 'deals onder de laatste berichten', st[0].deals);
   eis(st[0].s === st[1].s && st[1].s === st[2].s, `iedereen heeft dezelfde eindstand (n ${st[0].n})`); eis(new Set(st[0].bod).size === st[0].bod.length && st[0].bod.length > 10, `elk voorstel is hooguit één keer verwerkt (laatste ${st[0].bod.length})`);

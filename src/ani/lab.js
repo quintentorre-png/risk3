@@ -56,7 +56,7 @@ const LAB = (() => {
   };
   const LOS = {
     geliefden: () => ({ p: 0, q: 1 + (Math.random() * 3 | 0), beide: Math.random() < .4 }), verslagen: () => ({ p: 1, door: 0 }), herinnering: () => ({ p: 0, c: 6, stapel: [3, 5, 6, 8, 9] }),
-    magniet: () => ({ p: 0, c: 4, kost: 2 }), start: () => ({ S }), 'opzet-val': () => ({ velden: S.o.flatMap((q, f) => q > 0 ? [[f, 0]] : []) }), laars: () => ({ p: 0, n: 10 }) };
+    magniet: () => ({ p: 0, c: 4, kost: 2 }), start: () => { S = nieuwePol(nieuwSpel({ mens: [0], zaad: 7 })); scherm = 0; teken(); return { S }; } /* een vers potje: daar hoort het begin bij */, 'opzet-val': () => ({ velden: S.o.flatMap((q, f) => q > 0 ? [[f, 0]] : []) }), laars: () => ({ p: 0, n: 10 }) };
   let basis = null;
   /* alles wat een vorige knop open liet gaat dicht, en het bord staat weer in de labstand */
   let losTl = null;

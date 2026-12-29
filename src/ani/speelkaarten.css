@@ -26,5 +26,7 @@
 #hand button[data-c]:hover .hk-tekst,#hand button[data-c]:focus-visible .hk-tekst,#hand button[aria-pressed=true] .hk-tekst,#hand button.kr-op .hk-tekst,#hand button.kr-kijk .hk-tekst{opacity:1}
 #hand .hk.dicht .hk-tekst{display:none}
 
+/* tijdens het draaien zie je alleen het doek van kaartvel.js */
+.kv-bezig>:not(.kv){visibility:hidden!important}
 /* de rug die over de voorkant ligt tot de kaart omdraait (kaartdraai.js) */
 .kd-rug{position:absolute;inset:0;z-index:2;display:block}.kd-rug img{width:100%;height:100%;display:block}#hand .hk>.kd-rug{inset:2.29% 3.846% 3.436%}#hand .hk>.kd-rug img{border-radius:6%/3.6%}

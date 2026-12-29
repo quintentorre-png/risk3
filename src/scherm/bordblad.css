@@ -1,7 +1,7 @@
 /* de kaart met schakelaars achter de knop Beeld (bordblad.js); hij ligt links van de knoppen boven Menu, zodat het bord zichtbaar blijft */
 #tafel.kr #bordblad{position:absolute;right:256px;bottom:26px;width:400px;box-sizing:border-box;z-index:45;display:grid;gap:10px;padding:16px;background:var(--papier);color:var(--inkt);border:4px solid var(--inkt);border-radius:14px;box-shadow:0 8px 24px #0007;pointer-events:auto}
 #tafel.kr #bordblad[hidden]{display:none}
-#bordblad h3{margin:0;text-align:center;font:400 34px/1 Kaartletter,Caudex,serif;padding-top:4px}
+#bordblad h3{margin:0;text-align:center;font:400 34px/1 Kaartletter,Caudex,"Alegreya Sans",serif;padding-top:4px}
 #tafel.kr #bordblad button{display:grid;grid-template-columns:96px 1fr 76px;align-items:center;gap:14px;width:100%;min-height:76px;margin:0;padding:4px 10px 4px 4px;text-align:left;background:none;color:var(--inkt);border:3px solid var(--inkt);border-radius:10px;box-shadow:none;cursor:pointer}
 #tafel.kr #bordblad button:hover{background:#fff8e4}
 #bordblad i,#bordblad .w-n{font-style:normal}#bordblad .w-n,#kr-bord .w-n{font-family:"Alegreya Sans",sans-serif;font-weight:800}

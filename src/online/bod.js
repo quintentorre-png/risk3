@@ -52,19 +52,19 @@ const BOD = (() => {
   const isMens = p => ONLINE.aan ? ONLINE.echt(p) : mens(p);
   const werk = () => {
     if (!S || !S.pol) { alle.clear(); return; }
-    ruim(); if (!rustig()) { if (alle.size) klok = setTimeout(() => { klok = null; werk(); }, 400); return; } let anders = false;
+    ruim(); if (!rustig()) { if (alle.size) klok = setTimeout(() => { klok = null; werk(); }, 400); return; } let anders = false; const oud_ = alle.size && ANI.aan() ? JSON.parse(JSON.stringify(S)) : null;
     for (const b of lijst()) {
       let ja = b.st === 'ja', o = null; const v = { van: b.van, naar: b.naar, geef: b.geef, vraag: b.vraag, tot: b.tot, ...(b.straf === undefined ? {} : { straf: b.straf, met: b.met }) };
       if (b.st === 'open') { if (isMens(b.naar)) continue; if (!kan(b)) continue; o = oordeel(S, v); ja = o.ja;
         if (!ja && o.tegen) { alle.set(b.id, { ...b, st: 'tegen' }); const t = nieuw({ van: b.naar, naar: b.van, geef: o.tegen.vraag, vraag: o.tegen.geef, tot: b.tot, na: b.id }); alle.set(t.id, t); } }
       if (ja && !kan(b)) continue;                                   // nog even bewaren: het kan pas in een andere beurt
-      if (alle.get(b.id).st !== 'weg' && alle.get(b.id).st !== 'tegen') { verwerk(S, v, ja, o); if (ONLINE.aan && b.van === ONLINE.plek()) ONLINE.meld(`${PN[b.naar]} zegt ${ja ? 'ja' : 'nee'} tegen je voorstel.`); }
+      if (alle.get(b.id).st !== 'weg' && alle.get(b.id).st !== 'tegen') { verwerk(S, v, ja, o); if (ONLINE.aan && b.van === ONLINE.plek() && !oud_ && !document.body.classList.contains('telefoon') /* anders zegt de regie of DEALS het */) ONLINE.meld(`${PN[b.naar]} zegt ${ja ? 'ja' : 'nee'} tegen je voorstel.`); }
       (S.pol.bod = S.pol.bod || []).push(b.id); if (S.pol.bod.length > 40) S.pol.bod.shift(); alle.delete(b.id); anders = true;
       if (S.vraag.t !== 'beurt') break;
     }
     if (!anders) return;
     stapelTerug = [];                                               // een deal kun je niet terugdraaien met Terug
-    zend(); bewaar(); verder(); luister.forEach(f => f());
+    zend(); bewaar(); naAni(oud_, { t: 'x', p: S.vraag ? S.vraag.p : 0 }, {}); /* de regie laat Akkoord of nee zien */ luister.forEach(f => f());
   };
   const straks = () => { if (!klok) klok = setTimeout(() => { klok = null; werk(); }, 0); };
   return { doe, zeg, tegen, hoor, pak, na: () => { if (alle.size) straks(); }, voor: p => open(b => b.naar === p), van: p => open(b => b.van === p), alles: () => { ruim(); return lijst(); }, bij: f => luister.push(f) };

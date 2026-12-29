@@ -79,15 +79,12 @@ const besteBouw=(S,p,legers=0,velden=bouwbaar(S,p))=>{const L=licht(S);let b=nul
 const besteOpzet=(S,p,v)=>{let b=null;const L=licht(S),ga=(i,vrij,een)=>{if(i===v.groepen.length){const w=waarde(L,p);if(!b||w>b.x)b={x:w,f:een};return}
   for(const f of vrij){L.a[f]+=v.groepen[i];ga(i+1,vrij,i?een:f);L.a[f]-=v.groepen[i]} /* elke groep mag op elk eigen gebied (Q, 28-12 18:04) */};ga(0,v.vrij);return b.f};
 const besteBom=(S,p,zwaar)=>{let b=null;const L=licht(S),bom=S.bom;for(let f=0;f<NV;f++){const g=f;if(S.o[g]===p||S.o[g]<0&&!(zwaar&&S.a[g])||bom.some(y=>y.f===g))continue;L.bom=[...bom,{f:g,p,zwaar,t:S.beurt}];const x=waarde(L,p)+(S.pol?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
-// alleen: weeg alleen het effect van die ene kaart (De Herinnering, meteen spelen)
-const beurtplan=(S,p,alle=null,alleen=0)=>{const M=licht(S);if(!alleen)M.pas[p]=true;let b={x:waarde(M,p),a:{k:'pas'}};if(alle)alle.push(b);
+const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde(M,p),a:{k:'pas'}};if(alle)alle.push(b);
  const kan=(x,a,plan)=>{if(a.k==='effect'&&S.pol&&S.pol.stijl)x+=stijlKaart(S,p,a.c);const r={x,a,plan};if(alle)alle.push(r);if(x>b.x)b=r};
- const laag=laagste(S,p),Z=zonder(licht(S),p,laag),H=alleen?[alleen]:[...new Set(S.hand[p])];
- if(!alleen){
+ const laag=laagste(S,p),Z=zonder(licht(S),p,laag),H=[...new Set(S.hand[p])];
  if(alle){const l=[];aanvalplan(Z,p,0,.12,0,l);l.sort((a,b)=>b.x-a.x);for(const z of l.slice(0,alle.breed||4))kan(z.x,{k:'aanval',c:laag},{aanval:z.a})}else{const z=aanvalplan(Z,p);if(z)kan(z.x,{k:'aanval',c:laag},{aanval:z.a})}
  {const [s,x]=looplan(Z,p,{over:REGELS.loop});if(s.length)kan(x,{k:'loop',c:laag},{loop:s})}
- }
- for(const c of H)for(const st of alleen?[false]:[false,true]){if(!kanEffect(S,p,c,st))continue;const k=kost(S,p,c,st),s=c===2?st:plus(S,p,c),L=zonder(licht(S),p,c);L.mana[p]-=k;const a={k:'effect',c,sterk:st},sk=soortKaart(c);
+ for(const c of H)for(const st of [false,true]){if(!kanEffect(S,p,c,st))continue;const k=kost(S,p,c,st),s=c===2?st:plus(S,p,c),L=zonder(licht(S),p,c);L.mana[p]-=k;const a={k:'effect',c,sterk:st},sk=soortKaart(c);
   if(sk===10){const z=aanvalplan(L,p,1,.12,s?1:0),y=s?null:aanvalplan(L,p,0,.12,1);if(y&&(!z||y.x>z.x))kan(y.x,a,{heer:2,aanval:y.a});else if(z)kan(z.x,a,{heer:1,aanval:z.a})} // 1 keer met bonus of 2 keer gewoon; upgrade 2 keer met bonus
   if(c===9){const z=besteVeld(L,p,3);if(z){L.a[z.f]+=3;const [l,x,M]=looplan(L,p,loopMet(S,p,c)),y=s?aanvalplan(M,p):null,ga=y&&y.x>x;kan(ga?y.x:x,a,{zet:[z.f,z.f,z.f],loop:l,...(ga?{aanval:y.a}:{})})}} // met de upgrade als laatste aanvallen
   if(c===6){const z=besteBouw(L,p,s?4:2);if(z){let x=z.x;if(!z.a.klaar)L.a[z.a.f]+=s?4:2;bouwIn(L,z.a);if(st){const y=besteBouw(L,p);if(y)x=y.x}kan(x,a,{bouw:z.a})}}
@@ -98,7 +95,7 @@ const beurtplan=(S,p,alle=null,alleen=0)=>{const M=licht(S);if(!alleen)M.pas[p]=
   if(c===5&&S.pol)for(const t of beloften(S,p))if(t.k==='wending'&&S.o[t.f]===t.aan&&S.bom.some(b=>b.f===t.f)){const l=wendDoel(S,t.f,s?2:1).filter(n=>S.o[n]!==p&&S.o[n]!==t.aan);let y=null;for(const n of l){const Q=licht(L);Q.a[t.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===t.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y)kan(y.x+woord(S,p),a,{zet1:t.f,schuif:y.n})}
   if(c===11){const l=van(L,p).filter(f=>isBoer(L,f)||L.c[f].includes('boer'));if(s){const z=besteVeld(L,p,3,l);if(z)L.a[z.f]+=3}for(const f of l)L.a[f]+=isBoer(L,f)+heeft(L,f,'boer');kan(waarde(L,p),a)}
   if(c===3){L.mana[p]+=s?7:4;kan(waarde(L,p),a)}
-  if(c===4){const z=besteBom(L,p,s);if(z)kan(z.x,a,{bom:{f:z.f}})}
+  if(c===4){const z=besteBom(L,p);if(z)kan(z.x,a,{bom:{f:z.f}})}
   if(c===2){const z=besteVeld(L,p,2);L.a[z.f]+=2;let n=st?2:1,x=z.x;const P=[];while(n--){let y=null;for(const d of kaartKeus(L,{p,wat:'sterk'})){const u=L.up[p];L.up[p]=[...u,d];const v=waarde(L,p);L.up[p]=u;if(!y||v>y.x)y={x:v,d}}if(!y)break;x=y.x;P.push(y.d);L.up[p]=[...L.up[p],y.d]}kan(x,a,{kies:P,zet1:z.f})}
   if(c===1){let y=null;for(const d of new Set([...S.af[p],...(s?S.stapel[p]:[])]))if(d!==1){const h=L.hand[p];L.hand[p]=[...h,d];const x=waarde(L,p);L.hand[p]=h;if(!y||x>y.x)y={x,d}}if(y)kan(y.x,a,{kies:[y.d]})}
   if(c===8){let y=null;for(let q=0;q<4;q++)if(q!==p){const h=L.hand[q];L.hand[q]=[...h,13];const x=waarde(L,p);L.hand[q]=h;if(!y||x>y.x)y={x,q}}kan(y.x,a,{bond:y.q})}}
@@ -130,12 +127,11 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'dank':{const D=S.pol&&S.pol.deals||[],maat=D.some(d=>d.a===p&&d.b===v.aan||d.b===p&&d.a===v.aan);const s=stijlVan(S,p);return {ja:s?S.mana[p]>=v.prijs+s.dank&&(maat||s.dank<2)&&S.pol.wrok[p][v.aan]<.5?1:0:maat&&S.mana[p]>=v.prijs+3?1:0}} // De Geliefden: alleen voor wie hij een deal mee heeft
  case 'oogst':return {f:besteVeld(S,p,v.n,v.vrij).f};
  case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};
- // De Herinnering: de gepakte kaart voor 2 mana meteen spelen als dat meer oplevert dan hem bewaren (Q, 28-12 22:51)
- case 'meteen':{const L=licht(S),nu=waarde(L,p);L.mana[p]-=v.prijs;const b=beurtplan(L,p,null,v.c);if(b.a.k==='pas'||b.x<=nu+.003)return {};S.plan=b.plan||{};return {ja:1}}
  case 'over':{const L=licht(S);L.a[v.naar]=0;return {n:besteOver(L,p,v.van,v.naar,v.max,Array.from({length:v.max},(_,i)=>i+1)).n}}
  case 'plaats1':{const f=uit('zet1');return {f:f!==undefined&&(v.eigen?S.o[f]===p:S.o[f]>=0)?f:besteVeld(S,p,v.n).f}}
  case 'schuif':{const n=uit('schuif'),l=wendDoel(S,v.f,v.ver);if(l.includes(n))return {naar:n};let b=null;for(const m of l){const L=licht(S);L.bom=L.bom.map(b=>b.f===v.f?{...b,f:m}:b);const x=waarde(L,p);if(!b||x>b.x)b={x,m}}return {naar:b.m}}
- case 'bom':return uit('bom')||{f:besteBom(S,p,v.zwaar)?.f??HS.find(f=>S.o[f]!==p)};
+ case 'bom':if(v.tweede){const M=licht(S);M.mana[p]-=v.prijs;const b=besteBom(M,p);return b&&b.x>waarde(S,p)+.003?{f:b.f}:{}} // tweede oordeel (upgrade) voor 2 mana, als het dat waard is
+  return uit('bom')||{f:besteBom(S,p,v.zwaar)?.f??HS.find(f=>S.o[f]!==p)};
  case 'kiesKaart':{if(v.prijs)return {klaar:1}; // bedacht hij vooraf al, bij het spelen
   const l=kaartKeus(S,v),k=P.kies;while(k&&k.length){const c=k.shift();if(l.includes(c))return {c}}let b=null;for(const c of l){const L=licht(S);if(v.wat==='terug')L.hand[p]=[...L.hand[p],c];else L.up[p]=[...L.up[p],c];const x=waarde(L,p);if(!b||x>b.x)b={x,c}}return {c:b.c}}
  case 'bond':{const q=uit('bond'),bel=typeof tegoed==='function'?tegoed(S,p):[];

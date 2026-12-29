@@ -1,13 +1,13 @@
 /* TITEL · het levende bord met daarop de naam en de tarotkaarten (titel.js). --k = de breedte van een kaart; alles past altijd in beeld */
 #titel{position:fixed;inset:0;z-index:5;overflow:clip;--ink:#18121e;--rand:max(2px,.35dvh);--stip:#f2e7cd url(../../assets/huis/papier.webp) 50% 50%/330px;color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr);padding:3.4dvh max(3vw,env(safe-area-inset-right)) max(2.8dvh,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left));box-sizing:border-box;user-select:none}#titel[hidden]{display:none}
-#titel h1{position:relative;justify-self:start;margin:0;padding:max(5px,.7dvh);background:#efe4cc;border:var(--rand) solid var(--ink);box-shadow:.6dvh .9dvh 0 #18121ea8;font:400 min(13dvh,10vw)/1 Kaartletter,serif;color:var(--ink);letter-spacing:0}
+#titel h1{position:relative;justify-self:start;margin:0;padding:max(5px,.7dvh);background:#efe4cc;border:var(--rand) solid var(--ink);box-shadow:.6dvh .9dvh 0 #18121ea8;font:400 min(13dvh,10vw)/1 Kaartletter,"Alegreya Sans",serif;color:var(--ink);letter-spacing:0}
 #titel h1 span{display:block;padding:.17em .55em .15em;border:var(--rand) solid var(--ink);background:var(--stip);white-space:nowrap}
 #titel nav{--k:min(36dvh,25vw);position:relative;display:flex;justify-content:center;align-items:end;gap:calc(var(--k)*.16)}#titel[data-n="4"] nav{--k:min(35dvh,20vw)}#titel[data-n="5"] nav{--k:min(33dvh,16vw)}
 .titel-kaart{appearance:none;font:inherit;color:inherit;cursor:pointer;flex:none;width:var(--k);box-sizing:border-box;margin:0;padding:calc(var(--k)*.034);background:#efe4cc;border:var(--rand) solid var(--ink);border-radius:calc(var(--k)*.035);box-shadow:calc(var(--k)*.03) calc(var(--k)*.045) 0 #18121ea8;rotate:var(--d);translate:0 1%;transition:translate .2s,rotate .2s,scale .2s}
 .titel-kaart:nth-child(1){--d:-5deg}.titel-kaart:nth-child(2){--d:1deg}.titel-kaart:nth-child(3){--d:4deg}.titel-kaart:nth-child(4){--d:-2deg}.titel-kaart:nth-child(5){--d:4deg}
 .titel-raam{display:block;position:relative;overflow:hidden;aspect-ratio:351/440;border:var(--rand) solid var(--ink);background:#ead65a}.titel-raam canvas{position:absolute;left:-2%;top:-1.5%;width:104%;height:auto;aspect-ratio:341/498}
 .titel-samen .titel-raam{background:#7fb5bd}.titel-samen canvas{aspect-ratio:354/570}.titel-opties canvas{aspect-ratio:354/508}.titel-verder .titel-raam{background:#7fb5bd}.titel-verder canvas{aspect-ratio:361/588}.menu-kamer .titel-raam{background:#7fb5bd}.menu-kamer canvas{aspect-ratio:351/440;width:108%;left:-4%;top:0}
-.titel-kaart b{height:2.7em;box-sizing:border-box;display:grid;align-content:center;justify-items:center;gap:.16em;font:400 calc(var(--k)*.128)/1 Kaartletter,serif;border:var(--rand) solid var(--ink);border-top:0;background:var(--stip);padding-top:.08em}.titel-opties b,.titel-verder b{font-size:calc(var(--k)*.15);height:2.304em}
+.titel-kaart b{height:2.7em;box-sizing:border-box;display:grid;align-content:center;justify-items:center;gap:.16em;font:400 calc(var(--k)*.128)/1 Kaartletter,"Alegreya Sans",serif;border:var(--rand) solid var(--ink);border-top:0;background:var(--stip);padding-top:.08em}.titel-opties b,.titel-verder b{font-size:calc(var(--k)*.15);height:2.304em}
 .titel-kaart:hover,.titel-kaart:focus-visible{translate:0 -3%;rotate:0deg;scale:1.045;z-index:1;background:#efe4cc;color:inherit;border-color:var(--ink)}.titel-kaart:focus-visible{outline:4px solid #ffe9a8;outline-offset:3px}
 .titel-kaart:hover b,.titel-kaart:focus-visible b{background:repeating-linear-gradient(131deg,#0e10243a 0 2px,#0000 2px 6px) 0 100%/100% 34% no-repeat,#e9c25c}
 /* staand: twee kaarten naast elkaar en Opties breed eronder; met vier wordt het twee bij twee, met vijf ligt Opties daar weer breed onder */
@@ -19,3 +19,8 @@
 @media(prefers-reduced-motion:reduce){.titel-kaart{transition:none}}
 /* terug naar het beginscherm terwijl je nog legers neerzette: dat vak hoort bij het potje en gaat mee weg */
 body:has(#begin:not([hidden])) #legerblad{display:none}
+/* er staat een nieuwe versie op de site (vers.js): een strook papier op het beginscherm en onderaan het menu */
+.vers-knop{position:absolute;z-index:6;left:max(14px,env(safe-area-inset-left));top:auto;bottom:max(14px,env(safe-area-inset-bottom));padding:.45em .9em .5em;border:3px solid #18121e;border-radius:3px;background:#f2e7cd url(../../assets/huis/papier.webp) 50% 50%/330px;color:#18121e;font:800 18px/1.1 "Alegreya Sans",sans-serif;box-shadow:4px 6px 0 #18121ea8;cursor:pointer}
+.vers-knop:hover,.vers-knop:focus-visible{background:#e9c25c;color:#18121e;border-color:#18121e}
+/* op het beginscherm rechtsboven naast volledig scherm: daar ligt nooit een kaart */
+#begin .vers-knop{position:fixed;left:auto;bottom:auto;top:max(10px,env(safe-area-inset-top));right:calc(64px + env(safe-area-inset-right));font-size:16px}

@@ -45,6 +45,7 @@
   const balkTekst = () => {
     if (!ONLINE.aan || !S || ONLINE.lobby) return ''; const ik = ONLINE.plek(), p = ONLINE.aanZet(), s = p >= 0 && p !== null ? ONLINE.stoel[p] : null;
     if (!ONLINE.verbonden) return 'Geen verbinding. Ik blijf het proberen, je potje blijft bewaard.';
+    if (ONLINE.oud) return `Er is een nieuwere versie. Laad die om verder te spelen. ${K('versie', 'Nieuwe versie laden', 'go')}`;
     if (ONLINE.melding) return ONLINE.melding;
     if (ik >= 0 && ONLINE.stoel[ik].door) return `De computer speelt even voor jou. ${K('ikben', 'Ik ben er weer', 'go')}`;
     if (s && p !== ik && !ONLINE.erIs(p)) return `${spk(p, s.naam)} is even weg en is aan zet.${ONLINE.tv || ONLINE.wegSinds(p) < 15000 ? '' : ' ' + K('comp', 'Laat de computer het doen', '', p)}`;
@@ -66,7 +67,7 @@
     mee() { const c = document.getElementById('o-code').value.toUpperCase().replace(/[^A-Z]/g, ''); if (!naam()) fout = 'Vul eerst je naam in.'; else if (c.length !== 5) fout = 'Een code heeft 5 letters.'; else { fout = ''; ONLINE.open(c, false); } },
     tv() { const c = document.getElementById('o-code').value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 5) ONLINE.open(c, true); else ONLINE.maak(true); },
     deel() { deel(false); }, deeltv() { deel(true); }, zit(x) { ONLINE.zit(+x); }, op(x) { ONLINE.opstaan(+x); }, comp(x) { ONLINE.laatComputer(+x); }, ikben() { ONLINE.ikBenEr(); }, beeld(x) { OSCHERM.kies(x); }, vol() { volKnop(); },
-    start() { ONLINE.start(2); }, kijkmee() { location.hash = `tv=${ONLINE.code}`; DRAAI.adres(); },
+    versie() { location.reload(); }, start() { ONLINE.start(2); }, kijkmee() { location.hash = `tv=${ONLINE.code}`; DRAAI.adres(); },
     vanhier() { const v = document.getElementById('o-hier'); if (ONLINE.vanHier(v ? v.value : '')) setTimeout(MENUBLAD.kamer, 60); }, weg(x) { ONLINE.weg(!!x); }, verder(x) { const k = ONLINE.kamers().find(k => k.code === x); kies = false; ONLINE.open(x, k && k.tv); } };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-doe]'); if (!b || b.disabled) return; if (dlg.open && dlg.contains(b)) dlg.close(); doe[b.dataset.doe](b.dataset.x); teken(); });
   vel.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; e.preventDefault(); const d = ONLINE.aan ? 'naam' : e.target.id === 'o-code' ? 'mee' : 'nieuw'; doe[d](); teken(); });

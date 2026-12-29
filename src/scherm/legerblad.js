@@ -59,7 +59,9 @@ const LEGERBLAD = (() => {
   const kanAanval = () => [...new Set([...nuAanval(), ...(vanaf().length > 1 ? vanaf() : [])])];
   const tikAanval = f => { const van = vanAanval(); if (vanaf().includes(f)) { leeg(); if (f !== van) ui.van = f; } else { ui.van = van; ui.naar = f; ui.max = ui.n = S.a[van]; } };
 
-  const doe = b => { const v = S.vraag, k = b.dataset.k;
+  /* staat het blad er nog terwijl de vraag al beantwoord is (de zegels gaan net open), dan doet een tweede klik niets: anders antwoordt hij voor een ander */
+  let blad = ''; const past = () => mag() && S.vraag.t === blad;
+  const doe = b => { if (!past()) return; const v = S.vraag, k = b.dataset.k;
     if (k === 'terug') terug(); else if (k === 'klaar') zeg({ klaar: 1 }); else if (k === 'niet') zeg({}); else if (k === 'rest') zeg({ f: ui.laatst, n: v.over });
     else if (k === 'bom') zeg({ f: ui.f }); else if (k === 'anders') { const van = v.t === 'aanval' && ui.naar !== undefined && doelen(S, v.p, ui.van).length > 1 ? ui.van : undefined; leeg(); if (van !== undefined) ui.van = van; scherm_(); } else if (k === 'aanval') zeg({ van: ui.van, naar: ui.naar }); else if (k === 'over') zeg({ n: ui.n });
     else if (k === 'weg') { ui.weg = S.c[ui.f].indexOf(b.dataset.s); scherm_(); } else if (k === 'kiesstad') { if (ui.f !== undefined) zeg({ f: ui.f, s: b.dataset.s }); else { ui.stad = b.dataset.s; scherm_(); } } else if (k === 'stad') zeg({ f: ui.f, s: b.dataset.s, ...(vol(S, ui.f) ? { weg: ui.weg } : {}) });
@@ -98,7 +100,7 @@ const LEGERBLAD = (() => {
     if (!mag() || S.vraag.t !== 'loop') gekozen = null;
     if (!mag()) { if (!el.hidden) { el.hidden = true; el.innerHTML = oud = ''; stop(); } return; }
     if (ANI.straks && el.hidden) return;   // eerst zien wat er gebeurde
-    const v = S.vraag, w = wat[v.t](v), kl = [v.t, telefoon() ? 'tel' : rand() ? 'rand' : 'rol', los() ? 'los' : '', rand() && OPZETVAK.aan() ? 'opzetvak' : ''].join(' '); el.hidden = false; const H = plek(); if (!H) { el.hidden = true; return; }
+    const v = S.vraag, w = wat[v.t](v), kl = [v.t, telefoon() ? 'tel' : rand() ? 'rand' : 'rol', los() ? 'los' : '', rand() && OPZETVAK.aan() ? 'opzetvak' : ''].join(' '); el.hidden = false; blad = v.t; const H = plek(); if (!H) { el.hidden = true; return; }
     let kaart = ''; const kan = los() ? kiesbaar() : []; if (kan.length) { if (!kan.includes(veld)) veld = ui.van !== undefined ? dichtbij(kan, ui.van) : kan[0]; const smal = v.t === 'bouw' && ui.f !== undefined || (v.t === 'loop' ? ui.van : v.t === 'aanval' ? ui.naar : undefined) !== undefined;
       if (!(v.t === 'bouw' && ui.f !== undefined)) kaart = `<div class="lb-kaart">${TKAART.teken(kan, veld, 390, Math.round(H * (smal ? .36 : v.t === 'loop' ? .5 : .56)), { van: v.t === 'aanval' ? vanAanval() : ui.van, f: ui.naar ?? ui.f })}${kan.length > 1 ? `<button type="button" class="lb-pijl" data-k="kijk" data-d="-1" aria-label="Vorig gebied">‹</button><button type="button" class="lb-pijl r" data-k="kijk" data-d="1" aria-label="Volgend gebied">›</button>` : ''}</div>`; }
     const h = kaart + (telefoon() ? '' : `<h3>${w.kop}</h3>`) + (w.zin && !(los() && (v.t === 'loop' ? ui.van : v.t === 'aanval' ? ui.naar : undefined) !== undefined) ? `<p class="lb-zin">${w.zin}</p>` : '') + `<div class="lb-mid">${w.html}</div>` + `<div class="lb-knoppen">${w.verder ? VERDER() : ''}${w.knop.join('')}</div>`;

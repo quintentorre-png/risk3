@@ -71,8 +71,11 @@ const ONLINE = (() => {
   const hier = (vraag = 0) => lijn && lijn.stuur('hier', { id, k: klant, s: sinds, tv: tv ? 1 : 0, z: document.hidden ? 0 : 1, n: nu ? nu.n : 0, w: nu ? nu.w : '', stoel, bekend: bekend ? 1 : 0, vraag, ...(typeof BOD !== 'undefined' && BOD.pak().length ? { b: BOD.pak() } : {}) });
   const nieuwer = (n, w, dan) => !dan || n > dan.n || n === dan.n && w < dan.w;
   const stuurStand = () => { const x = nu; if (!x) return; keten = keten.then(async () => { if (nu !== x && nu.n - x.n > 3) return; const s = await pak(x.j); lijn && lijn.stuur('stand', { n: x.n, w: x.w, s, v: x.v, a: x.a }); }).catch(console.error); };
-  const stoelen = l => { let anders = false; const was = stoel.map(s => s.id), ik = plek(); if (Array.isArray(l)) l.slice(0, 4).forEach((s, p) => { const o = stoel[p]; if (!s || !(s.v > o.v || s.v === o.v && s.id !== o.id && String(s.id) < o.id && s.id)) return;
-      stoel[p] = { id: String(s.id || '').slice(0, 40), naam: schoon(s.naam), door: s.door ? 1 : 0, v: +s.v }; anders = true; });
+  /* welke van twee stoelen geldt? De hoogste v. Veranderden twee schermen hem tegelijk, dan kiest ieder scherm dezelfde: liever bezet dan leeg,
+     dan het laagste nummer, dan de mens boven de computer die voor hem speelt, dan de naam. Zo blijft er nooit een verschil staan */
+  const wint = (s, o) => s.v !== o.v ? s.v > o.v : s.id !== o.id ? !!s.id && (!o.id || s.id < o.id) : s.door !== o.door ? !s.door : s.naam < o.naam;
+  const stoelen = l => { let anders = false; const was = stoel.map(s => s.id), ik = plek(); if (Array.isArray(l)) l.slice(0, 4).forEach((s, p) => { if (!s || !(+s.v >= 0)) return;
+      const x = { id: String(s.id || '').slice(0, 40), naam: schoon(s.naam), door: s.door ? 1 : 0, v: +s.v }; if (!wint(x, stoel[p])) return; stoel[p] = x; anders = true; });
     if (anders) { namen(); bewaarKamer(); if (nu && !nu.e && geladen) wissel(was, ik); } return anders; };
   /* tijdens een potje: zeg wie er is aangeschoven of weg is. Koos een ander net dezelfde plek, dan kies ik opnieuw */
   const wissel = (was, ik) => (ik >= 0 || tv) && stoel.forEach((s, p) => { if (s.id === was[p]) return; if (p === ik) { if (s.id !== id) meld_(`${s.naam || KLEUR[p]} zit nu op die plek. Kies een andere.`); }

@@ -38,7 +38,7 @@ const HANDPLEK = (() => {
     if (!k.some(b => +b.dataset.c === op)) op = 0;
     /* een verse knop mag nog niet schuiven: rekende de browser zijn stijl al uit voor hij een plek had, dan kwam de hand uit de hoek linksboven aanvliegen */
     const vers = k.filter(b => !bekend.has(b)); k.forEach(b => { b.style.cssText = ''; const p = oud.get(b.dataset.c); if (p) zet(b, p); });
-    if (nieuw !== stand) { stil = performance.now() + 700; stand = nieuw; if (stand !== 'rust') op = 0; laagte = stand === 'beurt' && !!muis && muis.y < innerHeight * .5; if (ANI.aan()) traag(); }
+    if (nieuw !== stand) { stil = performance.now() + 700; stand = nieuw; if (stand !== 'rust') op = 0; laagte = stand === 'beurt' && !!muis && muis.y < innerHeight * .5 && !(typeof TOETSEN !== 'undefined' && TOETSEN.aan); if (ANI.aan()) traag(); }
     laag.classList.toggle('hand-midden', stand === 'beurt'); laag.classList.toggle('hand-gekozen', stand === 'gekozen'); laag.style.setProperty('--px', laag.offsetWidth / 2 + 9 + 'px');
     /* een kaart die er net bij is ligt meteen op zijn plek, anders komt hij uit de hoek linksboven aangeschoven */
     if (k.length) { reken(k).forEach((q, i) => { if (!oud.has(k[i].dataset.c)) zet(k[i], q); }); vers.forEach(b => { b.style.transition = 'none'; bekend.add(b); }); void k[0].offsetWidth; vers.forEach(b => { b.style.transition = ''; }); leg(); } return true;
@@ -63,6 +63,8 @@ const HANDPLEK = (() => {
     const kijk = e => { muis = { y: e.clientY }; if (stand !== 'beurt' || !hier()) return; const laagst = laagte ? e.clientY < innerHeight * .82 && !e.target.closest?.('#hand') : e.clientY < innerHeight * .5; if (laagst !== laagte) { laagte = laagst; leg(); } };
     addEventListener('pointermove', kijk, { passive: true }); addEventListener('pointerdown', kijk, { passive: true });
   };
+  /* je speelt met toetsen (toetsen.js): de waaier komt omhoog, ook als je muis nog op het bord ligt */
+  const omhoog = () => { if (laag && laagte) { laagte = false; leg(); } };
   /* tekst en zetTekst: ook voor de schakelaars bij de knop Bord (Q, 28-12 22:20: alles voor een duidelijk scherm op één plek) */
-  return { bouw, na, knoppen, tekst, zetTekst, get stand() { return stand; } };
+  return { bouw, na, omhoog, knoppen, tekst, zetTekst, get stand() { return stand; } };
 })();

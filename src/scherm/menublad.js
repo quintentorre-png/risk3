@@ -40,7 +40,7 @@ const MENUBLAD = (() => {
   /* een gelegde kaart: een echte tarotscène als kijkdoos (kijkdoos.js, 'menu-…'), met de naamband onderaan. Hij ligt nooit helemaal recht */
   const gelegd = ([beeld, woord, , kan = true, stand, naam], i) => `<button type="button" class="m-kaart" data-m="${i}" aria-label="${naam || woord.toLowerCase()}${stand ? ': ' + stand : ''}" style="--d:${(Math.sin(i * 2.7 + 1) * 1.6).toFixed(2)}deg" ${kan ? '' : 'disabled'}><i class="m-plaat">${KIJKDOOS.doek('menu-' + beeld, i * 5)}</i>${stand ? `<em>${stand}</em>` : ''}<span class="naamband">${HUIS.woord(woord)}</span></button>`;
   const vak = (beeld, naam, i, kan = true) => `<button type="button" data-m="${i}" ${kan ? '' : 'disabled'}><img src="${beeld}" alt="" draggable="false"><b>${naam}</b></button>`;
-  const zet = (h, soort = '') => { const f = blad.contains(document.activeElement) && document.activeElement.dataset.m; blad.innerHTML = `<div class="m-rooster ${soort}">${h}</div>${kruis}`; pas(); const k = f && blad.querySelector(`[data-m="${f}"]:not(:disabled)`); if (k) k.focus({ preventScroll: true }); };
+  const zet = (h, soort = '') => { const f = blad.contains(document.activeElement) && document.activeElement.dataset.m; blad.innerHTML = `<div class="m-rooster ${soort}">${h}</div>${kruis}<button type="button" class="plaat m-toetsen" data-m="toetsen" aria-label="Toetsen">${HUIS.woord('?')}</button>`; pas(); const k = f && blad.querySelector(`[data-m="${f}"]:not(:disabled)`); if (k) k.focus({ preventScroll: true }); };
 
   const teken = () => { lijst = tegels(); zet(lijst.map(gelegd).join(''), 'gelegd'); };
   /* de zes zegels groot, met wie ze heeft; tikken laat op het bord zien wat je ervoor nodig hebt */
@@ -66,7 +66,7 @@ const MENUBLAD = (() => {
     if (!ANI.RM) gsap.fromTo(blad.querySelectorAll('.m-kaart'), { y: innerHeight * .7, rotation: i => i % 2 ? 40 : -40 }, { y: 0, rotation: 0, duration: .45, stagger: .045, ease: 'power3.out', clearProps: 'transform' });
   };
   const open = () => { if (typeof S === 'undefined' || !S) return; vanBegin = false; leg(); }, opties = () => { vanBegin = true; leg(); };
-  blad.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (e.target === blad || e.target.classList.contains('m-rooster')) dicht(); return; } if (b.dataset.m === 'dicht') dicht(); else lijst[+b.dataset.m][2](); });
+  blad.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (e.target === blad || e.target.classList.contains('m-rooster')) dicht(); return; } if (b.dataset.m === 'dicht') dicht(); else if (b.dataset.m === 'toetsen') TOETSEN.toon(); else lijst[+b.dataset.m][2](); });
   addEventListener('resize', () => blad.open && pas());
   $$('menu').addEventListener('click', open);
   /* de tekeningen komen alvast binnen zodra het spel er staat, zodat het menu meteen compleet is */

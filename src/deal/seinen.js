@@ -18,7 +18,7 @@ const SEINEN = (() => {
   const sein = (t, naar) => { const a = kan() && wie(); dicht(); if (!a) return; const z = { p: scherm, rd: S.rd, over: a.q, t, naar, waar: true }; S.pol.sein.push(z); zegPol(S, { ...z, van: scherm }); stapelTerug = []; bewaar(); TEKEN(); };
   knop.addEventListener('click', open);
   blad.addEventListener('click', e => { const b = e.target.closest('[data-se]'); if (!b) { dicht(); return; } if (b.dataset.se === 'dicht') dicht(); else sein(b.dataset.se, b.dataset.q === undefined ? undefined : +b.dataset.q); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') dicht(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !blad.hidden) { e.preventDefault(); dicht(); } });
   /* na elke tekenbeurt van het scherm. Op de knop staat wie er bijna wint; op de kaartjes doen de poppetjes het voor: jouw ruiter, de ander, en jij die je omdraait */
   const teken = () => { const k = typeof S !== 'undefined' && !!S && kan(); knop.hidden = !k || !TAFEL.actief(); if (k) { const b = `assets/gevecht/leger${wie().q}.webp`, i = knop.querySelector('img'); if (i.getAttribute('src') !== b) i.src = b; } else dicht(); };
   return { kan, open, teken };

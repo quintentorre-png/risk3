@@ -83,6 +83,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/ani/scenes/winst.js` | Iemand wint: zijn leger gooit de ruiter in de lucht (scène `einde`). Daarna komt `WINNAAR`. |
 | `src/scherm/winnaar.js`, `winnaar.css` | De kaart De Wereld na afloop (`WINNAAR`), na de scène `einde`. |
 | `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter liggen de keuzes als echte tarotscènes op velours. Een nieuwe kaart is een regel in `tegels()` en een doos `menu-…` in `src/ani/kijkdoos.js`. |
+| `src/scherm/toetsen.js`, `toetsen.css` | Spelen met het toetsenbord (`TOETSEN`). Een toets klikt op een knop die er al staat, of wijst met de pijltjes een gebied aan. Een nieuwe knop krijgt een toets met één regel in `nu()` en één in `LIJST` (de lijst achter het vraagteken in het menu). De letters op de knoppen zie je alleen terwijl iemand met toetsen speelt. Test: `node test/toetsen.js`. |
 | `src/scherm/beurtbord.js` | De bordjes naast de ronde: wie speelt en wie daarna komt. |
 | `src/scherm/inkt.js`, `opzetvak.js` | De opzet: het bord is een inkttekening waarin alleen jouw landen kleur hebben, met een klein vak op een vrije plek waarop staat wat je neerzet. De stad is de vijfde keuze. |
 | `src/scherm/kies.js`, `til.js` | Wat je kunt aantikken: licht perkament over het gebied, of het gebied komt omhoog (neerzetten en aanvallen). |

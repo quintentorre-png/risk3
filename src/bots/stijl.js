@@ -13,9 +13,9 @@ const STIJL={
  // onverzettelijk: muren, dreigen, en wie hem aanvalt krijgt het terug
  keizer:{naam:'De Keizer',boer:0,toren:0,vest:.015,mana:0,aanval:vlak(-.010),door:0,wraak:.012,jacht:0,leider:0,zwakste:0,kaart:{4:.012,6:.004},dank:5,graag:0,trouw:1.2,marge:.006,bluf:.2,wrok:2.5,dreig:2.2},
  // geduldig: groeit eerst en slaat laat toe
- keizerin:{naam:'De Keizerin',boer:.012,toren:0,vest:0,mana:0,aanval:[-.020,-.020,-.014,-.004,.024,.030,.016],door:-.004,wraak:0,jacht:0,leider:0,zwakste:0,kaart:{11:.025,9:.006},dank:3,graag:.004,trouw:1.1,marge:.002,bluf:.3,wrok:1,dreig:.3},
+ keizerin:{naam:'De Keizerin',boer:.016,toren:0,vest:0,mana:0,aanval:[-.030,-.030,-.024,-.012,.020,.030,.016],door:-.004,wraak:0,jacht:0,leider:0,zwakste:0,kaart:{11:.025,9:.006},dank:3,graag:.004,trouw:1.1,marge:.002,bluf:.3,wrok:1,dreig:.3},
  // roekeloos: kiest een prooi, blijft erachteraan zitten en stopt niet graag
- zwaarden:{naam:'De Ridder van Zwaarden',boer:0,toren:.004,vest:0,mana:0,aanval:vlak(-.002),door:.002,wraak:0,jacht:.006,leider:0,zwakste:0,kaart:{10:.008},dank:99,graag:-.004,trouw:.45,marge:.004,bluf:.85,wrok:.8,dreig:1.3}};
+ zwaarden:{naam:'De Ridder van Zwaarden',boer:0,toren:.002,vest:0,mana:0,aanval:vlak(-.002),door:.002,wraak:0,jacht:.006,leider:0,zwakste:0,kaart:{10:.008},dank:99,graag:-.004,trouw:.45,marge:.004,bluf:.85,wrok:.8,dreig:1.3}};
 // de vaste kaart per kleur: blauw, rood, geel, zwart (scherm/ani: kijkdoos.js)
 const STIJLKAART=['bekers','keizer','keizerin','zwaarden'];
 // uit met ?gewoon achter de link

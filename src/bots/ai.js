@@ -18,7 +18,9 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  // een boerderij die de tweede hoofdstad is geworden: geen boerderij meer, wel muren en mana
  const hs=S.z.hs;for(let i=0;i<HS.length;i++){ISF[HS[i]]=1;ISM[HS[i]]=0}for(let i=0;i<hs.length;i++){ISF[hs[i]]=0;ISM[hs[i]]=1}
  for(let f=0;f<NV;f++){O[f]=S.o[f];A[f]=S.a[f];let t=0,v=0,b=0;const c=S.c[f];for(let i=0;i<c.length;i++){if(c[i]==='toren')t++;else if(c[i]==='vest')v++;else b++}BA[f]=ISD[f]+t;BV[f]=ISM[f]+v;CN_[f]=c.length;BN[f]=ISF[f]+b;if(O[f]>=0)PQ[O[f]][4]+=(ISF[f]+b)/4}
- LOON.fill(0);for(const b of S.bom){const f=b.f,stad=T[f].t==='C'||hs.includes(f),h=BV[f]>ISM[f]||stad;if(b.zwaar&&O[f]!==b.p)LOON[b.p]+=h?A[f]>>1:A[f];if(h){A[f]-=A[f]>>1;if(!stad){BV[f]--;CN_[f]--}continue}if(O[f]>=0){for(let i=0;i<S.c[f].length;i++)if(S.c[f][i]==='boer')PQ[O[f]][4]-=.25;PQ[O[f]][4]-=ISF[f]/4}O[f]=-1;A[f]=0;CN_[f]=0;BN[f]=ISF[f];BA[f]=ISD[f];BV[f]=ISM[f]}
+ // Het Oordeel (Q, 29-12 22:31): een vesting redt de helft van de legers, maar geen steden. Alleen de hoofdstad blijft staan
+ LOON.fill(0);for(const b of S.bom){const f=b.f,stad=T[f].t==='C'||hs.includes(f),h=BV[f]>ISM[f]||stad;if(b.zwaar&&O[f]!==b.p)LOON[b.p]+=h?A[f]>>1:A[f];if(h)A[f]-=A[f]>>1;if(stad)continue;
+  if(O[f]>=0)PQ[O[f]][4]-=(BN[f]-(h?ISF[f]:0))/4;BN[f]=ISF[f];if(!h){O[f]=-1;A[f]=0}CN_[f]=0;BA[f]=ISD[f];BV[f]=ISM[f]}
  for(let n=0;n<NV;n++){const q=O[n];if(q<0)continue;const P=PQ[q],a=A[n];P[1]+=.1;P[2]+=a/25;P[5]+=CN_[n]/6;P[17]+=.25*manaVan(S,n);if(a<1)continue;const B=BUUR[n];
   for(let i=0;i<B.length;i++){const f=B[i],o=O[f];if(o===q)continue;let k=A[f]?kansP(tab,sys,a,A[f],codeA(n),codeV(f)):.95;if(vt&&o>=0)k*=vt[(q*4+o)*NV+f];if(k>BEST[f*4+q])BEST[f*4+q]=k;if(o>=0&&k>G_[f])G_[f]=k}}
  for(let f=0;f<NV;f++)if(O[f]>=0){PQ[O[f]][3]+=G_[f]/3;PQ[O[f]][16]+=G_[f]*Math.min(A[f],12)/12}

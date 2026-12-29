@@ -40,7 +40,7 @@ const DEALDING = (() => {
     const v = onthoud[q], tok = (x, n) => x.map((t, i) => ({ ...t, nr: n + i })); return { kans: v.kans, hem: tok(v.geef, 700), mij: tok(v.vraag, 750) }; };
 
   /* ---------- in woorden ---------- */
-  const naam1 = t => t.k === 'vrede' ? t.f === undefined ? 'Overal vrede' : `Vrede bij ${naam(t.f)}` : t.k === 'kaart' ? 'Een kaart' : t.k === 'later' ? 'Later een kaart' : t.k === 'aanval' ? `Valt ${PN[t.q]} aan` : t.k === 'wending' ? `Redt ${naam(t.f)}` : inWoorden(t);
+  const naam1 = t => t.k === 'vrede' ? t.f === undefined ? 'Overal vrede' : `Vrede bij ${naam(t.f)}` : t.k === 'kaart' ? 'Een kaart' : t.k === 'later' ? 'Later een kaart' : t.k === 'aanval' ? `Een aanval op ${PN[t.q]}` : t.k === 'wending' ? `Hulp voor ${naam(t.f)}, tegen Het Oordeel` : inWoorden(t);
   const klein = t => t[0].toLowerCase() + t.slice(1), woorden = l => l.map((t, i) => i ? klein(naam1(t)) : naam1(t)).join(' en ');
   return { beeld, kaart, tegels, ligt, zinplek, idee, naam1, klein, woorden };
 })();

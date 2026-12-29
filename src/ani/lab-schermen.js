@@ -35,6 +35,7 @@ const LABSCHERMEN = (() => {
       clearTimeout(klok); REGIE.stop();
     }],
     beeld: ['De knop Beeld: schakelaars voor een rustiger bord', async L => { toon(L.basis()); await wacht(300); BORDBLAD.open(); }],
+    toetsen: ['De lijst met toetsen voor je laptop', () => { TOETSEN.toon(); }],
     menu: ['Het menu', () => { MENUBLAD.open(); }],
     logboek: ['Het logboek in plaatjes', () => { LOGBOEK.open(); }],
     deal: ['Een deal maken: de ontmoeting', L => { toon(L.basis()); DEALS.begin(); }],

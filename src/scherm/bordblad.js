@@ -28,7 +28,7 @@ const BORDBLAD = (() => {
     knop.addEventListener('click', e => { e.stopPropagation(); blad.hidden ? open() : dicht(); });
     blad.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'), r = b && RIJ.find(q => q.k === b.dataset.k); if (!r) return; const v = !r.aan(); b.setAttribute('aria-checked', v); r.zet(v); });
     document.addEventListener('pointerdown', e => { if (!blad.hidden && !e.target.closest('#bordblad,#kr-bord')) dicht(); }, true);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !blad.hidden) { dicht(); knop.focus(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !blad.hidden) { e.preventDefault(); dicht(); knop.focus(); } });
   };
   return { bouw, open, dicht };
 })();

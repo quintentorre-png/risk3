@@ -344,7 +344,7 @@ const REGIE = (() => {
           vanzelf = setTimeout(weg, wacht.zelf || (ONLINE.aan ? 6000 : 2500)); /* de kaart van een ander gaat na een paar tellen vanzelf door; klikken of een toets mag ook (Q, 28-12 21:01) */ }, null, wacht.tot);
       }
       const klaar = () => { if (af) return; af = true; clearTimeout(grens); los(); if (meekijk.blijf) meekijk.klok = setTimeout(meekijkUit, 1600); removeEventListener('pointerdown', opTik, true); if (bezig && bezig.nr === nr) bezig = null; ruimDekjes(); sync(typeof S !== 'undefined' && S ? S : N); res(duur / ts * 1000 / ANI.inst.tempo); };
-      bezig = { tl, klaar, nr, los };
+      bezig = { tl, klaar, nr, los, tik: () => opTik({ target: {} }) };
       /* wie nog omvalt of naar zijn plek loopt mag dat afmaken */
       const uitlopen = () => { const r = af ? -9 : LEGER.rest(); if (r > -.06) gsap.delayedCall(Math.max(0, r) + .02, uitlopen); else klaar(); };
       tl.eventCallback('onComplete', uitlopen); tl.play();
@@ -352,5 +352,5 @@ const REGIE = (() => {
     });
   };
 
-  return { zwaardHtml, verschil, speel, stop, sync, opstelling, legStenen, steenHtml, get bezig() { return !!bezig; } };
+  return { zwaardHtml, verschil, speel, stop, sync, opstelling, legStenen, steenHtml, get bezig() { return !!bezig; }, tik: () => { if (bezig) bezig.tik(); } };
 })();

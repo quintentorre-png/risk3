@@ -1,7 +1,7 @@
 /* TELEFOON, DE KAART · een stuk van het bord waarop je een gebied kiest, en je handkaarten naast elkaar.
    Je ziet alleen het stuk dat ertoe doet; het hele bord staat op de tv. */
 const TKAART = (() => {
-  let vakken = null, oog = null;
+  let vakken = null, oog = null, lees; /* lees: van deze kaart staat de tekst groot */
   /* de omtrek van elk gebied als rechthoek, één keer gemeten */
   const vak = f => { if (!vakken) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.innerHTML = T.map(t => `<path d="${t.d}"/>`).join(''); document.body.append(s); vakken = [...s.children].map(p => { const b = p.getBBox(); return [b.x, b.y, b.x + b.width, b.y + b.height]; }); s.remove(); } return vakken[f]; };
   /* passen alle keuzes samen in beeld, dan zie je ze allemaal; anders kijkt de kaart naar het gekozen gebied */
@@ -19,8 +19,8 @@ const TKAART = (() => {
     return in_ !== undefined ? in_ : k.map(f => [Math.min(...[T[f].c[0], PL[f].leg].map(c => Math.hypot(c[0] - p.x, c[1] - p.y))), f]).sort((a, b) => a[0] - b[0])[0][1]; };
   const doek = document.createElement('canvas').getContext('2d'), binnen = (f, p) => doek.isPointInPath(new Path2D(T[f].d), p.x, p.y);
   /* je kaarten: de middelste groot en leesbaar, de buren steken er links en rechts naast uit */
-  const waaier = (l, i0, h, uit = () => false) => { const w = h / 1.714;
-    return `<div class="t-kaarten" style="height:${h + 14}px">${l.map((c, i) => { const d = i - i0; return `<button type="button" class="t-kaart ${d ? '' : 'mid'} ${uit(c) ? 'uit' : ''}" data-tk="${i}" aria-label="${KAART[c][0]}" style="width:${w}px;height:${h}px;left:${195 - w / 2}px;z-index:${20 - Math.abs(d)};transform:translateX(${d * (w * .5 + 88) - Math.sign(d) * 20}px) scale(${d ? .72 : 1}) rotate(${d * 3}deg)">${d ? KAARTLEEF.kaart(c, plus(S, scherm, c), '', { sym: 1 }) : KAARTLEEF.beide(c, plus(S, scherm, c))}</button>`; }).join('')}</div>`; }; /* de middelste met tekst en klein de pictogrammen erbij, de buren met pictogrammen */
+  const waaier = (l, i0, h, uit = () => false) => { const w = h / 1.714; if (l[i0] !== lees) lees = undefined;
+    return `<div class="t-kaarten" style="height:${h + 14}px">${l.map((c, i) => { const d = i - i0; return `<button type="button" class="t-kaart ${d ? '' : 'mid'} ${uit(c) ? 'uit' : ''}" data-tk="${i}" aria-label="${KAART[c][0]}" style="width:${w}px;height:${h}px;left:${195 - w / 2}px;z-index:${20 - Math.abs(d)};transform:translateX(${d * (w * .5 + 88) - Math.sign(d) * 20}px) scale(${d ? .72 : 1}) rotate(${d * 3}deg)">${d ? KAARTLEEF.kaart(c, plus(S, scherm, c), '', { sym: 1 }) : KAARTLEEF.beide(c, plus(S, scherm, c), '', lees !== c)}</button>`; }).join('')}</div>`; }; /* de middelste met pictogrammen en klein de tekst erbij; tik je erop, dan staat de tekst groot. De buren met pictogrammen */
   const stippen = (l, i0) => `<div class="t-stippen">${l.map((_, i) => `<i class="${i === i0 ? 'aan' : ''}"></i>`).join('')}</div>`;
-  return { teken, glijd, raak, waaier, stippen };
+  return { teken, glijd, raak, waaier, stippen, draai: c => { lees = lees === c ? undefined : c; } };
 })();

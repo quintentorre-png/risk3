@@ -52,7 +52,7 @@ const KAARTLEEF = (() => {
   /* een hele kaart als plaatje met het venster eroverheen: de kaart met tekst, of met o.sym de kaart met pictogrammen */
   const kaart = (c, up, alt = '', o = {}) => `<span class="lk-kaart"><img src="${o.sym ? SC.symPad(c, up) : SC.heelPad(c, up)}" alt="${alt}" draggable="false">${laag(c, up, false, !o.sym)}</span>`;
   /* groot bekijken: de kaart met tekst, en klein in de hoek dezelfde kaart met pictogrammen (Q 28-12) */
-  const beide = (c, up, alt = '') => `<span class="lk-beide">${kaart(c, up, alt)}<span class="lk-klein">${kaart(c, up, '', { sym: 1 })}</span></span>`;
+  const beide = (c, up, alt = '', sym = 0) => `<span class="lk-beide">${kaart(c, up, alt, { sym })}<span class="lk-klein">${kaart(c, up, '', { sym: !sym })}</span></span>`; /* sym: andersom, de pictogrammen groot en de tekst klein (telefoon) */
   const laad = l => { if (typeof VOORAF !== 'undefined') VOORAF.kaarten(); /* alle kaartbeelden staan klaar voor er een gespeeld wordt */ return laadDoos(l); };
   const laadDoos = l => KIJKDOOS.laad([...new Set(l.filter(c => c > 0).map(c => 'kaart-' + NR[c]).filter(n => KIJKDOOS.dozen[n]))]);
   return { laag, kaart, beide, laad };

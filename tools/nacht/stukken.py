@@ -17,7 +17,7 @@ def kleed(a,naam,soort):
     def uit(c2,l,kl,re=None):
         c2=c2*(1-l[...,None])+A(*kl)*l[...,None]
         return c2 if re is None else c2*(1-re[...,None])+A(255,190,104)*re[...,None]
-    li=rand(al,1,.5,d)*(lum>120); av=uit(c*A(1,.83,.64),li*.8,(255,232,170)); na=c*(A(.8,.8,.95) if soort=='stuk' else A(.6,.66,.93)); heet=None
+    li=rand(al,1,.5,d)*(lum>120); av=uit(c*A(1,.83,.64),li*.8,(255,232,170)); na=c*(A(.8,.8,.95) if soort=='stuk' else A(.45,.5,.75)); heet=None
     if naam=='schutterstoren': heet=(c[...,0]>185)&(c[...,2]<95)
     if naam=='boerderij': f=W/660; heet=np.zeros(al.shape,bool); heet[int(634*f):int(800*f),int(196*f):int(392*f)]=True
     if naam=='vesting':

@@ -69,7 +69,7 @@
 .ani-ronde i{position:absolute;left:24%;right:24%;bottom:.27em;height:.1em;background:#5a3620;border:2px solid #18121e;border-radius:2px;box-shadow:.06em .03em 0 .02em #0006}
 /* het begin (scenes/begin.js): het bord ligt nog leeg en in kleur */
 #begin-dek{position:fixed;inset:0;z-index:200}
-body.begint :is([id^=w-leger-],[id^=w-getal-],#w-inkt,[id^=w-arend]){display:none!important}body.begint :is(#legerblad,#hand,#let,#samen-wacht){visibility:hidden}
+body.begint :is([id^=w-leger-],[id^=w-getal-],[id^=w-arend]),body.begint:not(.begint-inkt) #w-inkt{display:none!important}body.begint :is(#legerblad,#hand,#let,#samen-wacht){visibility:hidden}
 /* De Herinnering: de afgelegde kaarten onderaan en de lantaarn erboven */
 .ani-herinnering{position:fixed;inset:0;pointer-events:none;overflow:hidden}.he-kaart{position:absolute;left:50%;bottom:calc(var(--h)*.12);height:var(--h);width:auto;border-radius:calc(var(--h)*.035);box-shadow:4px 7px 0 #0006}
 .he-lamp{position:absolute;left:50%;bottom:calc(var(--h)*1.18);height:100vh;display:flex;flex-direction:column;align-items:center;z-index:10}.he-lamp i{flex:1;width:5px;background:#c39a5c;border:solid #18121e;border-width:0 2px}.he-lamp img{height:calc(var(--h)*.62);filter:drop-shadow(4px 6px 0 #0006)}

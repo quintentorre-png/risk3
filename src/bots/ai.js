@@ -117,7 +117,6 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'dank':{const D=S.pol&&S.pol.deals||[],maat=D.some(d=>d.a===p&&d.b===v.aan||d.b===p&&d.a===v.aan);return {ja:maat&&S.mana[p]>=v.prijs+3?1:0}} /* prijs is 1 met de upgrade van de gever */ // De Geliefden: alleen voor wie hij een deal mee heeft
  case 'oogst':return {f:besteVeld(S,p,v.n,v.vrij).f};
  case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};
- case 'meteen':return {ja:S.mana[p]>=v.prijs+3?1:0}; // De Herinnering, kaart meteen spelen (Q, 28-12 22:51): alleen met mana over. Nog niet getraind
  case 'over':return {n:Math.max(1,v.max-1)}; // na een gewonnen aanval (Q, 28-12 22:18): één leger blijft thuis, zodat het oude gebied niet leeg raakt. Nog niet getraind
 
  case 'plaats1':{const f=uit('zet1');return {f:f!==undefined&&(v.eigen?S.o[f]===p:S.o[f]>=0)?f:besteVeld(S,p,v.n).f}}

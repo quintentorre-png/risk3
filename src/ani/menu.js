@@ -14,8 +14,8 @@ const MENU = (() => {
   const sterk = p => kant('speler' + p, p * 7, true, '', true);
   /* de achterkant van een kaart is de rug zolang er gedeeld wordt, en daarna de sterke kant */
   const achter = (b, html) => { const o = b.querySelector('.wk-kant.om'); if (o) o.remove(); lijf(b).insertAdjacentHTML('beforeend', html); };
-  const kleedAan = () => { knoppen().forEach((b, p) => { if (!b.firstChild) b.innerHTML = `<span class="wk-zweef"><span class="wk-kantel"><span class="wk-lijf">${kant('speler' + p, p * 7, false, KLEURNAAM[p])}</span></span></span>`; });
-    if (!start.firstChild) start.innerHTML = `<span class="wk-zweef"><span class="wk-kantel"><span class="wk-lijf">${kant('titel-strijd', 5, false, 'TEN STRIJDE')}</span></span></span>`; };
+  const kleedAan = () => { knoppen().forEach((b, p) => { if (!b.firstChild) b.innerHTML = `<span class="wk-zweef"><span class="wk-kantel"><span class="wk-lijf kt-lijf">${KAARTDRAAI.rand}${kant('speler' + p, p * 7, false, KLEURNAAM[p])}</span></span></span>`; });
+    if (!start.firstChild) start.innerHTML = `<span class="wk-zweef"><span class="wk-kantel"><span class="wk-lijf kt-lijf">${KAARTDRAAI.rand}${kant('titel-strijd', 5, false, 'TEN STRIJDE')}</span></span></span>`; };
   const rust = () => { vel.removeAttribute('data-rust'); if (tl) { tl.kill(); tl = null; } gsap.killTweensOf([...knoppen(), start, ...vel.querySelectorAll('.wk-lijf'), vaan]); gsap.set([...knoppen(), start], { clearProps: 'transform,visibility' }); };
   const tik = () => GELUID.speel('leg', {});
 

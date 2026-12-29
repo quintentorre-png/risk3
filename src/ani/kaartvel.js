@@ -9,8 +9,8 @@
 const KAARTVEL = (() => {
   const NX = 20, NY = 32, { PI, sin, cos, min, max } = Math, zacht = t => t * t * (3 - 2 * t), klem = t => min(1, max(0, t));
   const WIJZEN = {
-    /* dik karton: hij komt van tafel, draait iets scheef om zijn lengte en ploft terug */
-    karton: { dik: .085, punt(x, y, p, B, H) {
+    /* karton: 0,7 keer zo dik als de eerste versie (Q, 29-12). Dezelfde dikte staat in speelkaarten.css als --karton. Hij komt van tafel, draait iets scheef om zijn lengte en ploft terug */
+    karton: { dik: .0595, punt(x, y, p, B, H) {
       const u = klem(p), a = PI * (1 - zacht(u)), op = sin(PI * u), s = -.16 * op, X = x * cos(a), Z = x * -sin(a);
       return [X * cos(s) - y * sin(s), X * sin(s) + y * cos(s) - H * .05 * op, Z + B * .42 * op];
     } },

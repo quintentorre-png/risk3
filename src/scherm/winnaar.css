@@ -1,5 +1,5 @@
-/* WINNAAR · de kaart De Wereld op velours (winnaar.js); --u komt van .grootblad in groot.css */
-#winnaar{background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px;z-index:74}#winnaar:not([hidden]){display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*90)}
+/* WINNAAR · de kaart De Wereld op de sterrenhemel (ani/hemel.js) (winnaar.js); --u komt van .grootblad in groot.css */
+#winnaar{background:#141d3c;z-index:74}#winnaar:not([hidden]){display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*90)}
 .w-kaart{position:relative;flex:none;width:calc(var(--u)*552);aspect-ratio:400/600;border:calc(var(--u)*14) solid #ece0c4;outline:calc(var(--u)*4) solid #18121e;box-shadow:calc(var(--u)*10) calc(var(--u)*16) 0 calc(var(--u)*4) #0008}
 .w-kaart{overflow:clip;background:#4a1a33}.w-beeld{position:absolute;inset:-2.4%}.w-beeld>img{position:absolute;inset:0;width:100%;height:100%}
 .w-kaart .w-dier{inset:auto;height:auto}.w-kaart .w-d0{left:3%;top:1.667%;width:32%}.w-kaart .w-d1{left:67%;top:1.667%;width:30%}.w-kaart .w-d2{left:3%;top:72.667%;width:30%}.w-kaart .w-d3{left:69%;top:72.667%;width:28%}

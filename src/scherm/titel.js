@@ -38,11 +38,12 @@ const TITEL = (() => {
     /* wie heel snel klikt wacht hooguit een tel tot alles klaarstaat (vooraf.js); de kaart komt alvast omhoog */
     if (!VOORAF.gereed) { wacht = true; klaar(); gsap.to(b, { y: -14, duration: .25, ease: 'power2.out' }); await VOORAF.klaar(1200); wacht = false; if (laag.hidden) return; }
     klaar(); const r = b.getBoundingClientRect(), x = innerWidth / 2, y = innerHeight * .5;
+    if (!b.querySelector('.kt-rand')) { b.classList.add('kt-lijf'); b.insertAdjacentHTML('beforeend', KAARTDRAAI.rand); } gsap.set(b, { transformPerspective: 1400 });
     bezig = gsap.timeline({ onComplete: weg }); bezig.kiest = true; LANDSCHAP.naar('over', 1.7);
     bezig.to(kaarten().filter(k => k !== b), { x: i => innerWidth * (.7 + i * .15), y: i => -innerHeight * (.25 + i * .3), rotation: 70, duration: .5, stagger: .05, ease: 'power2.in' }, 0)
       .to(kop, { y: -innerHeight * .45, rotation: -4, duration: .45, ease: 'back.in(1.3)' }, 0)
       .to(b, { x: x - r.left - r.width / 2, y: y - r.top - r.height / 2, scale: 1.06, rotation: 5, duration: .42, ease: 'power2.out' }, 0)
-      .to(b, { rotationY: 90, transformPerspective: 1400, duration: .2, ease: 'power1.in' }, .3)
+      .to(b, { rotationY: 90, duration: .2, ease: 'power1.in' }, .3)
       .set(b, { visibility: 'hidden' }).call(() => MENU.deel({ x, y, b: r.width * 1.06 }), null, '<');
   };
   /* Verder: de kaart gaat omhoog, de camera duikt het bord in, en achter de wolken ligt je potje zoals je het achterliet */

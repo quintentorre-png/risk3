@@ -18,7 +18,7 @@
 .gr-zeven{position:absolute;left:0;right:0;top:0;bottom:29.5%;padding-bottom:1.5%;display:flex;justify-content:center;align-items:flex-end;gap:1.6%;overflow:hidden}.gr-zeven .gr-sil{height:52%}
 .gr.laatst .gr-banier{top:auto;bottom:7%;height:21%}.gr.laatst .gr-banier .gr-w{font-size:min(calc(var(--h)*.15),calc(var(--w)*.074))}
 /* het begin (scenes/begin.js): de kaart Ten strijde, van dik karton zodat hij op zijn kant niet verdwijnt */
-.gr-kaart{--k:min(calc(var(--h)*.4),calc(var(--w)*.5));--dik:calc(var(--k)*.02);position:absolute;left:calc(50% - var(--k)/2);top:15%;width:var(--k);transform-style:preserve-3d}
+.gr-kaart{--k:min(calc(var(--h)*.4),calc(var(--w)*.5));--dik:calc(var(--k)*.02975);position:absolute;left:calc(50% - var(--k)/2);top:15%;width:var(--k);transform-style:preserve-3d}
 .gr-kaart>.voor{box-sizing:border-box;width:100%;padding:4%;background:#efe4cc;border:calc(var(--h)*.005) solid #18121e;border-radius:calc(var(--k)*.035);backface-visibility:hidden;display:grid;transform:translateZ(var(--dik))}
 .gr-kaart span{display:block;aspect-ratio:351/440;overflow:hidden;border:calc(var(--h)*.004) solid #18121e}.gr-kaart span img{width:100%;display:block}
 .gr-kaart b{border:calc(var(--h)*.004) solid #18121e;border-top:0;font:400 calc(var(--k)*.15)/1 Kaartletter,Caudex,serif;text-transform:uppercase;color:#18121e;text-align:center;padding:.28em 0 .1em;background:#f4ead0}

@@ -37,7 +37,7 @@ const LABSCHERMEN = (() => {
     }],
     beeld: ['De knop Beeld: schakelaars voor een rustiger bord', async L => { toon(L.basis()); await wacht(300); BORDBLAD.open(); }],
     toetsen: ['De lijst met toetsen voor je laptop', () => { TOETSEN.toon(); }],
-    menu: ['Het menu', () => { MENUBLAD.open(); }],
+    menu: ['Het menu op de sterrenhemel: af en toe fonkelt er een ster', () => { MENUBLAD.open(); }],
     logboek: ['Het logboek in plaatjes', () => { LOGBOEK.open(); }],
     deal: ['Een deal maken: de ontmoeting', L => { toon(L.basis()); DEALS.begin(); }],
     dealkreeg: ['Een ander stelt jou een deal voor', L => { const N = L.basis(), v = (dealIdeeen(N, 1, 0, 1)[0] || { v: { van: 1, naar: 0, geef: [{ k: 'vrede' }], vraag: [{ k: 'later' }], tot: N.rd + 1 } }).v; N.pol.wacht = { rij: [], nu: { t: 'deal', ...v }, fase: 0 }; toon(N); DEALS.aanbod(); }],

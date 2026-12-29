@@ -18,7 +18,7 @@ const AANKONDIG = (() => {
   const loop = (tl, e, x0, x1, duur, stappen, op, hoog = 8) => { const q = { u: 0 }; e.style.transform = `translate(${x0}px,0)`; tl.to(q, { u: 1, duration: duur, ease: 'none', onUpdate: () => { const s = q.u * stappen, b = q.u < 1 ? Math.abs(Math.sin(s * Math.PI)) : 0; e.style.transform = `translate(${x0 + (x1 - x0) * q.u}px,${-b * hoog}px) rotate(${(Math.floor(s) % 2 ? 1 : -1) * b * 3}deg)`; } }, op); };
   /* ben jij dit, op dit scherm? */
   const ikke = p => typeof scherm !== 'undefined' && p === scherm && typeof mens === 'function' && mens(p);
-  const beelden = () => [...[0, 1, 2, 3, 5, 6, 7, 8].map(i => `assets/groot/leger${i}.webp`), ...[0, 1, 2, 3].map(i => `assets/groot/lak${i}.webp`), 'assets/groot/burcht.webp', 'assets/titel/strijd.webp' /* de kaart van het begin */];
+  const beelden = () => [...[0, 1, 2, 3, 5, 6, 7, 8].map(i => `assets/groot/leger${i}.webp`), ...[0, 1, 2, 3].map(i => `assets/groot/lak${i}.webp`), 'assets/groot/burcht.webp', 'assets/titel/strijd.webp' /* de kaart van het begin */, 'assets/titel/vaan.webp', ...[0, 1, 2, 3].map(i => `assets/gevecht/ruiter${i}.webp`) /* de laatste ronde */, 'assets/stuk/schoof.webp' /* De Oogst */];
   return { INK, inkt, sil, woord, vel, klap, loop, ikke, beelden };
 })();
 (() => {

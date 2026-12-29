@@ -93,7 +93,8 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/dieren.js` | De vijf dieren op het bord, op plekken waar nooit een leger of getal staat. Ze houden het spel nooit op. |
 | `src/scherm/symbool.js` | Alle symbolen (SYM): elk plaatje komt uit `assets/sym/`, gemaakt met `tools/symbolen.py`. Nergens anders losse tekentjes gebruiken. |
 | `src/scherm/samenopzet.js`, `src/ani/scenes/opzetval.js` | Na de opzet vallen de legers van de anderen tegelijk op het bord. |
-| `src/ani/scenes/laatste.js` | De aankondiging van de laatste ronde (`LAATSTE`), in plaats van de kartonnen letters van de andere rondes. |
+| `src/ani/scenes/laatste.js` | De aankondiging van de laatste ronde (`LAATSTE`): vier ruiters dragen de banier het bord over, in plaats van de kartonnen letters van de andere rondes. |
+| `src/ani/scenes/oogst.js` | De Oogst: bij elke boerderij groeit een schoof, daar springen poppetjes uit en die lopen naar hun leger. |
 | `src/ani/scenes/groot.js`, `src/ani/groot.css` | Grote aankondigingen over het hele scherm (`AANKONDIG`): de middelste hoofdstad is veroverd, en een speler is verslagen. |
 | `src/ani/scenes/begin.js` | Het begin van een nieuw potje (`BEGIN`): de legers komen samen, de kaart Ten strijde valt ertussen, en elk poppetje loopt naar zijn plek in de opzet terwijl de inkt komt. Schaduwen van de legers in `assets/groot/`. |
 | `src/ani/scenes/geliefden.js`, `buig.js`, `bouw.js` | De Geliefden (twee groepen legers gooien elkaar een kaart toe), de buiging na de veroverde hoofdstad, en een stad die van boven op zijn plek valt. `LEGER.stukken(f)` geeft de echte stukken van een gebied, zodat ze los kunnen bewegen. |

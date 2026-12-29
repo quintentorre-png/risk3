@@ -14,9 +14,11 @@
 .gl-dim{position:absolute;inset:0;background:#0a07123d}.gl-pop,.gl-krt{position:absolute;left:0;top:0;width:0;height:0}
 .gl-pop img{position:absolute;height:calc(var(--h)*.42);width:auto;max-width:none;left:0;bottom:0;translate:-50% 0;transform-origin:50% 94%;filter:drop-shadow(5px 5px 0 #0006)}.gl-pop i{position:absolute;width:calc(var(--h)*.2);left:calc(var(--h)*-.1);height:calc(var(--h)*.034);top:calc(var(--h)*(-.036 - .024*var(--s)));scale:var(--s);border-radius:50%;background:#18121e8c}
 .gl-krt>div{position:absolute;width:calc(var(--h)*.15);height:calc(var(--h)*.255);left:calc(var(--h)*-.075);top:calc(var(--h)*-.127)}.gl-krt img{width:100%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 0 0 2.5px #18121e,5px 6px 0 #0006}
-/* de laatste ronde (scenes/laatste.js): zeven figuren op de rand van de banier */
-.gr-zeven{position:absolute;left:0;right:0;top:0;bottom:29.5%;padding-bottom:1.5%;display:flex;justify-content:center;align-items:flex-end;gap:1.6%;overflow:hidden}.gr-zeven .gr-sil{height:52%}
-.gr.laatst .gr-banier{top:auto;bottom:7%;height:21%}.gr.laatst .gr-banier .gr-w{font-size:min(calc(var(--h)*.15),calc(var(--w)*.074))}
+/* de laatste ronde (scenes/laatste.js): vier ruiters dragen de banier. --b is de breedte van de stoet */
+.gr-dragers{--b:min(calc(var(--w)*.8),calc(var(--h)*1.45));position:absolute;left:calc(50% - var(--b)/2);width:var(--b);top:calc(48% - var(--b)*.24);height:calc(var(--b)*.48)}
+.gr-dragers canvas{position:absolute;left:0;top:0;width:100%;height:70%}
+.gr-dragers img{position:absolute;left:var(--x);bottom:0;width:17%;transform-origin:50% 100%}
+.gr-dragers i{position:absolute;left:var(--x);bottom:9%;height:58%;width:calc(var(--b)*.011);background:#8a6238;border:calc(var(--b)*.0028) solid #18121e;border-radius:9px}
 /* het begin (scenes/begin.js): de kaart Ten strijde, van dik karton zodat hij op zijn kant niet verdwijnt */
 .gr-kaart{--k:min(calc(var(--h)*.4),calc(var(--w)*.5));--dik:calc(var(--k)*.02975);position:absolute;left:calc(50% - var(--k)/2);top:15%;width:var(--k);transform-style:preserve-3d}
 .gr-kaart>.voor{box-sizing:border-box;width:100%;padding:4%;background:#efe4cc;border:calc(var(--h)*.005) solid #18121e;border-radius:calc(var(--k)*.035);backface-visibility:hidden;display:grid;transform:translateZ(var(--dik))}

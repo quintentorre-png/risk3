@@ -13,8 +13,8 @@
   ANI.scene('ronde', { titel: 'Een nieuwe ronde', code: 'b-ronde', versies: {
     A(e) {
       const tl = gsap.timeline(), eerst = e.rd === 1 && typeof INKT !== 'undefined' && INKT.aan; if (eerst) tl.add(INKT.kleur(), 0);
-      /* de laatste ronde heeft een eigen aankondiging (laatste.js); als die opengaat springen de poppetjes op */
-      if (e.laatste) { tl.add(LAATSTE.speel(e), 0); if (e.i >= 0) tl.call(() => WERELD.verberg('zegel', e.i, false), null, 7); return tl.add(golf(e), 7.05); }
+      /* de laatste ronde heeft een eigen aankondiging (laatste.js); als de stoet halt houdt springen de poppetjes op */
+      if (e.laatste) { tl.add(LAATSTE.speel(e), 0); if (e.i >= 0) tl.call(() => WERELD.verberg('zegel', e.i, false), null, LAATSTE.WEG + 1); return tl.add(golf(e), LAATSTE.HALT); }
       const t0 = tl.duration();
       if (e.i >= 0) tl.call(() => WERELD.verberg('zegel', e.i, false), null, t0 + .5);
       const r = BORD.kaart().getBoundingClientRect(), d = SC.el(`<div>${[...'RONDE'].map(c => `<span>${HUIS.woord(c)}<i></i></span>`).join('')}<span class="groot">${HUIS.woord(ROM[e.rd] || String(e.rd))}<i></i></span></div>`, 'ani-ronde'), l = d.querySelectorAll('span');

@@ -1,19 +1,7 @@
-/* De scènes die Q in ronde 2 koos: De Oogst, upgraden, en een nieuw zegel.
+/* De scènes die Q in ronde 2 koos: upgraden en een nieuw zegel.
    Het tekenwerk komt uit de schetsen (SCHETS); hier staat alleen wanneer ze spelen en met welke speler en gebieden. */
 (() => {
   const eigen = p => typeof mens === 'function' && mens(p);
-
-  /* De Oogst (schets ogA): het graan op de boerderijen van de speler waait naar één schoof en daar staat een nieuw leger */
-  ANI.scene('oogst', { titel: 'De Oogst', code: 'k-oogst', versies: {
-    A(e) {
-      const sc = SCHETS.S.ogA, duur = eigen(e.p) ? 5 : 4, k = duur / sc.d, tl = gsap.timeline();
-      /* onder het graan trekt de rode lucht van de kaart over (Q, 28-12: allebei) */
-      tl.add(SCHETSLAAG.speel(sc, duur, { p: e.p, zet: { of: e.velden } }), 0).add(UREN.lucht('#ee8f78', .8, duur), 0);
-      /* het echte aantal springt mee op het moment dat het leger in de schets opstaat */
-      const stap = Math.min(.42, 1.5 / Math.max(1, e.velden.length - 1));
-      [...e.velden].forEach((f, i) => tl.call(() => e.ctx.tel(f, e.n[e.velden.indexOf(f)], 'land'), null, Math.min(duur - .05, (1 + i * stap + 3.3) * k)));
-      return tl;
-    } } });
 
   /* upgraden (schets upA): een druppel inkt valt op de kaart en trekt erdoorheen; de andere kant is het negatief */
   ANI.scene('upgrade', { titel: 'Een kaart krijgt zijn upgrade', code: 'k-upgrade', versies: {

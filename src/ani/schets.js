@@ -97,7 +97,7 @@ const langs=(pts,q)=>{let L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.
 const bocht=(pts,n=14)=>{const o=[];for(let i=0;i<pts.length-1;i++){const p=[pts[i-1]||pts[i],pts[i],pts[i+1],pts[i+2]||pts[i+1]];for(let k=0;k<n;k++){const t=k/n;o.push([0,1].map(a=>.5*(2*p[1][a]+(p[2][a]-p[0][a])*t+(2*p[0][a]-5*p[1][a]+4*p[2][a]-p[3][a])*t*t+(3*p[1][a]-p[0][a]-3*p[2][a]+p[3][a])*t**3)))}}o.push(pts.at(-1));return o};
 const vlag=(p,x,y,t,s=1,q=1)=>met(()=>{lijn('M0 0V-74','#f0e4c4',4);const g=i=>golf(t,1.3,-i*.9)*4*(i/4),X=i=>3+i*13*q,p1=[0,1,2,3,4].map(i=>[X(i),-72+g(i)]),p2=[4,3,2,1,0].map(i=>[X(i),-40+g(i)]);inkt(veelh([...p1,...p2]),KL[p],4);cirkel(0,-77,5,GOUD,3)},x,y,s);
 const bezet=()=>{};
-const druppel=(x,y,s=1,r=0,a=1)=>met(()=>{inkt('M0-20C11-5 16 3 16 11A16 16 0 0 1-16 11C-16 3-11-5 0-20Z',MANA,4);inkt('M-8 11a8 8 0 0 0 6 8',null,3.4,'#fff')},x,y,s,r,a);
+const druppel=(x,y,s=1,r=0,a=1)=>prent('druppel',x,y,46*s,{a,r}); /* mana is de blauwe vlam */
 const schrift=(s,x,y,g=60,{k='#fff',b=.16,a=1,f='Kopletter,Alegreya Sans,serif',ls=0}={})=>{c.save();c.globalAlpha*=kl(a);c.font=`700 ${g}px ${f}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=ls+'px';if(b){c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=g*b;c.strokeText(s,x,y)}c.fillStyle=k;c.fillText(s,x,y);c.restore()};
 
 // ---------- kaarten ----------
@@ -1187,7 +1187,7 @@ const manaPlek=(t,peil,pk,getal)=>{
   schrift(String(getal),0,8,58*(1+pk*.22),{b:.2,k:'#fff8e2'})},97,960,1+pk*.05,golf(t,3)*pk*.05);
  if(i){const k=i.width/W,w=new Path2D('M46 1040Q45 1018 63 1014Q64 998 82 999L88 1019L108 1019L110 998Q112 996 128 997Q148 1000 145 1022Q156 1036 147 1051Q148 1066 128 1064Q100 1072 84 1062Q64 1069 60 1056Q46 1052 46 1040Z');c.save();c.clip(w);c.drawImage(i,40*k,985*k,125*k,90*k,40,985,125,90);c.restore()}
 };
-const druppelS=(x,y,s,r=0)=>{gloed(x,y,46*s,MANA,.65);met(()=>{inkt('M0-20Q15-2 15 8A15 15 0 0 1-15 8Q-15-2 0-20Z','#6fd6e2',4);inkt('M-7 6Q-6 13 0 15',null,3,'#fff')},x,y,s,r)};
+const druppelS=(x,y,s,r=0)=>{gloed(x,y,46*s,MANA,.65);prent('druppel',x,y,44*s,{r})};
 S.maD={d:7.6,f(t){const er=[.8,1.05,1.3],V=.75,bet=[4.1,4.35],B_=[...BRON_];let n=3,pe=3,pk=0;er.forEach(s=>{if(t>s+V){n++;pk=Math.max(pk,Math.exp(-(t-s-V)*4))}pe+=uit(P(t,s+V,s+V+.4))});bet.forEach(s=>{if(t>s){n--;pk=Math.max(pk,Math.exp(-(t-s)*4))}pe-=uit(P(t,s,s+.4))});
  const z=io(P(t,2,2.7))*(1-io(P(t,6.4,7.2)))*0;wereld(()=>{bodem(t);manaPlek(t,pe,pk,n);
   B_.forEach(([x,y],i)=>gloed(x,y,120*env(t,er[i]-.4,er[i]+.4,.3,.4)+.1,MANA,.8));

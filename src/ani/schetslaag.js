@@ -10,7 +10,7 @@ const SCHETSLAAG = (() => {
   const STUK = [0, 1, 2, 3].map(p => beeld('leger' + p, `assets/stuk/leger${p}.webp`));
   [0, 1, 2, 3].forEach(p => beeld('ruiter' + p, `assets/stuk/ruiter${p}.webp`));
   beeld('legerb', 'assets/stuk/legerb.webp');
-  ['kelkD', 'kelkD-m', 'water', 'druppel', 'zeehoek'].forEach(n => beeld(n, `assets/mana/${n}.webp`));
+  ['kelkD', 'kelkD-m', 'water', 'zeehoek'].forEach(n => beeld(n, `assets/mana/${n}.webp`)); beeld('druppel', 'assets/mana/vlam.webp'); /* mana is de blauwe vlam (Q, 29-12 10:03, stijl 3); de naam druppel is gebleven */
   ['vesting', 'boerderij', 'schutterstoren'].forEach(n => beeld(n, `assets/stad/${n}.webp`)); ['hart', 'klok'].forEach(n => beeld(n, `assets/schets/${n}.webp`));
   [0, 1, 2, 3].forEach(p => beeld('rug' + p, `assets/kaart/rug/${p}.webp`)); /* elke speler een eigen rug (Q 28-12 13:56) */
   /* de rug van een kaart, voor kaarten die getrokken worden */

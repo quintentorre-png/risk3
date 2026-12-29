@@ -12,7 +12,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
     await p.goto(`http://localhost:${poort}/`); await p.waitForSelector('#start', { state: 'attached' });
     /* de computers spelen tot jij in ronde 3 aan de beurt bent; daarna krijg jij de kaart en de mana die de proef nodig heeft */
     const zet = (hand, mana, up = []) => p.evaluate(([hand, mana, up]) => { clearTimeout(klok); ANI.inst.aan = false; if (!window.BEGIN) for (let z = 1, k = false; !k; z++) { S = nieuwePol(nieuwSpel({ mens: [], soort: 'dobbel', sterkte: 1, zaad: z })); let n = 0; while (!S.einde && n++ < 5000 && !(k = S.rd === 3 && S.vraag.t === 'beurt' && S.vraag.p === 0 && aanvallers(S, 0).length && van(S, 0).length > 5)) zet2(S, bedenk(S)); window.BEGIN = JSON.stringify(S); }
-      S = JSON.parse(window.BEGIN); S.mens = [0]; S.hand[0] = hand; S.mana[0] = mana; S.up[0] = up; S.af[0] = [4, 9, 11]; scherm = 0; stapelTerug = []; leeg(); teken(); ANI.inst.aan = true; }, [hand, mana, up]);
+      S = JSON.parse(window.BEGIN); S.mens = [0]; for (const q of [1, 2, 3]) S.hand[q] = S.hand[q].filter(k => k !== 13); /* geen Toren die de proef tegenhoudt */ S.hand[0] = hand; S.mana[0] = mana; S.up[0] = up; S.af[0] = [4, 9, 11]; scherm = 0; stapelTerug = []; leeg(); teken(); ANI.inst.aan = true; }, [hand, mana, up]);
     const stand = () => p.evaluate(() => ({ open: MANAKEUS.open, mana: S.mana[0], hand: S.hand[0].slice(), t: S.vraag && S.vraag.t, prijs: S.vraag && S.vraag.prijs }));
     const speel = c => p.evaluate(c => { ui.kaart = c; teken(); if (document.body.classList.contains('telefoon')) TVRAAG.gebruik ? TVRAAG.gebruik('speel', c) : MANAKEUS.speel(c); else document.getElementById('k-speel').click(); }, c);
     const kies = async k => { await p.locator(`#manakeus [data-k="${k}"]`).click(); await p.waitForFunction(() => !MANAKEUS.open); };
@@ -24,17 +24,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
     await speel(6); await wacht(900); await kies('b'); s = await stand(); eis(s.mana === 4 && s.hand.join() === '8' && s.t === 'bouw', '2 steden kost 2 mana');
     await zet([6], 6); await speel(6); await wacht(900); await kies('a'); s = await stand(); eis(s.mana === 6 && s.t === 'bouw', '1 stad kost niets');
     await zet([6], 1); await speel(6); s = await stand(); eis(!s.open && s.t === 'bouw', 'te weinig mana: meteen spelen, geen blad');
-    await zet([8], 14); await speel(8); await past('geliefden'); await kies('b'); s = await stand(); eis(s.mana === 11 && s.t === 'bond', 'zelf ook trekken kost 3 mana');
-    await zet([1], 5); await speel(1); await past('herinnering'); await kies('a'); s = await stand(); eis(s.mana === 5 && s.hand.join() === '1', 'Nu niet: de kaart blijft in je hand');
-    await speel(1); await wacht(900); await kies('b'); s = await stand(); eis(s.mana === 3 && s.t === 'kiesKaart', 'een kaart terugpakken kost 2 mana');
-    /* doorvallen: een gewonnen aanval met De Heer, daarna komt de vraag vanzelf */
-    const heer = async (mana, up) => { await zet([10], mana, up); return p.evaluate(() => { const van_ = aanvallers(S, 0).map(f => [f, doelen(S, 0, f).find(n => S.o[n] >= 0 || S.a[n])]).find(x => x[1] !== undefined); S.a[van_[0]] = 40; S.a[van_[1]] = 1; S.c[van_[1]] = []; ANI.inst.aan = false; antwoord(S, { k: 'effect', c: 10 }); antwoord(S, { van: van_[0], naar: van_[1], n: 39 }); let i = 0; while (i++ < 60 && S.vraag && (S.g || S.vraag.t === 'over')) { const v = S.vraag; antwoord(S, v.t === 'vecht' ? { k: 'gooi' } : v.t === 'over' ? { n: v.max - 1 } : {}); } S.pol.wacht = null; ANI.inst.aan = true; const m = S.mana[0]; leeg(); teken(); return m; }); };
-    let m = await heer(6, []); s = await stand(); eis(s.open && s.prijs === 3, 'na een gewonnen aanval vraagt De Heer 3 mana'); await past('heer');
-    await kies('b'); s = await stand(); eis(!s.open && s.t === 'aanval' && s.mana === m, 'je kiest daarna wie je aanvalt, betalen doe je pas dan');
-    await p.evaluate(() => { const v = S.vraag, n = doelen(S, 0, v.alleen)[0]; ANI.inst.aan = false; zeg({ van: v.alleen, naar: n, n: 1 }); }); s = await stand(); eis(s.mana <= m - 3 + 2, 'de aanval kost 3 mana');
-    m = await heer(6, []); await wacht(900); await kies('a'); s = await stand(); eis(s.mana === m && !(s.t === 'aanval' && s.prijs), 'Stop hier kost niets');
-    await heer(0, []); s = await stand(); eis(!s.open, 'zonder mana geen vraag');
-    await heer(6, [10]); s = await stand(); eis(!s.open && s.prijs === 0, 'met de upgrade is doorvallen gratis, dus geen blad');
+    /* De Geliefden, De Herinnering en doorvallen met De Heer vragen sinds 28-12 geen extra mana meer (Q); die proeven zijn weg. */
     await c.close();
   };
   await Promise.all([['computer', 1440, 810], ['klein venster', 1000, 640], ['telefoon rechtop', 390, 844, 1], ['telefoon op zijn kant', 844, 390, 1]].map(kijk));

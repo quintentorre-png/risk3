@@ -91,8 +91,9 @@ const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde
   if(c===7){const [l,y,M]=looplan(L,p,loopMet(S,p,c)),z=besteBouw(M,p),v=aanvalplan(M,p),bouw=z?z.x:y; // lopen, dan aanvallen of bouwen; met de upgrade allebei
    if(s){const winst=v?Math.max(0,v.x-y):0;kan(bouw+winst,a,{loop:l,...(winst?{aanval:v.a}:{})})}
    else if(v&&v.x>bouw)kan(v.x,a,{loop:l,aanval:v.a});else kan(bouw,a,z?{loop:l,bouw:z.a}:{loop:l})}
-  if(c===5){const e=S.bom.find(b=>S.o[b.f]===p);if(e){const l=wendDoel(S,e.f,s?2:1).filter(n=>S.o[n]!==p);let y=null;for(const n of l.length?l:[]){const Q=licht(L);Q.a[e.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===e.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y)kan(y.x,a,{zet1:e.f,schuif:y.n})}else if(van(S,p).length){const z=besteVeld(L,p,s?4:2);if(z)kan(z.x,a,{zet1:z.f})}}
-  if(c===5&&S.pol)for(const t of beloften(S,p))if(t.k==='wending'&&S.o[t.f]===t.aan&&S.bom.some(b=>b.f===t.f)){const l=wendDoel(S,t.f,s?2:1).filter(n=>S.o[n]!==p&&S.o[n]!==t.aan);let y=null;for(const n of l){const Q=licht(L);Q.a[t.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===t.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y)kan(y.x+woord(S,p),a,{zet1:t.f,schuif:y.n})}
+  if(c===5&&van(S,p).length){const z=besteVeld(L,p,4);if(z)kan(z.x,a,{zet1:z.f,wend:'vier'}); // De Wending (Q, 29-12 00:21): 4 legers, of 2 en een oordeel wegsturen. Niet getraind
+   if(!s){const z2=besteVeld(L,p,2);let y=null;if(z2)for(const e of S.bom)for(const n of wendDoel(S,e.f)){const Q=licht(L);Q.a[z2.f]+=2;Q.bom=Q.bom.map(b=>b.id===e.id?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n,f:e.f}}if(y)kan(y.x,a,{zet1:z2.f,wend:'stuur',welk:y.f,schuif:y.n})}}
+  if(c===5&&S.pol)for(const t of beloften(S,p))if(t.k==='wending'&&S.o[t.f]===t.aan&&S.bom.some(b=>b.f===t.f)){const l=wendDoel(S,t.f,s?2:1).filter(n=>S.o[n]!==p&&S.o[n]!==t.aan);let y=null;for(const n of l){const Q=licht(L);Q.a[t.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===t.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y&&!s)kan(y.x+woord(S,p),a,{zet1:t.f,wend:'stuur',welk:t.f,schuif:y.n})}
   if(c===11){const l=van(L,p).filter(f=>isBoer(L,f)||L.c[f].includes('boer'));if(s){const z=besteVeld(L,p,3,l);if(z)L.a[z.f]+=3}for(const f of l)L.a[f]+=isBoer(L,f)+heeft(L,f,'boer');kan(waarde(L,p),a)}
   if(c===3){L.mana[p]+=s?7:4;kan(waarde(L,p),a)}
   if(c===4){const z=besteBom(L,p);if(z)kan(z.x,a,{bom:{f:z.f}})}
@@ -129,7 +130,9 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};
  case 'over':{const L=licht(S);L.a[v.naar]=0;return {n:besteOver(L,p,v.van,v.naar,v.max,Array.from({length:v.max},(_,i)=>i+1)).n}}
  case 'plaats1':{const f=uit('zet1');return {f:f!==undefined&&(v.eigen?S.o[f]===p:S.o[f]>=0)?f:besteVeld(S,p,v.n).f}}
- case 'schuif':{const n=uit('schuif'),l=wendDoel(S,v.f,v.ver);if(l.includes(n))return {naar:n};let b=null;for(const m of l){const L=licht(S);L.bom=L.bom.map(b=>b.f===v.f?{...b,f:m}:b);const x=waarde(L,p);if(!b||x>b.x)b={x,m}}return {naar:b.m}}
+ case 'wend':return {k:uit('wend')==='stuur'?'stuur':'vier'};
+ case 'welk':{const f=uit('welk'),l=S.bom.map(b=>b.f);return {f:l.includes(f)?f:(S.bom.find(b=>S.o[b.f]===p)||S.bom[0]).f}}
+ case 'schuif':{const n=uit('schuif'),l=wendDoel(S,v.f,v.ver);if(l.includes(n))return {naar:n};let b=null;for(const m of l){const L=licht(S);L.bom=L.bom.map(b=>(v.id!==undefined?b.id===v.id:b.f===v.f)?{...b,f:m}:b);const x=waarde(L,p);if(!b||x>b.x)b={x,m}}return {naar:b.m}}
  case 'bom':if(v.tweede){const M=licht(S);M.mana[p]-=v.prijs;const b=besteBom(M,p);return b&&b.x>waarde(S,p)+.003?{f:b.f}:{}} // tweede oordeel (upgrade) voor 2 mana, als het dat waard is
   return uit('bom')||{f:besteBom(S,p,v.zwaar)?.f??HS.find(f=>S.o[f]!==p)};
  case 'kiesKaart':{if(v.prijs)return {klaar:1}; // bedacht hij vooraf al, bij het spelen

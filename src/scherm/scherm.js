@@ -41,7 +41,7 @@ const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
 
 // Welke velden kun je nu aantikken?
 const opties=()=>{const v=S.vraag;if(POL&&S.pol.wacht)return [];if(ui.praat)return ui.praat.kies?ui.praat.kies():[];if(!v||S.einde||!mens(v.p)||v.p!==scherm)return [];const p=v.p;
- switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return S.o.flatMap((q,f)=>(v.eigen?q===p:q>=0)?[f]:[]);case 'terug':return terugPlek(S);case 'bouw':return bouwVelden(S,v);case 'bom':return T.map((_,i)=>i).filter(i=>i!==v.niet);
+ switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return S.o.flatMap((q,f)=>(v.eigen?q===p:q>=0)?[f]:[]);case 'terug':return terugPlek(S);case 'bouw':return bouwVelden(S,v);case 'bom':return T.map((_,i)=>i).filter(i=>i!==v.niet);case 'welk':return [...new Set(S.bom.map(b=>b.f))];
  case 'opzet':return v.groepen.length?v.vrij:[];case 'oogst':return v.vrij;
  case 'schuif':return wendDoel(S,v.f,v.ver);
  case 'aanval':return LEGERBLAD.kanAanval();
@@ -50,7 +50,7 @@ const opties=()=>{const v=S.vraag;if(POL&&S.pol.wacht)return [];if(ui.praat)retu
 const tik=f=>{const v=S.vraag;if(ui.praat){ui.praat.gekozen(f);teken();return}
  if(v.t==='plaats'){zeg({f,n:1});return}
  if(v.t==='opzet'){zeg({f});return}
- if(['oogst','plaats1','terug'].includes(v.t)){zeg({f});return}
+ if(['oogst','plaats1','terug','welk'].includes(v.t)){zeg({f});return}
  if(v.t==='aanval')LEGERBLAD.tikAanval(f);
  else if(v.t==='loop'){const l=lopers(S,v.p,v);if(ui.van!==undefined&&ui.van!==f&&l[ui.van]?.[f]){zeg({van:ui.van,naar:f,n:Math.min(ui.n||99,l[ui.van][f])});return}if(l[f]){ui.van=ui.van===f?undefined:f;ui.n=undefined}}
  else if(v.t==='schuif'){zeg({naar:f});return}
@@ -125,6 +125,7 @@ const paneel=()=>{const v=S.vraag,W=$('paneel');let h='',f={};
   h=`<h3>Jij bent aan de beurt</h3><p>Tik op een kaart om hem te spelen. Je hebt ${S.mana[p]} mana en nog ${S.hand[p].length} ${S.hand[p].length===1?'kaart':'kaarten'}.</p>${S.rd>1&&S.rd<REGELS.zegels&&!S.gekeken[p]?`<p>Nieuw zegel deze ronde: <b>${zegel(S,S.zs[S.rd])[0]}</b>.</p>`:''}<div class="rij">${ter}${POL?B('praat','Sluit een deal of dreig'):''}${B('pas',ui.pas?'Ja, ik pas deze ronde':'Pas',ui.pas?'go':'')}</div>${ui.pas?'<p style="font-size:15px">Daarna gebruik je je kaarten deze ronde alleen nog in gevechten.</p>':''}`;
   f.praat=()=>{leeg();if(typeof DEALS!=='undefined'&&DEALS.begin())return;ui.praat={soort:'deal',geef:[],vraag:[]};teken()};f.pas=()=>{if(ui.pas)zeg({k:'pas'});else{ui.pas=1;teken()}};break}
  case 'dank':h=`<h3>Je kreeg een kaart van ${PN[v.aan]}</h3><p>Betaal je ${v.prijs} mana, dan krijgt ${PN[v.aan]} ook een kaart. Het hoeft niet. Je hebt ${S.mana[p]} mana.</p><div class="rij">${B('ja',`Betaal ${v.prijs} mana`,'go')}${B('nee','Nee, dank je')}</div>`;f.ja=meth({ja:1});f.nee=meth({});break;
+ case 'wend':h=`<h3>Wat doet De Wending?</h3><div class="rij">${B('vier','Plaats 4 legers','go')}${B('stuur','Plaats 2 legers en stuur een oordeel 1 gebied verder','go')}</div><div class="rij">${ter}</div>`;f.vier=meth({k:'vier'});f.stuur=meth({k:'stuur'});break;
  case 'heer':h=`<h3>Hoe valt De Heer aan?</h3><div class="rij">${B('een','1 keer, raak op 4, 5 en 6','go')}${B('twee','2 keer, gewoon','go')}</div><p>Een gewone aanval raakt op 5 en 6.</p><div class="rij">${ter}</div>`;f.een=meth({n:1});f.twee=meth({n:2});break;
  case 'bond':h=`<h3>Wie krijgt een kaart van je?</h3><p>Je mag er iets voor afspreken, bijvoorbeeld dat die speler jou met rust laat. Mana geven mag niet, en niemand hoeft zich aan zijn woord te houden.</p><div class="rij">${[0,1,2,3].filter(q=>q!==p).map(q=>B('q'+q,PN[q],'go')).join('')}</div><div class="rij">${ter}</div>`;[0,1,2,3].forEach(q=>f['q'+q]=()=>zeg({q}));break;
  case 'verdeel':{const l=S.g.st[v.w];h=`<h3>Met welke steen sla je?</h3>${gevecht()}<p>De andere steen is je dekking. Doden zijn jouw klap min de dekking van de ander.</p><div class="rij st2">${l.map((d,i)=>B('i'+i,`${d}<small>klap, dekking ${l[1-i]}</small>`)).join('')}</div>`;l.forEach((_,i)=>f['i'+i]=meth({i}));break}

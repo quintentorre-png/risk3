@@ -4,7 +4,7 @@
    Eén blad voor elk scherm, getekend op 390 breed: over het perkament, onder het bord op een telefoon, en met een eigen kaartje als het bord op de tv staat.
    Het blad leest de stand en ui, en antwoordt met tik(), zeg() en terug(). */
 const LEGERBLAD = (() => {
-  const TYPES = ['aanval', 'over', 'loop', 'plaats', 'opzet', 'bouw', 'oogst', 'plaats1', 'terug', 'bom', 'schuif'], TIJD = 15;
+  const TYPES = ['aanval', 'over', 'loop', 'plaats', 'opzet', 'bouw', 'oogst', 'plaats1', 'terug', 'bom', 'schuif', 'welk'], TIJD = 15;
   const el = document.createElement('div'); el.id = 'legerblad'; el.hidden = true; document.body.appendChild(el);
   let oud = '', vakSleutel = '', vakStijl = '', veld, vorigVeld, klok = null, klokSleutel = '', knijp = null, wasTik = 0, gekozen = null;   // gekozen: [gebied, aantal] dat je zelf aantikte; dat blijft staan voor de volgende keer lopen
   const telefoon = () => document.body.classList.contains('telefoon'), los = () => telefoon() && !document.body.classList.contains('half');   // los: het bord staat ergens anders
@@ -28,7 +28,8 @@ const LEGERBLAD = (() => {
     plaats1: v => ({ kop: `Waar komen er ${v.n}?`, zin: v.eigen ? 'Tik op een van je gebieden.' : 'Tik op een gebied. Is het van een ander, dan krijgt die de legers.', html: rij(v.p, v.n, v.n), knop: terugKnop() }),
     terug: v => ({ kop: 'Waar kom je terug?', zin: 'Je bent alles kwijt. Tik waar je opnieuw begint.', html: rij(v.p, REGELS.terugLegers, REGELS.terugLegers), knop: [] }),
     bom: v => ({ kop: v.tweede ? 'Nog een oordeel?' : 'Waar valt het oordeel?', zin: v.tweede ? `Voor ${v.prijs} mana leg je een tweede oordeel in een ander gebied.` : 'Aan het einde van de ronde gaat daar alles kapot. Met een vesting sterft de helft.', html: ui.f === undefined ? prent('sym/oordeel-r') : `<div class="lb-doel">${S.a[ui.f] ? OBEELD.stuk(S.o[ui.f]) + `<b>${S.a[ui.f]}</b>` : ''}<p>${naam(ui.f)}</p></div>`, knop: [...(ui.f === undefined ? [] : [knop('bom', v.tweede ? `Leg het hier, betaal ${v.prijs} mana` : 'Leg het hier', 'goud')]), ...(v.tweede ? [knop('niet', 'Geen tweede oordeel')] : terugKnop())] }),
-    schuif: v => ({ kop: 'Stuur het oordeel weg', zin: v.ver > 1 ? 'Tik waar het heen gaat, 1 of 2 gebieden ver.' : 'Tik op een buurgebied.', html: `<div class="lb-prent">${SYM.img('schuif-r', '')}</div>`, knop: terugKnop() }),
+    welk: v => ({ kop: 'Welk oordeel stuur je weg?', zin: 'Tik op een gebied waar een oordeel ligt.', html: `<div class="lb-prent">${SYM.img('schuif-r', '')}</div>`, knop: [] }),
+    schuif: v => ({ kop: 'Stuur het oordeel weg', zin: `Het ligt in ${naam(v.f)}. Tik op een buurgebied.`, html: `<div class="lb-prent">${SYM.img('schuif-r', '')}</div>`, knop: terugKnop() }),
     bouw: v => { if (v.alleen !== undefined) ui.f = v.alleen; const f = ui.f; if (v.opzet && OPZETVAK.aan()) return { knop: terugKnop(), ...OPZETVAK.wat.bouw(v) }; if (f === undefined) return { kop: v.opzet ? 'Waar komt je stad?' : 'Waar bouw je?', zin: v.opzet ? 'Je legers staan. Tik op een van je gebieden met een vrije bouwplek.' : 'Tik op een gebied. Is het vol, dan komt het in de plaats van wat er staat.', html: prent('stad/boerderij', 'stad/vesting', 'stad/schutterstoren'), knop: [...(v.opzet || vrijePlek(S, v.p) ? [] : [knop('klaar', 'Niet bouwen')]), ...terugKnop()] };
       const c = S.c[f], isVol = vol(S, f), soorten = [...new Set(c)], sloop = isVol && ui.weg === undefined && soorten.length > 1; if (isVol && soorten.length === 1) ui.weg = 0;
       const l = sloop ? soorten : Object.keys(STAD).filter(s => !isVol || c[ui.weg] !== s);

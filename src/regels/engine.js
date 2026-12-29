@@ -7,7 +7,7 @@ const KAART=[null,
 ["De Magiër",0,3,"Plaats 2 legers in een van je gebieden. Upgrade daarna 1 kaart uit je hand, voor de rest van het spel.",null,"Upgrade nog een kaart uit je hand."],
 ["De Volle Kelk",0,null,"Krijg 4 mana.","Krijg 7 mana."],
 ["Het Oordeel",0,null,"Leg een oordeel in een gebied. Aan het einde van de ronde gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond, en gaat alleen 1 vesting kapot. De vesting van de hoofdstad gaat nooit kapot. Je mag deze kaart niet als je laatste kaart spelen.","Betaal 2 mana en leg een tweede oordeel in een ander gebied."],
-["De Wending",0,null,"Plaats 2 legers in een gebied naar keuze. Ligt daar een oordeel, stuur het dan meteen naar een buurgebied. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers in plaats van 2, en je mag het oordeel ook 2 gebieden ver sturen."],
+["De Wending",0,null,"Plaats 4 legers in een gebied naar keuze. Of plaats er 2 en stuur één oordeel één gebied verder. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers en stuur alle oordelen één gebied verder."],
 ["De Bouwmeester",0,2,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
 ["Het Beloofde Land",0,null,"Verplaats met 6 beweging. Daarna kies je: val aan, of bouw een stad. Bouwen mag ook in een gebied dat je net hebt ingenomen. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Na het verplaatsen doe je allebei: eerst aanvallen, daarna een stad bouwen."],
 ["De Geliefden",0,null,"Kies een andere speler. Die trekt 1 kaart. Betaalt die speler daarna 3 mana, dan trek jij ook 1 kaart. Dat hoeft niet.","De ander betaalt daarvoor maar 1 mana in plaats van 3."],
@@ -284,7 +284,7 @@ const ANTW={
   if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
   const st=!!a.sterk;eis(kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);
   ({1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
-   4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>doe(S,{d:'plaats1',p,n:s?4:2,ver:s?2:1}),6:()=>doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
+   4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>s?doe(S,{d:'plaats1',p,n:4,los:1},...S.bom.map(b=>({d:'schuif1',p,id:b.id}))):doe(S,{d:'wend',p}), /* Q, 29-12 00:21 */6:()=>doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
    7:()=>doe(S,{d:'loop',p,...loopMet(S,p,c)},...(s?[{d:'aanval',p,nr:1,na:1},{d:'bouw',p}]:[{d:'land',p}])), // Q, 28-12 22:44: gewoon aanvallen OF bouwen, met de upgrade allebei; // eerst bewegen, dan bouwen, ook in het gebied dat je net innam (Q, 28-12 14:25)
    8:()=>doe(S,{d:'bond',p,sterk:s}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,...loopMet(S,p,c)},...(s?[{d:'aanval',p,nr:1,na:1}]:[])),
    10:()=>s?doe(S,{d:'aanval',p,heer:1,nr:1},{d:'aanval',p,heer:1,nr:2}):doe(S,{d:'heer',p}), /* Q, 28-12 23:41: 1 keer met bonus of 2 keer gewoon; upgrade 2 keer met bonus. Doorvallen is weg */11:()=>{if(s)doe(S,{d:'oogst',p});for(const f of van(S,p))S.a[f]+=isBoer(S,f)+heeft(S,f,'boer')}})[soortKaart(c)]()},
@@ -294,8 +294,10 @@ const ANTW={
   // De Magiër voor 1 kaart gespeeld en nog mana over: dan mag je er meteen nog een upgraden (Q koos dit scherm, 28-12)
   else if(v.nog&&S.mana[p]>=KAART[2][2]&&kaartKeus(S,v).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:1,prijs:KAART[2][2]})},
  bom(S,v,a){if(v.tweede){if(a.f===undefined)return;eis(a.f!==v.niet&&S.mana[v.p]>=v.prijs,'tweede oordeel');S.mana[v.p]-=v.prijs}eis(a.f>=0&&a.f<NV,'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:false,t:S.beurt};S.bom.push(b);meld(S,v.p,v.tweede?`betaalt ${v.prijs} mana en legt een tweede oordeel in ${naam(a.f)}`:`legt een oordeel in ${naam(a.f)}`);if(v.sterk)doe(S,{d:'bom2',p:v.p,niet:a.f})},
- plaats1(S,v,a){eis(v.eigen?S.o[a.f]===v.p:S.o[a.f]>=0,'plaatsen');S.a[a.f]+=v.n;if(v.eigen){meld(S,v.p,`zet ${v.n} legers in ${naam(a.f)}`);return}const q=S.o[a.f];if(q!==v.p)meld(S,v.p,`zet ${v.n} legers bij ${PN[q]} in ${naam(a.f)}`);doe(S,{d:'schuif1',p:v.p,f:a.f,ver:v.ver})},
- schuif(S,v,a){eis(wendDoel(S,v.f,v.ver).includes(a.naar),'schuiven');for(const b of S.bom)if(b.f===v.f){b.f=a.naar;b.t=S.beurt}meld(S,v.p,`stuurt het oordeel van ${naam(v.f)} naar ${naam(a.naar)}`)},
+ plaats1(S,v,a){eis(v.eigen?S.o[a.f]===v.p:S.o[a.f]>=0,'plaatsen');S.a[a.f]+=v.n;if(v.eigen){meld(S,v.p,`zet ${v.n} legers in ${naam(a.f)}`);return}const q=S.o[a.f];if(q!==v.p)meld(S,v.p,`zet ${v.n} legers bij ${PN[q]} in ${naam(a.f)}`);if(!v.los)doe(S,{d:'schuif1',p:v.p,f:a.f,ver:v.ver})},
+ wend(S,v,a){const p=v.p;if(a.k==='stuur')doe(S,{d:'plaats1',p,n:2,los:1},{d:'welk',p});else doe(S,{d:'plaats1',p,n:4,los:1})},
+ welk(S,v,a){const b=S.bom.find(b=>b.f===a.f);eis(b,'oordeel kiezen');doe(S,{d:'schuif1',p:v.p,id:b.id})},
+ schuif(S,v,a){eis(wendDoel(S,v.f,v.ver).includes(a.naar),'schuiven');for(const b of S.bom)if(v.id!==undefined?b.id===v.id:b.f===v.f){b.f=a.naar;b.t=S.beurt}meld(S,v.p,`stuurt het oordeel van ${naam(v.f)} naar ${naam(a.naar)}`)},
  oogst(S,v,a){eis(v.vrij.includes(a.f),'oogst');S.a[a.f]+=v.n;meld(S,v.p,`zet ${v.n} legers op ${naam(a.f)}`)},
  bouw(S,v,a){if(a.klaar){eis(v.alleen!==undefined||!v.opzet&&!vrijePlek(S,v.p),'niet bouwen');return}const c=S.c[a.f];eis(bouwVelden(S,v).includes(a.f)&&STAD[a.s],'bouwen');
   if(vol(S,a.f)){eis(c[a.weg],'welke stad weg');meld(S,v.p,`breekt een ${STAD[c[a.weg]][0].toLowerCase()} af in ${naam(a.f)}`);c.splice(a.weg,1)}
@@ -326,7 +328,10 @@ const ANTW={
  bond(S,v,a){eis(a.q!==v.p&&a.q>=0&&a.q<4,'speler');STAP.geef(S,{q:a.q,p:v.p,sterk:v.sterk})}};
 Object.assign(STAP,{
  plaats1(S,x){vraag(S,{t:'plaats1',...x})},
- schuif1(S,{p,f,ver}){if(S.bom.some(b=>b.f===f))vraag(S,{t:'schuif',p,f,ver})},
+ schuif1(S,{p,f,ver,id}){if(id!==undefined){const b=S.bom.find(b=>b.id===id);if(b)vraag(S,{t:'schuif',p,f:b.f,id});return}if(S.bom.some(b=>b.f===f))vraag(S,{t:'schuif',p,f,ver})},
+ // De Wending zonder upgrade: 4 legers, of 2 legers en één oordeel een gebied verder. Ligt er geen oordeel, dan gewoon 4.
+ wend(S,{p}){if(S.bom.length)vraag(S,{t:'wend',p});else doe(S,{d:'plaats1',p,n:4,los:1})},
+ welk(S,{p}){const l=[...new Set(S.bom.map(b=>b.f))];if(l.length>1)vraag(S,{t:'welk',p});else if(l.length)doe(S,{d:'schuif1',p,id:S.bom[0].id})},
  // De Geliefden (Q, 28-12 23:41): de ander trekt een kaart en mag daarna 3 mana betalen; dan trekt de gever er ook een
  geef(S,{q,p,sterk}){meld(S,p,`geeft ${PN[q]} een kaart`);doe(S,{d:'trekEen',p:q},{d:'dank',p:q,aan:p,prijs:sterk?REGELS.dankUpgrade:REGELS.dankMana})}, /* upgrade 'goedkope liefde' (Q, 28-12 23:53): 1 mana */
  dank(S,{p,aan,prijs}){if(S.mana[p]>=prijs)vraag(S,{t:'dank',p,aan,prijs})},

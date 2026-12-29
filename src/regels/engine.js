@@ -282,14 +282,14 @@ const gebruik=(S,v,a)=>{const c=a&&a.c;if(c===undefined||c===null)return null;
 const dwazen=(S,na)=>[1,2,3].map(i=>(na+i)%4).filter(q=>S.hand[q].includes(13));
 const dwaasVraag=S=>{const W=S.dw;if(!W.rij.length){dwaasLos(S);return}const q=W.rij.shift();
  S.vraag={t:'dwaas',p:q,van:W.keer?W.laatst:W.p,c:W.keer?13:W.c,eerst:W.c,wie:W.p,hoe:W.hoe,keer:W.keer,steel:0}}; /* de upgrade (zelf doen voor 3 mana) is nog niet besloten: Q, 29-12 00:34. De code eronder blijft staan tot Q kiest */
-const dwaasLos=S=>{const W=S.dw;S.dw=null;if(W.keer%2===0){ANTW[W.v.t](S,W.v,W.a);return}const {p,c}=W;
+const dwaasLos=S=>{const W=S.dw;S.dw=null;if(W.keer%2===0){ANTW[W.v.t](S,{...W.v,akkoord:1},W.a);return} /* akkoord: de zet was al goedgekeurd. Je eigen Dwaas kan intussen uit je hand zijn, en dan zou Het Oordeel ineens je laatste kaart zijn */const {p,c}=W;
  if(W.hoe==='effect')S.mana[p]-=kost(S,p,c,!!W.a.sterk);leg(S,p,c);meld(S,p,`wil ${KAART[c][0]} gebruiken, maar De Dwaas van ${PN[W.laatst]} houdt het tegen`);
  if(W.v.t==='vecht')S.vraag=W.v;
  if(W.steel!==undefined&&W.steel===W.laatst){const q=W.steel;S.mana[q]-=REGELS.dwaasSteel;meld(S,q,`betaalt ${REGELS.dwaasSteel} mana en doet het zelf`);
   if(W.hoe==='aanval')doe(S,{d:'aanval',p:q});else if(W.hoe==='loop')doe(S,{d:'loop',p:q,over:REGELS.loop});else effect(S,q,c,soortKaart(c)===2?false:plus(S,p,c),false)}};
 const effect=(S,p,c,s,twee)=>ANTW._effect(S,p,c,s,twee);
 const ANTW={
- dwaas(S,v,a){const W=S.dw;if(a&&a.ja){eis(magKaart(S,v.p,13),'De Dwaas');leg(S,v.p,13);W.keer++;W.laatst=v.p;W.steel=a.steel&&v.steel?v.p:undefined;meld(S,v.p,`speelt De Dwaas`);W.rij=dwazen(S,v.p)}dwaasVraag(S)},
+ dwaas(S,v,a){const W=S.dw;if(a&&a.ja){eis(magKaart(S,v.p,13),'De Dwaas');leg(S,v.p,13);W.keer++;W.laatst=v.p;W.steel=a.steel&&v.steel?v.p:undefined;meld(S,v.p,`speelt De Dwaas`);W.rij=dwazen(S,v.p).filter(q=>q!==W.p||W.c!==13||S.hand[q].filter(c=>c===13).length>1) /* wie net zijn Dwaas gebruikt (als aanval) kan die niet ook nog tegenhouden */}dwaasVraag(S)},
  dank(S,v,a){if(!a.ja)return;eis(S.mana[v.p]>=v.prijs,'mana');S.mana[v.p]-=v.prijs;meld(S,v.p,`betaalt ${v.prijs} mana, ${PN[v.aan]} krijgt ook een kaart`);doe(S,{d:'trekEen',p:v.aan})},
  kaartje(S,v,a){const i=S.vrijStuk.includes(a.i)?a.i:S.vrijStuk[0];S.vrijStuk=S.vrijStuk.filter(x=>x!==i);if(S.lot){const j=S.stuk.indexOf(S.lot[v.p]);[S.stuk[i],S.stuk[j]]=[S.stuk[j],S.stuk[i]]}S.toeval++;for(const f of STUK[S.stuk[i]]){S.o[f]=v.p;S.a[f]=REGELS.startMin}meld(S,v.p,`trekt ${STUK[S.stuk[i]].map(naam).join(' en ')}`)},
  plaats(S,v,a){if(a.klaar){eis(!v.over,'nog legers over');return}eis(S.o[a.f]===v.p,'plaatsen');const n=Math.min(a.n||1,v.over);S.a[a.f]+=n;v.over-=n;v.gezet[a.f]=(v.gezet[a.f]||0)+n;S.vraag=v},
@@ -299,7 +299,7 @@ const ANTW={
   const c=a.c;eis(magKaart(S,p,c),'kaart');
   if(a.k==='aanval'){leg(S,p,c);doe(S,{d:'aanval',p});return}
   if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
-  const st=!!a.sterk;eis(kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c,s,twee)},
+  const st=!!a.sterk;eis(v.akkoord||kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c,s,twee)},
  _effect(S,p,c,s,twee){
   ({1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
    4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>s?doe(S,{d:'plaats1',p,n:4,los:1},...S.bom.map(b=>({d:'schuif1',p,id:b.id}))):doe(S,{d:'wend',p}), /* Q, 29-12 00:21 */6:()=>doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),

@@ -40,7 +40,7 @@ const besteOp=(l,t)=>{let b=null;for(const a of l)if(t(a.a.naar)&&(!b||a.x>b.x))
 
 // Weeg één tegel voor speler ik, in winstkans. wie geeft hem, krijgt ontvangt hem. Vrede wordt apart als geheel gewogen, hier alleen wat het je kost
 // wat kost het speler q als Het Oordeel op f valt, in winstkans?
-const knal=(S,q,f,K)=>{const L=licht(K.B);if(heeft(S,f,'vest'))L.a[f]=Math.ceil(L.a[f]/2);else{L.a[f]=0;L.o[f]=-1}return Math.max(0,K.nu-waarde(L,q))};
+const knal=(S,q,f,K)=>{const L=licht(K.B);if(heeft(S,f,'vest'))L.a[f]=Math.ceil(L.a[f]/2);else{L.a[f]=0;L.o[f]=-1}if(!hoofd(S,f))L.c[f]=[]; /* alle steden gaan weg, ook met een vesting (Q, 29-12 22:31) */return Math.max(0,K.nu-waarde(L,q))};
 const weeg=(S,ik,t,wie,krijgt,tot,K)=>{const geef=ik===wie,B=K.B,ver=S.pol.vert[ik][wie];
  if(t.k==='kaart'){const L=nuS(B);if(geef)L.hand[wie]=zonder(nuS(B),wie,8).hand[wie];L.hand[krijgt]=[...L.hand[krijgt],ONBEKEND];const x=waarde(L,ik)-(geef?beurtX(K,ik):K.nu);return {x:geef?x:Math.max(x,.004),w:geef?'een beurt aan De Geliefden':'een extra kaart'}}
  if(t.k==='legers'){const L=nuS(B);if(geef)L.hand[wie]=zonder(nuS(B),wie,5).hand[wie];L.a[t.f]+=2;return {x:waarde(L,ik)-(geef?beurtX(K,ik):K.nu),w:geef?'een beurt aan De Wending':`2 legers erbij in ${gebied(t.f)}`}}

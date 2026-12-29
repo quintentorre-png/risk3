@@ -6,7 +6,7 @@ const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
 ["De Magiër",0,3,"Plaats 2 legers in een van je gebieden. Upgrade daarna 1 kaart uit je hand, voor de rest van het spel.",null,"Upgrade nog een kaart uit je hand."],
 ["De Volle Kelk",0,null,"Krijg 4 mana.","Krijg 7 mana."],
-["Het Oordeel",0,null,"Leg een oordeel in een gebied. Aan het einde van de ronde gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond, en gaat alleen 1 vesting kapot. De vesting van de hoofdstad gaat nooit kapot. Je mag deze kaart niet als je laatste kaart spelen.","Betaal 2 mana en leg een tweede oordeel in een ander gebied."],
+["Het Oordeel",0,null,"Leg een oordeel in een gebied. Aan het einde van de ronde gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond. De steden gaan dan wel allemaal kapot, ook de vesting. Een hoofdstad gaat nooit kapot. Je mag deze kaart niet als je laatste kaart spelen.","Betaal 2 mana en leg een tweede oordeel in een ander gebied."],
 ["De Wending",0,null,"Plaats 4 legers in een gebied naar keuze. Of plaats er 2 en stuur één oordeel één gebied verder. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers en stuur alle oordelen één gebied verder."],
 ["De Bouwmeester",0,2,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
 ["Het Beloofde Land",0,null,"Verplaats met 6 beweging. Daarna kies je: val aan, of bouw een stad. Bouwen mag ook in een gebied dat je net hebt ingenomen. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Na het verplaatsen doe je allebei: eerst aanvallen, daarna een stad bouwen."],
@@ -222,7 +222,8 @@ const STAP={
  // upgrade van Het Oordeel: voor 2 mana een tweede oordeel in een ander gebied
  bom2(S,{p,niet}){if(S.mana[p]>=REGELS.oordeel2)vraag(S,{t:'bom',p,tweede:1,prijs:REGELS.oordeel2,niet})},
  knal(S,{b}){const i=S.bom.findIndex(x=>x.id===b.id);if(i<0)return;b=S.bom.splice(i,1)[0];const f=S.knal=b.f,a=S.a[f],c=S.c[f].length,w=S.c[f].indexOf('vest'),loon=n=>{if(b.zwaar&&n&&S.o[f]!==b.p){S.mana[b.p]+=n;meld(S,b.p,`krijgt ${n} mana voor de gevallen legers`)}};
-  if(heeft(S,f,'vest')){const n=Math.floor(a/2);S.a[f]-=n;if(w>=0)S.c[f].splice(w,1);meld(S,-1,`Het oordeel valt in ${naam(f)}: ${hoofd(S,f)?'de muren vangen hem op':'een vesting vangt hem op en gaat kapot'}, ${n} ${n===1?'leger':'legers'} dood`);loon(n);return}
+  /* Q, 29-12 22:31: een vesting redt de helft van de legers, maar geen steden meer: alle steden gaan weg, ook de vesting zelf. De hoofdstad blijft altijd staan. */
+  if(heeft(S,f,'vest')){const n=Math.floor(a/2),H=hoofd(S,f);S.a[f]-=n;if(!H)S.c[f]=[];meld(S,-1,`Het oordeel valt in ${naam(f)}: ${H?'de muren vangen hem op':'de vesting redt de helft van de legers'}, ${n} ${n===1?'leger':'legers'} dood${!H&&c?` en ${c} ${c>1?'steden':'stad'} kapot`:''}`);loon(n);return}
   meld(S,-1,`Het oordeel valt in ${naam(f)}: ${a} ${a===1?'leger':'legers'} dood${c?` en ${c} ${c>1?'steden':'stad'} kapot`:''}`);loon(a);S.a[f]=0;S.o[f]=-1;S.c[f]=[]},
  eindeRonde(S){doe(S,...S.bom.map(b=>({d:'knal',b})),{d:'eindeRonde2'})},
  eindeRonde2(S){

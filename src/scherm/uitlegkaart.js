@@ -28,7 +28,7 @@ const UITLEGKAART = (() => {
   };
   const oordeel = f => {
     const b = S.bom.find(b => b.f === f), o = S.o[f]; if (!b) return [];
-    const gevolg = heeft(S, f, 'vest') ? `sterft de helft van de legers${hoofd(S, f) ? '' : ' en gaat 1 vesting kapot'}` : 'gaat hier alles kapot';
+    const gevolg = heeft(S, f, 'vest') ? `sterft de helft van de legers${hoofd(S, f) ? '' : ' en gaan alle steden kapot'}` : 'gaat hier alles kapot';
     return [[IC.oordeel, `Na ${o >= 0 && !S.pas[o] ? `de beurt van ${PN[o]}` : 'deze ronde'} ${gevolg}`], ...(b.zwaar && o !== b.p ? [[IC.mana, `${PN[b.p]} krijgt 1 mana per dood leger`]] : [])];
   };
   const dingen = f => {

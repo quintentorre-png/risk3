@@ -24,7 +24,7 @@
       return `<div class="oplek ${p === ik ? 'ik' : ''} ${s.id && !er ? 'weg' : ''}" style="${OBEELD.vak(p)}"><b>${s.id ? s.naam || ONLINE.kleur[p] : 'Computer'}</b><small>${ONLINE.kleur[p]}${p === ik ? ', jij' : s.id && !er ? ', even weg' : ''}</small>${kan ? K('zit', s.id ? 'Neem deze plek over' : 'Ga hier zitten', '', p) : ''}${s.id && !er && !loopt && ONLINE.wegSinds(p) > 4000 && !ONLINE.tv ? K('op', 'Maak computer', '', p) : ''}</div>`; }).join('')}</div>`; };
   /* op een telefoon: kies je kleur, en begin. Alles past in beeld */
   const telScherm = () => { const ik = ONLINE.plek(), loopt = ONLINE.potje;
-    return `<div class="t-lobby"><h1>Wie ben jij?</h1>${ONLINE.bekend ? '' : '<p class="t-zin">Er is nu niemand in deze kamer. Klopt de code? Zodra een van de spelers hem opent, kun je meedoen.</p>'}
+    return `<div class="t-lobby"><h1>Wie ben jij?</h1>
       <div class="t-stoelen">${ONLINE.stoel.map((s, p) => { const er = ONLINE.erIs(p), kan = ONLINE.vrij(p); return `<button type="button" data-doe="zit" data-x="${p}" class="${p === ik ? 'ik' : ''}" style="${OBEELD.vak(p)}" ${kan ? '' : 'disabled'}>${OBEELD.stuk(p, s.id ? 'ruiter' : 'leger')}<b>${s.id ? s.naam || ONLINE.kleur[p] : ONLINE.kleur[p]}</b><small>${p === ik ? 'dat ben jij' : !s.id ? 'vrij' : er ? 'bezet' : 'even weg'}</small></button>`; }).join('')}</div>
       ${ONLINE.verbonden ? '' : '<p class="t-zin">Geen verbinding. Ik blijf het proberen.</p>'}
       ${ik >= 0 && !loopt ? `${K('start', 'Beginnen', 'go reus')}` : ''}
@@ -33,10 +33,11 @@
     if (!ONLINE.geladen) return `<div class="okaart"><h1>Kamer ${ONLINE.code}</h1><p>Verbinden…</p><div class="rij">${K('weg', 'Terug')}</div></div>`;
     if (!ONLINE.tv && !ONLINE.naamIk()) return `<div class="okaart"><h1>Kamer ${ONLINE.code}</h1>${naamVeld()}<div class="rij">${K('naam', 'Doe mee', 'go')}</div></div>`;
     if (ONLINE.tv) return TV.mee(qr(link(false)), basis().replace(/^https?:\/\//, '').replace(/\/$/, ''));
+    if (!ONLINE.bekend) return AANSCHUIF.leeg(K);
     if (AANSCHUIF.nodig()) return AANSCHUIF.vel(K);
     if (OSCHERM.klein()) return telScherm();
     return `<div class="okaart breed"><div class="okop"><div><h1>Kamer <span class="ocode">${ONLINE.code}</span></h1><p>Deel de link of laat de code scannen. Wat leeg blijft, speelt de computer.</p></div><div class="oqr" aria-label="QR-code om mee te doen">${qr(link(false))}</div></div>
-      ${!ONLINE.bekend ? '<p class="ofout">Er is nu niemand in deze kamer. Klopt de code? Zodra een van de spelers hem opent, kun je meedoen.</p>' : plekken()}
+      ${plekken()}
       <div class="rij">${K('deel', gekopieerd === 'speler' ? 'Link gekopieerd' : 'Deel de link')}${K('deeltv', gekopieerd === 'tv' ? 'Tv-link gekopieerd' : 'Link voor de tv')}</div>
       ${!ONLINE.tv && ik >= 0 && !loopt ? `<div class="rij">${K('start', 'Begin het spel', 'go')}</div>` : ''}
       ${ONLINE.verbonden ? '' : '<p class="ofout">Geen verbinding. Ik blijf het proberen.</p>'}<div class="rij">${K('weg', 'Verlaat de kamer', '', '1')}</div></div>`; };

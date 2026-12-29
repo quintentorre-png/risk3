@@ -15,5 +15,7 @@ const AANSCHUIF = (() => {
       <div class="as-plekken">${[0, 1, 2, 3].map(kaart).join('')}</div>${ONLINE.verbonden ? '' : '<p>Geen verbinding. Ik blijf het proberen.</p>'}<div class="as-rij">${los('kijkmee', 'Alleen meekijken')}${los('weg', 'Weg', '', '1')}</div></div>`; };
   /* moet dit scherm er staan? Alleen als er een potje loopt waarin ik nog geen plek heb */
   const nodig = () => ONLINE.potje && !ONLINE.tv && ONLINE.plek() < 0;
-  return { nodig, vel };
+  /* niemand in de kamer en dit toestel kent het potje niet: alleen wachten. Zou je hier zelf beginnen, dan raakten de anderen hun potje kwijt */
+  const leeg = los => `<div class="as-vel"><h1>Nog niemand hier</h1><p>Kamer ${ONLINE.code} staat op de toestellen van de spelers. Zodra een van hen het spel opent, kun je meedoen. Dat gaat vanzelf, je kunt dit scherm open laten.</p><p>Klopt de code niet? Vraag dan de link opnieuw.</p>${ONLINE.verbonden ? '' : '<p>Geen verbinding. Ik blijf het proberen.</p>'}<div class="as-rij">${los('weg', 'Terug', '', '1')}</div></div>`;
+  return { nodig, vel, leeg };
 })();

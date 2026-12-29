@@ -17,14 +17,15 @@ const LAB = (() => {
   /* per scène: maak van de stand O een stand N waarin precies dat gebeurd is */
   const eigen = (S, p) => S.o.flatMap((q, f) => q === p && S.a[f] > 2 ? [f] : []);
   const buur = (S, f, test) => T[f].n.find(test);
+  const heeft = (S, f, test) => T[f].n.some(test); /* niet met buur vragen: gebied 0 telt anders als nee */
   const VOORBEELD = {
-    aanval: O => { const N = kopie(O), van = eigen(O, 0).find(f => buur(O, f, b => O.o[b] !== 0 && O.a[b] > 0)), naar = buur(O, van, b => O.o[b] !== 0 && O.a[b] > 0), n = O.a[van] - 1; N.a[van] -= n; N.g = { p: 0, v: O.o[naar], van, naar, n, heer: 0, worp: 0, tel: [0, 0] }; return N; },
+    aanval: O => { const N = kopie(O), van = eigen(O, 0).find(f => heeft(O, f, b => O.o[b] !== 0 && O.a[b] > 0)), naar = buur(O, van, b => O.o[b] !== 0 && O.a[b] > 0), n = O.a[van] - 1; N.a[van] -= n; N.g = { p: 0, v: O.o[naar], van, naar, n, heer: 0, worp: 0, tel: [0, 0] }; return N; },
     worp: O => { const N = VOORBEELD.aanval(O), O2 = kopie(N); N.g.st = [[6, 5, 2, 4, 6].slice(0, Math.min(5, N.g.n)), [5, 1, 3].slice(0, Math.max(1, Math.min(3, N.a[N.g.naar])))]; N.g.raak = N.g.st.map(l => l.filter(x => x >= 5).length); return [O2, N]; },
     doden: O => { const [, O2] = VOORBEELD.worp(O), N = kopie(O2), g = N.g, x = Math.min(g.raak[0], N.a[g.naar] - 1), y = Math.min(g.raak[1], g.n - 1); g.dood = [y, x]; g.n -= y; N.a[g.naar] -= x; return [O2, N]; },
     verover: O => { const [, O2] = VOORBEELD.doden(O), N = kopie(O2), g = O2.g; N.o[g.naar] = 0; N.a[g.naar] = g.n; N.g = null; return [O2, N]; },
     afgeslagen: O => { const [, O2] = VOORBEELD.doden(O), N = kopie(O2); N.g = null; return [O2, N]; },
     terug: O => { const [, O2] = VOORBEELD.doden(O), N = kopie(O2); N.a[O2.g.van] += O2.g.n; N.g = null; return [O2, N, { t: 'vecht', p: 0 }, { k: 'stop' }]; },
-    loop: O => { const N = kopie(O), van = eigen(O, 0).find(f => buur(O, f, b => O.o[b] === 0)), naar = buur(O, van, b => O.o[b] === 0), n = O.a[van] - 1; N.a[van] -= n; N.a[naar] += n; return [O, N, { t: 'loop', p: 0 }, { van, naar, n }]; },
+    loop: O => { const N = kopie(O), van = eigen(O, 0).find(f => heeft(O, f, b => O.o[b] === 0)), naar = buur(O, van, b => O.o[b] === 0), n = O.a[van] - 1; N.a[van] -= n; N.a[naar] += n; return [O, N, { t: 'loop', p: 0 }, { van, naar, n }]; },
     plaats: O => { const N = kopie(O); eigen(O, 0).slice(0, 3).forEach((f, i) => N.a[f] += 1 + i); return N; },
     sterf: O => { const N = kopie(O); N.a[eigen(O, 1)[0]] -= 2; return N; },
     bouw: O => { const N = kopie(O), f = O.o.findIndex((q, f) => q === 0 && O.c[f].length < SLOTS[T[f].t]); N.c[f] = [...O.c[f], ['vest', 'boer', 'toren'][Math.random() * 3 | 0]]; return N; },

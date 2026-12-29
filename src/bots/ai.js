@@ -38,7 +38,7 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  x.fill(0);x[0]=S.rd/7;x[1]=S.rd>=REGELS.rondes?1:0;x[2]=S.rd===REGELS.rondes-1?1:0;
  VOLG.length=0;for(let q=0;q<4;q++)if(q!==p)VOLG.push(q);VOLG.sort((a,b)=>PQ[b][0]*3+PQ[b][1]*.3+PQ[b][15]-PQ[a][0]*3-PQ[a][1]*.3-PQ[a][15]);
  x.set(PQ[p],3);for(let i=0;i<3;i++)x.set(PQ[VOLG[i]],3+PER*(i+1));
- const B=3+4*PER-1,H=S.hand[p];for(let i=0;i<H.length;i++)if(H[i]<13)x[B+H[i]]=1;const U=S.up[p];for(let i=0;i<U.length;i++)if(U[i]<13)x[B+12+U[i]]=1; /* De Dwaas (13) kent het net nog niet */
+ const B=3+4*PER-1,H=S.hand[p];for(let i=0;i<H.length;i++)if(H[i]<13)x[B+H[i]]=1;const U=S.up[p];for(let i=0;i<U.length;i++)if(U[i]<13)x[B+12+U[i]]=1; /* De Toren (13) kent het net nog niet */
  // welke speelstijl heeft elk (stijl.js)? Eerst ik, dan de anderen in dezelfde volgorde als hierboven
  const st=S.pol&&S.pol.stijl;if(st){const C=3+4*PER+24;for(let i=0;i<4;i++){const k=STIJLKAART.indexOf(st[i?VOLG[i-1]:p]);if(k>=0)x[C+4*i+k]=1}}
  return x};
@@ -111,12 +111,12 @@ const strijdStap=(S,p,v)=>{const l=lopers(S,p,v);let b=null;for(const f in l){co
 const metHulp=(S,p,c,doel)=>{const L=zonder(licht(S),p,c),v={naar:doel,strijd:1,...gevechtLoop(S,p,c)};let n=0;for(let i=0;i<4;i++){const b=strijdStap(L,p,v);if(!b)break;L.a[b.a.van]-=b.a.n;n+=b.a.n;v.over-=b.d*b.a.n;if(v.over<=0)break}return [L,n]};
 const besteHulp=(S,p,doel,w)=>{const g=S.g,V=S.a[g.naar];let b=null;for(const c of new Set(S.hand[p])){if(VERLOOP.includes(c)?false:b&&b.gewoon)continue;const [L,n]=metHulp(S,p,c,doel);if(n<1)continue;const x=gevechtW(L,p,g.n+(w?0:n),V+(w?n:0));if(!b||x>b.x)b={x,c}}return b};
 const vluchtStap=(S,p,v)=>{const l=lopers(S,p,v)[v.uit]||{};let b=null;for(const n in l){const L=licht(S),m=Math.min(l[n],S.a[v.uit]);if(m<1)continue;L.a[v.uit]-=m;L.a[n]+=m;L.o[n]=p;if(!L.a[v.uit]&&S.g){L.o[v.uit]=S.g.p;L.a[v.uit]=S.g.n}const x=waarde(L,p);if(!b||x>b.x)b={x,a:{van:v.uit,naar:+n,n:m}}}return b};
-const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const uit=k=>{const x=P[k];if(x!==undefined)delete P[k];return x};
+const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan&&(S.plan._p===undefined||S.plan._p===p)?S.plan:{}; /* een plan van een ander geldt niet: zijn kaart kan door De Toren zijn tegengehouden */const uit=k=>{const x=P[k];if(x!==undefined)delete P[k];return x};
  switch(v.t){
  case 'kaartje':return {i:S.vrijStuk[Math.floor(Math.random()*S.vrijStuk.length)]};
  case 'plaats':{if(!v.over)return {klaar:1};const z=P.zet;if(z&&z.length){const f=z.shift();if(S.o[f]===p)return {f,n:1}}const n=v.over>4?2:1;return {f:besteVeld(S,p,n).f,n}}
  case 'terug':{const l=terugPlek(S);let b=null;for(const f of l){const L=licht(S);L.o[f]=p;L.a[f]=REGELS.terugLegers;const x=waarde(L,p);if(!b||x>b.x)b={x,f}}return {f:b.f}}
- case 'beurt':{const b=beurtplan(S,p);S.plan=b.plan||{};return b.a}
+ case 'beurt':{const b=beurtplan(S,p);S.plan={...(b.plan||{}),_p:p};return b.a}
  case 'aanval':{if(v.alleen!==undefined){const l=[],M=licht(S);M.mana[p]-=v.prijs||0;aanvalplan(M,p,1,.12,0,l);const k=l.filter(r=>r.a.van===v.alleen).sort((a,b)=>b.x-a.x)[0];return k&&k.x>waarde(S,p)?k.a:{}} // doorvallen met De Heer: alleen vanuit het veroverde gebied
   // v.land (Het Beloofde Land): aanvallen of bouwen, het beste van de twee. v.na: als laatste aanvallen mag, maar hoeft niet
   const x=uit('aanval');if(x&&S.o[x.van]===p&&doelen(S,p,x.van).includes(x.naar))return x;if(v.land&&P.bouw)return {};const b=aanvalplan(S,p,v.heer?1:0),z=v.land?besteBouw(S,p):null;return b&&b.x>Math.max(waarde(S,p),z?z.x:-1e9)?b.a:{}}
@@ -130,8 +130,8 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};
  case 'over':{const L=licht(S);L.a[v.naar]=0;return {n:besteOver(L,p,v.van,v.naar,v.max,Array.from({length:v.max},(_,i)=>i+1)).n}}
  case 'plaats1':{const f=uit('zet1');return {f:f!==undefined&&(v.eigen?S.o[f]===p:S.o[f]>=0)?f:besteVeld(S,p,v.n).f}}
- case 'dwaas':{const W=S.dw,mij=W.p===p,erg=W.hoe==='effect'&&[4,10,2].includes(soortKaart(W.c))||W.hoe==='gevecht'&&S.g&&(S.g.p===p||S.g.v===p); // De Dwaas: vuistregel, niet getraind. Houd een oordeel, De Heer of De Magiër tegen, of een kaart in mijn eigen gevecht; red mijn eigen kaart
-  return {ja:(v.keer%2?mij:!mij&&erg)?1:0}}
+ case 'dwaas':{const W=S.dw,mij=W.p===p,erg=W.hoe==='effect'&&[4,10,2].includes(soortKaart(W.c))||W.hoe==='gevecht'&&S.g&&(S.g.p===p||S.g.v===p); // De Toren: vuistregel, niet getraind. Houd een oordeel, De Heer of De Magiër tegen, of een kaart in mijn eigen gevecht; red mijn eigen kaart
+  const ja=v.keer%2?mij:!mij&&erg;return {ja:ja?1:0,steel:ja&&v.steel&&S.mana[p]>=v.steel+2?1:0}}
  case 'wend':return {k:uit('wend')==='stuur'?'stuur':'vier'};
  case 'welk':{const f=uit('welk'),l=S.bom.map(b=>b.f);return {f:l.includes(f)?f:(S.bom.find(b=>S.o[b.f]===p)||S.bom[0]).f}}
  case 'schuif':{const n=uit('schuif'),l=wendDoel(S,v.f,v.ver);if(l.includes(n))return {naar:n};let b=null;for(const m of l){const L=licht(S);L.bom=L.bom.map(b=>(v.id!==undefined?b.id===v.id:b.f===v.f)?{...b,f:m}:b);const x=waarde(L,p);if(!b||x>b.x)b={x,m}}return {naar:b.m}}
@@ -147,7 +147,7 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
   if(!(g.heer&1)&&k<.9){const c=S.hand[p].find(c=>soortKaart(c)===10&&magKaart(S,p,c));if(c){const M=zonder(licht(S),p,c);M.mana[p]-=kost(S,p,c,false);M.g={...g,heer:g.heer|1};if(gevechtW(M,p,g.n,V)>Math.max(door,g.worp?(L.a[g.van]+=g.n,waarde(L,p)+0*(L.a[g.van]-=g.n)):0)+.004)return {k:'heer',c}}}
   if(g.worp){L.a[g.van]+=g.n;let c=null;const stop=waarde(L,p)-stijlDoor(S,p);if(stop>=door&&(!hulp||stop>=hulp.x)&&(!c||gevechtLoop(S,p,c).over>=g.n))return c?{k:'weg',c}:{k:'stop'}}return hulp&&hulp.x>door+.004?{k:'versterk',c:hulp.c}:{k:'gooi'}}
  case 'weer':{const g=S.g,c=weerKaart(S,p);if(!c)return {};const nu=gevechtW(licht(S),p,g.n,S.a[g.naar]),L=zonder(licht(S),p,c);L.mana[p]-=kost(S,p,c,false);L.g={...g,heer:g.heer|2};return gevechtW(L,p,g.n,S.a[g.naar])>nu?{c}:{}}
- case 'steun':{const g=S.g,k=kansNu(S,g)[0];if(k<.12)return {};const nu=gevechtW(licht(S),p,g.n,S.a[g.naar]);let b={x:nu+.004,a:{}};if(kanHalen(S,1)&&k<.98){const h=besteHulp(S,p,g.naar,1);if(h&&h.x>b.x)b={x:h.x,a:{c:h.c}}}
+ case 'steun':{const g=S.g,k=kansNu(S,g)[0];if(k<.12)return {};const nu=gevechtW(licht(S),p,g.n,S.a[g.naar]);let b={x:nu+.004,a:{}};if(!v.voor&&kanHalen(S,1)&&k<.98){const h=besteHulp(S,p,g.naar,1);if(h&&h.x>b.x)b={x:h.x,a:{c:h.c}}}
   if(k>.6&&kanWeg(S)){for(const c of new Set(S.hand[p])){if(!kanWeg(S,c))continue;const L=zonder(licht(S),p,c),z=vluchtStap(L,p,{strijd:1,uit:g.naar,...gevechtLoop(S,p,c)});if(z&&z.x>b.x)b={x:z.x,a:{c,weg:1}}}}return b.a}
  case 'verdeel':{const g=S.g,s=g.st[v.w],h=s[0]>=s[1]?0:1,ik=v.w?S.a[g.naar]:g.n,ander=v.w?g.n:S.a[g.naar];return {i:Math.random()<(ik>=ander?.72:.5)?h:1-h}}
  case 'negeer':{const g=S.g,r=g.raak[1-v.w],V=S.a[g.naar],mij=g.raak[v.w],n0=v.w?g.n-mij:g.n-r,v0=v.w?V-r:V-mij,n1=v.w?n0:g.n,v1=v.w?V:v0;const L=licht(S),nee=gevechtW(L,p,n0,v0);const c=laagste(S,p),M=zonder(licht(S),p,c);M.mana[p]-=REGELS.negeerMana;return gevechtW(M,p,n1,v1)>nee+.004?{c}:{}}

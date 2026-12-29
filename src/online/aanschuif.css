@@ -15,3 +15,4 @@
 .o-wie{line-height:1.9}
 /* telefoon op zijn kant: alles naast elkaar, zodat er niets te schuiven valt */
 @media(max-height:480px){.o-kamer{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}.o-kamer h2,.o-kamer .rij{grid-column:1/-1;margin:0}.o-kamer .o-wie{line-height:1.6;margin:0}.o-kamer .o-later{margin:0}.o-kamer .o-later .oqr{width:112px}.o-kamer .rij{gap:6px}.o-kamer .rij button{font-size:14px;padding:4px 10px;min-height:40px}}
+.t-stoelen button:hover,.t-stoelen button:focus{background:var(--c);color:var(--ct)}

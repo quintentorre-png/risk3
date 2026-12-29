@@ -80,16 +80,16 @@ const SC = (() => {
   const romeins = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || String(n);
   /* HEEL: de kaarten zijn hele beelden uit assets/kaart/heel/ (nummer-0 gewoon, nummer-1 de upgradekant; De Magiër heeft er geen).
      Q keurde ze goed op 28-12. Ze worden gemaakt met tools/kaart-stil.cjs; HEEL op false geeft de oude getekende kaart terug. */
-  const HEEL = true, heelPad = (c, up) => `assets/kaart/heel/${NR[c]}-${up && NR[c] !== 10 ? 1 : 0}.webp`;
+  const HEEL = true, heelPad = (c, up) => `assets/kaart/heel/${NR[c]}-${up && ![10, 12].includes(NR[c]) ? 1 : 0}.webp`;
   /* SYM: de kaart met pictogrammen in plaats van tekst (Q keurde ze goed op 28-12 19:18 UTC, na een playtest was lezen te veel werk).
      Zo ligt een kaart overal in het spel; de kaart met tekst zie je als je hem groot bekijkt. Gemaakt met tools/kaart-sym.cjs. */
-  const symPad = (c, up) => `assets/kaart/sym/${NR[c]}-${up && NR[c] !== 10 ? 1 : 0}.webp`;
+  const symPad = (c, up) => `assets/kaart/sym/${NR[c]}-${up && ![10, 12].includes(NR[c]) ? 1 : 0}.webp`;
   const rugPad = p => `assets/kaart/rug/${p ?? (typeof scherm === 'undefined' ? 0 : scherm)}.webp`;
   const kaartSvg = (c, o = {}) => {
     const kop = `<svg class="ani-k" viewBox="-78 -130 156 262" xmlns="http://www.w3.org/2000/svg"><rect x="-72" y="-121" width="144" height="246" rx="9" fill="${INK}" opacity=".55"/>`;
     /* de rug is van de eigenaar van de kaart (Q 28-12 13:56: elke speler een eigen rug), niet van wie kijkt: geef p mee */
     if (o.rug) return kop + `<image decoding="sync" href="${rugPad(o.p)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none"/></svg>`;
-    if (HEEL) { const up = (o.goud || o.onder === 'upgrade') && NR[c] !== 10;
+    if (HEEL) { const up = (o.goud || o.onder === 'upgrade') && ![10, 12].includes(NR[c]);
       return kop + `<image decoding="sync" href="${o.tekst ? heelPad(c, up) : symPad(c, up)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none" style="clip-path:inset(0 round 9px)"/></svg>`; } /* de zwarte lijn zit in het beeld zelf (tools/kaart_lijn.py) */
     const naam = KAART[c][0], pl = PLAAT[naam], nr = romeins(NR[c]);
     const beeld = pl ? `<image href="assets/kaart/${pl}.webp" x="-63" y="-115" width="126" height="166" preserveAspectRatio="xMidYMid slice"/>`

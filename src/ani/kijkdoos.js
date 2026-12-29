@@ -103,7 +103,7 @@ uit=som*sterk;}`;
   const beeld = n => { if (!B[n]) { B[n] = new Image(); B[n].src = 'assets/doos/' + n; } return B[n]; }, klaar = i => i.complete && i.naturalWidth > 0;
   const metMasker = l => !!l.m;
   /* laad: haal de beelden van een paar dozen alvast op */
-  const laad = namen => { for (const n of namen) for (const l of dozen[n]) if (l.b) { beeld(l.b + '.webp'); if (l.m) beeld(l.b + '-m.png'); if (l.b3) beeld(l.b3 + '.webp'); } };
+  const laad = namen => { for (const n of namen) for (const l of dozen[n] || []) if (l.b) { beeld(l.b + '.webp'); if (l.m) beeld(l.b + '-m.png'); if (l.b3) beeld(l.b3 + '.webp'); } };
   const T_OP = {};
   const stof = (n, eenheid, doorzichtig) => {
     g.activeTexture(g.TEXTURE0 + eenheid); T_OP[n] = laatst; if (T[n]) return g.bindTexture(g.TEXTURE_2D, T[n]);

@@ -1,6 +1,6 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
- loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,dankMana:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
@@ -14,9 +14,10 @@ const KAART=[null,
 ["De Opmars",0,null,"Plaats 3 legers en verplaats met 6 beweging. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Je krijgt 10 beweging in plaats van 6, ook als je hem aflegt in een gevecht. Na het verplaatsen mag je als laatste nog aanvallen."],
 ["De Heer",0,null,"Kies: val 1 keer aan en raak dat hele gevecht op 4, 5 en 6, of val 2 keer gewoon aan. Je mag hem ook spelen in een gevecht dat al loopt, als aanvaller of als verdediger: dan raak je de rest van dat gevecht op 4, 5 en 6.","Val 2 keer aan en raak in beide gevechten op 4, 5 en 6."],
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij die je hebt.","Plaats eerst 3 legers op één van je boerderijen, en daarna 1 leger op elke boerderij die je hebt."]];
-const NR=[0,3,10,1,8,2,11,4,9,5,7,6,7]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
+KAART[13]=["De Dwaas",0,null,"Speel dit buiten je beurt, als een ander een kaart gebruikt: voor het effect, een aanval, een beweging of in een gevecht. Dat gaat niet door. De ander is de kaart en de betaalde mana kwijt. Een Dwaas houdt ook een Dwaas tegen.","De upgrade van deze kaart is nog niet gekozen."]; // Q, 29-12 00:23 en 00:33
+const NR=[0,3,12,1,8,2,11,4,9,5,7,6,7,10]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee
-const DECK=[1,2,3,4,5,6,7,8,9,10,11], /* één Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;
+const DECK=[1,2,3,4,5,6,7,8,9,10,11,13], /* één Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;
 const PN=['Blauw','Roze','Groen','Oranje'],THUIS=BORDDATA.thuis,STUK=BORDDATA.stuk,NV=T.length; // het bord (kaart.js of kaart-slang.js) zegt waar je begint
 const CON=BORDDATA.con,CN=BORDDATA.cn;
 const COF={};CON.forEach((c,i)=>c.forEach(f=>COF[f]=i));
@@ -114,7 +115,7 @@ const lopers=(S,p,v)=>{ // zetten die nu mogen: {van:{naar:max}}
 const wendDoel=(S,f,ver=1)=>ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))].filter(n=>n!==f):T[f].n;
 const bouwplekken=(S,p)=>bouwbaar(S,p).reduce((n,f)=>n+plekken(S,f),0),vrijePlek=(S,p)=>bouwbaar(S,p).some(f=>!vol(S,f));
 const kanEffect=(S,p,c,sterk)=>{if(S.mana[p]<kost(S,p,c,sterk)||sterk&&(!DUBBEL.includes(c)||GRATIS2.includes(c)&&plus(S,p,c)))return false;const v=van(S,p).length;
- return {1:()=>kaartKeus(S,{p,wat:'terug'}).length>0,4:()=>S.hand[p].length>1, /* Het Oordeel nooit als laatste kaart */2:()=>v&&(!sterk||kaartKeus(S,{p}).length>1),5:()=>S.o.some(q=>q>=0),6:()=>bouwplekken(S,p)>(sterk?1:0),7:()=>bouwplekken(S,p),9:()=>v,10:()=>aanvallers(S,p).length,11:()=>boerderijen(S,p)}[soortKaart(c)]?.()??true};
+ return {13:()=>false, /* De Dwaas speel je alleen buiten je beurt */1:()=>kaartKeus(S,{p,wat:'terug'}).length>0,4:()=>S.hand[p].length>1, /* Het Oordeel nooit als laatste kaart */2:()=>v&&(!sterk||kaartKeus(S,{p}).length>1),5:()=>S.o.some(q=>q>=0),6:()=>bouwplekken(S,p)>(sterk?1:0),7:()=>bouwplekken(S,p),9:()=>v,10:()=>aanvallers(S,p).length,11:()=>boerderijen(S,p)}[soortKaart(c)]?.()??true};
 
 // g.heer: 0 = geen Heer, 1 = de aanvaller raakt op 4, 5 en 6, 2 = de verdediger, 3 = allebei. g.door: zo vaak mag de aanvaller nog doorvallen als hij wint.
 // Gevecht. Los onderdeel: 'dobbel' (1 steen per leger, raak op 5 en 6) of 'klap' (2 stenen: klap en dekking)
@@ -272,7 +273,23 @@ const weerKaart=(S,p)=>[10,12].filter(c=>S.hand[p].includes(c)&&S.mana[p]>=kost(
 const weerKeuze=S=>{const g=S.g,p=g.v,b=bonusV(S,g.naar),k=x=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),x)[0];return k(b)-k(b+1)>=(S.pas[p]?.04:hoofd(S,g.naar)||S.c[g.naar].length>1?.08:.12)?{c:weerKaart(S,p)}:{}};
 const magKaart=(S,p,c)=>S.hand[p].includes(c);
 const eis=(x,t)=>{if(!x)throw Error('Mag niet: '+t)};
+// DE DWAAS (Q, 29-12 00:23): gebruikt iemand een kaart, dan mag wie De Dwaas heeft hem tegenhouden. S.dw onthoudt het antwoord dat wacht:
+// {v, a, p, c, hoe, keer (aantal Dwazen tot nu toe), laatst, rij (wie nog gevraagd wordt), steel (wie het zelf doet)}. Oneven keer = tegengehouden.
+const gebruik=(S,v,a)=>{const c=a&&a.c;if(c===undefined||c===null)return null;
+ if(v.t==='beurt'&&a.k!=='pas')return {p:v.p,c,hoe:a.k==='aanval'?'aanval':a.k==='loop'?'loop':'effect'};
+ if(v.t==='weer'||v.t==='steun')return {p:v.p,c,hoe:'gevecht'};
+ if(v.t==='vecht'&&['heer','weg','versterk'].includes(a.k))return {p:v.p,c,hoe:'gevecht'};return null};
+const dwazen=(S,na)=>[1,2,3].map(i=>(na+i)%4).filter(q=>S.hand[q].includes(13));
+const dwaasVraag=S=>{const W=S.dw;if(!W.rij.length){dwaasLos(S);return}const q=W.rij.shift();
+ S.vraag={t:'dwaas',p:q,van:W.keer?W.laatst:W.p,c:W.keer?13:W.c,eerst:W.c,wie:W.p,hoe:W.hoe,keer:W.keer,steel:0}}; /* de upgrade (zelf doen voor 3 mana) is nog niet besloten: Q, 29-12 00:34. De code eronder blijft staan tot Q kiest */
+const dwaasLos=S=>{const W=S.dw;S.dw=null;if(W.keer%2===0){ANTW[W.v.t](S,W.v,W.a);return}const {p,c}=W;
+ if(W.hoe==='effect')S.mana[p]-=kost(S,p,c,!!W.a.sterk);leg(S,p,c);meld(S,p,`wil ${KAART[c][0]} gebruiken, maar De Dwaas van ${PN[W.laatst]} houdt het tegen`);
+ if(W.v.t==='vecht')S.vraag=W.v;
+ if(W.steel!==undefined&&W.steel===W.laatst){const q=W.steel;S.mana[q]-=REGELS.dwaasSteel;meld(S,q,`betaalt ${REGELS.dwaasSteel} mana en doet het zelf`);
+  if(W.hoe==='aanval')doe(S,{d:'aanval',p:q});else if(W.hoe==='loop')doe(S,{d:'loop',p:q,over:REGELS.loop});else effect(S,q,c,soortKaart(c)===2?false:plus(S,p,c),false)}};
+const effect=(S,p,c,s,twee)=>ANTW._effect(S,p,c,s,twee);
 const ANTW={
+ dwaas(S,v,a){const W=S.dw;if(a&&a.ja){eis(magKaart(S,v.p,13),'De Dwaas');leg(S,v.p,13);W.keer++;W.laatst=v.p;W.steel=a.steel&&v.steel?v.p:undefined;meld(S,v.p,`speelt De Dwaas`);W.rij=dwazen(S,v.p)}dwaasVraag(S)},
  dank(S,v,a){if(!a.ja)return;eis(S.mana[v.p]>=v.prijs,'mana');S.mana[v.p]-=v.prijs;meld(S,v.p,`betaalt ${v.prijs} mana, ${PN[v.aan]} krijgt ook een kaart`);doe(S,{d:'trekEen',p:v.aan})},
  kaartje(S,v,a){const i=S.vrijStuk.includes(a.i)?a.i:S.vrijStuk[0];S.vrijStuk=S.vrijStuk.filter(x=>x!==i);if(S.lot){const j=S.stuk.indexOf(S.lot[v.p]);[S.stuk[i],S.stuk[j]]=[S.stuk[j],S.stuk[i]]}S.toeval++;for(const f of STUK[S.stuk[i]]){S.o[f]=v.p;S.a[f]=REGELS.startMin}meld(S,v.p,`trekt ${STUK[S.stuk[i]].map(naam).join(' en ')}`)},
  plaats(S,v,a){if(a.klaar){eis(!v.over,'nog legers over');return}eis(S.o[a.f]===v.p,'plaatsen');const n=Math.min(a.n||1,v.over);S.a[a.f]+=n;v.over-=n;v.gezet[a.f]=(v.gezet[a.f]||0)+n;S.vraag=v},
@@ -282,11 +299,12 @@ const ANTW={
   const c=a.c;eis(magKaart(S,p,c),'kaart');
   if(a.k==='aanval'){leg(S,p,c);doe(S,{d:'aanval',p});return}
   if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
-  const st=!!a.sterk;eis(kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);
+  const st=!!a.sterk;eis(kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c,s,twee)},
+ _effect(S,p,c,s,twee){
   ({1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
    4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>s?doe(S,{d:'plaats1',p,n:4,los:1},...S.bom.map(b=>({d:'schuif1',p,id:b.id}))):doe(S,{d:'wend',p}), /* Q, 29-12 00:21 */6:()=>doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
-   7:()=>doe(S,{d:'loop',p,...loopMet(S,p,c)},...(s?[{d:'aanval',p,nr:1,na:1},{d:'bouw',p}]:[{d:'land',p}])), // Q, 28-12 22:44: gewoon aanvallen OF bouwen, met de upgrade allebei; // eerst bewegen, dan bouwen, ook in het gebied dat je net innam (Q, 28-12 14:25)
-   8:()=>doe(S,{d:'bond',p,sterk:s}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,...loopMet(S,p,c)},...(s?[{d:'aanval',p,nr:1,na:1}]:[])),
+   7:()=>doe(S,{d:'loop',p,over:REGELS.loop},...(s?[{d:'aanval',p,nr:1,na:1},{d:'bouw',p}]:[{d:'land',p}])), // Q, 28-12 22:44: gewoon aanvallen OF bouwen, met de upgrade allebei; // eerst bewegen, dan bouwen, ook in het gebied dat je net innam (Q, 28-12 14:25)
+   8:()=>doe(S,{d:'bond',p,sterk:s}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,over:s?REGELS.loopUpgrade:REGELS.loop},...(s?[{d:'aanval',p,nr:1,na:1}]:[])),
    10:()=>s?doe(S,{d:'aanval',p,heer:1,nr:1},{d:'aanval',p,heer:1,nr:2}):doe(S,{d:'heer',p}), /* Q, 28-12 23:41: 1 keer met bonus of 2 keer gewoon; upgrade 2 keer met bonus. Doorvallen is weg */11:()=>{if(s)doe(S,{d:'oogst',p});for(const f of van(S,p))S.a[f]+=isBoer(S,f)+heeft(S,f,'boer')}})[soortKaart(c)]()},
  kiesKaart(S,v,a){const p=v.p,c=a.c;if(v.wat==='terug'){eis(kaartKeus(S,v).includes(c),'terughalen');const uit=S.af[p].includes(c)?S.af[p]:S.stapel[p];uit.splice(uit.indexOf(c),1);S.hand[p].push(c);if(uit===S.stapel[p])S.stapel[p]=schud(S,S.stapel[p]);meld(S,p,uit===S.af[p]?`haalt ${KAART[c][0]} terug`:`pakt ${KAART[c][0]} uit het deck`)}
   else{if(v.prijs&&a.klaar)return;eis(S.hand[p].includes(c)&&c!==2&&!plus(S,p,c)&&S.mana[p]>=(v.prijs||0),'sterker maken');S.mana[p]-=v.prijs||0;S.up[p].push(c);meld(S,p,`upgradet ${KAART[c][0]} voor de rest van het spel`)}
@@ -338,6 +356,6 @@ Object.assign(STAP,{
  haal(S,{p,f,w,weg,c}){const v={t:'loop',p,...gevechtLoop(S,p,c),[weg?'uit':'naar']:f,strijd:1,w,basis:S.a[f],gedaan:0};if(Object.keys(lopers(S,p,v)).length){vraag(S,v);doe(S,{d:'naHaal',f,w,basis:S.a[f]})}},
  naHaal(S,{f,w,basis}){const n=S.a[f]-basis;if(w===0){S.a[f]=basis;S.g.n+=n}if(n<0)meld(S,S.g.v,`trekt ${-n} ${n===-1?'leger':'legers'} terug uit ${naam(f)}`);if(n>0)meld(S,w?S.g.v:S.g.p,`haalt ${n} ${n===1?'leger':'legers'} versterking`);if(w===0)vraag(S,{t:'vecht',p:S.g.p})}});
 const terugPlek=S=>{const l=S.o.flatMap((q,i)=>i&&q<0&&!S.a[i]?[i]:[]);if(l.length)return l;const m=Math.min(...S.a.slice(1));return S.a.flatMap((n,i)=>i&&n===m?[i]:[])};
-const kaartKeus=(S,v)=>v.wat==='terug'?[...new Set([...S.af[v.p],...(plus(S,v.p,1)?S.stapel[v.p]:[])])].filter(c=>c!==1):[...new Set(S.hand[v.p])].filter(c=>c!==2&&!plus(S,v.p,c)).sort((a,b)=>a-b);
+const kaartKeus=(S,v)=>v.wat==='terug'?[...new Set([...S.af[v.p],...(plus(S,v.p,1)?S.stapel[v.p]:[])])].filter(c=>c!==1):[...new Set(S.hand[v.p])].filter(c=>c!==2&&c!==13&&!plus(S,v.p,c)) /* De Dwaas heeft nog geen upgrade */.sort((a,b)=>a-b);
 function loop(S){let n=0;for(;;){while(!S.vraag&&S.todo.length&&!S.einde){if(n++>5000)throw Error('lus');const x=S.todo.pop();STAP[x.d](S,x);hertel(S)}if(!S.spoor||S.vraag||S.einde||!spoorKlaar(S))return}}
-const antwoord=(S,a)=>{const v=S.vraag;if(!v)throw Error('geen vraag');const t0=JSON.stringify(S);S.vraag=null;S.knal=null;try{if(S.spoor)S.spoor.w[S.spoor.p].n++;ANTW[v.t](S,v,a);hertel(S);loop(S)}catch(e){const o=JSON.parse(t0);for(const k in S)delete S[k];Object.assign(S,o);throw e}return S};
+const antwoord=(S,a)=>{const v=S.vraag;if(!v)throw Error('geen vraag');const t0=JSON.stringify(S);S.vraag=null;S.knal=null;try{if(S.spoor)S.spoor.w[S.spoor.p].n++;const u=v.t!=='dwaas'&&!S.dw&&gebruik(S,v,a),rij=u?dwazen(S,u.p):[];if(rij.length){const proef=JSON.parse(t0);proef.vraag=null;ANTW[v.t](proef,v,JSON.parse(JSON.stringify(a))); /* mag het antwoord wel? Anders hier al de fout */S.dw={v,a,p:u.p,c:u.c,hoe:u.hoe,keer:0,rij};dwaasVraag(S)}else ANTW[v.t](S,v,a);hertel(S);loop(S)}catch(e){const o=JSON.parse(t0);for(const k in S)delete S[k];Object.assign(S,o);throw e}return S};

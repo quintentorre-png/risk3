@@ -38,7 +38,7 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  x.fill(0);x[0]=S.rd/7;x[1]=S.rd>=REGELS.rondes?1:0;x[2]=S.rd===REGELS.rondes-1?1:0;
  VOLG.length=0;for(let q=0;q<4;q++)if(q!==p)VOLG.push(q);VOLG.sort((a,b)=>PQ[b][0]*3+PQ[b][1]*.3+PQ[b][15]-PQ[a][0]*3-PQ[a][1]*.3-PQ[a][15]);
  x.set(PQ[p],3);for(let i=0;i<3;i++)x.set(PQ[VOLG[i]],3+PER*(i+1));
- const B=3+4*PER-1,H=S.hand[p];for(let i=0;i<H.length;i++)if(H[i]<13)x[B+H[i]]=1;const U=S.up[p];for(let i=0;i<U.length;i++)x[B+12+U[i]]=1;
+ const B=3+4*PER-1,H=S.hand[p];for(let i=0;i<H.length;i++)if(H[i]<13)x[B+H[i]]=1;const U=S.up[p];for(let i=0;i<U.length;i++)if(U[i]<13)x[B+12+U[i]]=1; /* De Dwaas (13) kent het net nog niet */
  // welke speelstijl heeft elk (stijl.js)? Eerst ik, dan de anderen in dezelfde volgorde als hierboven
  const st=S.pol&&S.pol.stijl;if(st){const C=3+4*PER+24;for(let i=0;i<4;i++){const k=STIJLKAART.indexOf(st[i?VOLG[i-1]:p]);if(k>=0)x[C+4*i+k]=1}}
  return x};
@@ -130,6 +130,8 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
  case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};
  case 'over':{const L=licht(S);L.a[v.naar]=0;return {n:besteOver(L,p,v.van,v.naar,v.max,Array.from({length:v.max},(_,i)=>i+1)).n}}
  case 'plaats1':{const f=uit('zet1');return {f:f!==undefined&&(v.eigen?S.o[f]===p:S.o[f]>=0)?f:besteVeld(S,p,v.n).f}}
+ case 'dwaas':{const W=S.dw,mij=W.p===p,erg=W.hoe==='effect'&&[4,10,2].includes(soortKaart(W.c))||W.hoe==='gevecht'&&S.g&&(S.g.p===p||S.g.v===p); // De Dwaas: vuistregel, niet getraind. Houd een oordeel, De Heer of De Magiër tegen, of een kaart in mijn eigen gevecht; red mijn eigen kaart
+  return {ja:(v.keer%2?mij:!mij&&erg)?1:0}}
  case 'wend':return {k:uit('wend')==='stuur'?'stuur':'vier'};
  case 'welk':{const f=uit('welk'),l=S.bom.map(b=>b.f);return {f:l.includes(f)?f:(S.bom.find(b=>S.o[b.f]===p)||S.bom[0]).f}}
  case 'schuif':{const n=uit('schuif'),l=wendDoel(S,v.f,v.ver);if(l.includes(n))return {naar:n};let b=null;for(const m of l){const L=licht(S);L.bom=L.bom.map(b=>(v.id!==undefined?b.id===v.id:b.f===v.f)?{...b,f:m}:b);const x=waarde(L,p);if(!b||x>b.x)b={x,m}}return {naar:b.m}}

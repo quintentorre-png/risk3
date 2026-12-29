@@ -1,5 +1,5 @@
 /* MENUBLAD · het menu met grote knoppen (menublad.js). Het vult het scherm en scrolt niet. --m = de maat van een knop. */
-#menublad{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#141d3c url(../../assets/huis/doek.webp) 50% 0/512px;color:#f4ead0;overflow:clip}
+#menublad{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#141d3c;color:#f4ead0;overflow:clip}
 #menublad::backdrop{background:none}
 .m-rooster{width:100%;height:100%;display:grid;justify-content:center;align-content:center}
 .m-rooster button{min-width:0;min-height:0;margin:0;padding:calc(var(--m)*.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--m)*.05);background:#ece0c4;color:#18121e;border:4px solid #18121e;outline:2px solid #18121e;outline-offset:-12px;border-radius:3px;box-shadow:5px 8px 0 #0008}

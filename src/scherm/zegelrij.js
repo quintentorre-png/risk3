@@ -7,7 +7,7 @@ const ZEGELRIJ = (() => {
   const zin = k => k === 'arend' ? 'Bezit het gebied waar de adelaar zit. Elke ronde vliegt hij verder.' : zegel(S, k)[1].split('. ')[0].replace(/\.?$/, '.');
   /* wie heeft er hoeveel: alleen als dat al iets zegt */
   const stand = k => { const z = zegel(S, k); return z[2] === 1 || ![0, 1, 2, 3].some(p => z[3](p)) ? '' : `<div class="zr-stand">${[0, 1, 2, 3].map(p => `<span><img src="assets/stuk/leger${p}.webp" alt="${PN[p]}">${z[3](p)}</span>`).join('')}</div>`; };
-  const schijf = k => `<div class="zo-vlieg"><div><img src="assets/zegel/achter.webp" alt=""><img class="voor" src="${SCHETSLAAG.zegelUrl(k)}" alt=""></div></div>`;
+  const schijf = k => `<div class="zo-vlieg"><div class="kt-lijf">${KAARTDRAAI.ring}<img src="assets/zegel/achter.webp" alt=""><img class="voor" src="${SCHETSLAAG.zegelUrl(k)}" alt=""></div></div>`;
 
   /* l: de plekken van de zegels, knop: wat erop staat ('' = geen, op de tv), plek(i): waar zegel i boven het bord hangt, om(i): zegel i draait nu om */
   const maak = (l, { knop, plek, om }) => {

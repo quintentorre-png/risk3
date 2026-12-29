@@ -18,7 +18,7 @@ const woord=(S,p)=>kar(S,p).trouw*(.01+.007*Math.max(0,REGELS.rondes-S.rd));
 const alarm=S=>{const r=[];if(S.fase!=='ronde'||S.einde)return r;for(let q=0;q<4;q++){const n=aantalZegels(S,q);if(S.rd>=REGELS.vanafRonde&&n>=REGELS.winZegels||S.rd>=REGELS.rondes&&winnaar(S)===q)r.push({q,s:'nu'});else if(S.rd===REGELS.vanafRonde-1&&n>=REGELS.winZegels)r.push({q,s:'straks'})}return r};
 const kanNog=(S,q)=>!S.pas[q]&&S.hand[q].length>0;
 // wat een ander niet mag zien, haal ik weg: andermans kaarten tellen alleen mee als aantal
-const blind=(S,ik)=>({...S,hand:S.hand.map((l,q)=>q===ik?l:l.map(()=>13))});
+const blind=(S,ik)=>({...S,hand:S.hand.map((l,q)=>q===ik?l:l.map(()=>ONBEKEND))});
 // kans dat p met één aanval q van de winst haalt, met wat op tafel ligt
 const stopkans=(S,p,q,met)=>{let b=0,w=null;if(kanNog(S,p)){const L=licht(S);const had=aantalZegels(S,q);
  for(const f of aanvallers(S,p))for(const n of doelen(S,p,f)){if(S.o[n]!==q)continue;const g={van:f,naar:n};let k=kans(S.gevechtsoort,S.a[f],S.a[n],bonusA(S,g),bonusV(S,n))[0];if(S.hand[q].length)k*=.9;if(k<=b)continue;
@@ -42,7 +42,7 @@ const besteOp=(l,t)=>{let b=null;for(const a of l)if(t(a.a.naar)&&(!b||a.x>b.x))
 // wat kost het speler q als Het Oordeel op f valt, in winstkans?
 const knal=(S,q,f,K)=>{const L=licht(K.B);if(heeft(S,f,'vest'))L.a[f]=Math.ceil(L.a[f]/2);else{L.a[f]=0;L.o[f]=-1}return Math.max(0,K.nu-waarde(L,q))};
 const weeg=(S,ik,t,wie,krijgt,tot,K)=>{const geef=ik===wie,B=K.B,ver=S.pol.vert[ik][wie];
- if(t.k==='kaart'){const L=nuS(B);if(geef)L.hand[wie]=zonder(nuS(B),wie,8).hand[wie];L.hand[krijgt]=[...L.hand[krijgt],13];const x=waarde(L,ik)-(geef?beurtX(K,ik):K.nu);return {x:geef?x:Math.max(x,.004),w:geef?'een beurt aan De Geliefden':'een extra kaart'}}
+ if(t.k==='kaart'){const L=nuS(B);if(geef)L.hand[wie]=zonder(nuS(B),wie,8).hand[wie];L.hand[krijgt]=[...L.hand[krijgt],ONBEKEND];const x=waarde(L,ik)-(geef?beurtX(K,ik):K.nu);return {x:geef?x:Math.max(x,.004),w:geef?'een beurt aan De Geliefden':'een extra kaart'}}
  if(t.k==='legers'){const L=nuS(B);if(geef)L.hand[wie]=zonder(nuS(B),wie,5).hand[wie];L.a[t.f]+=2;return {x:waarde(L,ik)-(geef?beurtX(K,ik):K.nu),w:geef?'een beurt aan De Wending':`2 legers erbij in ${gebied(t.f)}`}}
  if(t.k==='vrede'){if(!geef){const x=waarde(metDeal(B,{van:wie,naar:ik,geef:[t],vraag:[],tot}),ik)-K.nu;return {x,w:x<.004?'jij bent hier geen gevaar':`veilig voor jou (${gebied(t.f)})`+(ver<.45?', maar ik vertrouw je niet':'')}}
   const h=besteOp(K.l,n=>S.o[n]===krijgt&&inVrede(t,n)),r=besteOp(K.l,n=>!(S.o[n]===krijgt&&inVrede(t,n)));const x=waarde(metDeal(B,{van:ik,naar:krijgt,geef:[t],vraag:[],tot}),ik)-K.nu,c=h?Math.max(0,h.x-Math.max(K.nu,r?r.x:0))*Math.min(1,.5+.2*S.hand[ik].length):0;return {x:x-c,w:c>.004?`ik kan je dan niet aanvallen (${gebied(t.f)})`:'ik wilde je hier toch niet aanvallen'}}

@@ -1,5 +1,6 @@
 // Computerspelers. kansOpWinst(S,p) schat met een getraind netwerkje hoe vaak speler p dit potje wint; elke keuze is de zet met de hoogste schatting.
 // Een bot kijkt nooit naar de kaarten van een ander, alleen naar hoeveel het er zijn.
+const ONBEKEND=99;
 const licht=S=>({...S,o:S.o.slice(),a:S.a.slice(),c:S.c.slice(),mana:S.mana.slice(),hand:S.hand.slice(),pas:S.pas.slice(),up:S.up.slice(),bom:S.bom.slice(),na:1});
 const bouwIn=(L,a)=>{if(!a.klaar)L.c[a.f]=[...L.c[a.f].filter((_,i)=>i!==a.weg),a.s]},zonder=(L,p,c)=>{const h=L.hand[p].slice();h.splice(h.indexOf(c),1);L.hand[p]=h;return L};
 const PER=21,AANTAL=3+4*PER+24+16,X=new Float64Array(AANTAL),BUUR=T.map(t=>t.n),ISD=T.map(t=>+(t.t==='D')),ISM=T.map(t=>+(t.t==='M')+(t.t==='C')),ISF=T.map(t=>t.b??+(t.t==='F')); // werkt op elk bord: hoofdsteden zijn soort C, een dubbele boerderij telt 2
@@ -38,7 +39,7 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  x.fill(0);x[0]=S.rd/7;x[1]=S.rd>=REGELS.rondes?1:0;x[2]=S.rd===REGELS.rondes-1?1:0;
  VOLG.length=0;for(let q=0;q<4;q++)if(q!==p)VOLG.push(q);VOLG.sort((a,b)=>PQ[b][0]*3+PQ[b][1]*.3+PQ[b][15]-PQ[a][0]*3-PQ[a][1]*.3-PQ[a][15]);
  x.set(PQ[p],3);for(let i=0;i<3;i++)x.set(PQ[VOLG[i]],3+PER*(i+1));
- const B=3+4*PER-1,H=S.hand[p];for(let i=0;i<H.length;i++)if(H[i]<13)x[B+H[i]]=1;const U=S.up[p];for(let i=0;i<U.length;i++)if(U[i]<13)x[B+12+U[i]]=1; /* De Toren (13) kent het net nog niet */
+ const B=3+4*PER-1,H=S.hand[p];for(let i=0;i<H.length;i++){const c=H[i]===13?12:H[i];if(c<13)x[B+c]=1}const U=S.up[p];for(let i=0;i<U.length;i++)if(U[i]<13)x[B+12+U[i]]=1; // De Toren (13) zit op de oude plek van kaart 12; ONBEKEND (99) is een kaart die je niet kent
  // welke speelstijl heeft elk (stijl.js)? Eerst ik, dan de anderen in dezelfde volgorde als hierboven
  const st=S.pol&&S.pol.stijl;if(st){const C=3+4*PER+24;for(let i=0;i<4;i++){const k=STIJLKAART.indexOf(st[i?VOLG[i-1]:p]);if(k>=0)x[C+4*i+k]=1}}
  return x};
@@ -99,10 +100,10 @@ const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde
   if(c===4){const z=besteBom(L,p);if(z)kan(z.x,a,{bom:{f:z.f}})}
   if(c===2){const z=besteVeld(L,p,2);L.a[z.f]+=2;let n=st?2:1,x=z.x;const P=[];while(n--){let y=null;for(const d of kaartKeus(L,{p,wat:'sterk'})){const u=L.up[p];L.up[p]=[...u,d];const v=waarde(L,p);L.up[p]=u;if(!y||v>y.x)y={x:v,d}}if(!y)break;x=y.x;P.push(y.d);L.up[p]=[...L.up[p],y.d]}kan(x,a,{kies:P,zet1:z.f})}
   if(c===1){let y=null;for(const d of new Set([...S.af[p],...(s?S.stapel[p]:[])]))if(d!==1){const h=L.hand[p];L.hand[p]=[...h,d];const x=waarde(L,p);L.hand[p]=h;if(!y||x>y.x)y={x,d}}if(y)kan(y.x,a,{kies:[y.d]})}
-  if(c===8){let y=null;for(let q=0;q<4;q++)if(q!==p){const h=L.hand[q];L.hand[q]=[...h,13];const x=waarde(L,p);L.hand[q]=h;if(!y||x>y.x)y={x,q}}kan(y.x,a,{bond:y.q})}}
+  if(c===8){let y=null;for(let q=0;q<4;q++)if(q!==p){const h=L.hand[q];L.hand[q]=[...h,ONBEKEND];const x=waarde(L,p);L.hand[q]=h;if(!y||x>y.x)y={x,q}}kan(y.x,a,{bond:y.q})}}
  return b};
 // een gemiddelde kaart om op te rekenen: de middelste uit wat er nog in de stapel kan zitten
-const besteTrek=(S,p)=>{const l=(S.stapel[p].length?S.stapel[p]:S.af[p]).slice().sort((a,b)=>NUT[a]-NUT[b]);return l.length?l[l.length>>1]:13};
+const besteTrek=(S,p)=>{const l=(S.stapel[p].length?S.stapel[p]:S.af[p]).slice().sort((a,b)=>NUT[a]-NUT[b]);return l.length?l[l.length>>1]:ONBEKEND};
 // waarde midden in een gevecht: n aanvallers tegen v verdedigers
 const gevechtW=(L,p,n,v)=>{const g=L.g,f=g.naar,k=n<=0?0:v<=0?1:kans(L.gevechtsoort,n,v,bonusA(L,g),bonusV(L,f))[0],e=n<=0?0:v<=0?n:kans(L.gevechtsoort,n,v,bonusA(L,g),bonusV(L,f))[1],o=L.o[f],a=L.a[f],av=L.a[g.van],ov=L.o[g.van];let x=0;
  if(k>0){const m=Math.max(1,Math.round(e)),k1=Math.max(1,m-1);L.o[f]=g.p;L.a[f]=k1;L.a[g.van]=av+m-k1;if(!L.a[g.van])L.o[g.van]=-1;if(o<0)L.mana[g.p]+=REGELS.buit;x+=k*waarde(L,p);L.a[g.van]=av;L.o[g.van]=ov;if(o<0)L.mana[g.p]-=REGELS.buit;L.o[f]=o}
@@ -152,5 +153,5 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan&&(S.plan._p
  case 'verdeel':{const g=S.g,s=g.st[v.w],h=s[0]>=s[1]?0:1,ik=v.w?S.a[g.naar]:g.n,ander=v.w?g.n:S.a[g.naar];return {i:Math.random()<(ik>=ander?.72:.5)?h:1-h}}
  case 'negeer':{const g=S.g,r=g.raak[1-v.w],V=S.a[g.naar],mij=g.raak[v.w],n0=v.w?g.n-mij:g.n-r,v0=v.w?V-r:V-mij,n1=v.w?n0:g.n,v1=v.w?V:v0;const L=licht(S),nee=gevechtW(L,p,n0,v0);const c=laagste(S,p),M=zonder(licht(S),p,c);M.mana[p]-=REGELS.negeerMana;return gevechtW(M,p,n1,v1)>nee+.004?{c}:{}}
  case 'zien':return {}}};
-const bedenk=S=>S.sterkte===2&&S.vraag.t==='beurt'&&S.fase==='ronde'&&typeof denkVooruit==='function'?denkVooruit(S):antwoordNu(S);
+const bedenk=S=>S.sterkte===2&&S.vraag.t==='dwaas'&&typeof denkDwaas==='function'?denkDwaas(S):S.sterkte===2&&S.vraag.t==='beurt'&&S.fase==='ronde'&&typeof denkVooruit==='function'?denkVooruit(S):antwoordNu(S);
 const NET=maakNet(NETWERK);

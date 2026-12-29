@@ -34,3 +34,5 @@
    De voorkant blijft op zijn plek, zodat hij scherp is; de kaart draait om zijn midden, een halve dikte daarachter */
 .kt-lijf{--karton:calc(var(--kb)*.0595);transform-origin:50% 50% calc(var(--karton)*-.5);transform-style:preserve-3d}
 .kt-rand{position:absolute;top:1.6%;bottom:1.6%;left:calc(var(--karton)*-.5);width:var(--karton);transform:translateZ(calc(var(--karton)*-.5)) rotateY(90deg);background:linear-gradient(90deg,#18121e 0 16%,#dbc291 16% 84%,#18121e 84%);pointer-events:none}.kt-rand.r{left:auto;right:calc(var(--karton)*-.5)}
+/* rond karton (KAARTDRAAI.ring): 36 smalle stukjes rand in een kring, --kb = de middellijn */
+.kt-ring{position:absolute;left:calc(50% - var(--karton)/2);top:calc(50% - var(--kb)*.0455);width:var(--karton);height:calc(var(--kb)*.091);transform:translateZ(calc(var(--karton)*-.5)) rotateZ(var(--a)) translateX(calc(var(--kb)*.495)) rotateY(90deg);background:linear-gradient(90deg,#18121e 0 16%,#dbc291 16% 84%,#18121e 84%);pointer-events:none}

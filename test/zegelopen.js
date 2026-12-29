@@ -24,7 +24,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
     await p.reload(); await kijkIn(); await q.waitForFunction(() => typeof S !== 'undefined' && !!S && ZEGELOPEN.nu()); eis(await q.evaluate(() => ZEGELOPEN.nu().rij.length === 3), 'verversen laat het vel opnieuw zien'); await wacht(600); await q.evaluate(() => document.getElementById('zegelopen').click()); await samen(); eis(await past(), 'een klik slaat de animatie over'); await foto('2 vel');
     await (tel ? q.click('#zo-ok') : p.keyboard.press('Enter')); await wacht(350); await foto('3 terug'); await q.waitForFunction(() => !ZEGELOPEN.nu());
     eis(await q.evaluate(() => !document.getElementById('zegelopen') && !document.getElementById('w-uitleg') && [0, 1, 2].every(i => !WERELD.isWeg('zegel', i))), 'na drie zegels is alles weer gewoon');
-    const s1 = await q.evaluate(() => JSON.stringify(S)); await q.waitForFunction(s => JSON.stringify(S) !== s, s1); eis(true, 'en het spel gaat verder');
+    const s1 = await q.evaluate(() => JSON.stringify(S)); /* of een computer biedt je meteen een deal aan: dan wacht het spel op jou */ await q.waitForFunction(s => JSON.stringify(S) !== s || S.pol && S.pol.wacht, s1); eis(true, 'en het spel gaat verder');
     /* een nieuwe ronde: het vierde zegel, met de animaties van een ronde ervoor */
     await q.evaluate(() => { clearTimeout(klok); aniNr++; REGIE.stop(); S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: 8 })); while (S.rd < 1) zet2(S, bedenk(S)); ZEGELOPEN.houdt();
       for (let n = 0; n < 3000; n++) { const O = JSON.parse(JSON.stringify(S)), v = S.vraag, a = bedenk(S); zet2(S, a); if (S.open > O.open) { leeg(); naAni(O, v, a); return; } } });

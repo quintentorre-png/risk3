@@ -30,7 +30,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `index.html` | De pagina. Laadt `src/laad.js`, verder niets. |
 | `src/laad.js` | De volgorde waarin alles geladen wordt. Een nieuw bestand zet je hier in de lijst. |
 | `src/regels/` | `kaart.js` (de 33 gebieden) en `engine.js` (alle regels, zonder scherm). De stand is gewone JSON; elke keuze is een vraag met een antwoord. |
-| `src/bots/` | De computerspelers: `brein.js` (getrainde getallen), `ai.js`, `politiek.js` (deals en dreigen), `vooruit.js` (sterkte 2: een ronde vooruitdenken), `stijl.js` (proef: elke speler speelt zoals zijn kaart, aan met `?stijl` achter de link), `dealidee.js` (voorstellen waar een computerspeler waarschijnlijk ja op zegt). |
+| `src/bots/` | De computerspelers: `brein.js` (getrainde getallen), `ai.js`, `politiek.js` (deals en dreigen), `vooruit.js` (sterkte 2: een ronde vooruitdenken), `stijl.js` (elke computerspeler speelt zoals zijn kaart; uit met `?gewoon` achter de link), `dealidee.js` (voorstellen waar een computerspeler waarschijnlijk ja op zegt). |
 | `src/scherm/` | Wat je ziet en aantikt: `scherm.js`, `praat.js` (het dealscherm) en het getekende bord De Wereld: `wereld.js` tekent alles wat op het bord ligt, `wereld-data.js` zegt waar elk gebied ligt, `wereld-leven.js` is de kleine beweging op de kaart. |
 | `assets/` | Het beeld dat het spel laadt: het bord, de stukken, de steden en de zegels. |
 | `src/scherm/uitleg.js` | De uitleg bij een gebied, zegel of speler: komt bij aanwijzen of tikken en gaat vanzelf weer weg. Los van de stand. Test: `node test/uitleg.js`. |

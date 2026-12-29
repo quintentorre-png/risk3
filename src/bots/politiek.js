@@ -108,6 +108,8 @@ const bondNa=(S,p,q)=>{const P=S.pol;if(!P)return;const heeft=(d,x)=>(d.a===x?d.
 const tegoed=(S,p)=>!S.pol?[]:S.pol.deals.filter(d=>!d.uit&&!(d.gedaan||[]).includes(p)&&(d.a===p?d.geef:d.b===p?d.vraag:[]).some(t=>t.k==='later')).map(d=>d.a===p?d.b:d.a);
 const polNa=(S,v,a,g0)=>{const P=S.pol;if(!P)return;
  if(v.t==='bond'&&a&&a.q!==undefined)bondNa(S,v.p,a.q);
+ // betalen voor een gekregen kaart (De Geliefden) maakt vertrouwen
+ if(v.t==='dank'&&a&&a.ja)P.vert[v.aan][v.p]=Math.min(.95,P.vert[v.aan][v.p]+.12);
  // De Wending gespeeld op het gebied dat je zou beschermen: belofte gehouden
  if(v.t==='plaats1'&&!v.eigen&&a&&a.f!==undefined)for(const t of beloften(S,v.p))if(t.k==='wending'&&t.f===a.f)(t.d.gedaan=t.d.gedaan||[]).push(v.p);
  if(v.t==='aanval'&&a.naar!==undefined&&g0){const q=g0.q;if(q>=0){stijlNa(S,v.p,q);verraad(S,v.p,q,a.naar);for(const t of beloften(S,v.p))if(t.k==='aanval'&&t.q===q)(t.d.gedaan=t.d.gedaan||[]).push(v.p);P.dreig=P.dreig.filter(d=>{if(d.p===v.p&&d.f===a.naar){P.ernst[d.p]=Math.min(.95,P.ernst[d.p]+.15);return false}return true})}}

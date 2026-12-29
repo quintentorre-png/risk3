@@ -88,7 +88,7 @@ const beurtplan=(S,p,alle=null,alleen=0)=>{const M=licht(S);if(!alleen)M.pas[p]=
  {const [s,x]=looplan(Z,p,{over:REGELS.loop});if(s.length)kan(x,{k:'loop',c:laag},{loop:s})}
  }
  for(const c of H)for(const st of alleen?[false]:[false,true]){if(!kanEffect(S,p,c,st))continue;const k=kost(S,p,c,st),s=c===2?st:plus(S,p,c),L=zonder(licht(S),p,c);L.mana[p]-=k;const a={k:'effect',c,sterk:st},sk=soortKaart(c);
-  if(sk===10){const z=aanvalplan(L,p,1);if(z)kan(z.x,a,{aanval:z.a})}
+  if(sk===10){const z=aanvalplan(L,p,1,.12,s?1:0),y=s?null:aanvalplan(L,p,0,.12,1);if(y&&(!z||y.x>z.x))kan(y.x,a,{heer:2,aanval:y.a});else if(z)kan(z.x,a,{heer:1,aanval:z.a})} // 1 keer met bonus of 2 keer gewoon; upgrade 2 keer met bonus
   if(c===9){const z=besteVeld(L,p,3);if(z){L.a[z.f]+=3;const [l,x,M]=looplan(L,p,loopMet(S,p,c)),y=s?aanvalplan(M,p):null,ga=y&&y.x>x;kan(ga?y.x:x,a,{zet:[z.f,z.f,z.f],loop:l,...(ga?{aanval:y.a}:{})})}} // met de upgrade als laatste aanvallen
   if(c===6){const z=besteBouw(L,p,s?4:2);if(z){let x=z.x;if(!z.a.klaar)L.a[z.a.f]+=s?4:2;bouwIn(L,z.a);if(st){const y=besteBouw(L,p);if(y)x=y.x}kan(x,a,{bouw:z.a})}}
   if(c===7){const [l,y,M]=looplan(L,p,loopMet(S,p,c)),z=besteBouw(M,p),v=aanvalplan(M,p),bouw=z?z.x:y; // lopen, dan aanvallen of bouwen; met de upgrade allebei
@@ -126,8 +126,8 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan||{};const u
   if(v.strijd){const b=strijdStap(S,p,v);return b?b.a:{klaar:1}}
   const q=P.loop;if(q&&q.length){const s=q.shift();if((lopers(S,p,v)[s.van]?.[s.naar]||0)>=s.n)return s}delete P.loop;if(q)return {klaar:1};const [l]=looplan(S,p,v,1);return l[0]||{klaar:1}}
  case 'bouw':{const x=uit('bouw');if(x&&(x.klaar?!vrijePlek(S,p):bouwbaar(S,p).includes(x.f)&&vol(S,x.f)===(x.weg!==undefined)))return x;if(v.alleen!==undefined||v.opzet)return besteBouw(S,p,0,bouwVelden(S,v)).a;return besteBouw(S,p,v.legers||0).a}
- case 'heer':return {n:1}; // 1 keer met bonus; 2 gewone aanvallen weegt hij nog niet af (Q, 28-12 23:41). Niet getraind
- case 'dank':{const D=S.pol&&S.pol.deals||[],maat=D.some(d=>d.a===p&&d.b===v.aan||d.b===p&&d.a===v.aan);return {ja:maat&&S.mana[p]>=v.prijs+3?1:0}} // De Geliefden: alleen voor wie hij een deal mee heeft
+ case 'heer':{const n=uit('heer');if(n)return {n};const z=aanvalplan(S,p,1),y=aanvalplan(S,p,0,.12,1);return {n:y&&(!z||y.x>z.x)?2:1}} // De Heer: 1 keer met bonus of 2 keer gewoon (Q, 28-12 23:41)
+ case 'dank':{const D=S.pol&&S.pol.deals||[],maat=D.some(d=>d.a===p&&d.b===v.aan||d.b===p&&d.a===v.aan);const s=stijlVan(S,p);return {ja:s?S.mana[p]>=v.prijs+s.dank&&(maat||s.dank<2)&&S.pol.wrok[p][v.aan]<.5?1:0:maat&&S.mana[p]>=v.prijs+3?1:0}} // De Geliefden: alleen voor wie hij een deal mee heeft
  case 'oogst':return {f:besteVeld(S,p,v.n,v.vrij).f};
  case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};
  // De Herinnering: de gepakte kaart voor 2 mana meteen spelen als dat meer oplevert dan hem bewaren (Q, 28-12 22:51)

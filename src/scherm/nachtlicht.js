@@ -6,8 +6,8 @@
 const NACHTLICHT = (() => {
   if (!NACHT.kan) return { bij() {}, plaat: () => '', hoog: '' };
   const M = 'assets/nacht/', [BB, BH] = WERELD_BORD.maat, vol = n => new URL(n, document.baseURI).href;
-  /* per uur: de lichtkaart; dof = hoeveel donkerder verder van het vuur; vuur = hoe sterk het vuur is; land = hoe sterk de kleur van de eigenaar erbovenop komt; ramen = welke branden; glim = maanlicht op water en sneeuw */
-  const LICHT = { ochtend: { land: .15 }, avond: { land: .1 }, schemer: { dof: .06, vuur: .8, land: .34, ramen: [0, 1], glim: .2 }, nacht: { dof: .2, vuur: 1, land: .62, ramen: [0, 1, 2], glim: .55 } };
+  /* per uur: de lichtkaart; dof = hoeveel donkerder verder van het vuur; vuur = hoe sterk het vuur is; land = hoe sterk de kleur van de eigenaar erbovenop komt; dim = hoeveel die kleur met de nacht mee donker wordt; ramen = welke branden; glim = maanlicht op water en sneeuw */
+  const LICHT = { ochtend: { land: .15 }, avond: { dof: .22, vuur: .5, land: .12, dim: .8 }, schemer: { dof: .52, vuur: .8, land: .36, dim: .9, ramen: [0, 1], glim: .2 }, nacht: { dof: .62, vuur: .85, land: .62, dim: .85, ramen: [0, 1, 2], glim: .55 } };
 
   /* ---------- het samenvoegen zelf. Deze functie draait ook in de Worker en mag dus niets van buiten gebruiken ---------- */
   const bak = async (b, o, doek) => {
@@ -19,8 +19,9 @@ const NACHTLICHT = (() => {
       for (const [m, a] of [[1, .34], [.77, .5], [.52, .92]]) l.forEach(([X, Y, R, s], i) => { const r = R * k * m; y.fillStyle = `rgba(${s === 'blauw' ? '150,222,240' : '255,216,150'},${a})`; y.beginPath();
         for (let j = 0; j <= 48; j++) { const v = j / 48 * Math.PI * 2, q = r * (.93 + .035 * Math.sin(v * 5 + i * 2) + .025 * Math.sin(v * 11 + i * 5) + .01 * Math.sin(v * 23 + i)); y.lineTo(X * k + Math.cos(v) * q, Y * k + Math.sin(v) * q * .64); } y.fill(); }); }
     x.globalCompositeOperation = 'multiply'; x.drawImage(kaart, 0, 0, W, H); x.globalCompositeOperation = 'source-over';
-    /* de kleur van de eigenaar nog eens, alleen op de grond: zo blijft goed te zien van wie een gebied is */
-    if (b.bezit && o.land) { const [c, z] = nieuw(w, h); z.drawImage(b.bezit, 0, 0, w, h); z.globalCompositeOperation = 'destination-out'; z.drawImage(b.hoog, 0, 0, w, h); x.globalAlpha = o.land; x.drawImage(c, 0, 0, W, H); x.globalAlpha = 1; }
+    /* de kleur van de eigenaar nog eens, alleen op de grond: zo blijft goed te zien van wie een gebied is. De kleur krijgt hetzelfde licht als de grond (dim), anders wordt de nacht er licht van */
+    if (b.bezit && o.land) { const [c, z] = nieuw(w, h); z.drawImage(b.bezit, 0, 0, w, h); if (o.dim) { z.globalCompositeOperation = 'multiply'; z.globalAlpha = o.dim; z.drawImage(kaart, 0, 0); z.globalAlpha = 1; z.globalCompositeOperation = 'destination-in'; z.drawImage(b.bezit, 0, 0, w, h); }
+      z.globalCompositeOperation = 'destination-out'; z.drawImage(b.hoog, 0, 0, w, h); x.globalAlpha = o.land; x.drawImage(c, 0, 0, W, H); x.globalAlpha = 1; }
     o.ramen.forEach(i => x.drawImage(b['raam' + i], 0, 0, W, H)); if (o.glim) { x.globalAlpha = o.glim; x.drawImage(b.glim, 0, 0, W, H); x.globalAlpha = 1; }
     /* alleen wat omhoog steekt, met hetzelfde licht: voor een schuur of berg die voor een leger langs staat */
     const [hoog, z] = nieuw(w, h); z.drawImage(plaat, 0, 0, w, h); z.globalCompositeOperation = 'destination-in'; z.drawImage(b.hoog, 0, 0, w, h);
@@ -35,7 +36,7 @@ const c=await bak(b,o,(w,h)=>new OffscreenCanvas(w,h)),u=await Promise.all([c[0]
   const plaatje = {}, laad = u => { const i = new Image(); i.src = u; return i.decode().then(() => i); }, hier = u => plaatje[u] ||= laad(u).catch(e => { delete plaatje[u]; throw e; });
   const maak = async (uur, l, bezit) => {
     const L = LICHT[uur], breed = NACHT.zuinig ? 1602 : Math.min(3000, Math.max(2402, Math.round(innerWidth * Math.min(2, devicePixelRatio || 1) * 1.2))), W = breed, H = Math.round(breed * BH / BB);
-    const o = { W, H, BB, l, dof: L.dof || 0, vuur: L.vuur || 0, land: L.land, ramen: L.ramen || [], glim: L.glim || 0 }, url = { kaal: vol(WERELD_BORD.kaal), hoog: vol(WERELD_BORD.hoog), licht: vol(`${M}licht-${uur}.webp`) };
+    const o = { W, H, BB, l, dof: L.dof || 0, vuur: L.vuur || 0, land: L.land, dim: L.dim || 0, ramen: L.ramen || [], glim: L.glim || 0 }, url = { kaal: vol(WERELD_BORD.kaal), hoog: vol(WERELD_BORD.hoog), licht: vol(`${M}licht-${uur}.webp`) };
     o.ramen.forEach(i => { url['raam' + i] = vol(`${M}ramen${i}.webp`); }); if (o.glim) url.glim = vol(M + 'glim.webp');
     const land = bezit ? await laad(bezit) : null; if (werker === undefined) werker = typeof OffscreenCanvas !== 'undefined' && typeof Worker !== 'undefined' ? maakWerker() : null;
     if (werker) { try { const kaart = land && await createImageBitmap(land, { resizeWidth: W, resizeHeight: H }), n = ++nr, q = await new Promise((ok, nee) => { wacht[n] = ok; try { werker.postMessage({ nr: n, o, url, bezit: kaart }, kaart ? [kaart] : []); } catch (e) { delete wacht[n]; nee(e); } }); if (q.u) return q.u; } catch {} werker = null; /* voortaan zonder */ }

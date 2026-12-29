@@ -1,7 +1,7 @@
 /* GELUID · geluid bij elke beweging (m-geluid) en een tikje op de telefoon (m-trillen)
    Alles wordt ter plekke gemaakt met de Web Audio API: geen geluidsbestanden, niets te laden.
    Bot op hout voor de stenen, papier voor kaarten, een klok bij een zegel. Elke speler heeft
-   zijn eigen twee noten, zodat je hoort wie er iets doet. De knop Geluid in de kop zet het uit. */
+   zijn eigen twee noten, zodat je hoort wie er iets doet. De tegel Geluid in het menu zet het uit. */
 const GELUID = (() => {
   let ac = null, uit = null, ruisBuf = null;
   const aan = () => ANI.inst.geluid !== false;
@@ -78,7 +78,7 @@ const GELUID = (() => {
   if (typeof addEventListener === 'function') addEventListener('load', () => {
     const k = document.getElementById('kop'); if (!k) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'geluid';
-    const zet = () => { if (typeof HANDPLEK !== 'undefined') HANDPLEK.knoppen();  b.textContent = aan() ? 'Geluid aan' : 'Geluid uit'; b.setAttribute('aria-pressed', aan()); };
+    const zet = () => { b.textContent = aan() ? 'Geluid aan' : 'Geluid uit'; b.setAttribute('aria-pressed', aan()); };
     b.addEventListener('click', () => { ANI.inst.geluid = !aan(); ANI.bewaar(); zet(); if (aan()) { wek(); setTimeout(() => speel('zegel', { naar: -1 }), 60); } });
     zet(); k.appendChild(b);
   });

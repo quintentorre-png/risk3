@@ -1,12 +1,12 @@
 /* LOSKAART · de drie tarotkaarten waar je een kaart uit je hand op loslaat (los-kaart-4 in het animatielab, gekozen door Q op 29-12)
-   Vijf Staven = aanvallen, De Magiër = spelen, De Dwaas = bewegen: echte kaarten uit de Rider-Waite van 1909. De Magiër is paars gemaakt
-   (tools/magier_paars.py), want Q wilde drie verschillende kleuren. Het slepen zelf doet tafel.js; hier staat hoe de drie kaarten eruitzien en bewegen.
+   Vijf Staven = aanvallen, Twee Munten (de jongleur) = spelen, de Ridder van Staven = bewegen: echte kaarten uit de Rider-Waite van 1909,
+   geen van drieën ook een speelkaart. Blauw, paars en geel, want Q wilde drie verschillende kleuren (tools/loskaart_kaarten.py). Het slepen zelf doet tafel.js; hier staat hoe de drie kaarten eruitzien en bewegen.
      bouw(e)        zet de drie kaarten in blok e (#t-ramen)
      open()         ze komen op tafel        over(i)  je hangt boven kaart i (-1 = geen)        dicht()  ze gaan weer weg
      val(i, r, src) jouw kaart valt op kaart i en samen gaan ze van tafel. r = waar jouw kaart hing, src = zijn beeld
      lag(c)         heb je kaart c net zelf losgelaten? Dan hoeft het spel hem niet nog eens groot te laten zien (beurt.js). Geldt één keer */
 const LOSKAART = (() => {
-  const SOORT = [['aanval', 'AANVALLEN', '../tafel/los-aanval'], ['speel', 'SPELEN', '../tafel/los-speel'], ['loop', 'BEWEGEN', '../titel/nieuw']];
+  const SOORT = [['aanval', 'AANVALLEN', '../tafel/los-aanval'], ['speel', 'SPELEN', '../tafel/los-speel'], ['loop', 'BEWEGEN', '../tafel/los-loop']];
   let R = null, til = [], dim = [], waas = null, raak = -1, isOpen = false, viel = null, ruim = 0;
   const lagen = SOORT.map(([n, , b]) => (KIJKDOOS.dozen['los-' + n] = [{ b, m: 1, soort: 'plaat', diep: 0, x: .5, b2: 1.03, o: 1.015 }])[0]);
   const stil = () => !ANI.aan() || ANI.RM, duur = d => stil() ? 0 : d;

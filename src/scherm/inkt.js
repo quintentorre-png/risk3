@@ -16,8 +16,8 @@ const INKT = (() => {
   const bruin = () => { if (!S) return; /* terug naar het beginscherm terwijl de inkt nog stroomt */ const d = document.getElementById('w-dyn'), p = wie(), [x, y] = hart(); if (d) d.querySelectorAll('.w-voor').forEach(e => { const f = +e.dataset.land, c = PL[f].leg, ver = Math.hypot(c[0] - x, (c[1] - y) / SMAL); e.classList.toggle('w-bruin', S.o[f] !== p && ver < op.inkt && ver >= op.kleur); }); };
   const zet = () => { if (!g) return; g.querySelectorAll('ellipse').forEach(e => { const r = op[e.dataset.s]; e.setAttribute('rx', r); e.setAttribute('ry', r * SMAL); }); g.querySelector('.vol').setAttribute('width', op.inkt < VER ? 0 : 3600); bruin(); };
   const stroom = (wat, na) => gsap.to(op, { [wat]: VER, duration: 2.8, ease: 'sine.inOut', onUpdate: zet, onComplete: na });
-  /* de inkt komt pas als de vier legers van het begin weer weg zijn */
-  const komt = () => { if (tw || !g) return; if (document.body.classList.contains('begint')) return setTimeout(komt, 100); tw = stroom('inkt', () => { tw = null; zet(); }); };
+  /* bij een nieuw potje komt de inkt pas als de legers van het begin bijna op hun plek zijn (BEGIN) */
+  const komt = () => { if (tw || !g) return; if (document.body.matches('.begint:not(.begint-inkt)')) return setTimeout(komt, 100); tw = stroom('inkt', () => { tw = null; zet(); }); };
   const teken = () => {
     const d = document.getElementById('w-dyn'); if (!d) return;
     /* de ronde begint: de inkt blijft liggen tot de kleur eroverheen stroomt */

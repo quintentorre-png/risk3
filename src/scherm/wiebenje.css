@@ -14,7 +14,7 @@
 .wk:nth-child(1){--d:-2.6deg;--w:-1s}.wk:nth-child(2){--d:-.8deg;--w:-4s}.wk:nth-child(3){--d:1deg;--w:-2.3s}.wk:nth-child(4){--d:2.4deg;--w:-6s}#start{--d:-1.4deg;--w:-3s}
 .wk-lijf,.wk-kantel{position:absolute;inset:0;transform-style:preserve-3d}
 .wk-kant{position:absolute;inset:0;box-sizing:border-box;backface-visibility:hidden;border:var(--rand) solid var(--ink);border-radius:calc(var(--k)*.035);padding:calc(var(--k)*.034);background:repeating-linear-gradient(135deg,#18121e26 0 1.5px,#0000 1.5px 6px),var(--c);box-shadow:calc(var(--k)*.05) calc(var(--k)*.07) 0 #18121e8c;display:grid;grid-template-rows:minmax(0,1fr) auto}
-.wk-kant.om{transform:rotateY(180deg);box-shadow:calc(var(--k)*-.05) calc(var(--k)*.07) 0 #18121e8c}.wk-kant.rug{padding:0;background:#ece0c4;overflow:hidden}.wk-kant.rug img{width:100%;height:100%;object-fit:fill;display:block}
+.wk-lijf{--kb:var(--k)}.wk-kant.om{transform:rotateY(180deg) translateZ(var(--karton));box-shadow:calc(var(--k)*-.05) calc(var(--k)*.07) 0 #18121e8c}.wk-kant.rug{padding:0;background:#ece0c4;overflow:hidden}.wk-kant.rug img{width:100%;height:100%;object-fit:fill;display:block}
 .wk-raam{position:relative;overflow:hidden;border:var(--rand) solid var(--ink)}.wk-raam canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wk-naam{height:calc(var(--k)*.25);display:grid;place-items:center;border:var(--rand) solid var(--ink);border-top:0;background:var(--stip);font:400 calc(var(--k)*.148)/1 Kaartletter,"Alegreya Sans",serif;color:var(--ink);padding-top:.1em;box-sizing:border-box}
 .om .wk-naam{background:#e9c25c}

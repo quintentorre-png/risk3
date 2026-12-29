@@ -8,7 +8,7 @@ const KAARTKEUS = (() => {
   const NIEUW = { 1: ['Uit je aflegstapel, 2 mana', 'Ook uit je deck, gratis'], 3: ['4 mana', '7 mana'], 4: ['Alles gaat kapot', 'En 1 mana per dood leger'], 5: ['2 legers, oordeel 1 ver', '4 legers, oordeel 2 ver'], 6: ['Een stad en 2 legers', 'Een stad en 4 legers'], 7: [l6, l10], 8: ['Zelf ook trekken: 3 mana', 'Zelf ook trekken: gratis'], 9: [l6, l10], 10: ['1 keer doorvallen, 3 mana', '2 keer doorvallen, gratis'], 11: ['1 leger per boerderij', 'Eerst 3 extra legers'] };
   const blad = document.createElement('div'); blad.id = 'kaartkeus'; blad.className = 'grootblad'; blad.hidden = true; blad.setAttribute('role', 'dialog'); blad.setAttribute('aria-label', 'Kies een kaart'); document.body.appendChild(blad);
   const $$ = s => blad.querySelector(s), staand = () => innerHeight > innerWidth;
-  let lijst = [], vast = 0, kijk = 0, sleutel = '', sleep = null, geveegd = 0;
+  let lijst = [], vast = 0, kijk = 0, sleutel = '', sleep = null, geveegd = 0, draai = null;
 
   const nodig = () => { const v = typeof S !== 'undefined' && S && !S.einde && S.vraag; return !!v && v.t === 'kiesKaart' && mens(v.p) && v.p === scherm && !(S.pol && S.pol.wacht) && !ONLINE.tv; };
   const beeld = (c, up) => KAARTLEEF.beide(c, up); /* tekst groot, pictogrammen klein erbij */
@@ -27,7 +27,8 @@ const KAARTKEUS = (() => {
   const groot = beweeg => {
     const v = S.vraag, sterk = v.wat !== 'terug', t = NIEUW[soortKaart(kijk)];
     $$('.kk-paar').innerHTML = sterk ? `<figure>${beeld(kijk, false)}<figcaption>${t[0]}</figcaption></figure><i aria-hidden="true"></i><figure class="na">${beeld(kijk, true)}<figcaption>${t[1]}</figcaption></figure>` : `<figure class="na">${beeld(kijk, plus(S, v.p, kijk))}</figure>`;
-    if (beweeg && !ANI.RM) gsap.from($$('.na .lk-kaart'), { rotationY: 90, duration: .28, ease: 'power2.out' });
+    /* de kaart draait van zijn gewone naar zijn sterke kant; pak je er een terug, dan van zijn rug */
+    if (draai) draai.kill(); draai = null; if (beweeg && !ANI.RM) KAARTDRAAI.om(draai = gsap.timeline(), $$('.na .lk-kaart'), 0, null, { van: sterk ? SC.heelPad(kijk, false) : SC.rugPad(v.p), duur: .5 });
   };
   const kiesVast = c => { if (!lijst.includes(c)) return; vast = c; if (c !== kijk) toon(c); else leg(); };
 
@@ -39,6 +40,7 @@ const KAARTKEUS = (() => {
     blad.innerHTML = `<i class="kk-maat"></i><h2>${HUIS.woord(terug ? 'WELKE KAART PAK JE?' : v.prijs ? 'NOG EEN KAART STERKER?' : 'WELKE KAART WORDT STERKER?')}</h2><div class="kk-paar"></div>
       <div class="kk-doe"><button type="button" class="g-knop plaat" data-k="ok">${terug ? HUIS.woord('PAK DEZE') : v.prijs ? `${HUIS.woord('DEZE OOK')} <span>${druppels(v.prijs)}</span>` : HUIS.woord('MAAK STERKER')}</button>${v.prijs ? `<button type="button" class="g-knop plaat" data-k="klaar">${HUIS.woord('NEE, KLAAR')}</button>` : ''}</div>
       <div class="kk-rij">${l.map(c => `<button type="button" data-c="${c}" aria-label="${KAART[c][0]}">${beeld(c, terug && plus(S, v.p, c))}</button>`).join('')}</div>`;
+    if (!ANI.RM) KAARTVEL.laad(...new Set(l.flatMap(c => terug ? [SC.rugPad(v.p), SC.heelPad(c, plus(S, v.p, c))] : [SC.heelPad(c, false), SC.heelPad(c, true)])));
     groot(); leg(true);
     if (!ANI.RM) { gsap.from(blad, { opacity: 0, duration: .2, clearProps: 'opacity' }); gsap.from($$('.kk-paar').children, { y: 60 * maat(), opacity: 0, duration: .35, stagger: .07, ease: 'back.out(1.4)', clearProps: 'all' }); gsap.from($$('.kk-rij').children, { y: 260 * maat(), duration: .4, stagger: .04, ease: 'back.out(1.2)' }); }
   };

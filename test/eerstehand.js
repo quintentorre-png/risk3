@@ -21,7 +21,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
     await q.waitForFunction(() => !EERSTEHAND.nu()); await wacht(250); await foto('hand 5'); eis(await q.evaluate(() => document.querySelectorAll('#hand button[data-c]').length === S.hand[0].length && !document.querySelector('.eerste-hand')), 'ze liggen in je hand');
     await q.waitForFunction(s => JSON.stringify(S) !== s || S.vraag.p === 0, voor); eis(true, 'en het spel gaat verder');
     /* de kaart van een speler */
-    await q.evaluate(() => { clearTimeout(klok); aniNr++; REGIE.stop(); if (ZEGELOPEN.nu()) document.getElementById('zo-ok').click(); }); await wacht(500);
+    await q.evaluate(() => { clearTimeout(klok); aniNr++; REGIE.stop(); if (ZEGELOPEN.nu()) document.getElementById('zo-ok').click(); /* bood een computer net een deal aan, dan ligt die over de namen: leg hem weg */ if (S.pol) S.pol.wacht = null; teken(); clearTimeout(klok); }); await wacht(500);
     for (const p_ of [1, 2, 3, 0]) {
       await q.evaluate(() => { clearTimeout(klok); }); await (tel ? q.tap(`.z-naam[data-p="${p_}"]`) : q.click(`.z-naam[data-p="${p_}"]`)); await wacht(200); if (p_ === 1) await foto('speler 1 komt'); await wacht(1500); await foto('speler ' + p_);
       eis(await q.evaluate(p => { const r = document.querySelector('.xs').getBoundingClientRect(); return UITLEG.nu().wat === p && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && [...document.querySelectorAll('.xs .rij b')].every(b => b.textContent === b.dataset.plus + b.dataset.n); }, p_), 'portret ' + p_ + ' past en telt goed');

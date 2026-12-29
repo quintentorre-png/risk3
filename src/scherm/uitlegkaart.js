@@ -41,7 +41,7 @@ const UITLEGKAART = (() => {
     if (hoofd(S, f) || DRIE.includes(f)) r.push([IC.mana, `+${hoofd(S, f) ? REGELS.hoofdMana : REGELS.bronMana} mana per ronde`]);
     if (t === 'W') r.push([IC.mijn, 'Grenst aan de andere drie mijnen']);
     if (vest) r.push([IC.vest, `Vesting${keer(vest)}: 1 steen extra, en de ander raakt 1 hoger`]);
-    if (toren) r.push([IC.toren, `Toren${keer(toren)}: 1 steen extra, en je raakt 1 lager`]);
+    if (toren) r.push([IC.toren, `Schutterstoren${keer(toren)}: 1 steen extra, en je raakt 1 lager`]);
     if (vrij > 0) r.push([IC.plek, `Nog ${meer(vrij, 'bouwplek', 'bouwplekken')} vrij`]);
     return r;
   };

@@ -5,7 +5,7 @@
 /* hoogte gedeeld door breedte van elke tekening */
 const V5 = {"n1-fig": 1.3796, "n1-voor": 0.3042, "n1-lucht": 1.2414, "n2-wiel": 1.0, "n2-fig": 1.0905, "n2-klim": 1.9412, "n2-val": 1.2157, "n2-boven": 0.431, "n2-onder": 0.4655, "n2-lucht": 1.2414, "n4-fig": 1.059, "n4-voor": 0.3828, "n4-lucht-land": 1.2523, "n4-lucht": 1.2523, "n5-fig": 1.9934, "n5-vlag": 0.5899, "n5-voor": 0.5125, "n5-lucht-land": 1.2414, "n5-lucht": 1.2414, "n6-lucht-land": 1.2546, "n6-lucht": 1.2546, "n6-voor": 0.3083, "n8-fig": 3.2727, "n8-voor": 0.3256, "n8-lucht": 1.2414, "n9-fig": 1.1078, "n9-engel": 0.6163, "n9-voor": 0.5208, "n9-lucht-land": 1.2414, "n9-lucht": 1.2414, "n10-fig": 2.1583, "n10-voor": 0.4157, "n10-boog": 1.2414, "n10-lucht": 1.2414, "n11-fig": 1.2951, "n11-voor": 0.9871, "n11-lucht-land": 1.2545, "n11-lucht": 1.2545, "n3-put": 0.7273, "n3-lamp": 2.0385, "n3-fig": 1.1955, "n3-lucht-land": 1.2414, "n3-lucht": 1.2414, "n3-jong": 0.436, "n3-oud": 0.436};
 const KAARTDOOS = (() => {
-  const hoog = { 1: 509, 2: 435, 3: 506, 4: 435, 5: 440, 6: 472, 7: 436, 8: 425, 9: 468, 10: 428, 11: 435, 12: 428 }; /* 12 = De Magiër (was 10, zijn lagen heten nog n10-...); 10 = De Dwaas, nog zonder bewegend beeld */
+  const hoog = { 1: 509, 2: 435, 3: 506, 4: 435, 5: 440, 6: 472, 7: 436, 8: 425, 9: 468, 10: 428, 11: 435, 12: 428 }; /* 12 = De Magiër (was 10, zijn lagen heten nog n10-...); 10 = De Toren, nog zonder bewegend beeld */
   /* een laag op zijn plek op de kaart: x, y en breedte in kaartpunten, v = hoogte gedeeld door breedte van de tekening */
   const op = (nr, b, x, y, w, v, diep, f = {}) => ({ b, diep, x: (x + w / 2 - 23) / 374, b2: w / 374, o: (y + w * v - 23) / hoog[nr], ...f });
   /* sterren op de sterke kant (Q 28-12: rustiger): alleen te zien op het negatief */
@@ -33,7 +33,7 @@ const KAARTDOOS = (() => {
 })();
 const KAARTLEEF = (() => {
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-  const kant = (c, up) => { const nr = NR[c]; return [nr, !!up && nr !== 12 && nr !== 10]; }; /* De Magiër heeft geen sterke kant, De Dwaas nog niet */
+  const kant = (c, up) => { const nr = NR[c]; return [nr, !!up && nr !== 12]; }; /* De Magiër heeft geen sterke kant */
   /* het bewegende venster, met het nummer en het manahoekje er weer bovenop. svg: hij ligt over een kaart van SC.kaartSvg, die een rand om zich heen heeft */
   /* tekst: over de kaart met tekst (assets/kaart/heel/), waar het venster per kaart een eigen hoogte heeft. Zonder tekst ligt hij over de kaart met
      pictogrammen (assets/kaart/sym/): daar is het venster altijd 428 hoog, dus we kijken door een raam van die maat naar hetzelfde bewegende beeld.

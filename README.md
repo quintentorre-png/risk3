@@ -36,6 +36,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/uitleg.js` | De uitleg bij een gebied, zegel of speler: komt bij aanwijzen of tikken en gaat vanzelf weer weg. Los van de stand. Test: `node test/uitleg.js`. |
 | `src/scherm/zegelopen.js`, `zegelopen.css` | Gaat er een zegel open, dan vliegt het naar voren en zegt een kaartje wat de missie is. De eerste drie gaan open na de opzet, vlak voor ronde 1 (`eerst()`). Op één scherm wacht het spel tot je op Begrepen klikt. |
 | `src/scherm/eerstehand.js`, `eerstehand.css` | Je eerste vijf kaarten eerst heel groot, na de zegels en voor ronde 1 (`eerst()`). Het spel gaat pas verder als je op Verder klikt; in een kamer wacht niemand op een ander. Controle: `node test/eerstehand.js`. |
+| `src/scherm/loskaart.js`, `loskaart.css` | De drie tarotkaarten uit 1909 waar je een kaart uit je hand op loslaat: aanvallen, spelen en bewegen. |
 | `src/scherm/handplek.js`, `handplek.css` | Waar je kaarten liggen op een laptop: klein linksonder, in je beurt een waaier in het midden, een gekozen kaart apart. Ook de knoppen boven Menu en `HANDPLEK.zetTekst()` (beeld of tekst op je kaarten). |
 | `src/ani/kaartvel.js` | Een kaart als echt vel karton: twee kanten, een rand en hij kan buigen. Getekend op de videokaart, zodat een kaart halverwege nooit weg is. Drie wijzen: karton, omslaan, opgooien. |
 | `src/ani/kaartdraai.js` | Een kaart omdraaien. Beide kanten liggen er vanaf het begin en het draaien wacht tot ze klaarstaan. Gebruik dit overal waar een kaart omdraait. |

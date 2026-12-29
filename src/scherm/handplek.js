@@ -6,7 +6,7 @@
    Beeld of tekst: één knop kiest wat je op al je kaarten ziet (Q, 28-12 21:32). Op een telefoon op zijn kant blijft de hand zoals hij was (kaartrand.js), de knoppen gelden er wel. */
 const HANDPLEK = (() => {
   const $$ = i => document.getElementById(i), BREED = 270; /* breedte van een kaart in tafelmaten voor hij verkleind wordt */
-  let laag = null, stand = 'rust', op = 0, laagte = false, oud = new Map(), klok = 0, muis = null, stil = 0;
+  let laag = null, stand = 'rust', op = 0, laagte = false, oud = new Map(), klok = 0, muis = null, stil = 0, bekend = new WeakSet(), straks = new Map(), wacht = false;
   const l = () => [...$$('hand').querySelectorAll('button[data-c]')], hier = () => KAARTRAND.aan() && !KAARTRAND.smal();
   /* breed = zichtbare breedte, stap = afstand tussen de kaarten, meer = hoeveel groter onder je muis */
   const maat = (n, s, ruim) => {
@@ -26,20 +26,22 @@ const HANDPLEK = (() => {
       return { x: Math.max(v.x + d * v.stap + duw, hier && stand !== 'beurt' ? 172 + v.breed * v.meer / 2 : 0) + 'px', y: v.y + (hier ? 0 : Math.abs(d) ** 2 * v.boog) + 'px', d: (hier ? 0 : d * v.hoek) + 'deg', s: (v.breed * (hier ? v.meer : 1) / BREED).toFixed(4), z: hier ? 9 : i + 1 };
     });
   };
-  const leg = () => { const k = l(); reken(k).forEach((p, i) => { zet(k[i], p); oud.set(k[i].dataset.c, p); }); };
+  /* oud = waar een kaart het laatst echt te zien was. Tekent het spel een paar keer achter elkaar, dan telt alleen wat er op het scherm kwam */
+  const leg = () => { const k = l(); reken(k).forEach((p, i) => { zet(k[i], p); straks.set(k[i].dataset.c, p); }); if (wacht) return; wacht = true; requestAnimationFrame(() => { wacht = false; for (const [c, p] of straks) oud.set(c, p); straks.clear(); }); };
   const traag = () => { laag.classList.add('hand-traag'); clearTimeout(klok); klok = setTimeout(() => laag.classList.remove('hand-traag'), 700); };
 
   /* na elke tekening: de knoppen zijn dan nieuw, dus ze beginnen waar de kaart net lag en schuiven naar hun plek */
   const na = S => {
     knoppen(); if (!hier()) return false;
     const v = S.vraag, k = l(), mag = !!$$('hand').dataset.mag && !!v && v.t === 'beurt' && v.p === scherm && !S.einde && !ui.praat && !(S.pol && S.pol.wacht), nieuw = !mag ? 'rust' : k.some(b => b.getAttribute('aria-pressed') === 'true') ? 'gekozen' : 'beurt';
-    for (const c of [...oud.keys()]) if (!k.some(b => b.dataset.c === c)) oud.delete(c);
+    for (const c of [...oud.keys()]) if (!k.some(b => b.dataset.c === c)) { oud.delete(c); straks.delete(c); }
     if (!k.some(b => +b.dataset.c === op)) op = 0;
-    k.forEach(b => { b.style.cssText = ''; const p = oud.get(b.dataset.c); if (p) zet(b, p); });
+    /* een verse knop mag nog niet schuiven: rekende de browser zijn stijl al uit voor hij een plek had, dan kwam de hand uit de hoek linksboven aanvliegen */
+    const vers = k.filter(b => !bekend.has(b)); k.forEach(b => { b.style.cssText = ''; const p = oud.get(b.dataset.c); if (p) zet(b, p); });
     if (nieuw !== stand) { stil = performance.now() + 700; stand = nieuw; if (stand !== 'rust') op = 0; laagte = stand === 'beurt' && !!muis && muis.y < innerHeight * .5; if (ANI.aan()) traag(); }
     laag.classList.toggle('hand-midden', stand === 'beurt'); laag.classList.toggle('hand-gekozen', stand === 'gekozen'); laag.style.setProperty('--px', laag.offsetWidth / 2 + 9 + 'px');
     /* een kaart die er net bij is ligt meteen op zijn plek, anders komt hij uit de hoek linksboven aangeschoven */
-    if (k.length) { reken(k).forEach((q, i) => { if (!oud.has(k[i].dataset.c)) zet(k[i], q); }); void k[0].offsetWidth; leg(); } return true;
+    if (k.length) { reken(k).forEach((q, i) => { if (!oud.has(k[i].dataset.c)) zet(k[i], q); }); vers.forEach(b => { b.style.transition = 'none'; bekend.add(b); }); void k[0].offsetWidth; vers.forEach(b => { b.style.transition = ''; }); leg(); } return true;
   };
 
   /* ---------- de knop boven Menu; geluid staat alleen in het menu (Q, 29-12 01:00) ---------- */

@@ -13,6 +13,8 @@
       const tl = gsap.timeline(), van = SC.middenVan(SC.fiche(e.p)), half = document.body.classList.contains('half');
       const m = half ? { x: innerWidth / 2, y: innerHeight * .4 } : SC.middenVan(BORD.kaart());
       const eigen = typeof mens === 'function' && mens(e.p), goud = typeof S !== 'undefined' && S && plus(S, e.p, e.c);
+      /* net zelf losgelaten op een van de drie tarotkaarten: die liet al zien wat je speelt (loskaart.js) */
+      if (eigen && LOSKAART.lag(e.c)) return tl.to({}, { duration: .3 });
       const voor = SC.kaartSvg(e.c, { goud }) + (typeof KAARTLEEF === 'undefined' ? '' : KAARTLEEF.laag(e.c, goud, true));   // de gespeelde kaart leeft
       if (typeof KAARTLEEF !== 'undefined') KAARTLEEF.laad([e.c]); if (!eigen) KAARTVEL.laad(SC.rugPad(e.p), SC.symPad(e.c, goud));
       const doet = e.hoe === 'aanval' ? `legt een kaart af om aan te vallen` : e.hoe === 'loop' ? `legt een kaart af om te bewegen` : `speelt ${KAART[e.c][0]}${e.sterk ? ' met extra mana' : ''}`;

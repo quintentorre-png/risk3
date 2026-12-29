@@ -19,8 +19,7 @@ const TAFEL = (() => {
     const bericht = maak('div', 't-bericht', laag); bericht.append($$('let'));
     knoppen = maak('div', 't-knoppen', laag);
     ramen = maak('div', 't-ramen', laag); ramen.setAttribute('aria-hidden', 'true');
-    /* drie ramen van glas in lood, zoals in het gekozen ontwerp: rood = aanvallen, blauw = spelen, groen = bewegen (Q, 28-12 00:57: het rode en groene raam waren weg) */
-    ramen.innerHTML = [['tel/raam-aanval', 'Aanvallen'], ['tafel/raam-breed', 'Spelen'], ['tel/raam-loop', 'Bewegen']].map(([b, w], i) => `<div data-r="${i}"><img src="assets/${b}.webp" alt=""><span>${w}</span></div>`).join('');
+    LOSKAART.bouw(ramen);
     laag.append($$('paneel'), $$('hand'));
     /* een zegel of een naam op het papier aantikken doet hetzelfde als de oude knop */
     laag.addEventListener('click', e => {
@@ -96,21 +95,21 @@ const TAFEL = (() => {
       s.bezig = true; const op = s.b.querySelector('.hk'), r = (op || s.b).getBoundingClientRect(), g = s.geest = document.createElement('img');
       g.id = 't-sleep'; g.alt = ''; g.src = SC.heelPad(s.c, s.b.classList.contains('st')); g.style.width = 176 * schaal + 'px'; B.appendChild(g);
       if (ANI.aan() && !ANI.RM) gsap.from(g, { x: r.left + r.width / 2 - e.clientX, y: r.top + r.height / 2 - e.clientY, scale: r.width / (176 * schaal), duration: .16, ease: 'power2.out' });
-      s.b.classList.add('t-weg'); ramen.classList.add('aan'); $$('hand').classList.add('hoog'); laag.classList.add('sleept');
+      s.b.classList.add('t-weg'); LOSKAART.open(); $$('hand').classList.add('hoog'); laag.classList.add('sleept');
     }
     s.geest.style.left = e.clientX + 'px'; s.geest.style.top = e.clientY + 'px';
-    const z = raak(e); ramen.dataset.raak = z;
+    LOSKAART.over(raak(e));
   };
   const laat = e => {
     const s = sleep; if (!s || e.pointerId !== s.id) return; sleep = null;
     if (!s.bezig) return;
-    const z = e.type === 'pointerup' ? raak(e) : -1;
-    s.geest.remove(); laag.classList.remove('sleept'); gsap.killTweensOf(s.geest); s.b.classList.remove('t-weg'); ramen.classList.remove('aan'); ramen.dataset.raak = -1; $$('hand').classList.remove('hoog');
+    const z = e.type === 'pointerup' ? raak(e) : -1, r = s.geest.getBoundingClientRect(), src = s.geest.src;
+    s.geest.remove(); laag.classList.remove('sleept'); gsap.killTweensOf(s.geest); s.b.classList.remove('t-weg'); $$('hand').classList.remove('hoog');
     sleepKlaar = performance.now();
-    if (z < 0) return;
+    if (z < 0) { LOSKAART.dicht(); return; }
     /* laten vallen = de kaart kiezen en dan de knop die erbij hoort; kan het niet, dan blijft de kaart gekozen en zegt het vel waarom */
     if (ui.kaart !== s.c) { const m = ui.modus; leeg(); ui.modus = m; ui.kaart = s.c; teken(); }
-    const k = $$(['k-aanval', 'k-speel', 'k-loop'][z]); if (k && !k.disabled) k.click();
+    const k = $$(['k-aanval', 'k-speel', 'k-loop'][z]); if (k && !k.disabled) { LOSKAART.val(z, r, src, s.c); k.click(); } else LOSKAART.dicht();
   };
 
   addEventListener('resize', () => { if (laag) { maat = ''; tekenTafel(); if (typeof BORD !== 'undefined') BORD.leg(); } });

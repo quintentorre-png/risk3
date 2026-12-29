@@ -92,7 +92,8 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/symbool.js` | Alle symbolen (SYM): elk plaatje komt uit `assets/sym/`, gemaakt met `tools/symbolen.py`. Nergens anders losse tekentjes gebruiken. |
 | `src/scherm/samenopzet.js`, `src/ani/scenes/opzetval.js` | Na de opzet vallen de legers van de anderen tegelijk op het bord. |
 | `src/ani/scenes/laatste.js` | De aankondiging van de laatste ronde (`LAATSTE`), in plaats van de kartonnen letters van de andere rondes. |
-| `src/ani/scenes/groot.js`, `src/ani/groot.css` | Grote aankondigingen over het hele scherm (`AANKONDIG`): de middelste hoofdstad is veroverd, een speler is verslagen, en de banier van het begin. Schaduwen van de legers in `assets/groot/`. |
+| `src/ani/scenes/groot.js`, `src/ani/groot.css` | Grote aankondigingen over het hele scherm (`AANKONDIG`): de middelste hoofdstad is veroverd, en een speler is verslagen. |
+| `src/ani/scenes/begin.js` | Het begin van een nieuw potje (`BEGIN`): de legers komen samen, de kaart Ten strijde valt ertussen, en elk poppetje loopt naar zijn plek in de opzet terwijl de inkt komt. Schaduwen van de legers in `assets/groot/`. |
 | `src/ani/scenes/geliefden.js`, `buig.js`, `bouw.js` | De Geliefden (twee groepen legers gooien elkaar een kaart toe), de buiging na de veroverde hoofdstad, en een stad die van boven op zijn plek valt. `LEGER.stukken(f)` geeft de echte stukken van een gebied, zodat ze los kunnen bewegen. |
 | `kr-lak` in `src/scherm/kaartrand.js` | Het lakzegel met PAS op het portret van wie gepast heeft. |
 | `src/ani/scenes/herinnering.js` | De Herinnering: de lantaarn schijnt over je oude kaarten. |
@@ -100,7 +101,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/ani/melding.js` | Een klein bericht met een portret, voor deals van anderen. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |
-| `lib/letters/` | De twee lettertypen, zelf meegeleverd (vrije licentie OFL). |
+| `lib/letters/` | De lettertypes, zelf meegeleverd (vrije licenties). `letters.css` heeft ze helemaal in zich en wordt gemaakt door `tools/letters.py`: draai dat opnieuw als een `.woff2` verandert. Zet in elke lijst met lettertypes "Alegreya Sans" voor `serif`. Test: `node test/letters.js` (geen enkele letter van de computer zelf). |
 | `lib/qr/` | Maakt de QR-code van een kamer. |
 | `lib/gsap/` | GSAP 3.15, zelf meegeleverd zodat het spel niet van een andere site afhangt. Gratis, ook de plugins (standaardlicentie van GSAP). |
 | `test/` | `node test/potjes.js 40` speelt hele potjes en controleert de stand. `node test/regie.js 8` controleert dat de animatieregie elke stap aankan. `node test/geliefden.js` kijkt of het dealscherm vanzelf opengaat bij De Geliefden. `node test/hand.js` kijkt in een echte browser of je kaarten er altijd liggen: na verversen, tijdens onderhandelen en in een ander venster. |

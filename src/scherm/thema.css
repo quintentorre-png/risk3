@@ -3,7 +3,7 @@
 :root{--bg:#15111d;--vak:#211a2c;--vak2:#2e2540;--ink:#f4ead0;--soft:#b9ab8c;--line:#4a3d5c;--sun:#ffd23f;--donker:#18121e;--perk:#efe3c4;--perk2:#e2d2a6;--inkt:#18121e}
 body{background:radial-gradient(120% 90% at 40% 35%,#241b33 0,#15111d 60%,#0c0912 100%) fixed}
 #kop h1{font-size:34px;color:var(--sun);text-shadow:0 2px 0 var(--inkt),0 0 14px #ffd23f44}
-#kop span{font-family:Kopletter,serif;font-size:20px;color:var(--ink)}
+#kop span{font-family:Kopletter,"Alegreya Sans",serif;font-size:20px;color:var(--ink)}
 button,select{border:2.5px solid var(--inkt);border-radius:9px;background:var(--perk2);color:var(--inkt);box-shadow:0 2px 0 var(--inkt);font-weight:800}
 button:not(:disabled):hover{background:#f3e7c4}button:not(:disabled):active{translate:0 2px;box-shadow:none}
 button.go{background:var(--sun);border-color:var(--inkt);color:var(--inkt)}
@@ -11,7 +11,7 @@ button.go{background:var(--sun);border-color:var(--inkt);color:var(--inkt)}
 #kop button:not(:disabled):hover{background:#3b3052}
 /* het paneel met de vraag: een vel perkament */
 #paneel,#let,#deals:not([hidden]){background:var(--perk);color:var(--inkt);border:3px solid var(--inkt);border-radius:10px;box-shadow:0 5px 0 #0c0912,inset 0 0 0 2px #f8f0d8,inset 0 0 26px #c9ae7a66;--ink:#18121e;--soft:#5a4a30;--vak:#e2d2a6;--vak2:#e2d2a6;--line:#18121e;--red:#a3172a;--mana:#17635c}
-#paneel h3{font-family:Kopletter,serif;font-size:26px;line-height:1.05}
+#paneel h3{font-family:Kopletter,"Alegreya Sans",serif;font-size:26px;line-height:1.05}
 #paneel h2{text-shadow:0 2px 0 var(--inkt)}
 #paneel .kaart{background:#fbf4dc;color:var(--inkt);border:2px solid var(--inkt)}
 #paneel .klein,#paneel p[style*="--soft"]{color:#5a4a30!important}
@@ -20,7 +20,7 @@ button.go{background:var(--sun);border-color:var(--inkt);color:var(--inkt)}
 #log{font-size:14px;color:#9c8fa8}#log div{border-top:1px solid #2a2236}
 /* de spelers: gekleurde vaandels met een inktrand */
 #wie button{border:2.5px solid var(--inkt);box-shadow:0 3px 0 #0c0912;color:var(--inkt)}#wie button.nu{box-shadow:0 0 0 3px var(--sun),0 3px 0 #0c0912}
-#wie b{font-family:Kopletter,serif;font-size:19px}
+#wie b{font-family:Kopletter,"Alegreya Sans",serif;font-size:19px}
 #zegels button{background:none;border:0;box-shadow:none;color:var(--ink)}#zegels button[aria-pressed=true]{background:#2e2540}
 #hand.als-kaarten button[data-c]{box-shadow:none;border:0;background:none}#hand.als-kaarten small{color:var(--ink)!important}
 /* het lab is gereedschap: de knop staat niet in het spel zelf (open het met #lab achter de link) */

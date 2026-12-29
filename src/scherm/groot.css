@@ -4,9 +4,9 @@
 @supports(height:100dvh){.grootblad{--u:min(100vw/1600,100dvh/900)}}
 @media(max-aspect-ratio:1/1){.grootblad{--u:min(100vw/390,100dvh/780)}}
 .grootblad[hidden]{display:none}
-.grootblad h2{margin:0;font:700 calc(var(--u)*64)/1.05 Kopletter,serif;color:#f4ead0;text-align:center}
+.grootblad h2{margin:0;font:700 calc(var(--u)*64)/1.05 Kopletter,"Alegreya Sans",serif;color:#f4ead0;text-align:center}
 .grootblad button{margin:0;color:inherit;font-family:inherit;box-shadow:none;touch-action:manipulation}
-.grootblad .g-knop{display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--u)*14);width:auto;min-height:0;padding:calc(var(--u)*16) calc(var(--u)*44) calc(var(--u)*22);background:#2b2140;color:#f4ead0;border:calc(var(--u)*5) solid #7a68a3;border-radius:calc(var(--u)*24);font:700 calc(var(--u)*50)/1 Kopletter,serif;white-space:nowrap}
+.grootblad .g-knop{display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--u)*14);width:auto;min-height:0;padding:calc(var(--u)*16) calc(var(--u)*44) calc(var(--u)*22);background:#2b2140;color:#f4ead0;border:calc(var(--u)*5) solid #7a68a3;border-radius:calc(var(--u)*24);font:700 calc(var(--u)*50)/1 Kopletter,"Alegreya Sans",serif;white-space:nowrap}
 .grootblad .g-knop.goud{background:#ffd23f;color:#18121e;border-color:#18121e;outline:calc(var(--u)*4) solid #efe3c4}
 .grootblad .g-knop:hover:not(:disabled),.grootblad .g-knop:focus-visible{background:#fff0b0;color:#18121e}.grootblad .g-knop:disabled{opacity:.35}
 .grootblad .g-knop span{display:inline-flex}.grootblad .g-knop span img{height:1em}

@@ -99,7 +99,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/ani/melding.js` | Een klein bericht met een portret, voor deals van anderen. |
 | `src/ani/` | Het animatiesysteem, zie hieronder. |
 | `src/online/` | Samen spelen op afstand en het tv-beeld, zie hieronder. |
-| `lib/letters/` | De twee lettertypen, zelf meegeleverd (vrije licentie OFL). |
+| `lib/letters/` | De lettertypes, zelf meegeleverd (vrije licenties). `letters.css` heeft ze helemaal in zich en wordt gemaakt door `tools/letters.py`: draai dat opnieuw als een `.woff2` verandert. Zet in elke lijst met lettertypes "Alegreya Sans" voor `serif`. Test: `node test/letters.js` (geen enkele letter van de computer zelf). |
 | `lib/qr/` | Maakt de QR-code van een kamer. |
 | `lib/gsap/` | GSAP 3.15, zelf meegeleverd zodat het spel niet van een andere site afhangt. Gratis, ook de plugins (standaardlicentie van GSAP). |
 | `test/` | `node test/potjes.js 40` speelt hele potjes en controleert de stand. `node test/regie.js 8` controleert dat de animatieregie elke stap aankan. `node test/geliefden.js` kijkt of het dealscherm vanzelf opengaat bij De Geliefden. `node test/hand.js` kijkt in een echte browser of je kaarten er altijd liggen: na verversen, tijdens onderhandelen en in een ander venster. |

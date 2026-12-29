@@ -5,7 +5,7 @@
 .kaartje .kader{border:2px solid #18121e;background:var(--stippel)}
 .kaartje .prent,.kaartje .beeld{display:block;width:100%;height:calc(158px*var(--u));border-bottom:2px solid #18121e;overflow:hidden;box-sizing:border-box}.kaartje .prent{background:#123a63}
 .kaartje .beeld{display:grid;place-items:center}.kaartje .beeld img{height:calc(136px*var(--u))}
-.kaartje h2{margin:0;text-align:center;text-wrap:balance;text-transform:uppercase;padding:calc(10px*var(--u)) 6px calc(4px*var(--u));font:400 calc(25px*var(--u))/1 Kaartletter,Caudex,serif;color:#18121e;border-bottom:2px solid #18121e}
+.kaartje h2{margin:0;text-align:center;text-wrap:balance;text-transform:uppercase;padding:calc(10px*var(--u)) 6px calc(4px*var(--u));font:400 calc(25px*var(--u))/1 Kaartletter,Caudex,"Alegreya Sans",serif;color:#18121e;border-bottom:2px solid #18121e}
 .kaartje .u-wie{background:var(--k);color:var(--t);text-align:center;font-weight:800;font-size:calc(19px*var(--u));padding:4px}
 .kaartje ul{list-style:none;margin:0;padding:calc(8px*var(--u)) calc(9px*var(--u));display:grid;gap:calc(6px*var(--u));border-top:2px solid #18121e}
 .kaartje li{display:flex;gap:calc(9px*var(--u));align-items:center}

@@ -5,7 +5,7 @@ const VAAN = (doek, tekst) => {
   let maat = '';
   const maak = (w, h) => { /* de vaan met de letters, één keer in het klein getekend */
     heel.width = w; heel.height = h; const k = heel.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(im, 0, 0, w, h); k.fillStyle = '#18121e'; k.textAlign = 'center'; k.textBaseline = 'alphabetic';
-    let g = h * .235; k.font = `${g}px Kaartletter`; const b = k.measureText(tekst).width; if (b > w * .5) { g *= w * .5 / b; k.font = `${g}px Kaartletter`; } k.fillText(tekst, w * .5, h * .5 + g * .35);
+    let g = h * .235; k.font = `${g}px Kaartletter,Alegreya Sans,serif`; const b = k.measureText(tekst).width; if (b > w * .5) { g *= w * .5 / b; k.font = `${g}px Kaartletter,Alegreya Sans,serif`; } k.fillText(tekst, w * .5, h * .5 + g * .35);
   };
   v.teken = t => {
     const s = Math.min(2, devicePixelRatio || 1), W = Math.round(doek.clientWidth * s), H = Math.round(doek.clientHeight * s); if (!W || !im.complete || !im.naturalWidth || !document.fonts.check('20px Kaartletter')) return;

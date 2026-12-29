@@ -1,5 +1,7 @@
 /* Laadt het spel in vaste volgorde. Er is geen bouwstap: elk bestand is een gewoon script en ze delen hun namen.
    Volgorde: de kaart, de regels, de computerspelers, de animaties, het scherm. */
+/* de lettertypes zitten in lib/letters/letters.css zelf (tools/letters.py); zet ze meteen klaar, ook voor tekst die op een doek getekend wordt */
+if (document.fonts) document.fonts.forEach(f => f.load().catch(() => {}));
 (() => {
   const basis = document.currentScript.src.replace(/laad\.js.*$/, ''), v = '';
   /* welk bord: De slang is de standaard (sinds 28-12). Het oude bord Kruisvuur blijft bereikbaar met ?bord=kruisvuur achter de link */

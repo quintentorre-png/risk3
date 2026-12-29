@@ -18,6 +18,7 @@ const LABSCHERMEN = (() => {
     }],
     zegelrij: ['De eerste drie zegels gaan open, na de opzet', async L => { toon(L.basis(), N => { N.open = 3; N.rd = 0; N.vraag = { t: 'zegels', p: -1 }; N.hand = [[], [], [], []]; for (const k of N.zs) N.h[k] = -1; }); await wacht(400); await ZEGELOPEN.toonRij(); }],
     hand: ['Je hand wordt gedeeld', async L => { toon(L.basis(), N => { N.hand[0] = []; }); await wacht(300); toon(L.basis()); await wacht(1600); }],
+    loskaart: ['Een kaart uit je hand loslaten op een van de drie tarotkaarten', async L => { toon(L.basis()); await wacht(300); const c = S.hand[0][0], v = document.querySelectorAll('.lo-vak'); LOSKAART.open(); for (const i of [0, 1, 2, 1]) { await wacht(700); LOSKAART.over(i); } await wacht(700); const r = v[1].getBoundingClientRect(); LOSKAART.val(1, { left: r.left + r.width * .3, top: r.top + r.height * .45, width: r.width * .55, height: r.height * .5 }, SC.heelPad(c, false), c); LOSKAART.lag(c); await wacht(1300); }],
     eerstehand: ['Je eerste kaarten, eerst heel groot', async L => { toon(L.basis(), N => { N.up[0] = []; }); await wacht(300); await EERSTEHAND.toon(); }],
     speler: ['De kaart van een speler: alle vier', async L => { toon(L.basis()); for (const p of [3, 1, 2, 0]) { UITLEG.tik('speler', p); await wacht(2200); } UITLEG.weg(); }],
     winnaar: ['Het scherm van de winnaar', L => toon(L.basis(), N => { N.einde = { p: 2, hoe: 'zegels' }; })],
@@ -35,6 +36,7 @@ const LABSCHERMEN = (() => {
       clearTimeout(klok); REGIE.stop();
     }],
     beeld: ['De knop Beeld: schakelaars voor een rustiger bord', async L => { toon(L.basis()); await wacht(300); BORDBLAD.open(); }],
+    toetsen: ['De lijst met toetsen voor je laptop', () => { TOETSEN.toon(); }],
     menu: ['Het menu', () => { MENUBLAD.open(); }],
     logboek: ['Het logboek in plaatjes', () => { LOGBOEK.open(); }],
     deal: ['Een deal maken: de ontmoeting', L => { toon(L.basis()); DEALS.begin(); }],

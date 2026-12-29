@@ -36,6 +36,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/scherm/uitleg.js` | De uitleg bij een gebied, zegel of speler: komt bij aanwijzen of tikken en gaat vanzelf weer weg. Los van de stand. Test: `node test/uitleg.js`. |
 | `src/scherm/zegelopen.js`, `zegelopen.css` | Gaat er een zegel open, dan vliegt het naar voren en zegt een kaartje wat de missie is. De eerste drie gaan open na de opzet, vlak voor ronde 1 (`eerst()`). Op één scherm wacht het spel tot je op Begrepen klikt. |
 | `src/scherm/eerstehand.js`, `eerstehand.css` | Je eerste vijf kaarten eerst heel groot, na de zegels en voor ronde 1 (`eerst()`). Het spel gaat pas verder als je op Verder klikt; in een kamer wacht niemand op een ander. Controle: `node test/eerstehand.js`. |
+| `src/scherm/loskaart.js`, `loskaart.css` | De drie tarotkaarten uit 1909 waar je een kaart uit je hand op loslaat: aanvallen, spelen en bewegen. |
 | `src/scherm/handplek.js`, `handplek.css` | Waar je kaarten liggen op een laptop: klein linksonder, in je beurt een waaier in het midden, een gekozen kaart apart. Ook de knoppen boven Menu en `HANDPLEK.zetTekst()` (beeld of tekst op je kaarten). |
 | `src/ani/kaartvel.js` | Een kaart als echt vel karton: twee kanten, een rand en hij kan buigen. Getekend op de videokaart, zodat een kaart halverwege nooit weg is. Drie wijzen: karton, omslaan, opgooien. |
 | `src/ani/kaartdraai.js` | Een kaart omdraaien. Beide kanten liggen er vanaf het begin en het draaien wacht tot ze klaarstaan. Gebruik dit overal waar een kaart omdraait. |
@@ -82,6 +83,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 | `src/ani/scenes/winst.js` | Iemand wint: zijn leger gooit de ruiter in de lucht (scène `einde`). Daarna komt `WINNAAR`. |
 | `src/scherm/winnaar.js`, `winnaar.css` | De kaart De Wereld na afloop (`WINNAAR`), na de scène `einde`. |
 | `src/scherm/menublad.js`, `menublad.css` | Het menu (`MENUBLAD`): in beeld staat alleen het woord Menu, erachter liggen de keuzes als echte tarotscènes op velours. Een nieuwe kaart is een regel in `tegels()` en een doos `menu-…` in `src/ani/kijkdoos.js`. |
+| `src/scherm/toetsen.js`, `toetsen.css` | Spelen met het toetsenbord (`TOETSEN`). Een toets klikt op een knop die er al staat, of wijst met de pijltjes een gebied aan. Een nieuwe knop krijgt een toets met één regel in `nu()` en één in `LIJST` (de lijst achter het vraagteken in het menu). De letters op de knoppen zie je alleen terwijl iemand met toetsen speelt. Test: `node test/toetsen.js`. |
 | `src/scherm/beurtbord.js` | De bordjes naast de ronde: wie speelt en wie daarna komt. |
 | `src/scherm/inkt.js`, `opzetvak.js` | De opzet: het bord is een inkttekening waarin alleen jouw landen kleur hebben, met een klein vak op een vrije plek waarop staat wat je neerzet. De stad is de vijfde keuze. |
 | `src/scherm/kies.js`, `til.js` | Wat je kunt aantikken: licht perkament over het gebied, of het gebied komt omhoog (neerzetten en aanvallen). |

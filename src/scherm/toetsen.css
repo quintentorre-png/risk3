@@ -1,0 +1,21 @@
+/* TOETSEN · de letters op de knoppen terwijl je met toetsen speelt, en de lijst met alle toetsen (toetsen.js) */
+#toetsen{position:fixed;inset:0;z-index:150;pointer-events:none;overflow:hidden}#toetsen[hidden]{display:none}
+#toetsen kbd{position:absolute;left:0;top:0}
+#toetsen kbd,#toetsblad kbd{box-sizing:border-box;min-width:28px;height:28px;padding:0 7px;display:inline-grid;place-items:center;background:#e9c25c;color:#18121e;border:2.5px solid #18121e;border-radius:5px;box-shadow:0 3px 0 #18121e;font:800 17px/1 "Alegreya Sans",sans-serif;white-space:nowrap}
+#toetsblad{width:min(1080px,94vw);max-height:94vh;box-sizing:border-box;padding:26px 34px 22px;background:#ece0c4;color:#18121e;border:4px solid #18121e;border-radius:10px;outline:2px solid #18121e;outline-offset:-12px;box-shadow:0 14px 40px #000a}
+#toetsblad::backdrop{background:#0d0a1499}
+#toetsblad h2{margin:0 0 12px;text-align:center;font:400 46px/1 Kaartletter,Caudex,"Alegreya Sans",serif;color:inherit;text-shadow:none}
+#toetsblad h3{margin:0 0 8px;font:400 28px/1.1 Kaartletter,Caudex,"Alegreya Sans",serif;color:#18121e!important;border-bottom:3px solid #18121e;padding-bottom:4px}
+.tb-vakken{display:grid;grid-template-columns:1fr 1fr;gap:18px 44px}
+/* links je beurt en een gevecht, rechts het bord; onderaan wat altijd kan */
+.tb-vakken section:nth-child(2){grid-row:1/3;grid-column:2}.tb-vakken section:nth-child(4){grid-column:1/3}
+#toetsblad dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+#toetsblad section:nth-child(4) dl{grid-template-columns:repeat(4,auto 1fr)}
+#toetsblad dt{display:flex;gap:4px}#toetsblad dd{margin:0;font:600 20px/1.15 "Alegreya Sans",sans-serif}
+#toetsblad p{margin:16px 0 0;text-align:center;font:500 18px/1.25 "Alegreya Sans",sans-serif;color:#18121e}
+#toetsblad .plaat{position:absolute;right:20px;top:20px;width:54px;height:54px;min-height:0;padding:0;margin:0;display:grid;place-items:center;font-size:26px;line-height:1}
+@media(max-height:760px){#toetsblad{padding:16px 28px 14px}#toetsblad h2{font-size:34px;margin-bottom:6px}#toetsblad h3{font-size:23px}#toetsblad dl{row-gap:5px}#toetsblad dd{font-size:18px}.tb-vakken{row-gap:10px}#toetsblad p{margin-top:9px;font-size:16px}#toetsblad kbd{height:25px;font-size:15px}}
+/* het vraagteken in het menu, tegenover het kruis. Alleen waar een muis is, en dus een toetsenbord */
+#menublad .m-toetsen{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));width:84px;height:84px;padding:0;display:grid;place-items:center;font-size:44px;line-height:1}
+@media(max-width:1000px){#menublad .m-toetsen{width:62px;height:62px;font-size:32px}}
+@media not all and (hover:hover) and (pointer:fine){#menublad .m-toetsen{display:none}}

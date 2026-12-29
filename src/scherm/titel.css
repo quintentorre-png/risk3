@@ -19,3 +19,8 @@
 @media(prefers-reduced-motion:reduce){.titel-kaart{transition:none}}
 /* terug naar het beginscherm terwijl je nog legers neerzette: dat vak hoort bij het potje en gaat mee weg */
 body:has(#begin:not([hidden])) #legerblad{display:none}
+/* er staat een nieuwe versie op de site (vers.js): een strook papier op het beginscherm en onderaan het menu */
+.vers-knop{position:absolute;z-index:6;left:max(14px,env(safe-area-inset-left));top:auto;bottom:max(14px,env(safe-area-inset-bottom));padding:.45em .9em .5em;border:3px solid #18121e;border-radius:3px;background:#f2e7cd url(../../assets/huis/papier.webp) 50% 50%/330px;color:#18121e;font:800 18px/1.1 "Alegreya Sans",sans-serif;box-shadow:4px 6px 0 #18121ea8;cursor:pointer}
+.vers-knop:hover,.vers-knop:focus-visible{background:#e9c25c;color:#18121e;border-color:#18121e}
+/* op het beginscherm rechtsboven naast volledig scherm: daar ligt nooit een kaart */
+#begin .vers-knop{position:fixed;left:auto;bottom:auto;top:max(10px,env(safe-area-inset-top));right:calc(64px + env(safe-area-inset-right));font-size:16px}

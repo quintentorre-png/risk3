@@ -56,8 +56,8 @@ const KAARTVEL = (() => {
   };
   /* een kant van de kaart in de videokaart */
   const stof = src => {
-    if (T[src]) return T[src]; const t = T[src] = { klaar: false }, i = new Image(); i.src = src;
-    t.wacht = i.decode().then(() => { if (!start()) return; t.t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D);
+    if (T[src]) return T[src]; const t = T[src] = { klaar: false }, i = new Image(), er = new Promise((k, nee) => { i.onload = k; i.onerror = nee; }); i.src = src;
+    t.wacht = er.then(() => i.decode()).then(() => { if (!start()) return; t.t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 4); t.klaar = true; }).catch(() => { delete T[src]; });
     return t;

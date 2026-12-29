@@ -286,7 +286,7 @@ const gebruik=(S,v,a)=>{const c=a&&a.c;if(c===undefined||c===null)return null;
 const dwazen=(S,na)=>[1,2,3].map(i=>(na+i)%4).filter(q=>S.hand[q].includes(13));
 const dwaasVraag=S=>{const W=S.dw;W.rij=W.rij.filter(q=>q!==W.p||(W.keer%2===1&&(W.c!==13||S.hand[q].filter(x=>x===13).length>1))); /* je houdt je eigen kaart niet tegen, en de kaart die je net uitspeelt kan zichzelf niet redden */if(!W.rij.length){dwaasLos(S);return}const q=W.rij.shift();
  S.vraag={t:'dwaas',p:q,van:W.keer?W.laatst:W.p,c:W.keer?13:W.c,eerst:W.c,wie:W.p,hoe:W.hoe,keer:W.keer,steel:W.keer%2===0&&plus(S,q,13)&&S.mana[q]>=REGELS.dwaasSteel?REGELS.dwaasSteel:0}}; /* upgrade (Q, 29-12 00:44): betaal 3 mana en neem de tegengehouden kaart op hand */
-const dwaasLos=S=>{const W=S.dw;S.dw=null;if(W.keer%2===0){ANTW[W.v.t](S,W.v,W.a);return}const {p,c}=W;
+const dwaasLos=S=>{const W=S.dw;S.dw=null;if(W.keer%2===0){ANTW[W.v.t](S,{...W.v,akkoord:1},W.a);return} /* akkoord: de zet was al goedgekeurd. Je eigen Toren kan intussen uit je hand zijn, en dan zou Het Oordeel ineens je laatste kaart zijn */const {p,c}=W;
  if(W.hoe==='effect')S.mana[p]-=kost(S,p,c,!!W.a.sterk);meld(S,p,`wil ${KAART[c][0]} gebruiken, maar ${KAART[13][0]} van ${PN[W.laatst]} houdt het tegen`);
  if(W.steel!==undefined&&W.steel===W.laatst){const q=W.steel;S.mana[q]-=REGELS.dwaasSteel;S.hand[p].splice(S.hand[p].indexOf(c),1);S.hand[q].push(c);S.leen=S.leen||[];
   const l=S.leen.find(l=>l.bij===p&&l.c===c);if(l)l.bij=q;else S.leen.push({c,van:p,bij:q});S.leen=S.leen.filter(l=>l.van!==l.bij);meld(S,q,`betaalt ${REGELS.dwaasSteel} mana en neemt ${KAART[c][0]} op hand`)}
@@ -304,7 +304,7 @@ const ANTW={
   const c=a.c;eis(magKaart(S,p,c),'kaart');
   if(a.k==='aanval'){leg(S,p,c);doe(S,{d:'aanval',p});return}
   if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
-  const st=!!a.sterk;eis(kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c,s,twee)},
+  const st=!!a.sterk;eis(v.akkoord||kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c,s,twee)},
  _effect(S,p,c,s,twee){
   ({1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
    4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>s?doe(S,{d:'plaats1',p,n:4,los:1},...S.bom.map(b=>({d:'schuif1',p,id:b.id}))):doe(S,{d:'wend',p}), /* Q, 29-12 00:21 */6:()=>doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),

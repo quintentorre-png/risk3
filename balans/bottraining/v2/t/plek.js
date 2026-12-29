@@ -1,3 +1,3 @@
 // eerlijk per kleur, startplek en beginner? node plek.js N start
-const G=require('./spel.js');exports.doe=t=>{const u={kleur:[0,0,0,0],plek:[0,0,0,0],begint:[0,0,0,0]};for(let i=0;i<t.n;i++){let st;const S=G.speel({zaad:t.van+i,stoelen:[0,1,2,3].map(()=>({net:'g2.json'}))}),w=S.einde.p;u.kleur[w]++;u.plek[S.plek[w]]++;u.begint[S.start]++}return u};
+const G=require('./spel.js');exports.doe=t=>{const u={kleur:[0,0,0,0],plek:[0,0,0,0],begint:[0,0,0,0]};for(let i=0;i<t.n;i++){let st;const S=G.speel({zaad:t.van+i,stoelen:[0,1,2,3].map(()=>({net:'h1.json'}))}),w=S.einde.p;u.kleur[w]++;u.plek[S.plek[w]]++;u.begint[S.start]++}return u};
 if(require.main===module){const T=[];for(let i=0;i<+process.argv[2]/10;i++)T.push({van:+process.argv[3]+i*10,n:10});require('./pool.js')(__filename,T).then(r=>{for(const k of ['kleur','plek','begint'])console.log(k,r.reduce((a,x)=>a.map((y,i)=>y+x[k][i]),[0,0,0,0]).join(' '))})}

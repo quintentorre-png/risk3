@@ -21,7 +21,7 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  // Het Oordeel (Q, 29-12 22:31): een vesting redt de helft van de legers, maar geen steden. Alleen de hoofdstad blijft staan
  LOON.fill(0);for(const b of S.bom){const f=b.f,stad=T[f].t==='C'||hs.includes(f),h=BV[f]>ISM[f]||stad;if(b.zwaar&&O[f]!==b.p)LOON[b.p]+=h?A[f]>>1:A[f];if(h)A[f]-=A[f]>>1;if(stad)continue;
   if(O[f]>=0)PQ[O[f]][4]-=(BN[f]-(h?ISF[f]:0))/4;BN[f]=ISF[f];if(!h){O[f]=-1;A[f]=0}CN_[f]=0;BA[f]=ISD[f];BV[f]=ISM[f]}
- for(let n=0;n<NV;n++){const q=O[n];if(q<0)continue;const P=PQ[q],a=A[n];P[1]+=.1;P[2]+=a/25;P[5]+=CN_[n]/6;P[17]+=.25*manaVan(S,n);if(a<1)continue;const B=BUUR[n];
+ for(let n=0;n<NV;n++){const q=O[n];if(q<0)continue;const P=PQ[q],a=A[n]-REGELS.blijf;P[1]+=.1;P[2]+=A[n]/25;P[5]+=CN_[n]/6;P[17]+=.25*manaVan(S,n);if(a<1)continue;const B=BUUR[n];
   for(let i=0;i<B.length;i++){const f=B[i],o=O[f];if(o===q)continue;const mu=S.muur&&muurOp(S,n,f);if(mu&&mu.vast)continue;let k=(mu?MUURB.rest:1)*(A[f]?kansP(tab,sys,a,A[f],codeA(n),codeV(f)):.95);if(vt&&o>=0)k*=vt[(q*4+o)*NV+f];if(k>BEST[f*4+q])BEST[f*4+q]=k;if(o>=0&&k>G_[f])G_[f]=k}}
  for(let f=0;f<NV;f++)if(O[f]>=0){PQ[O[f]][3]+=G_[f]/3;PQ[O[f]][16]+=G_[f]*Math.min(A[f],12)/12}
  for(let j=0;j<S.open;j++){const k=S.zs[j];let g,mi=1,st=null;
@@ -41,7 +41,7 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  x.fill(0);x[0]=S.rd/7;x[1]=S.rd>=REGELS.rondes?1:0;x[2]=S.rd===REGELS.rondes-1?1:0;
  VOLG.length=0;for(let q=0;q<4;q++)if(q!==p)VOLG.push(q);VOLG.sort((a,b)=>PQ[b][0]*3+PQ[b][1]*.3+PQ[b][15]-PQ[a][0]*3-PQ[a][1]*.3-PQ[a][15]);
  x.set(PQ[p],3);for(let i=0;i<3;i++)x.set(PQ[VOLG[i]],3+PER*(i+1));
- const B=3+4*PER-1,H=S.hand[p];for(let i=0;i<H.length;i++){const c=H[i]===13?12:H[i];if(c<13)x[B+c]=1}const U=S.up[p];for(let i=0;i<U.length;i++)if(U[i]<13)x[B+12+U[i]]=1; // De Toren (13) zit op de oude plek van kaart 12; ONBEKEND (99) is een kaart die je niet kent
+ const B=3+4*PER-1,H=S.hand[p];for(let i=0;i<H.length;i++){const c=H[i]===13?12:H[i]===14?14:H[i];if(c<13||c===14)x[B+c]=1}const U=S.up[p];for(let i=0;i<U.length;i++){const c=U[i]===14?12:U[i];if(c<13&&c!==2)x[B+12+c]=1} /* De Muur (14): hand op plek 14 (was de upgrade van kaart 2, die bestaat niet), upgrade op plek 24 */ // De Toren (13) zit op de oude plek van kaart 12; ONBEKEND (99) is een kaart die je niet kent
  // welke speelstijl heeft elk (stijl.js)? Eerst ik, dan de anderen in dezelfde volgorde als hierboven
  const st=S.pol&&S.pol.stijl;if(st){const C=3+4*PER+24;for(let i=0;i<4;i++){const k=STIJLKAART.indexOf(st[i?VOLG[i-1]:p]);if(k>=0)x[C+4*i+k]=1}}
  return x};
@@ -72,11 +72,11 @@ const besteOver=(L,p,f,n,m,proef)=>{let b=null;const af=L.a[f],an=L.a[n],of=L.o[
 const overProef=m=>m<2?[1]:m===2?[1,2]:[1,m>>1,m-1];
 const aanvalplan=(S,p,extra=0,min=.12,tweede=0,lijst=null)=>{let b=null;const L=licht(S);
  // je valt altijd met al je legers aan. Verlies je, dan is ook het oude gebied leeg
- const weeg=(f,n)=>{const g={van:f,naar:n,heer:extra},at=S.a[f],oa=S.a[n],oud=S.o[n];let [q,e]=kans(S.gevechtsoort,at,oa,bonusA(S,g),bonusV(S,n));if(oud>=0&&S.hand[oud].length)q*=.9;if(q<min)return;
-  const buit=oud<0&&oa>0,m=Math.max(1,Math.round(e));L.a[f]=0;L.o[n]=p;if(buit)L.mana[p]+=REGELS.buit;const w=besteOver(L,p,f,n,m,overProef(m));if(buit)L.mana[p]-=REGELS.buit;L.o[n]=oud;let v=w.x;if(q<1){L.o[f]=-1;L.a[n]=Math.max(1,Math.ceil(oa*.55));v=waarde(L,p);L.o[f]=p}L.a[n]=oa;L.a[f]=at;const x=q*w.x+(1-q)*v+(S.pol?polZet(S,p,n):0),r={x,q,e,mee:w.n,a:{van:f,naar:n}};if(lijst)lijst.push(r);if(!b||x>b.x)b=r};
+ const weeg=(f,n)=>{const g={van:f,naar:n,heer:extra},at=S.a[f]-REGELS.blijf,oa=S.a[n],oud=S.o[n];let [q,e]=kans(S.gevechtsoort,at,oa,bonusA(S,g),bonusV(S,n));if(oud>=0&&S.hand[oud].length)q*=.9;if(q<min)return;
+  const buit=oud<0&&oa>0,m=Math.max(1,Math.round(e));L.a[f]=REGELS.blijf;L.o[n]=p;if(buit)L.mana[p]+=REGELS.buit;const w=besteOver(L,p,f,n,m,overProef(m));if(buit)L.mana[p]-=REGELS.buit;L.o[n]=oud;let v=w.x;if(q<1){if(!REGELS.blijf)L.o[f]=-1;L.a[n]=Math.max(1,Math.ceil(oa*.55));v=waarde(L,p);L.o[f]=p}L.a[n]=oa;L.a[f]=S.a[f];const x=q*w.x+(1-q)*v+(S.pol?polZet(S,p,n):0),r={x,q,e,mee:w.n,a:{van:f,naar:n}};if(lijst)lijst.push(r);if(!b||x>b.x)b=r};
  for(const f of aanvallers(S,p))for(const n of doelen(S,p,f)){if(S.a[f]<2&&S.a[n]>1)continue;weeg(f,n)}
  if(!b)return null;
- if(tweede){const {van:f,naar:n}=b.a,oud=S.o[n],M=licht(S),m=Math.max(1,Math.round(b.e));M.a[f]=m-b.mee;if(!M.a[f])M.o[f]=-1;M.a[n]=b.mee;M.o[n]=p;if(oud<0&&S.a[n])M.mana[p]+=REGELS.buit;const w=waarde(M,p),y=aanvalplan(M,p,extra,min);const K=licht(S);K.a[f]=1;K.a[n]=Math.max(1,Math.ceil(K.a[n]*.55));const z=aanvalplan(K,p,extra,min),v=waarde(K,p);b={...b,x:b.q*Math.max(w,y?y.x:0)+(1-b.q)*Math.max(v,z?z.x:0)+(S.pol?polZet(S,p,n):0)}}
+ if(tweede){const {van:f,naar:n}=b.a,oud=S.o[n],M=licht(S),m=Math.max(1,Math.round(b.e));M.a[f]=REGELS.blijf+m-b.mee;if(!M.a[f])M.o[f]=-1;M.a[n]=b.mee;M.o[n]=p;if(oud<0&&S.a[n])M.mana[p]+=REGELS.buit;const w=waarde(M,p),y=aanvalplan(M,p,extra,min);const K=licht(S);K.a[f]=1;K.a[n]=Math.max(1,Math.ceil(K.a[n]*.55));const z=aanvalplan(K,p,extra,min),v=waarde(K,p);b={...b,x:b.q*Math.max(w,y?y.x:0)+(1-b.q)*Math.max(v,z?z.x:0)+(S.pol?polZet(S,p,n):0)}}
  return b};
 const besteVeld=(S,p,n,l=van(S,p))=>{const L=licht(S);let b=null;for(const f of l){L.a[f]+=n;const x=waarde(L,p);L.a[f]-=n;if(!b||x>b.x)b={x,f}}return b};
 const besteBouw=(S,p,legers=0,velden=bouwbaar(S,p))=>{const L=licht(S);let b=null;for(const f of velden){const c=L.c[f],v=vol(S,f),W=v?[...new Set(c)].map(s=>c.indexOf(s)):[-1];L.a[f]+=legers;for(const weg of W)for(const s of ['boer','toren','vest']){if(v&&c[weg]===s&&!legers)continue;const d=c.filter((_,i)=>i!==weg);d.push(s);L.c[f]=d;const x=waarde(L,p);if(!b||x>b.x)b={x,a:v?{f,s,weg}:{f,s}}}L.c[f]=c;L.a[f]-=legers}if(b&&!vrijePlek(S,p)&&!legers){const x=waarde(S,p);if(x>=b.x)b={x,a:{klaar:1}}}return b};

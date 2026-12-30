@@ -1,6 +1,6 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
- loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,blijf:0,koop:0,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
@@ -109,7 +109,7 @@ const bereik=(S,p,f,door)=>{const d={[f]:0},q=[f],ander=n=>S.o[n]>=0&&S.o[n]!==p
 const leegVeld=(S,f)=>S.o[f]<0&&!S.a[f];
 // Een leeg gebied mag je ook aanvallen: dan neem je het over zonder te dobbelen (Q, 27-12)
 const doelen=(S,p,f)=>buren(S,f).filter(n=>S.o[n]!==p);
-const aanvallers=(S,p)=>van(S,p).filter(f=>S.a[f]>0&&doelen(S,p,f).length);
+const aanvallers=(S,p)=>van(S,p).filter(f=>S.a[f]>REGELS.blijf&&doelen(S,p,f).length);
 /* Q 28-12 22:18: je valt aan met al je legers en kiest pas na de winst hoeveel er overgaan. Dat mogen ze allemaal zijn: dan blijft het oude gebied leeg achter.
    Een leeg achtergelaten gebied is van niemand; wat er gebouwd is blijft staan en een oordeel dat er ligt blijft liggen (keuze van Claude). */
 const verlaat=(S,f)=>{if(S.o[f]>=0&&S.a[f]<=0){meld(S,S.o[f],`laat ${naam(f)} leeg achter`);S.a[f]=0;S.o[f]=-1}};
@@ -219,7 +219,7 @@ const STAP={
   for(const f of van(S,p)){const n=isBoer(S,f)+heeft(S,f,'boer');S.a[f]+=n;l+=n}
   if(m||l)meld(S,p,`krijgt ${m?m+' mana':''}${m&&l?' en ':''}${l?`${l} ${l===1?'leger':'legers'} op ${l===1?'zijn boerderij':'zijn boerderijen'}`:''}`);
   if(REGELS.basisLegers)doe(S,{d:'plaats',p,n:REGELS.basisLegers,waarom:'inkomen'})},
- trekken(S){for(const p of S.orde)trek(S,p,REGELS.kaarten)},
+ trekken(S){for(const p of S.orde){trek(S,p,REGELS.kaarten);if(REGELS.koop&&S.mana[p]>=REGELS.koop+3){S.mana[p]-=REGELS.koop;trek(S,p,1)}}}, /* koop: proef, alleen om te meten: voor zoveel mana een zesde kaart */
  zet(S,{i,k}){ // speler i in de volgorde, k-de keer rond
   if(i>3){if(k>1&&S.pas.every(x=>x)){doe(S,{d:'eindeRonde'});return}i=0;k++}
   const p=S.orde[i];doe(S,{d:'zet',i:i+1,k});
@@ -348,8 +348,8 @@ const ANTW={
   if(!v.groepen.length)doe(S,{d:'bouw',p:v.p,opzet:1},{d:'opzetVerder',v});else S.vraag=v},
  loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');
   S.a[a.van]-=a.n;if(S.o[a.naar]!==v.p){v.nieuw=(v.nieuw||0)+1;neem(S,v.p,a.naar,a.n);meld(S,v.p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=a.n;v.over-=a.n;v.gedaan+=a.n;S.vraag=v},
- aanval(S,v,a){if(!a.van&&a.van!==0){if(v.land)doe(S,{d:'bouw',p:v.p});else if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&S.a[a.van]>0&&(v.alleen===undefined||a.van===v.alleen)&&S.mana[v.p]>=(v.prijs||0),'aanvallen');S.mana[v.p]-=v.prijs||0;
-  a={...a,n:S.a[a.van]}; /* al je legers gaan mee; hoeveel er blijven kies je erna */
+ aanval(S,v,a){if(!a.van&&a.van!==0){if(v.land)doe(S,{d:'bouw',p:v.p});else if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&S.a[a.van]>REGELS.blijf&&(v.alleen===undefined||a.van===v.alleen)&&S.mana[v.p]>=(v.prijs||0),'aanvallen');S.mana[v.p]-=v.prijs||0;
+  a={...a,n:S.a[a.van]-REGELS.blijf}; /* al je legers gaan mee; hoeveel er blijven kies je erna */
   if(leegVeld(S,a.naar)){S.a[a.van]-=a.n;neem(S,v.p,a.naar,a.n);meld(S,v.p,`neemt ${naam(a.naar)} over`);if(v.heer&&v.door>0)doe(S,{d:'door',p:v.p,f:a.naar,door:v.door,gratis:v.gratis});doe(S,{d:'over',p:v.p,van:a.van,naar:a.naar});return}
   S.a[a.van]-=a.n;S.g={p:v.p,v:S.o[a.naar],van:a.van,naar:a.naar,n:a.n,heer:v.heer?1:0,door:v.door||0,gratis:v.gratis||0,worp:0,tel:[0,0],kaart:[false,false]};meld(S,v.p,`valt ${naam(a.naar)} aan${S.g.v>=0?' van '+PN[S.g.v]:''} met ${a.n} ${a.n===1?'leger':'legers'}`);doe(S,{d:'weer'},{d:'vlucht'},{d:'worp'})},
  weer(S,v,a){const c=a&&a.c;if(!c)return;eis(soortKaart(c)===10&&magKaart(S,v.p,c)&&S.mana[v.p]>=kost(S,v.p,c,false),'verdedigen met De Heer');S.mana[v.p]-=kost(S,v.p,c,false);leg(S,v.p,c);S.g.heer|=2;meld(S,v.p,`speelt ${KAART[c][0]} om ${naam(S.g.naar)} te verdedigen`)},

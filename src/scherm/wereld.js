@@ -85,14 +85,14 @@ const WERELD = (() => {
   const zwaardPlek = f => { const [x, y] = legerPlek(f); return [x, y - 286]; }; /* waar de ring hangt; de punt hangt 196 lager, vlak boven de hoofden */
 
   /* animaties mogen een leger even uit beeld houden tot ze hem zelf hebben laten zien */
-  const weg = { leger: new Set(), zwaard: new Set(), zegel: new Set(), zstuk: new Set(), arend: new Set(), muur: new Set() }, muurAan = (k, aan) => document.querySelectorAll(`#w-dyn [data-muur="${k}"]`).forEach(e => { e.style.display = aan ? '' : 'none'; });
+  const weg = { leger: new Set(), zwaard: new Set(), zegel: new Set(), zstuk: new Set(), arend: new Set() };
   /* het perkament met de rondes: de zes kringen, de plek van het stuk ernaast, en per speler een lichte tint voor die plek */
   const ROLX = 1554, ROLKLEUR = ['#a9cdf2', '#f2a3a8', '#fffdf6', '#77707f'];
   WERELD_LEVEN.zeg = [128, 296, 464, 632, 800, 968].map(y => [1477, y]);
   /* het getal van een leger ligt in een eigen laag boven alle legers en gebouwen, zodat er nooit iets voor staat. Het neemt alles over van het leger zelf: de plek, het aantal en of het er is */
   const getalBij = f => { const e = document.getElementById('w-leger-' + f), g = document.getElementById('w-getal-' + f), s = e && e.querySelector('.w-schild'); if (!g || !e) return; g.innerHTML = s ? s.outerHTML : ''; /* iedereen op pad: geen getal */ g.style.display = e.style.display; };
-  const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); if (soort === 'muur') { muurAan(sleutel, !aan); return; } const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; if (soort === 'leger') getalBij(sleutel); if (soort === 'zwaard') { const s = document.getElementById('w-zwaardschaduw-' + sleutel); if (s) s.style.display = aan ? 'none' : ''; } };
-  const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; if (s === 'leger') getalBij(k); if (s === 'muur') muurAan(k, true); } weg[s].clear(); } for (const k of [...stadHoud.keys()]) stadPas(...k.split('-'), null); const r = document.getElementById('w-arendrand'); if (r) r.style.display = ''; };
+  const verberg = (soort, sleutel, aan) => { weg[soort][aan ? 'add' : 'delete'](String(sleutel)); const e = document.getElementById(`w-${soort}-${sleutel}`); if (e) e.style.display = aan ? 'none' : ''; if (soort === 'leger') getalBij(sleutel); if (soort === 'zwaard') { const s = document.getElementById('w-zwaardschaduw-' + sleutel); if (s) s.style.display = aan ? 'none' : ''; } };
+  const toonAlles = () => { for (const s in weg) { for (const k of weg[s]) { const e = document.getElementById(`w-${s}-${k}`); if (e) e.style.display = ''; if (s === 'leger') getalBij(k); } weg[s].clear(); } for (const k of [...stadHoud.keys()]) stadPas(...k.split('-'), null); const r = document.getElementById('w-arendrand'); if (r) r.style.display = ''; };
 
   /* ---------- tekenen ---------- */
   const opTafel = () => typeof TAFEL !== 'undefined' ? TAFEL.naast() : document.body.classList.contains('tafel'), isWeg = (soort, sleutel) => weg[soort].has(String(sleutel));
@@ -155,7 +155,9 @@ const WERELD = (() => {
       ding.push([Math.min(y + 30, legerPlek(f)[1] - 1), `<g id="w-hoofd-${f}" pointer-events="none"><ellipse cx="${x}" cy="${y + 44}" rx="84" ry="20" fill="#18121e" opacity=".42"/><g transform="translate(${x} ${y - 6}) scale(${m}) translate(-674 -512)"><g clip-path="url(#w-hsknip)">${bordBeeld()}</g><path d="${V[0].lijn || T[0].d}" fill="none" stroke="#18121e" stroke-width="7" stroke-linejoin="round"/></g></g>`]); }
     /* de adelaar van het zegel Eagle's Flight staat als een leger in zijn gebied (arend.js) */
     if (S.z.arend != null) { const [z, h] = AREND.opBord(S.z.arend); ding.push([z, `<g id="w-arend-${S.z.arend}" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${h}</g>`]); }
-    ding.push(...MUUR.dingen(MUUR.opBord(), k => isWeg('muur', k))); grond += MUUR.voet(MUUR.open()); /* De Muur (muur.js) */
+    /* thuisstenen van het zegel De Thuislanden (Q, 30-12): een steen in de kleur van wie daar begon, met een rand in de kleur van wie hem nu heeft */
+    if (S.thuis && S.zs.slice(0, S.open).includes('thuis')) S.thuis.forEach((f, q) => { if (!(f >= 0)) return; const [x, y] = legerPlek(f), h = S.steen && S.steen[q] >= 0 ? S.steen[q] : q;
+      ding.push([y - 3, `<g id="w-thuis-${q}" pointer-events="none" transform="translate(${x - 58} ${y - 4})"><ellipse cy="15" rx="19" ry="6" fill="#18121e" opacity=".4"/><circle r="17" fill="${PC[q]}" stroke="${h === q ? '#18121e' : PC[h]}" stroke-width="${h === q ? 3 : 6}"/>${h === q ? '' : '<circle r="20.5" fill="none" stroke="#18121e" stroke-width="2"/>'}<path d="M-9 9V-1L0-9L9-1V9Z" fill="#f6ecd2" stroke="#18121e" stroke-width="2.5" stroke-linejoin="round"/></g>`]); });
     ding.push(...ervoor(), ...DIEREN.dingen().map(([, h]) => [-1, h])); /* dieren staan altijd achter alles, zodat er nooit een voor een leger of zijn getal staat */
     q += ding.sort((a, b) => a[0] - b[0]).map(([z, h]) => h.replace(/^\s*<(\w+)/, `<$1 data-z="${z}"`)).join('') /* data-z: wat beweegt komt er op zijn eigen diepte tussen (DIEPTE) */;
     /* het perkament rechts (Q koos het perkament, niet de toren): per ronde een kring. Een zegel dat open is ligt erop,

@@ -139,6 +139,7 @@ const WERELD = (() => {
     if (S.z.arend != null) grond += `<g id="w-arendrand" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${AREND.rand(S.z.arend)}</g>`; /* vliegt hij nog, dan telt zijn nieuwe gebied pas als hij er staat */
     /* steden, legers en oordelen, van boven naar beneden zodat wat vooraan staat ook vooraan ligt */
     const ding = [];
+    ding.push(...MUUR.dingen(MUUR.opBord(), k => isWeg('muur', k))); grond += MUUR.voet(MUUR.open()); /* De Vrouw (muur.js) */
     T.forEach((t, i) => {
       (V[i].sl || []).forEach((p, j) => ding.push([p[1], `<g data-stad="${i}-${j}" data-land="${i}" transform="translate(${p[0]} ${p[1] + 14})">${stadKern(i, j)}</g>`]));
       const [x, y] = legerPlek(i);

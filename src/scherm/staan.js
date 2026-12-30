@@ -42,7 +42,7 @@ const STAAN = (() => {
     for (let y = y0 + RAND; y < y1 - RAND; y += STAP) for (let x = x0 + RAND; x < x1 - RAND; x += STAP) {
       if (diep(p, x, y) < RAND || buurt.some(g => ((x - g.x) / (g.rx + POP.rx)) ** 2 + ((y - g.y) / (g.ry + POP.ry)) ** 2 < 1)) continue;
       let min = -1e9, max = 1e9, weg = 0, dekt = diep(p, x, y - 30) < 0 ? 2.6 : 0 /* zijn lijf steekt over de grens */, mis = false;
-      for (const g of buurt) { const r = raakt(g, x, y); if (r < .06) continue; if (y < g.y) { if (g.dicht) mis = true; max = Math.min(max, g.z); weg += r; } else { min = Math.max(min, g.z); dekt += g.soort === 'hoeve' ? r * 6 : r; /* een erf blijft liever zichtbaar */ } }
+      for (const g of buurt) { const r = raakt(g, x, y); if (r < .06) continue; if (y < g.y) { if (g.dicht) mis = true; max = Math.min(max, g.z); weg += r; } else { min = Math.max(min, g.z); dekt += g.soort === 'hoeve' ? r * 6 : g.soort === 'stad' ? r * 8 : r; /* een erf en vooral een bouwplek blijven liever zichtbaar: je wilt kunnen tellen (Q, 30-12) */ } }
       if (!mis && weg < .5) uit.push({ x, y, min, max, weg, dekt });
     }
     return uit; })());

@@ -64,7 +64,7 @@ const laagste=(S,p)=>{let b=null;const h=S.hand[p];for(const c of new Set(h)){co
 const looplan=(S,p,v,max=5)=>{const L=licht(S),w={...v},stappen=[];let nu=waarde(L,p);
  while(stappen.length<max&&w.over>0){let b=null;const l=lopers(L,p,w);
   for(const f in l){for(const n in l[f]){const m=l[f][n],h=Math.ceil(m/2);for(let i=0;i<3;i++){const k=i===0?m:i===1?h:1;if(i===1&&h===m||i===2&&(h===1||m===1))continue;const a=L.a[f],o=L.o[n];L.a[f]-=k;L.a[n]+=k;L.o[n]=p;const x=waarde(L,p);L.a[f]=a;L.a[n]-=k;L.o[n]=o;if(x>nu+.0008&&(!b||x>b.x))b={x,s:{van:+f,naar:+n,n:k}}}}}
-  if(!b)break;const s=b.s,d=1;L.a[s.van]-=s.n;L.a[s.naar]+=s.n;if(L.o[s.naar]!==p)w.nieuw=(w.nieuw||0)+1;L.o[s.naar]=p;w.over-=d*s.n;stappen.push(s);nu=b.x}
+  if(!b)break;const s=b.s,prijs=loopKost(L,p,s.van,s.naar,s.n);L.a[s.van]-=s.n;L.a[s.naar]+=s.n;if(L.o[s.naar]!==p)w.nieuw=(w.nieuw||0)+1;L.o[s.naar]=p;w.over-=prijs;stappen.push(s);nu=b.x}
  return [stappen,nu,L]};
 // Na een gewonnen aanval: hoeveel van de m legers gaan mee naar gebied n, en hoeveel blijven in f? (Q, 28-12 22:18: allemaal mag, dan is f leeg)
 // L is de stand met p als eigenaar van n; proef zijn de aantallen om te proberen. Geeft {x, n: aantal dat meegaat}; L blijft zoals hij was
@@ -118,7 +118,7 @@ const besteTrek=(S,p)=>{const l=(S.stapel[p].length?S.stapel[p]:S.af[p]).slice()
 const gevechtW=(L,p,n,v)=>{const g=L.g,f=g.naar,k=n<=0?0:v<=0?1:kans(L.gevechtsoort,n,v,bonusA(L,g),bonusV(L,f))[0],e=n<=0?0:v<=0?n:kans(L.gevechtsoort,n,v,bonusA(L,g),bonusV(L,f))[1],o=L.o[f],a=L.a[f],av=L.a[g.van],ov=L.o[g.van];let x=0;
  if(k>0){const m=Math.max(1,Math.round(e)),k1=Math.max(1,m-1);L.o[f]=g.p;L.a[f]=k1;L.a[g.van]=av+m-k1;if(!L.a[g.van])L.o[g.van]=-1;if(o<0)L.mana[g.p]+=REGELS.buit;x+=k*waarde(L,p);L.a[g.van]=av;L.o[g.van]=ov;if(o<0)L.mana[g.p]-=REGELS.buit;L.o[f]=o}
  if(k<1){if(!av)L.o[g.van]=-1;L.a[f]=Math.max(1,Math.ceil(v*.55));x+=(1-k)*waarde(L,p);L.o[g.van]=ov}L.a[f]=a;L.a[g.van]=av;return x};
-const strijdStap=(S,p,v)=>{const l=lopers(S,p,v);let b=null;for(const f in l){const m=l[f][v.naar],d=1,vrij=T[f].n.some(n=>S.o[n]>=0&&S.o[n]!==p)?m-1:m;if(vrij>0&&(!b||vrij/d>b.s))b={s:vrij/d,d,a:{van:+f,naar:v.naar,n:vrij}}}return b};
+const strijdStap=(S,p,v)=>{const l=lopers(S,p,v);let b=null;for(const f in l){const m=l[f][v.naar],d=loopKost(S,p,+f,v.naar,1),vrij=T[f].n.some(n=>S.o[n]>=0&&S.o[n]!==p)?m-1:m;if(vrij>0&&(!b||vrij/d>b.s))b={s:vrij/d,d,a:{van:+f,naar:v.naar,n:vrij}}}return b};
 const metHulp=(S,p,c,doel)=>{const L=zonder(licht(S),p,c),v={naar:doel,strijd:1,...gevechtLoop(S,p,c)};let n=0;for(let i=0;i<4;i++){const b=strijdStap(L,p,v);if(!b)break;L.a[b.a.van]-=b.a.n;n+=b.a.n;v.over-=b.d*b.a.n;if(v.over<=0)break}return [L,n]};
 const besteHulp=(S,p,doel,w)=>{const g=S.g,V=S.a[g.naar];let b=null;for(const c of new Set(S.hand[p])){if(VERLOOP.includes(c)?false:b&&b.gewoon)continue;const [L,n]=metHulp(S,p,c,doel);if(n<1)continue;const x=gevechtW(L,p,g.n+(w?0:n),V+(w?n:0));if(!b||x>b.x)b={x,c}}return b};
 const vluchtStap=(S,p,v)=>{const l=lopers(S,p,v)[v.uit]||{};let b=null;for(const n in l){const L=licht(S),m=Math.min(l[n],S.a[v.uit]);if(m<1)continue;L.a[v.uit]-=m;L.a[n]+=m;L.o[n]=p;if(!L.a[v.uit]&&S.g){L.o[v.uit]=S.g.p;L.a[v.uit]=S.g.n}const x=waarde(L,p);if(!b||x>b.x)b={x,a:{van:v.uit,naar:+n,n:m}}}return b};

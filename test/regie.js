@@ -7,7 +7,7 @@ if (!bord) { for (const b of ['slang', 'tweesprong']) { console.log('== ' + b + 
   const r = require('child_process').spawnSync(process.execPath, [__filename, ...process.argv.slice(2)], { stdio: 'inherit', env: { ...process.env, BORD: b } }); if (r.status !== 0) process.exit(r.status || 1) } process.exit() }
 if (!BORDEN[bord]) throw Error('onbekend bord: ' + bord);
 const lees = f => fs.readFileSync(d + f, 'utf8');
-const scenes = new Set([...['gevecht', 'legers', 'bouw', 'oordeel', 'beurt', 'deals', 'ronde2', 'winst', 'ronde2b', 'begin', 'ronde3', 'herinnering', 'huisstijl', 'rondemarker', 'groot', 'oogst', 'geliefden', 'arend'].map(f => 'ani/scenes/' + f + '.js').concat('ani/manapot.js', 'scherm/zegelopen.js').map(lees).join('\n').matchAll(/ANI\.scene\('([^']+)'/g)].map(m => m[1]));
+const scenes = new Set([...['gevecht', 'legers', 'bouw', 'oordeel', 'beurt', 'deals', 'ronde2', 'winst', 'ronde2b', 'begin', 'ronde3', 'herinnering', 'huisstijl', 'rondemarker', 'groot', 'oogst', 'geliefden', 'arend', 'muur'].map(f => 'ani/scenes/' + f + '.js').concat('ani/manapot.js', 'scherm/zegelopen.js').map(lees).join('\n').matchAll(/ANI\.scene\('([^']+)'/g)].map(m => m[1]));
 new Function('N', 'scenes', ['regels/' + BORDEN[bord], 'regels/engine.js', 'bots/brein.js', 'bots/ai.js','bots/stijl.js','bots/politiek.js', 'bots/vooruit.js'].map(lees).join('\n') + `
 const PC=['#1','#2','#3','#4'],BORD={},ANI={inst:{aan:false}},WERELD={verberg(){}};
 ${lees('ani/regie.js')}

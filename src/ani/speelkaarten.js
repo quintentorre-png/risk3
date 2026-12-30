@@ -27,13 +27,13 @@ const KAARTDOOS = (() => {
   return { hoog };
 })();
 const KAARTLEEF = (() => {
-  const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII'];
   const kant = (c, up) => { const nr = NR[c]; return [nr, !!up && nr !== 12]; }; /* De Magiër heeft geen sterke kant */
   /* het bewegende venster, met het nummer en het manahoekje er weer bovenop. svg: hij ligt over een kaart van SC.kaartSvg, die een rand om zich heen heeft */
   /* tekst: over de kaart met tekst (assets/kaart/heel/), waar het venster per kaart een eigen hoogte heeft. Zonder tekst ligt hij over de kaart met
      pictogrammen (assets/kaart/sym/): daar is het venster altijd 428 hoog, dus we kijken door een raam van die maat naar hetzelfde bewegende beeld.
      OOG = welk deel je dan ziet (0 = de bovenkant), gelijk aan de uitsnede van het stilstaande beeld */
-  const OOG = { 1: 8, 2: 20, 3: 60, 4: 40, 5: 60, 6: 22, 7: 45, 8: 30, 9: 72, 10: 20, 11: 20, 12: 12 };
+  const OOG = { 1: 8, 2: 20, 3: 60, 4: 40, 5: 60, 6: 22, 7: 45, 8: 30, 9: 72, 10: 20, 11: 20, 12: 12, 13: 20 };
   /* NAAMTOP: het naamvak van deze kaarten schoof omhoog toen er meer tekst op kwam (28-12 23:05). De tekening is hoger, dus ook hier een raam: anders ligt hij over de naam */
   const NAAMTOP = { 5: 435, 9: 435 };
   const raamtekst = (nr, H, doek) => { const V = Math.min(H, NAAMTOP[nr] || H), h = `height:${(V + 4.4) / 7.2}%`; return V === H ? doek.replace('<canvas', `<canvas style="${h}"`) : `<span class="raam-t" style="${h}">${doek.replace('<canvas', `<canvas style="height:${(H / V * 100).toFixed(2)}%;top:${(-(H - V) * OOG[nr] / V).toFixed(2)}%"`)}</span>`; };

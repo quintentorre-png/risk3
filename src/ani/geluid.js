@@ -53,6 +53,7 @@ const GELUID = (() => {
     loop: () => { for (let i = 0; i < 3; i++) ruis(.05, 'lowpass', 700, 1, .18, i * .11); },
     plaats: () => bot(0, .2),
     bouw: () => { for (let i = 0; i < 3; i++) bot(i * .16, .4); },
+    'muur-zet': () => toon(90, .5, 'square', .06, 0, 60),
     'oordeel-leg': () => toon(110, .8, 'sawtooth', .1, 0, 70),
     'oordeel-valt': () => { dreun(1.9, .9); ruis(1.1, 'lowpass', 1800, .5, .3, 1.95, 120); },
     'zegel-open': () => klok(0, 523),

@@ -1,7 +1,7 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:3,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
  loop:10,loopUpgrade:10,leegPerLoop:1,gevechtLoop:10,
- dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,murenVast:1,murenVastUp:2,muurBouw:0,bouwMuur:0,blijf:0,koop:0,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,oogstKelk:0,murenVast:1,murenVastUp:2,muurBouw:0,bouwMuur:0,blijf:0,koop:0,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
@@ -138,7 +138,7 @@ const lopers=(S,p,v)=>{ // zetten die nu mogen: {van:{naar:max}}
 const wendDoel=(S,f,ver=1)=>ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))].filter(n=>n!==f):T[f].n;
 const bouwplekken=(S,p)=>bouwbaar(S,p).reduce((n,f)=>n+plekken(S,f),0),vrijePlek=(S,p)=>bouwbaar(S,p).some(f=>!vol(S,f));
 const kanEffect=(S,p,c,sterk)=>{if(S.mana[p]<kost(S,p,c,sterk)||sterk&&(!DUBBEL.includes(c)||GRATIS2.includes(c)&&plus(S,p,c)))return false;const v=van(S,p).length;
- return {14:()=>true,13:()=>false, /* De Toren speel je alleen buiten je beurt */1:()=>kaartKeus(S,{p,wat:'terug'}).length>0,4:()=>S.hand[p].length>1, /* Het Oordeel nooit als laatste kaart */2:()=>v&&(!sterk||kaartKeus(S,{p}).length>1),5:()=>S.o.some(q=>q>=0),6:()=>bouwplekken(S,p)>(sterk?1:0),7:()=>bouwplekken(S,p),9:()=>v,10:()=>aanvallers(S,p).length,11:()=>boerderijen(S,p)}[soortKaart(c)]?.()??true};
+ return {14:()=>true,13:()=>false, /* De Toren speel je alleen buiten je beurt */1:()=>kaartKeus(S,{p,wat:'terug'}).length>0,4:()=>S.hand[p].length>1, /* Het Oordeel nooit als laatste kaart */2:()=>v&&(!sterk||kaartKeus(S,{p}).length>1),5:()=>S.o.some(q=>q>=0),6:()=>bouwplekken(S,p)>(sterk?1:0),7:()=>bouwplekken(S,p),9:()=>v,10:()=>aanvallers(S,p).length,11:()=>REGELS.oogstKelk||boerderijen(S,p)}[soortKaart(c)]?.()??true};
 
 // g.heer: 0 = geen Heer, 1 = de aanvaller raakt op 4, 5 en 6, 2 = de verdediger, 3 = allebei. g.door: zo vaak mag de aanvaller nog doorvallen als hij wint.
 // Gevecht. Los onderdeel: 'dobbel' (1 steen per leger, raak op 5 en 6) of 'klap' (2 stenen: klap en dekking)
@@ -330,13 +330,13 @@ const ANTW={
   const c=a.c;eis(magKaart(S,p,c),'kaart');
   if(a.k==='aanval'){leg(S,p,c);doe(S,{d:'aanval',p});return}
   if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
-  const st=!!a.sterk;eis(v.akkoord||kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c,s,twee)},
+  const st=!!a.sterk;eis(v.akkoord||kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);S.geld=!!a.geld;effect(S,p,c,s,twee)},
  _effect(S,p,c,s,twee){
   ({14:()=>REGELS.muurBouw?doe(S,{d:'muur',p,n:1,sterk:1},{d:'bouw',p},...(s?[{d:'bouw',p}]:[])):doe(S,{d:'muur',p,n:REGELS.muren,sterk:s?REGELS.murenVastUp:REGELS.murenVast}),1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
    4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>s?doe(S,{d:'plaats1',p,n:4,los:1},...S.bom.map(b=>({d:'schuif1',p,id:b.id}))):doe(S,{d:'wend',p}), /* Q, 29-12 00:21 */6:()=>REGELS.bouwMuur?doe(S,{d:'bouw',p},...(s?[{d:'bouw',p}]:[]),{d:'muur',p,n:1,sterk:1}):doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
    7:()=>doe(S,{d:'loop',p,over:REGELS.loop},...(s?[{d:'aanval',p,nr:1,na:1},{d:'bouw',p}]:[{d:'land',p}])), // Q, 28-12 22:44: gewoon aanvallen OF bouwen, met de upgrade allebei; // eerst bewegen, dan bouwen, ook in het gebied dat je net innam (Q, 28-12 14:25)
    8:()=>doe(S,{d:'bond',p,sterk:s}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,over:s?REGELS.loopUpgrade:REGELS.loop},...(s?[{d:'aanval',p,nr:1,na:1}]:[])),
-   10:()=>s?doe(S,{d:'aanval',p,heer:1,nr:1},{d:'aanval',p,heer:1,nr:2}):doe(S,{d:'heer',p}), /* Q, 28-12 23:41: 1 keer met bonus of 2 keer gewoon; upgrade 2 keer met bonus. Doorvallen is weg */11:()=>{if(s)doe(S,{d:'oogst',p});for(const f of van(S,p))S.a[f]+=isBoer(S,f)+heeft(S,f,'boer')}})[soortKaart(c)]()},
+   10:()=>s?doe(S,{d:'aanval',p,heer:1,nr:1},{d:'aanval',p,heer:1,nr:2}):doe(S,{d:'heer',p}), /* Q, 28-12 23:41: 1 keer met bonus of 2 keer gewoon; upgrade 2 keer met bonus. Doorvallen is weg */11:()=>{/* proef: De Oogst neemt De Volle Kelk over, legers of 4 mana, met upgrade allebei */if(REGELS.oogstKelk){if(s||S.geld)S.mana[p]+=4;if(S.geld&&!s)return}else if(s)doe(S,{d:'oogst',p});for(const f of van(S,p))S.a[f]+=isBoer(S,f)+heeft(S,f,'boer')}})[soortKaart(c)]()},
  kiesKaart(S,v,a){const p=v.p,c=a.c;if(v.wat==='terug'){eis(kaartKeus(S,v).includes(c),'terughalen');const uit=S.af[p].includes(c)?S.af[p]:S.stapel[p];uit.splice(uit.indexOf(c),1);S.hand[p].push(c);if(uit===S.stapel[p])S.stapel[p]=schud(S,S.stapel[p]);meld(S,p,uit===S.af[p]?`haalt ${KAART[c][0]} terug`:`pakt ${KAART[c][0]} uit het deck`)}
   else{if(v.prijs&&a.klaar)return;eis(S.hand[p].includes(c)&&c!==2&&!plus(S,p,c)&&S.mana[p]>=(v.prijs||0),'sterker maken');S.mana[p]-=v.prijs||0;S.up[p].push(c);meld(S,p,`upgradet ${KAART[c][0]} voor de rest van het spel`)}
   if(v.n>1&&kaartKeus(S,{...v,n:1}).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:v.n-1});

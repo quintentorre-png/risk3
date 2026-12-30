@@ -111,7 +111,7 @@ const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;let b={x:waarde
   if(c===4){const z=besteBom(L,p);if(z)kan(z.x,a,{bom:{f:z.f}})}
   if(c===2){const z=besteVeld(L,p,2);L.a[z.f]+=2;let n=st?2:1,x=z.x;const P=[];while(n--){let y=null;for(const d of kaartKeus(L,{p,wat:'sterk'})){const u=L.up[p];L.up[p]=[...u,d];const v=waarde(L,p);L.up[p]=u;if(!y||v>y.x)y={x:v,d}}if(!y)break;x=y.x;P.push(y.d);L.up[p]=[...L.up[p],y.d]}kan(x,a,{kies:P,zet1:z.f})}
   if(c===1){let y=null;for(const d of new Set([...S.af[p],...(s?S.stapel[p]:[])]))if(d!==1){const h=L.hand[p];L.hand[p]=[...h,d];const x=waarde(L,p);L.hand[p]=h;if(!y||x>y.x)y={x,d}}if(y)kan(y.x,a,{kies:[y.d]})}
-  if(c===8){let y=null;for(let q=0;q<4;q++)if(q!==p){const h=L.hand[q];L.hand[q]=[...h,ONBEKEND];const x=waarde(L,p);L.hand[q]=h;if(!y||x>y.x)y={x,q}}kan(y.x,a,{bond:y.q})}}
+  if(c===8){let y=null;for(let q=0;q<SPELERS;q++)if(q!==p){const h=L.hand[q];L.hand[q]=[...h,ONBEKEND];const x=waarde(L,p);L.hand[q]=h;if(!y||x>y.x)y={x,q}}kan(y.x,a,{bond:y.q})}}
  return b};
 // een gemiddelde kaart om op te rekenen: de middelste uit wat er nog in de stapel kan zitten
 const besteTrek=(S,p)=>{const l=(S.stapel[p].length?S.stapel[p]:S.af[p]).slice().sort((a,b)=>NUT[a]-NUT[b]);return l.length?l[l.length>>1]:ONBEKEND};
@@ -154,7 +154,7 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan&&(S.plan._p
   const l=kaartKeus(S,v),k=P.kies;while(k&&k.length){const c=k.shift();if(l.includes(c))return {c}}let b=null;for(const c of l){const L=licht(S);if(v.wat==='terug')L.hand[p]=[...L.hand[p],c];else L.up[p]=[...L.up[p],c];const x=waarde(L,p);if(!b||x>b.x)b={x,c}}return {c:b.c}}
  case 'bond':{const q=uit('bond'),bel=typeof tegoed==='function'?tegoed(S,p):[];
   // een beloofde kaart: wie zijn woord houdt geeft hem aan wie hem te goed heeft, een onbetrouwbaar karakter alleen als hij zelf niets beters weet
-  if(bel.length&&(q===undefined||q===p||bel.includes(q)||kar(S,p).trouw>=1))return {q:bel.includes(q)?q:bel[0]};return {q:q!==undefined&&q!==p?q:[0,1,2,3].filter(q=>q!==p).sort((a,b)=>aantalZegels(S,a)-aantalZegels(S,b))[0]}}
+  if(bel.length&&(q===undefined||q===p||bel.includes(q)||kar(S,p).trouw>=1))return {q:bel.includes(q)?q:bel[0]};return {q:q!==undefined&&q!==p?q:STOELEN.filter(q=>q!==p).sort((a,b)=>aantalZegels(S,a)-aantalZegels(S,b))[0]}}
  case 'vecht':{const g=S.g,V=S.a[g.naar],L=licht(S);let door=gevechtW(L,p,g.n,V)+(S.pol&&g.v>=0?polZet(S,p,g.naar)*kansNu(S,g)[0]:0),k=kansNu(S,g)[0];let hulp=null;if(!g.kaart[0]&&k<.8&&g.tel[0]<2&&kanHalen(S,0)){hulp=besteHulp(S,p,g.van,0)}
   // De Heer midden in het gevecht: vanaf nu raken op 4, 5 en 6
   if(!(g.heer&1)&&k<.9){const c=S.hand[p].find(c=>soortKaart(c)===10&&magKaart(S,p,c));if(c){const M=zonder(licht(S),p,c);M.mana[p]-=kost(S,p,c,false);M.g={...g,heer:g.heer|1};if(gevechtW(M,p,g.n,V)>Math.max(door,g.worp?(L.a[g.van]+=g.n,waarde(L,p)+0*(L.a[g.van]-=g.n)):0)+.004)return {k:'heer',c}}}

@@ -129,7 +129,7 @@ const politiek=(S,p)=>{const P=S.pol,uit=[],k=kar(S,p);if(P.klaar===S.beurt)retu
   if(al.s==='nu'&&!P.sein.some(z=>z.p===p&&z.rd===S.rd&&z.over===al.q)){const s=stopkans(S,p,al.q),doet=s>.15&&(!an.length||s>an[0][1]+.15);let t;
    if(doet)t={t:'ikdoe'};else if(an.length&&!(s<.2||rnd(S)<k.bluf))t={t:'jij',naar:an[0][0]};else t={t:'kanniet'};const z={p,rd:S.rd,over:al.q,...t,waar:t.t==='kanniet'?s<.2:true};P.sein.push(z);uit.push(zegPol(S,{...z,van:p}))}
   for(const [r] of an.slice(0,2)){const b=[{k:'aanval',q:al.q}];wil({naar:r,vraag:b,tot:S.rd});wil({naar:r,geef:[{k:'vrede'}],vraag:b});if(kaart)wil({naar:r,geef:[{k:'kaart'}],vraag:b,tot:S.rd});if(leg5){const g=S.bom.map(x=>x.f).find(f=>S.o[f]===r);if(g!==undefined)wil({naar:r,geef:[{k:'wending',f:g}],vraag:b})}}}
- for(let q=0;q<4;q++){if(q===p||al&&al.q===q)continue;const loopt=P.deals.some(d=>!d.uit&&d.tot>=S.rd&&(d.a===p&&d.b===q||d.a===q&&d.b===p));
+ for(let q=0;q<SPELERS;q++){if(q===p||al&&al.q===q)continue;const loopt=P.deals.some(d=>!d.uit&&d.tot>=S.rd&&(d.a===p&&d.b===q||d.a===q&&d.b===p));
   // de plek waar q mij het meest bedreigt, en de plek die q het liefst houdt en waar ik bij kan
   let g=null,s=null;g=druk(S,B,p,q);s=druk(S,B,q,p);
   if(!loopt){const t={k:'vrede',...(g?{f:g.f}:{})},u={k:'vrede',...(s?{f:s.f}:{})};if(g){wil({naar:q,geef:[t],vraag:[t]});wil({naar:q,geef:[{k:'later'}],vraag:[t]});if(s)wil({naar:q,geef:[u],vraag:[t]});wil({naar:q,geef:[{k:'vrede'}],vraag:[{k:'vrede'}]});if(kaart)wil({naar:q,geef:[{k:'kaart'}],vraag:[t]});if(leg5){const h=S.bom.map(x=>x.f).find(f=>S.o[f]===q);if(h!==undefined)wil({naar:q,geef:[{k:'wending',f:h}],vraag:[t]})}}

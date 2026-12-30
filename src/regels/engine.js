@@ -28,11 +28,16 @@ const NR=[0,3,12,1,8,2,11,4,9,5,7,6,7,10,13]; // nummer dat op de kaart staat (v
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee
 const DECK=[1,2,3,4,5,6,7,8,9,10,11,13,...(PROEFMUUR?[14]:[])], /* één Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;
 const PN=['Blauw','Roze','Groen','Oranje'],THUIS=BORDDATA.thuis,STUK=BORDDATA.stuk,NV=T.length; // het bord (kaart.js of kaart-slang.js) zegt waar je begint
+/* Hoeveel spelers? Dat zegt het bord (BORDDATA.spelers, anders 4). De stand heeft altijd vier stoelen, want daar rekenen het scherm en de computerspelers op.
+   Met 3 spelers is de vierde stoel leeg: geen land, geen kaarten, altijd gepast, en achteraan in elke volgorde. Dat is dezelfde stand als iemand die is uitgeschakeld (ligtUit).
+   Een bord mag ook eigen getallen voor REGELS meegeven (BORDDATA.regels). */
+const SPELERS=BORDDATA.spelers||4,STOELEN=[0,1,2,3].slice(0,SPELERS),LEEG=[0,1,2,3].slice(SPELERS);Object.assign(REGELS,BORDDATA.regels);
+const volgorde=van=>[...STOELEN.map(i=>(van+i)%SPELERS),...LEEG];
 const CON=BORDDATA.con,CN=BORDDATA.cn;
 const COF={};CON.forEach((c,i)=>c.forEach(f=>COF[f]=i));
 // Welk kaartje mag wie trekken? Kruisvuur: nooit het paar in je eigen kwart. De slang: nooit een land dat aan je eigen paar grenst.
 const lotMag=(p,k)=>BORDDATA.naam==='kruisvuur'?k!==p:!STUK[k].some(f=>THUIS[p].some(h=>T[h].n.includes(f)));
-const LOTEN=(()=>{const r=[],ga=(l,over)=>{if(!over.length){r.push(l);return}for(const k of over)if(lotMag(l.length,k))ga([...l,k],over.filter(x=>x!==k))};ga([],[0,1,2,3]);return r})();
+const LOTEN=(()=>{const r=[],ga=(l,over)=>{if(!over.length){r.push(l);return}for(const k of over)if(lotMag(l.length,k))ga([...l,k],over.filter(x=>x!==k))};ga([],STOELEN);return r.length?r:[STOELEN]})();
 const SLOTS={C:0,D:0,M:1,F:1,2:2,3:3,W:0},soort=t=>T.flatMap((x,i)=>x.t===t?[i]:[]);
 const DUBBEL=[2,6]; // hier kun je extra mana betalen voor meer: zie KAART[c][5]
 const GRATIS2=[]; // met de upgrade is dat extra gratis
@@ -54,7 +59,7 @@ const VELDNAAM=(()=>{const W={C:'de hoofdstad',D:'de woestijn',M:'de berg',F:'de
  /* liggen er drie of meer van een soort in een provincie (sinds de vier provincies, Q 30-12), dan krijgt elk een eigen richting, gemeten vanaf hun midden */
  const kant={};CON.forEach(l=>{const soort={};l.forEach(f=>(soort[T[f].t]=soort[T[f].t]||[]).push(f));for(const g of Object.values(soort)){if(g.length<2)continue;const mx=g.reduce((a,f)=>a+T[f].x,0)/g.length,my=g.reduce((a,f)=>a+T[f].y,0)/g.length,bezet=new Set();
    g.map(f=>{const dx=T[f].x-mx,dy=T[f].y-my,h=dx<0?'westelijke':'oostelijke',v=dy<0?'noordelijke':'zuidelijke';return {f,w:Math.abs(Math.abs(dx)-Math.abs(dy)),k:Math.abs(dx)>Math.abs(dy)?[h,v]:[v,h]}}).sort((a,b)=>b.w-a.w||a.f-b.f).forEach(x=>{const k=x.k.find(k=>!bezet.has(k))||'middelste';bezet.add(k);kant[x.f]=k})}});
- return T.map((t,i)=>{if(i===0)return 'de hoofdstad';const c=COF[i],[lid,...rest]=W[t.t].split(' ');return kant[i]?`${lid} ${kant[i]} ${rest.join(' ')} van ${CN[c]}`:`${W[t.t]} van ${CN[c]}`})})();
+ return T.map((t,i)=>{if(t.naam)return t.naam;if(i===0)return 'de hoofdstad';const c=COF[i],[lid,...rest]=W[t.t].split(' ');return kant[i]?`${lid} ${kant[i]} ${rest.join(' ')} van ${CN[c]}`:`${W[t.t]} van ${CN[c]}`})})();
 const naam=i=>VELDNAAM[i];
 
 // Toeval uit de stand zelf, zodat een bewaard potje precies zo verdergaat
@@ -174,20 +179,20 @@ const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}=
   bom:[],todo:[],vraag:null,g:null,log:[],worpen:0,einde:null,stuk:[],stijl:[]};
  kiesZegels(S);
  /* Q 28-12 18:46: wie op welke van de vier startplekken begint wordt elk potje geloot. S.plek[p] = de startplek van speler p */
- S.plek=schud(S,[0,1,2,3]);
+ S.plek=schud(S,STOELEN);
  S.plek.forEach((k,p)=>THUIS[k].forEach(f=>{S.o[f]=p;S.a[f]=REGELS.startMin}));for(const f in BORDDATA.barbaren)S.a[f]=BORDDATA.barbaren[f]; // barbaren horen bij het bord
- for(let p=0;p<4;p++){S.stapel[p]=schud(S,DECK);S.stijl[p]=CAT.map(()=>.75+rnd(S)*.6)}
+ for(let p=0;p<4;p++){S.stapel[p]=p<SPELERS?schud(S,DECK):[];S.stijl[p]=CAT.map(()=>.75+rnd(S)*.6)}
  S.stuk=schud(S,[0,1,2,3]);
  /* Q 27-12 20:39 UTC: het paar dat je trekt ligt nooit in het kwadrant van je vaste paar. STUK[p] ligt bij THUIS[p], dus niemand krijgt zijn eigen nummer.
     Wie welk paar krijgt staat hier al vast, zodat ook de laatste altijd een geldig kaartje heeft; welk dicht kaartje je aantikt maakt niet uit. */
  {const L=kies(S,LOTEN);S.lot=S.plek.map(k=>L[k])} /* de loting hoort bij de startplek, niet bij de kleur */
  /* De slang: ieder krijgt een losse boerderij en een mijn (Q, 28-12 15:19). De boerderij ligt nooit in je eigen kwart of naast je paar; de mijnen zijn helemaal willekeurig (Q, 28-12 21:25) */
  if(BORDDATA.loting){const L=kies(S,BORDDATA.loting.boerderijen),M=schud(S,BORDDATA.loting.mijnen);S.los=S.plek.map((k,p)=>[L[k],M[p]])}
- S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
+ S.start=tot(S,SPELERS);S.ord0=volgorde(S.start);
  S.vrijStuk=[0,1,2,3];
  meld(S,S.start,'begint: de hoogste worp');
  /* Q 28-12 13:20: je trekt geen kaartje meer voor je extra land. Het spel loot het zelf, en iedereen ziet meteen waar hij begint. */
- for(const p of S.ord0){const l=S.los?S.los[p]:STUK[S.lot[p]];for(const f of l){S.o[f]=p;S.a[f]=REGELS.startMin}meld(S,p,`begint ook in ${l.map(naam).join(' en ')}`)}S.vrijStuk=[];
+ for(const p of S.ord0.slice(0,SPELERS)){const l=S.los?S.los[p]:STUK[S.lot[p]];for(const f of l){S.o[f]=p;S.a[f]=REGELS.startMin}meld(S,p,`begint ook in ${l.map(naam).join(' en ')}`)}S.vrijStuk=[];
  doe(S,{d:'samen'},{d:'zegelsKlaar'},{d:'ronde'}); /* samen = iedereen zet tegelijk op (Q, 28-12 19:24); daarna gaan de zegels open en begint ronde I */
  loop(S);return S};
 
@@ -213,8 +218,8 @@ const STAP={
  zegelsKlaar(S){for(let i=0;i<REGELS.startOpen;i++)openZegel(S)},
  plaats(S,x){if(x.n>0&&van(S,x.p).length)vraag(S,{t:'plaats',p:x.p,over:x.n,n:x.n,waarom:x.waarom,gezet:{}})},
  opzet(S,{p}){vraag(S,{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)})},
- samen(S){const w=[0,1,2,3].map(p=>({vraag:{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)},todo:[],klaar:0,n:0,a:null,c:null}));S.spoor={p:-1,hoofd:S.todo,w};S.todo=[];draai(S,opzetNog(S)[0])},
- ronde(S){S.fase='ronde';S.rd++;S.orde=[0,1,2,3].map(i=>(S.start+S.rd-1+i)%4);S.pas.fill(false);S.gekeken.fill(false);
+ samen(S){const w=[0,1,2,3].map(p=>({vraag:{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)},todo:[],klaar:p<SPELERS?0:1,n:0,a:null,c:null}));S.spoor={p:-1,hoofd:S.todo,w};S.todo=[];draai(S,opzetNog(S)[0])},
+ ronde(S){S.fase='ronde';S.rd++;S.orde=volgorde((S.start+S.rd-1)%SPELERS);S.pas.fill(false);S.gekeken.fill(false);
   const z=[0,1,2,3].map(p=>aantalZegels(S,p)); // een zegel dat nu opengaat geeft pas volgende ronde mana
   if(S.rd>1&&openZ(S).includes('arend'))vliegArend(S); // eerst verhuizen (niet in ronde 1: dan zit hij er net): gaat het zegel nu pas open, dan kiest openZegel de eerste plek
   if(S.rd>1)openZegel(S);
@@ -372,7 +377,7 @@ const ANTW={
  over(S,v,a){const n=a.n|0;eis(n>=1&&n<=v.max&&S.a[v.naar]===v.max,'overgaan');S.a[v.naar]=n;S.a[v.van]+=v.max-n;if(v.max>n)meld(S,v.p,`laat ${v.max-n} ${v.max-n===1?'leger':'legers'} achter in ${naam(v.van)}`);verlaat(S,v.van)},
  negeer(S,v,a){if(a.c){eis(magKaart(S,v.p,a.c)&&S.mana[v.p]>=REGELS.negeerMana,'negeren');S.mana[v.p]-=REGELS.negeerMana;leg(S,v.p,a.c);S.g.kaart[v.w]=true;S.g.tel[v.w]++;S.g.raak[1-v.w]=0;S.g.genegeerd[1-v.w]=true;meld(S,v.p,`negeert de worp met ${KAART[a.c][0]}`)}},
  zien(S){doe(S,{d:'naWorp'})},
- bond(S,v,a){eis(a.q!==v.p&&a.q>=0&&a.q<4,'speler');STAP.geef(S,{q:a.q,p:v.p,sterk:v.sterk})}};
+ bond(S,v,a){eis(a.q!==v.p&&a.q>=0&&a.q<SPELERS,'speler');STAP.geef(S,{q:a.q,p:v.p,sterk:v.sterk})}};
 Object.assign(STAP,{
  plaats1(S,x){vraag(S,{t:'plaats1',...x})},
  schuif1(S,{p,f,ver,id}){if(id!==undefined){const b=S.bom.find(b=>b.id===id);if(b)vraag(S,{t:'schuif',p,f:b.f,id});return}if(S.bom.some(b=>b.f===f))vraag(S,{t:'schuif',p,f,ver})},

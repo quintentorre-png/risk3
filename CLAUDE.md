@@ -5,6 +5,6 @@
 - De regels (`src/regels/engine.js`) weten niets van het scherm of van animaties. Een animatie verandert nooit de stand.
 - Animaties gaan via het systeem in `src/ani/` (zie README): een scène per gebeurtenis, bekijken in het lab met `?lab`. Geen losse CSS-animaties of timers in het scherm erbij. Het lab is de ene plek waar alle animaties staan (Q, 28-12): een nieuwe scène komt er vanzelf in, een nieuw scherm of een vaste animatie zet je zelf in `src/ani/lab-schermen.js`.
 - Alleen gratis gereedschap, behalve PixelLab voor getekend beeld. Bibliotheken leveren we zelf mee in `lib/`.
-- Na elke wijziging: `node test/potjes.js 12` en `node test/regie.js 6`. Kijk daarna in een echte browser, ook in het lab.
+- Na elke wijziging: `node test/potjes.js 12` en `node test/regie.js 6`. Beide spelen vanzelf eerst met 4 spelers op De slang en daarna met 3 op De tweesprong (Q, 30-12: testen met 3 is standaard). Kijk daarna in een echte browser, ook in het lab.
 - Deze repo is de vaste bron van het spel. Meerdere taken werken op `main`: eerst ophalen, kleine commits. Laat de animatiehaken in `src/scherm/scherm.js` staan (zie README).
 - `ontwerp/` is archief en bron voor beeld; het spel laadt er niets uit.

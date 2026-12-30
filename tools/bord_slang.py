@@ -40,7 +40,7 @@ for i, t in enumerate(T):
     for n in t['n']:
         assert i in T[n]['n'], (i, n)
 
-prov = [D['provincies'][str(i)] for i in range(1, 7)]
+prov = [D['provincies'][str(i)] for i in range(1, len(D['provincies']) + 1)]  # Q, 30-12 08:55: vier provincies, twee met twee hoofdsteden en twee zonder
 bord = {
     'naam': 'slang',
     # het vaste paar van elke speler en de losse landen op de kaartjes A-D
@@ -51,7 +51,7 @@ bord = {
     # worden helemaal willekeurig verdeeld.
     'loting': {'boerderijen': sorted({tuple(p[0] for p in l) for l in D['lotingen']}), 'mijnen': sorted(p[1] for p in D['lotingen'][0])},
     'con': prov,
-    'cn': ['Noordwest', 'Noord', 'Oost', 'Zuidoost', 'Zuid', 'West'],
+    'cn': ['Noord', 'Oost', 'Zuid', 'West'],
     'barbaren': {str(l['id']): l['barbaren'] for l in L if l['barbaren']},
     'hoofdsteden': 3,  # zoveel hoofdsteden moet je hebben voor het zegel (Q, 28-12 13:09)
     'zegels': ['kroon', 'stad', 'land', 'holy1', 'holy2', 'graan', 'ring', 'arend', 'mana'],

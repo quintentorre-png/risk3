@@ -31,6 +31,8 @@ const LAB = (() => {
     bouw: O => { const N = kopie(O), f = O.o.findIndex((q, f) => q === 0 && O.c[f].length < SLOTS[T[f].t]); N.c[f] = [...O.c[f], ['vest', 'boer', 'toren'][Math.random() * 3 | 0]]; return N; },
     sloop: O => { const N = kopie(O), f = O.c.findIndex(c => c.length); if (f >= 0) N.c[f] = N.c[f].slice(0, -1); return N; },
     'oordeel-leg': O => { const N = kopie(O), f = eigen(O, 2)[0] ?? eigen(O, 1)[0]; N.bom.push({ id: 9000 + Math.random() * 999 | 0, f, p: 0 }); return N; },
+    'muur-zet': O => { const N = kopie(O), ver = f => Math.hypot(PL[f].leg[0] - 1000, PL[f].leg[1] - 620), f = O.o.map((q, f) => f).filter(f => O.a[f] > 1).sort((a, b) => ver(a) - ver(b))[0]; N.muur = T[f].n.slice(0, 3).map((b, i) => ({ a: f, b, vast: i ? 0 : 1, p: 0 })); return N; },
+    'muur-weg': O => { const O2 = VOORBEELD['muur-zet'](O), N = kopie(O2); N.muur = N.muur.filter(m => m.vast); return [O2, N]; },
     'oordeel-schuift': O => { /* midden op het bord, met genoeg poppetjes om te zwaaien */
       const O2 = kopie(O), ver = f => Math.hypot(PL[f].leg[0] - 1000, (PL[f].leg[1] - 720) * 1.4), l = O.o.map((q, f) => f).filter(f => O.a[f] > 2 && !hoofd(O, f)).sort((a, b) => ver(a) - ver(b)), van = l[0];
       const naar = [...T[van].n].filter(n => O.a[n] > 0).sort((a, b) => Math.hypot(PL[a].leg[0] - PL[van].leg[0], (PL[a].leg[1] - PL[van].leg[1]) * 2) - Math.hypot(PL[b].leg[0] - PL[van].leg[0], (PL[b].leg[1] - PL[van].leg[1]) * 2))[0] ?? T[van].n[0]; O2.bom = [{ id: 9500, f: van, p: 0 }];

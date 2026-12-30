@@ -85,6 +85,10 @@ const REGIE = (() => {
       klaar.add(f); klaar.add('c' + f);
     }
 
+    /* De Muur: muren die erbij komen, en die aan het einde van de ronde weggaan */
+    const om = O.muur || [], nm = N.muur || [], zelfdeMuur = (l, m) => l.some(x => x.a === m.a && x.b === m.b), bij = nm.filter(m => !zelfdeMuur(om, m)), af = om.filter(m => !zelfdeMuur(nm, m));
+    if (bij.length) zeg('muur-zet', { f: bij[0].a, muren: bij }); if (af.length) zeg('muur-weg', { muren: af });
+
     /* steden */
     for (let f = 0; f < NV; f++) {
       if (klaar.has('c' + f)) continue; const oc = O.c[f], nc = N.c[f];
@@ -287,6 +291,7 @@ const REGIE = (() => {
       if (e.t === 'aanval') dek(e.van, e.van0, O, N);
       if (e.t === 'doden') dek(e.naar, e.nV0, O, N);
       if (e.t === 'oordeel-valt') dek(e.f, e.n0, O, N);
+      if (e.t === 'muur-zet') e.muren.forEach(m => WERELD.verberg('muur', MUUR.sleutel(m), true));
       if (e.t === 'oordeel-leg') { WERELD.verberg('zwaard', e.f, true); if (N.a[e.f] > 0) dek(e.f, N.a[e.f], N, N); }
       if (e.t === 'oordeel-schuift') { WERELD.verberg('zwaard', e.naar, true); for (const f of [e.van, e.naar]) if (N.a[f] > 0) dek(f, N.a[f], N, N); }
       if (e.t === 'verover' && e.strijd) dek(e.f, O.a[e.f], O, N);

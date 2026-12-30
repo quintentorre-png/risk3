@@ -20,7 +20,7 @@ KAART[13]=["De Toren",0,null,"Speel dit buiten je beurt, als een ander een kaart
    Een muur is helemaal dicht, voor iedereen, ook voor wie hem zette: niet aanvallen, niet lopen, niet terugtrekken en geen versterking. Een oordeel gaat er wel overheen.
    Aan het einde van de ronde, na de oordelen, gaan ze weg. Met de upgrade blijft er 1 staan, het hele potje. S.muur = [{a, b, vast, p}], bestaat pas als er een muur staat. */
 KAART[14]=["De Muur",0,null,"Kies een gebied, ook van een ander, en zet op 3 van zijn grenzen een muur. Tot het einde van de ronde kan niemand daardoor aanvallen of lopen, ook jij niet.","1 van de 3 muren blijft de rest van het spel staan."];
-const PROEFMUUR=typeof location!=='undefined'?/[?&]muur\b/.test(location.search):typeof process!=='undefined'&&!!process.env.MUUR; // alleen dan zit hij in een nieuw deck: ?muur achter de link, of MUUR=1 bij een test
+const PROEFMUUR=typeof location!=='undefined'?!!window.MUURPROEF||/[?&]muur\b/.test(location.search):typeof process!=='undefined'&&!!process.env.MUUR; // alleen dan zit hij in een nieuw deck: ?muur achter de link, window.MUURPROEF in een losse proefversie, of MUUR=1 bij een test
 const NR=[0,3,12,1,8,2,11,4,9,5,7,6,7,10,13]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee
 const DECK=[1,2,3,4,5,6,7,8,9,10,11,13,...(PROEFMUUR?[14]:[])], /* één Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;

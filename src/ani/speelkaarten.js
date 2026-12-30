@@ -32,7 +32,7 @@ const KAARTDOOS = (() => {
   return { hoog };
 })();
 const KAARTLEEF = (() => {
-  const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII'];
   const kant = (c, up) => { const nr = NR[c]; return [nr, !!up && nr !== 12]; }; /* De Magiër heeft geen sterke kant */
   /* het bewegende venster, met het nummer en het manahoekje er weer bovenop. svg: hij ligt over een kaart van SC.kaartSvg, die een rand om zich heen heeft */
   /* tekst: over de kaart met tekst (assets/kaart/heel/), waar het venster per kaart een eigen hoogte heeft. Zonder tekst ligt hij over de kaart met

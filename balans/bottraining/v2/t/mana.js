@@ -1,5 +1,5 @@
 // hoe krap is mana? node mana.js '<stoel>' N : mana per speler bij het begin van elke ronde, kaartgebruik en wat er wordt bijbetaald
-const G=require('./spel.js');exports.doe=t=>{const u={n:0,rd:{},mana:{},inkomen:{},aantal:{},nul:{},kaart:{},plek:[0,0,0,0],hoofd:[0,0]};const plus=(o,k,n=1)=>o[k]=(o[k]||0)+n;
+const G=require('./spel.js');if(G.STOELEN.length!==4)throw Error('deze proef rekent met 4 spelers: zet BORD=slang');exports.doe=t=>{const u={n:0,rd:{},mana:{},inkomen:{},aantal:{},nul:{},kaart:{},plek:[0,0,0,0],hoofd:[0,0]};const plus=(o,k,n=1)=>o[k]=(o[k]||0)+n;
  for(let i=0;i<t.n;i++){let rd=0;const S=G.speel({zaad:t.van+i,stoelen:[0,1,2,3].map(()=>({...t.s})),op:(S,a)=>{const v=S.vraag;if(S.rd!==rd&&v.t==='beurt'){rd=S.rd;if(rd===3){const h=S.o[0];if(h>=0)u.r3=(u.r3||[]).concat([[t.van+i,h]])}for(let p=0;p<4;p++){plus(u.mana,rd,S.mana[p]);plus(u.aantal,rd);if(S.mana[p]<2)plus(u.nul,rd)}}
   if(a&&v.t==='beurt')plus(u.kaart,a.k==='effect'?G.KAART[a.c][0]+(a.sterk?' (bijbetaald)':''):a.k)}});
   u.n++;plus(u.rd,S.rd);u.plek[S.orde.indexOf(S.einde.p)]++;const l=(u.r3||[]).find(x=>x[0]===t.van+i);if(l){u.hoofd[1]++;if(l[1]===S.einde.p)u.hoofd[0]++}}delete u.r3;return u};

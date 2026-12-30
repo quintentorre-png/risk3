@@ -1,5 +1,5 @@
 // merk je de speelstijlen, en zijn ze even sterk? node stijl.js N [uit] : per stijl winst en gedrag per potje. Met 'uit' spelen alle vier zonder stijl
-const G=require('./spel.js'),SOORT=['bekers','keizer','keizerin','zwaarden'];
+const G=require('./spel.js'),SOORT=['bekers','keizer','keizerin','zwaarden'];if(G.STOELEN.length!==4)throw Error('deze proef rekent met 4 spelers: zet BORD=slang');
 const PERM=[];for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let c=0;c<4;c++)for(let d=0;d<4;d++)if(new Set([a,b,c,d]).size===4)PERM.push([a,b,c,d]);
 exports.doe=t=>{const u={};for(const s of SOORT)u[s]={n:0,wint:0};const plus=(s,k,x=1)=>u[s][k]=(u[s][k]||0)+x;
  for(let i=0;i<t.n;i++){const z=t.van+i,st=PERM[z%24].map(x=>SOORT[x]);

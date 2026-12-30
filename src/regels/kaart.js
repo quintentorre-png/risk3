@@ -3,4 +3,4 @@ const T=[{"t":"C","x":0,"y":0,"n":[1,2,5,6,9,10,11,12],"c":[[0,0],[-97,0],[97,0]
    Een ander bord (kaart-slang.js) geeft dezelfde lijst, zodat engine.js niet weet welk bord er ligt. */
 const BORDDATA={naam:'kruisvuur',thuis:[[9,17],[10,18],[11,19],[12,20]],stuk:[[21,25],[22,26],[23,27],[24,28]],
  con:[[6,8,23,24,27,28],[5,7,21,22,25,26],[3,13,16,17,20],[4,14,15,18,19],[1,9,12,29,32],[2,10,11,30,31]],cn:['Noord','Zuid','Oost','West','Midden-oost','Midden-west'],
- barbaren:{0:6},hoofdsteden:1,zegels:['kroon','stad','land','holy1','graan','ring','arend']}; // Q 28-12 13:09: Tweede hoofdstad en Heide zijn uit het spel
+ barbaren:{0:6},hoofdsteden:1,zegels:['kroon','stad','holy1','graan','ring','nest']}; // Q 28-12 13:09: Tweede hoofdstad en Heide zijn uit het spel

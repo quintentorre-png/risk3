@@ -6,6 +6,7 @@ const huis=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-12 
 const spi=(()=>{let d='';for(let i=0;i<=46;i++){const a=i*.36,r=.9+i*.27;d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}return d})();
 const IC={kroon:kroon(0,0,.95),stad:huis(-8,3,.9)+huis(9,6,.75),
 graan:`<path d="M0 19V-4M0-20q7 7 0 15q-7-8 0-15M-2 4q-11 0-12-11q11 0 12 11M2 4q11 0 12-11q-11 0-12 11" fill="#f4bd3a" ${LN}/>`,
+nest:`<path d="M-20 2Q0 26 20 2Z" fill="#f4bd3a" ${LN}/><ellipse cx="-6" cy="-3" rx="6" ry="8" fill="#fff" ${LN}/><ellipse cx="7" cy="-3" rx="6" ry="8" fill="#fff" ${LN}/>`,
 berg:`<path d="M-21 14L-6-15L3 1L9-7L21 14Z" fill="#fff" ${LN}/><path d="M-11-5l4 4 5-3" fill="none" ${LN}/>`,
 zand:`<circle cx="9" cy="-9" r="6" fill="#fff" ${LN}/><path d="M-21 14Q-9-8 1 6Q9-7 21 14Z" fill="#f4bd3a" ${LN}/>`,
 ring:`<circle r="17" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="9 4.35"/>${kroon(0,0,.5)}`,
@@ -26,7 +27,7 @@ bom:`<circle cy="3" r="13" fill="#10282c" stroke="#fff" stroke-width="2.5"/><pat
 ruit:`<path d="M0-14L10-2L0 14L-10-2Z" fill="#8ffbe6" ${LN}/>`};
 const mix=(c,k,m=255)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+m*k).toString(16).padStart(2,'0')).join('');
 const zegelSvg=(ic,p)=>`<svg viewBox="-34 -34 68 68" aria-hidden="true"><path d="${Array.from({length:24},(_,j)=>{const a=j/24*6.283,r=j%2?31:27;return(j?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${p<0?'#48686d':PC[p]}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>${IC[ic]}</svg>`;
-const icoon=k=>k.replace(/\d$/,''),ZK={kroon:'Hoofdstad',stad:'Steden',land:'Gebieden',holy1:'Heilige Grond',holy2:'Heilige Grond 2',hs1:'2e hoofd&shy;stad',hs2:'3e hoofd&shy;stad',graan:'Boerderijen',mana:'Mana&shy;velden',heide:'Heide',arend:'Eagle’s Flight',ring:'Rond hoofd&shy;stad',berg:'Heilige Bergen',kluis:'De Kluize&shy;naar',thuis:'Thuis&shy;landen'};
+const icoon=k=>k.replace(/\d$/,''),ZK={kroon:'Hoofdstad',stad:'Steden',land:'Gebieden',holy1:'Heilige Grond',holy2:'Heilige Grond 2',hs1:'2e hoofd&shy;stad',hs2:'3e hoofd&shy;stad',graan:'Boerderijen',mana:'Mana&shy;velden',heide:'Heide',arend:'Eagle’s Flight',ring:'Rond hoofd&shy;stad',berg:'Heilige Bergen',kluis:'De Kluize&shy;naar',thuis:'Thuis&shy;landen',nest:'Drie Nesten'};
 // waar staat wat in een veld
 const PL=T.map((t,i)=>{const c=t.c;if(typeof WERELD_BORD!=='undefined')return {leg:[0,0],s:[]}; /* een getekend bord vult dit zelf in (WERELD.plekken) */if(t.t==='C')return {leg:[0,14],s:[],vest:[70,2],bron:[-65,2]};if(t.t==='W')return {leg:c[0],s:[]};
  if(t.t==='D'){const b=i===1?[243,0]:i===2?[-243,0]:[-14,i===5?112:-112];return {leg:b,k:i<3?[b[0]-52,0]:[46,i===5?82:-82],s:[]}}

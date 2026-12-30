@@ -106,7 +106,7 @@ const SCHETSLAAG = (() => {
   /* ---------- de zegels zijn ronde tarotprenten (Q, 28-12 21:16 UTC) ----------
      Elk zegel heeft een eigen kleur, nooit die van een speler: van wie het is zie je aan de kaart waar het op ligt.
      De beelden maakt tools/zegel_prent.py. Heilige Grond heeft per provincie een eigen beeld, met het cijfer op de steen. */
-  const LEEN = { hs: 'kroon', heide: 'land' }; /* zegels uit oude potjes lenen een beeld */
+  const LEEN = { hs: 'kroon', heide: 'land', nest: 'arend' }; /* De Drie Nesten houdt voorlopig de prent van de adelaar */ /* zegels uit oude potjes lenen een beeld */
   const zegelUrl = k => { const z = k.replace(/\d$/, ''), c = z === 'holy' && typeof S !== 'undefined' && S && S.z ? S.z.holy[k === 'holy2' ? 1 : 0] : -1;
     return `assets/zegel/${LEEN[z] || z}${c >= 0 ? c + 1 : ''}.webp`; };
   /* hetzelfde beeld op het doek van een schets */

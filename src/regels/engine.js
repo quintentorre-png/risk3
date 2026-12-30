@@ -1,7 +1,8 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
-const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:3,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
+const REGELS={muren:3,murenVast:1,murenVastUp:2,muurBouw:0,bouwMuur:0, /* De Vrouw */
+ doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:3,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
  loop:10,loopUpgrade:10,leegPerLoop:1,gevechtLoop:10,
- dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,murenVast:1,murenVastUp:2,muurBouw:0,bouwMuur:0,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:4,landMin:8,deelMin:4,bergMin:3,kluisKaarten:3,thuisMin:2,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:4,landMin:8,deelMin:4,bergMin:3,kluisKaarten:3,thuisMin:2,nestMin:2,nesten:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
@@ -92,6 +93,8 @@ const zegel=(S,k)=>({
  berg:()=>['De Heilige Bergen',`Heb ${REGELS.bergMin} van de ${BERG.length} bergen.`,REGELS.bergMin,p=>tel(S,p,BERG),BERG],
  kluis:()=>['De Kluizenaar',`Pas als eerste van de ronde, met minstens ${REGELS.kluisKaarten} kaarten in je hand. Elke ronde ligt dit zegel weer open. Je kaarten mag je daarna nog in gevechten gebruiken.`,1,p=>+(S.z.kluis===p),[]],
  thuis:()=>['De Thuislanden',(THUIS3?'Heb je eigen thuissteen en die van 1 andere speler.':`Heb de thuisstenen van ${REGELS.thuisMin} andere spelers.`)+' Je thuisland is het gebied waar je bij de opzet je stad zette, daar ligt je thuissteen. Wie een thuisland verovert, neemt de steen mee.',THUIS3?1:REGELS.thuisMin,p=>thuisTel(S,p),(S.thuis||[]).filter(f=>f>=0)],
+ /* De Drie Nesten (Q, 30-12 11:11) vervangt Eagle’s Flight: de adelaar vliegt niet meer */
+ nest:()=>['De Drie Nesten',`Heb ${REGELS.nestMin} van de ${(S.z.nest||[]).length||3} nesten. De nesten blijven het hele potje op hun plek liggen.`,REGELS.nestMin,p=>tel(S,p,S.z.nest||[]),S.z.nest||[]],
  ring:()=>['Rond de hoofdstad',`Heb de meeste gebieden die aan de hoofdstad grenzen, minstens ${REGELS.ringMin}.`,REGELS.ringMin,p=>tel(S,p,RING),RING]}[k]());
 const holy=(S,i)=>{const c=S.z.holy[i];return [`${i?'Tweede ':'De '}Heilige Grond: ${CN[c]}`,`Heb de meeste gebieden in ${CN[c]}, minstens ${REGELS.deelMin}.`,REGELS.deelMin,p=>tel(S,p,CON[c]),CON[c]]};
 const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdstad`,`Bezit de ${i?'derde':'tweede'} hoofdstad. Dat was ${naam(f)}: het is nu een hoofdstad zoals die in het midden, met muren, 1 mana per ronde en geen bouwplekken.`,1,p=>+(S.o[f]===p),[f]]};
@@ -183,6 +186,8 @@ const kiesZegels=S=>{const n={};S.zs=['kroon',...schud(S,CAT.slice(1)).slice(0,R
 const openZegel=S=>{if(S.open>=S.zs.length)return;const k=S.zs[S.open];
  if(k.startsWith('holy'))S.z.holy.push(kies(S,CON.map((_,c)=>c).filter(c=>!S.z.holy.includes(c))));if(k.startsWith('hs')){const f=kies(S,HS.filter(f=>!S.z.hs.includes(f)));S.z.hs.push(f);if(S.c[f].length){S.c[f]=[];meld(S,-1,`De steden in ${naam(f)} maken plaats voor de nieuwe hoofdstad`)}}
  if(k==='arend')vliegArend(S);
+ /* drie nesten op gebieden die van geen speler zijn (barbaren of leeg); zijn dat er te weinig, dan ook op gebieden van spelers (lezing van Claude) */
+ if(k==='nest'){const vrij=T.map((_,f)=>f).filter(f=>S.o[f]<0),rest=T.map((_,f)=>f).filter(f=>S.o[f]>=0);S.z.nest=[...schud(S,vrij),...schud(S,rest)].slice(0,REGELS.nesten).sort((a,b)=>a-b);meld(S,-1,`De nesten liggen in ${S.z.nest.map(naam).join(', ')}`)}
  S.open++;meld(S,-1,`Nieuw zegel open: ${zegel(S,k)[0]}`)};
 
 const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}={})=>{

@@ -34,6 +34,7 @@ const UITLEGKAART = (() => {
   const dingen = f => {
     const t = T[f].t, n = c => S.c[f].filter(x => x === c).length, boer = n('boer') + (isBoer(S, f) ? 1 : 0), vest = n('vest'), toren = n('toren'), vrij = plekken(S, f) - S.c[f].length, r = oordeel(f);
     const nr = S.z.hs.indexOf(f); if (nr >= 0) r.push([IC.vest, `Dit is de ${nr ? 'derde' : 'tweede'} hoofdstad en telt als vesting`]); else if (f === 0) r.push([IC.vest, 'Telt als een vesting']);
+    if (S.z.nest && S.z.nest.includes(f)) r.push([IC.zegel, 'Hier ligt een nest: wie na de ronde 2 van de 3 nesten heeft, heeft het zegel De Drie Nesten']);
     if (S.z.arend === f) r.push([IC.zegel, 'De adelaar is hier: wie dit gebied na de ronde heeft, heeft het zegel Eagle’s Flight']);
     if (t === 'D') r.push([IC.aanval, 'Aanval vanaf hier: 1 steen extra, en je raakt 1 lager']);
     if (t === 'M') r.push([IC.berg, 'Verdedigen: 1 steen extra, en de ander raakt 1 hoger']);

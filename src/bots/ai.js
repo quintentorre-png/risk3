@@ -26,7 +26,7 @@ const kenmerken=(S,p,x=X)=>{const vt=S.pol?vrede(S,p):null;
  for(let f=0;f<NV;f++)if(O[f]>=0){PQ[O[f]][3]+=G_[f]/3;PQ[O[f]][16]+=G_[f]*Math.min(A[f],12)/12}
  for(let j=0;j<S.open;j++){const k=S.zs[j];let g,mi=1,st=null;
   switch(k){case 'kroon':if(BORDDATA.hoofdsteden>1){g=STEDEN;mi=BORDDATA.hoofdsteden}else g=NUL;break;case 'stad':g=ALLES;mi=REGELS.stadMin;st=CN_;break;case 'land':g=ALLES;mi=REGELS.landMin;break;case 'holy1':g=CON[S.z.holy[0]];mi=REGELS.deelMin;break;case 'holy2':g=CON[S.z.holy[1]];mi=REGELS.deelMin;break;
-   case 'hs1':g=LOS[S.z.hs[0]];break;case 'hs2':g=LOS[S.z.hs[1]];break;case 'graan':g=ALLES;mi=REGELS.deelMin;st=BN;break;case 'mana':g=DRIE;mi=REGELS.manaMin;break;case 'heide':g=HEIDE;mi=REGELS.heideMin;break;case 'arend':g=LOS[S.z.arend];break;case 'berg':g=BERG;mi=REGELS.bergMin;break;case 'kluis':{const q=S.z.kluis??-1;if(q>=0){PQ[q][0]+=1/3;PQ[q][7]+=.5}continue}case 'thuis':thuisKijk(S);continue;default:g=RING;mi=REGELS.ringMin}
+   case 'hs1':g=LOS[S.z.hs[0]];break;case 'hs2':g=LOS[S.z.hs[1]];break;case 'graan':g=ALLES;mi=REGELS.deelMin;st=BN;break;case 'mana':g=DRIE;mi=REGELS.manaMin;break;case 'heide':g=HEIDE;mi=REGELS.heideMin;break;case 'arend':g=LOS[S.z.arend];break;case 'nest':g=S.z.nest||NIKS;mi=REGELS.nestMin;break;case 'berg':g=BERG;mi=REGELS.bergMin;break;case 'kluis':{const q=S.z.kluis??-1;if(q>=0){PQ[q][0]+=1/3;PQ[q][7]+=.5}continue}case 'thuis':thuisKijk(S);continue;default:g=RING;mi=REGELS.ringMin}
   N_[0]=N_[1]=N_[2]=N_[3]=0;for(let i=0;i<g.length;i++){const o=O[g[i]];if(o>=0)N_[o]+=st?st[g[i]]:1}
   let m=N_[0],t=0,h=-1;for(let q=1;q<4;q++)if(N_[q]>m)m=N_[q];if(m>=mi){if(S.h[k]>=0&&N_[S.h[k]]===m)h=S.h[k];else{for(let q=0;q<4;q++)if(N_[q]===m){t++;h=q}if(t>1)h=-1}}
   let gev=0;const top=h>=0?N_[h]:0;let twee=0;for(let q=0;q<4;q++)if(q!==h&&N_[q]>twee)twee=N_[q];
@@ -102,8 +102,8 @@ const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;if(S.z.kluis==n
  if(alle){const l=[];aanvalplan(Z,p,0,.12,0,l);l.sort((a,b)=>b.x-a.x);for(const z of l.slice(0,alle.breed||4))kan(z.x,{k:'aanval',c:laag},{aanval:z.a})}else{const z=aanvalplan(Z,p);if(z)kan(z.x,{k:'aanval',c:laag},{aanval:z.a})}
  {const [s,x]=looplan(Z,p,{over:REGELS.loop});if(s.length)kan(x,{k:'loop',c:laag},{loop:s})}
  for(const c of H)for(const st of [false,true]){if(!kanEffect(S,p,c,st))continue;const k=kost(S,p,c,st),s=c===2?st:plus(S,p,c),L=zonder(licht(S),p,c);L.mana[p]-=k;const a={k:'effect',c,sterk:st},sk=soortKaart(c);
-  if(sk===10){const z=aanvalplan(L,p,1,.12,s?1:0),y=s?null:aanvalplan(L,p,0,.12,1);if(y&&(!z||y.x>z.x))kan(y.x,a,{heer:2,aanval:y.a});else if(z)kan(z.x,a,{heer:1,aanval:z.a})} // 1 keer met bonus of 2 keer gewoon; upgrade 2 keer met bonus
-  if(c===9){const z=besteVeld(L,p,3);if(z){L.a[z.f]+=3;const [l,x,M]=looplan(L,p,loopMet(S,p,c)),y=s?aanvalplan(M,p):null,ga=y&&y.x>x;kan(ga?y.x:x,a,{zet:[z.f,z.f,z.f],loop:l,...(ga?{aanval:y.a}:{})})}} // met de upgrade als laatste aanvallen
+  if(sk===10){const z=aanvalplan(L,p,1,.12,s?1:0),y=s||!REGELS.heerDubbel?null:aanvalplan(L,p,0,.12,1);if(y&&(!z||y.x>z.x))kan(y.x,a,{heer:2,aanval:y.a});else if(z)kan(z.x,a,{heer:1,aanval:z.a})} // 1 keer met bonus of 2 keer gewoon; upgrade 2 keer met bonus
+  if(c===9){const z=besteVeld(L,p,REGELS.opmarsN);if(z){L.a[z.f]+=REGELS.opmarsN;const [l,x,M]=looplan(L,p,loopMet(S,p,c)),y=s?aanvalplan(M,p):null,ga=y&&y.x>x;kan(ga?y.x:x,a,{zet:Array(REGELS.opmarsN).fill(z.f),loop:l,...(ga?{aanval:y.a}:{})})}} // met de upgrade als laatste aanvallen
   if(c===6&&!REGELS.bouwMuur){const z=besteBouw(L,p,s?4:2);if(z){let x=z.x;if(!z.a.klaar)L.a[z.a.f]+=s?4:2;bouwIn(L,z.a);if(st){const y=besteBouw(L,p);if(y)x=y.x}kan(x,a,{bouw:z.a})}}
   if(c===7){const [l,y,M]=looplan(L,p,loopMet(S,p,c)),z=besteBouw(M,p),v=aanvalplan(M,p),bouw=z?z.x:y; // lopen, dan aanvallen of bouwen; met de upgrade allebei
    if(s){const winst=v?Math.max(0,v.x-y):0;kan(bouw+winst,a,{loop:l,...(winst?{aanval:v.a}:{})})}
@@ -111,8 +111,7 @@ const beurtplan=(S,p,alle=null)=>{const M=licht(S);M.pas[p]=true;if(S.z.kluis==n
   if(c===5&&van(S,p).length){const z=besteVeld(L,p,4);if(z)kan(z.x,a,{zet1:z.f,wend:'vier'}); // De Wending (Q, 29-12 00:21): 4 legers, of 2 en een oordeel wegsturen. Niet getraind
    if(!s){const z2=besteVeld(L,p,2);let y=null;if(z2)for(const e of S.bom)for(const n of wendDoel(S,e.f)){const Q=licht(L);Q.a[z2.f]+=2;Q.bom=Q.bom.map(b=>b.id===e.id?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n,f:e.f}}if(y)kan(y.x,a,{zet1:z2.f,wend:'stuur',welk:y.f,schuif:y.n})}}
   if(c===5&&S.pol)for(const t of beloften(S,p))if(t.k==='wending'&&S.o[t.f]===t.aan&&S.bom.some(b=>b.f===t.f)){const l=wendDoel(S,t.f,s?2:1).filter(n=>S.o[n]!==p&&S.o[n]!==t.aan);let y=null;for(const n of l){const Q=licht(L);Q.a[t.f]+=s?4:2;Q.bom=Q.bom.map(b=>b.f===t.f?{...b,f:n}:b);const x=waarde(Q,p);if(!y||x>y.x)y={x,n}}if(y&&!s)kan(y.x+woord(S,p),a,{zet1:t.f,wend:'stuur',welk:t.f,schuif:y.n})}
-  if(c===11&&REGELS.oogstKelk){const w=()=>{for(const f of van(L,p))L.a[f]+=isBoer(L,f)+heeft(L,f,'boer')};if(s){L.mana[p]+=4;w();kan(waarde(L,p),a)}else{L.mana[p]+=4;kan(waarde(L,p),{...a,geld:1});L.mana[p]-=4;w();kan(waarde(L,p),a)}continue}
-  if(c===11){const l=van(L,p).filter(f=>isBoer(L,f)||L.c[f].includes('boer'));if(REGELS.oogstSteen){for(const f of steenLand(L,p))L.a[f]+=s?3:1}else if(s){const z=besteVeld(L,p,3,l);if(z)L.a[z.f]+=3}for(const f of l)L.a[f]+=isBoer(L,f)+heeft(L,f,'boer');kan(waarde(L,p),a)}
+  if(c===11){for(const f of steenLand(L,p))L.a[f]+=s?REGELS.oogstThuisUp:REGELS.oogstThuis;for(const f of van(L,p))L.a[f]+=isBoer(L,f)+heeft(L,f,'boer');kan(waarde(L,p),a)}
   if(c===3){L.mana[p]+=(s?REGELS.kelkUp:REGELS.kelk)+REGELS.kelkSteen*stenenVan(L,p);kan(waarde(L,p),a)}
   if(c===14&&REGELS.muurBouw||c===6&&REGELS.bouwMuur){const m=besteMuur(L,p,1,1);L.muur=[...(L.muur||[]),...m.a.n.map(b=>({a:m.a.f,b,vast:1,p}))];const z=besteBouw(L,p);if(z){bouwIn(L,z.a);let x=z.x;if(s){const y=besteBouw(L,p);if(y)x=y.x}kan(x,a,{muur:m.a,bouw:z.a})}else if(c===14)kan(m.x,a,{muur:m.a})}
   else if(c===14){const z=besteMuur(L,p,s?REGELS.murenVastUp:REGELS.murenVast);kan(z.x,a,{muur:z.a})}
@@ -144,7 +143,7 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan&&(S.plan._p
   if(v.strijd){const b=strijdStap(S,p,v);return b?b.a:{klaar:1}}
   const q=P.loop;if(q&&q.length){const s=q.shift();if((lopers(S,p,v)[s.van]?.[s.naar]||0)>=s.n)return s}delete P.loop;if(q)return {klaar:1};const [l]=looplan(S,p,v,1);return l[0]||{klaar:1}}
  case 'bouw':{const x=uit('bouw');if(x&&(x.klaar?!vrijePlek(S,p):bouwbaar(S,p).includes(x.f)&&vol(S,x.f)===(x.weg!==undefined)))return x;if(v.alleen!==undefined||v.opzet)return besteBouw(S,p,0,bouwVelden(S,v)).a;return besteBouw(S,p,v.legers||0).a}
- case 'heer':{const n=uit('heer');if(n)return {n};const z=aanvalplan(S,p,1),y=aanvalplan(S,p,0,.12,1);return {n:y&&(!z||y.x>z.x)?2:1}} // De Heer: 1 keer met bonus of 2 keer gewoon (Q, 28-12 23:41)
+ case 'heer':{const n=uit('heer');if(n)return {n};const z=aanvalplan(S,p,1),y=REGELS.heerDubbel?aanvalplan(S,p,0,.12,1):null;return {n:y&&(!z||y.x>z.x)?2:1}} // De Heer: 1 keer met bonus of 2 keer gewoon (Q, 28-12 23:41)
  case 'dank':{const D=S.pol&&S.pol.deals||[],maat=D.some(d=>d.a===p&&d.b===v.aan||d.b===p&&d.a===v.aan);const s=stijlVan(S,p);return {ja:s?S.mana[p]>=v.prijs+s.dank&&(maat||s.dank<2)&&S.pol.wrok[p][v.aan]<.5?1:0:maat&&S.mana[p]>=v.prijs+3?1:0}} // De Geliefden: alleen voor wie hij een deal mee heeft
  case 'oogst':return {f:besteVeld(S,p,v.n,v.vrij).f};
  case 'opzet':return v.groepen.length?{f:besteOpzet(S,p,v)}:{klaar:1};

@@ -1,5 +1,5 @@
-/* MUUR · de barrières van De Vrouw op het bord (Q, 30-12: 3 om een gebied, helemaal dicht). Op elke grens staat één groot stuk karton: een doornhaag gaat aan het
-   einde van de ronde weg, een witte muur blijft staan (Q koos dit om 10:23 UTC en wil niet meer stukken per grens, en geen stofwolken).
+/* MUUR · de barrières van De Vrouw op het bord (Q, 30-12: 3 om een gebied, helemaal dicht). Op elke grens staan stukken karton naast elkaar, hoe langer de grens hoe meer:
+   doornhagen gaan aan het einde van de ronde weg, witte muren blijven staan (Q, 30-12 10:49 UTC: een logisch aantal per grens; geen stofwolken).
    De lijn van een grens wordt één keer uit de vorm van de twee gebieden gehaald, dus een nieuw bord werkt vanzelf. Raken twee gebieden elkaar niet (twee
    mijnen), dan komt er een klein stuk voor allebei de ingangen.
    plekken(m)      waar de stukken van een grens staan: [{x, y, b}], b = hoe breed
@@ -18,15 +18,17 @@ const MUUR = (() => {
     const ok = A.map(p => B.some((q, i) => tot(p, q, B[(i + 1) % B.length]) < 7)), n = A.length; let best = [], nu = []; const s = ok.findIndex((x, i) => x && !ok[(i + n - 1) % n]);
     if (s >= 0) for (let i = 0; i < n; i++) if (ok[(s + i) % n]) { nu.push(A[(s + i) % n]); if (nu.length > best.length) best = nu; } else nu = [];
     return klaar[k] = best.length > 2 ? [best] : [voorDeur(a, b), voorDeur(b, a)]; };
-  /* het midden van de grens is het mooist, maar een stukje opzij mag als daar een gebouw of een leger staat */
-  const plaats = {}, BREED = 138, DEUR = 92;
-  const langs = (l, u) => { const L = [0]; for (let i = 1; i < l.length; i++) L.push(L[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1])); const d = L[L.length - 1] * u; let j = 1; while (j < l.length - 1 && L[j] < d) j++; const v = (d - L[j - 1]) / (L[j] - L[j - 1] || 1); return [l[j - 1][0] + (l[j][0] - l[j - 1][0]) * v, l[j - 1][1] + (l[j][1] - l[j - 1][1]) * v]; };
-  const plekken = m => { const k = sleutel(m); if (plaats[k]) return plaats[k]; const l = lijnen(m), deur = l.length > 1, lang = l[0].reduce((n, q, i) => i ? n + Math.hypot(q[0] - l[0][i - 1][0], q[1] - l[0][i - 1][1]) : 0, 0), b = deur ? DEUR : Math.max(96, Math.min(BREED, lang * .92)) /* op een korte grens een smaller stuk, dan staan twee stukken elkaar niet in de weg */;
-    return plaats[k] = l.map(x => { let best = null; for (const u of deur ? [.5] : [.5, .42, .58, .34, .66, .26, .74]) { const [a, y0] = langs(x, u), y = y0 + 16; let fout = Math.abs(u - .5) * 1.2;
-      for (const g of STAAN.GEBOUW) fout += STAAN.raakt(g, a, y, b * .42, b * .4); for (const f of [m.a, m.b]) { const [p, q] = PL[f].leg, dx = Math.abs(p - a) / (b * .5 + 24), dy = Math.abs(q - y + 8) / 44; fout += Math.max(0, 1 - Math.max(dx, dy)) * 1.4; /* het getal staat rechts onder het leger */ fout += Math.max(0, 1 - Math.max(Math.abs(p + 58 - a) / (b * .5 + 18), Math.abs(q + 22 - y + b * .22) / 34)) * .7; }
-      if (!best || fout < best[0]) best = [fout, a, y]; } return { x: R(best[1]), y: R(best[2]), b: R(b) }; }); };
+  /* de rekensom (Q, 30-12: "een logisch aantal per grens"): één stuk per STUK lengte, dus een korte grens krijgt er 1 en de langste 6. De stukken staan op gelijke
+     afstand en zijn net zo breed als hun deel van de grens. Elk stuk mag een klein beetje opzij als daar een gebouw of een leger staat */
+  const plaats = {}, STUK = 82, SMAL = 72, BREED = 98, DEUR = 86;
+  const lengte = l => l.reduce((n, q, i) => i ? n + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) : 0, 0), aantal = l => Math.max(1, Math.round(lengte(l) / STUK));
+  const langs = (l, u) => { let d = lengte(l) * u, j = 1; for (; j < l.length - 1; j++) { const n = Math.hypot(l[j][0] - l[j - 1][0], l[j][1] - l[j - 1][1]); if (d <= n) break; d -= n; } const n = Math.hypot(l[j][0] - l[j - 1][0], l[j][1] - l[j - 1][1]) || 1, v = Math.min(1, d / n); return [l[j - 1][0] + (l[j][0] - l[j - 1][0]) * v, l[j - 1][1] + (l[j][1] - l[j - 1][1]) * v]; };
+  const inDeWeg = (m, a, y, b) => { let fout = 0; for (const g of STAAN.GEBOUW) fout += STAAN.raakt(g, a, y, b * .42, b * .4); for (const f of [m.a, m.b]) { const [p, q] = PL[f].leg, dx = Math.abs(p - a) / (b * .5 + 24), dy = Math.abs(q - y + 8) / 44; fout += Math.max(0, 1 - Math.max(dx, dy)) * 1.4; /* het getal staat rechts onder het leger */ fout += Math.max(0, 1 - Math.max(Math.abs(p + 58 - a) / (b * .5 + 18), Math.abs(q + 22 - y + b * .22) / 34)) * .7; } return fout; };
+  const plekken = m => { const k = sleutel(m); if (plaats[k]) return plaats[k]; const L = lijnen(m), deur = L.length > 1;
+    return plaats[k] = L.flatMap(l => { const n = deur ? 1 : aantal(l), b = deur ? DEUR : Math.max(SMAL, Math.min(BREED, lengte(l) / n));
+      return Array.from({ length: n }, (_, i) => { let best = null; for (const o of deur ? [0] : [0, -.12, .12, -.24, .24]) { const [a, y0] = langs(l, (i + .5 + o) / n), y = y0 + 14, fout = Math.abs(o) * 1.5 + inDeWeg(m, a, y, b); if (!best || fout < best[0]) best = [fout, a, y]; } return { x: R(best[1]), y: R(best[2]), b: R(b) }; }); }); };
   /* breed en hoog van de beelden in assets/stuk */
-  const BEELD = { doorn: ['muur-doorn', 520, 245], steen: ['muur-steen', 520, 263] }, MAAT = { doorn: .94, steen: 1 };
+  const BEELD = { doorn: ['muur-doorn', 520, 372], steen: ['muur-steen', 520, 263] }, MAAT = { doorn: 1.06, steen: 1 };
   const stuk = (m, q) => { const s = m.vast ? 'steen' : 'doorn', [n, w, h] = BEELD[s], b = q.b * MAAT[s], H = b * h / w, nacht = NACHT.kan && NACHT.diep ? ` style="filter:brightness(${(1 - NACHT.diep * .6).toFixed(2)})"` : '';
     return `<ellipse class="sch" rx="${R(b * .5)}" ry="${R(b * .075)}" cy="1" fill="${INKT}" opacity=".42"/><g class="op"><image href="assets/stuk/${n}.webp" x="${R(-b / 2)}" y="${R(4 - H)}" width="${R(b)}" height="${R(H)}"${nacht}/></g>`; };
   const dingen = (l, weg = () => false) => l.flatMap(m => plekken(m).map(q => [q.y, `<g class="w-muur" data-muur="${sleutel(m)}" transform="translate(${q.x} ${q.y})" ${weg(sleutel(m)) ? 'style="display:none"' : ''}>${stuk(m, q)}</g>`]));

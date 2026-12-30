@@ -75,6 +75,7 @@
       tl.call(() => { O.c[e.f].forEach((_, j) => WERELD.stadPas(e.f, j, null)); /* wat er gebouwd was bleef staan tot de klap (regie) */ if (L) L.st.forEach(p => { p.s.r = 0; }); ANI.schud(BORD.kaart(), 10, 420); e.ctx.tel(e.f, e.n, 'waai'); }, null, KLAP)
         .to(br.firstChild, { scale: 1, duration: .22, ease: 'power3.out' }, KLAP)
         .to(o, { keyframes: [{ r: 2.2, duration: .07 }, { r: -1.8, duration: .1 }, { r: 1.2, duration: .1 }, { r: -.6, duration: .1 }, { r: 0, duration: .1 }], onUpdate: zet }, KLAP);
+      if (e.muren) MUURSPEL.schop(e.stukken || e.muren.flatMap(m => MUURSPEL.maak(e.ctx, m)), b, tl, KLAP);
       if (e.doden) tl.add(SC.zweef('−' + e.doden, [b[0] + 84, b[1] - 24], '#ff9079', { maat: 40, duur: 1.6 }), KLAP + .3);
       tl.call(() => { tw.innerHTML = SCHETSLAAG.zwaardTouw; }, null, WEG - .6).fromTo(tw, { y: -900 }, { y: 0, duration: .55, ease: 'power2.out', immediateRender: false }, WEG - .6)
         .to(o, { y: -1100, duration: 1.1, ease: 'power2.in', onUpdate: zet }, WEG).to(br, { opacity: 0, duration: .9 }, WEG).call(() => BORD.camUit(.8), null, WEG + .4);

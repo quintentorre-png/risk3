@@ -55,7 +55,7 @@ const reken=(M,x)=>{const n1=M.b1.length,n2=M.b2.length;for(let i=0;i<n1;i++)h1[
  for(let j=0;j<AANTAL;j++){const v=x[j];if(v!==0)for(let i=0,r=j*n1;i<n1;i++)h1[i]+=v*M.w1[r+i]}
  for(let i=0;i<n2;i++)h2[i]=M.b2[i];for(let j=0;j<n1;j++){const v=h1[j];if(v>0)for(let i=0,r=j*n2;i<n2;i++)h2[i]+=v*M.w2[r+i]}
  let y=M.b3;for(let j=0;j<n2;j++)if(h2[j]>0)y+=h2[j]*M.w3[j];return 1/(1+Math.exp(-y))};
-/* De Muur kent het netwerk nog niet. rest: zoveel dreigt er nog door een muur die aan het einde van de ronde weggaat. hand: wat de kaart op hand waard is */
+/* De Vrouw kent het netwerk nog niet. rest: zoveel dreigt er nog door een muur die aan het einde van de ronde weggaat. hand: wat de kaart op hand waard is */
 const MUURB={rest:.4,hand:0};
 const waarde=(S,p)=>(S.hand[p].includes(14)?MUURB.hand:0)+reken(S.net&&S.net[p]||NET,kenmerken(S,p))+(S.sterkte===0?.12*(Math.random()-.5):S.ruis?S.ruis[p]*(Math.random()-.5):0)+(S.pol&&S.pol.stijl?stijlX(S,p):0);
 const NUT=[0,1,1.6,3.4,2.2,1.8,3.2,3,.8,4,2.6,2.4,2.6];
@@ -84,7 +84,7 @@ const besteBouw=(S,p,legers=0,velden=bouwbaar(S,p))=>{const L=licht(S);let b=nul
 const besteOpzet=(S,p,v)=>{let b=null;const L=licht(S),ga=(i,vrij,een)=>{if(i===v.groepen.length){const w=waarde(L,p);if(!b||w>b.x)b={x:w,f:een};return}
   for(const f of vrij){L.a[f]+=v.groepen[i];ga(i+1,vrij,i?een:f);L.a[f]-=v.groepen[i]} /* elke groep mag op elk eigen gebied (Q, 28-12 18:04) */};ga(0,v.vrij);return b.f};
 const besteBom=(S,p,zwaar)=>{let b=null;const L=licht(S),bom=S.bom;for(let f=0;f<NV;f++){const g=f;if(S.o[g]===p||S.o[g]<0&&!(zwaar&&S.a[g])||bom.some(y=>y.f===g))continue;L.bom=[...bom,{f:g,p,zwaar,t:S.beurt}];const x=waarde(L,p)+(S.pol?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
-/* De Muur: hoeveel scheelt één muur op elke grens? Tel per gebied de beste drie op en reken de beste vier gebieden echt door */
+/* De Vrouw: hoeveel scheelt één muur op elke grens? Tel per gebied de beste drie op en reken de beste vier gebieden echt door */
 const besteMuur=(S,p,sterk,aantal=REGELS.muren)=>{const L=licht(S),oud=S.muur||[],nul=waarde(L,p),w={},nm=(a,b,vast=0)=>({a,b,vast,p}),P=[];
  for(let a=0;a<NV;a++)for(const b of muurVrij(S,a))if(a<b){if(S.o[a]===S.o[b]){w[a*NV+b]=w[b*NV+a]=0;continue}L.muur=[...oud,nm(a,b)];w[a*NV+b]=w[b*NV+a]=waarde(L,p)-nul}
  for(let f=0;f<NV;f++){const l=muurVrij(S,f).slice().sort((x,y)=>w[f*NV+y]-w[f*NV+x]).slice(0,aantal);P.push({f,n:l,s:l.reduce((s,n)=>s+w[f*NV+n],0)})}

@@ -1,7 +1,7 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:3,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
  loop:10,loopUpgrade:10,leegPerLoop:1,gevechtLoop:10,
- dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,murenVast:0,murenVastUp:1,muurBouw:0,bouwMuur:0,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,murenVast:1,murenVastUp:2,muurBouw:0,bouwMuur:0,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
@@ -21,8 +21,8 @@ KAART[13]=["De Toren",0,null,"Speel dit buiten je beurt, als een ander een kaart
    Een muur is helemaal dicht, voor iedereen, ook voor wie hem zette: niet aanvallen, niet lopen, niet terugtrekken en geen versterking. Een oordeel gaat er wel overheen.
    Een oordeel sloopt alle muren om het gebied waar het valt, ook de blijvende (Q, 30-12 09:05). sterk in de vraag = hoeveel er blijven staan.
    Op proef, uit: muurBouw = de kaart zet 1 blijvende muur en bouwt 1 gebouw, met upgrade 2. bouwMuur = hetzelfde, maar dan als De Bouwmeester (Q, 30-12 09:09).
-   Aan het einde van de ronde, na de oordelen, gaan ze weg. Met de upgrade blijft er 1 staan, het hele potje. S.muur = [{a, b, vast, p}], bestaat pas als er een muur staat. */
-KAART[14]=["De Vrouw",0,null,"Kies een gebied, ook van een ander, en zet op 3 van zijn grenzen een muur. Tot het einde van de ronde kan niemand daardoor aanvallen of lopen, ook jij niet.","1 van de 3 muren blijft de rest van het spel staan."];
+   Aan het einde van de ronde, na de oordelen, gaan ze weg. Er blijft er 1 het hele potje staan, met de upgrade 2 (Q, 30-12 10:23). S.muur = [{a, b, vast, p}], bestaat pas als er een muur staat. */
+KAART[14]=["De Vrouw",0,null,"Kies een gebied, ook van een ander, en sluit 3 van zijn grenzen af. Niemand kan daar aanvallen of lopen, ook jij niet. 2 doornhagen gaan aan het einde van de ronde weg, 1 witte muur blijft staan.","1 doornhaag en 2 witte muren."];
 const PROEFMUUR=typeof location!=='undefined'?!!window.MUURPROEF||/[?&]muur\b/.test(location.search):typeof process!=='undefined'&&!!process.env.MUUR; // alleen dan zit hij in een nieuw deck: ?muur achter de link, window.MUURPROEF in een losse proefversie, of MUUR=1 bij een test
 const NR=[0,3,12,1,8,2,11,4,9,5,7,6,7,10,13]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee

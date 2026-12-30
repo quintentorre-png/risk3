@@ -155,7 +155,7 @@ const WERELD = (() => {
       ding.push([Math.min(y + 30, legerPlek(f)[1] - 1), `<g id="w-hoofd-${f}" pointer-events="none"><ellipse cx="${x}" cy="${y + 44}" rx="84" ry="20" fill="#18121e" opacity=".42"/><g transform="translate(${x} ${y - 6}) scale(${m}) translate(-674 -512)"><g clip-path="url(#w-hsknip)">${bordBeeld()}</g><path d="${V[0].lijn || T[0].d}" fill="none" stroke="#18121e" stroke-width="7" stroke-linejoin="round"/></g></g>`]); }
     /* de adelaar van het zegel Eagle's Flight staat als een leger in zijn gebied (arend.js) */
     if (S.z.arend != null) { const [z, h] = AREND.opBord(S.z.arend); ding.push([z, `<g id="w-arend-${S.z.arend}" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${h}</g>`]); }
-    ding.push(...MUUR.dingen(MUUR.opBord(), k => isWeg('muur', k))); grond += MUUR.voet(MUUR.open()); /* De Muur (muur.js) */
+    ding.push(...MUUR.dingen(MUUR.opBord(), k => isWeg('muur', k))); grond += MUUR.voet(MUUR.open()); /* De Vrouw (muur.js) */
     ding.push(...ervoor(), ...DIEREN.dingen().map(([, h]) => [-1, h])); /* dieren staan altijd achter alles, zodat er nooit een voor een leger of zijn getal staat */
     q += ding.sort((a, b) => a[0] - b[0]).map(([z, h]) => h.replace(/^\s*<(\w+)/, `<$1 data-z="${z}"`)).join('') /* data-z: wat beweegt komt er op zijn eigen diepte tussen (DIEPTE) */;
     /* het perkament rechts (Q koos het perkament, niet de toren): per ronde een kring. Een zegel dat open is ligt erop,

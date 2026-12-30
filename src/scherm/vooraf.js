@@ -18,7 +18,7 @@ const VOORAF = (() => {
   let kaartBelofte = null;
   const kaarten = () => kaartBelofte || (kaartBelofte = (async () => {
     const l = nummers('kaart/rug', '', 4); for (const m of ['sym', 'heel']) for (let n = 1; n <= 12; n++) for (const k of n === 12 ? [0] : [0, 1]) l.push(`assets/kaart/${m}/${n}-${k}.webp`);
-    for (const n of ['heel-773', 'heel-759', 'heel-830', 'heel-883', 'sym']) l.push(`assets/kaart/lijst/${n}-0.webp`, `assets/kaart/lijst/${n}-1.webp`); await Promise.all(l.slice(0, 4).map(beeld)); for (const n of l.slice(4)) { await beeld(n); await even(); }
+    for (const n of ['tekst-773', 'tekst-759', 'tekst-830', 'tekst-883', 'teken']) l.push(`assets/kaart/lijst/${n}-0.webp`, `assets/kaart/lijst/${n}-1.webp`); await Promise.all(l.slice(0, 4).map(beeld)); for (const n of l.slice(4)) { await beeld(n); await even(); }
     for (let n = 1; n <= 12; n++) { KIJKDOOS.laad(['kaart-' + n]); await even(); } /* en de bewegende tekeningen, want een getrokken kaart leeft meteen */
   })().catch(e => console.warn('vooraf kaarten', e)));
   let gereed = false, belofte = null;

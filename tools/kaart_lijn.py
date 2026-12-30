@@ -55,8 +55,8 @@ def los(naam, l, r, t, y):
         laag.resize((630, 1080), Image.LANCZOS).save(f'assets/kaart/lijst/{naam}-{neg}.webp', 'WEBP', lossless=True)
 
 
-os.makedirs('assets/kaart/lijst', exist_ok=True); los('sym', 32, 598, 33, 672)
-for n in sorted(set(NAAM.values())): los(f'heel-{n}', 30, 599, 30, n - 84)
+os.makedirs('assets/kaart/lijst', exist_ok=True); los('teken', 32, 598, 33, 672)
+for n in sorted(set(NAAM.values())): los(f'tekst-{n}', 30, 599, 30, n - 84)
 for f in lijst('heel'):
     nr, k = map(int, os.path.basename(f)[:-5].split('-')); y = NAAM[nr]; kaart(f, 30, 599, 30, 1022, [y - 84, y + 2], k)
 for f in lijst('sym'):

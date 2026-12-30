@@ -40,7 +40,7 @@ const KAARTLEEF = (() => {
   /* de zwarte lijn om het venster ligt nog een keer BOVEN het bewegende beeld (assets/kaart/lijst/, uit tools/kaart_lijn.py). Het venster loopt eronder door,
      dus je ziet nooit een kier met het stilstaande beeld erachter (Q 29-12: geen lelijke randjes). NAAMVAK = waar de naam eindigt, zoals NAAM in kaart_lijn.py */
   const NAAMVAK = { 1: 883, 6: 830, 8: 759 };
-  const lijst = (nr, st, tekst) => `<img class="lijst" src="assets/kaart/lijst/${tekst ? 'heel-' + (NAAMVAK[nr] || 773) : 'sym'}-${st ? 1 : 0}.webp" alt="" draggable="false">`;
+  const lijst = (nr, st, tekst) => `<img class="lijst" src="assets/kaart/lijst/${tekst ? 'tekst-' + (NAAMVAK[nr] || 773) : 'teken'}-${st ? 1 : 0}.webp" alt="" draggable="false">`;
   const laag = (c, up, svg, tekst) => {
     const [nr, st] = kant(c, up); if (!KIJKDOOS.dozen['kaart-' + nr]) return ''; /* nog geen bewegend beeld: alleen de stilstaande kaart */
     const H = KAARTDOOS.hoog[nr], doek = KIJKDOOS.doek('kaart-' + nr, nr * 3, st);

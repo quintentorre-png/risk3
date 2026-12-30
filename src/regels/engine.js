@@ -18,16 +18,15 @@ const KAART=[null,
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij en 1 leger bij elke thuissteen die je hebt.","Plaats 1 leger op elke boerderij en 3 legers bij elke thuissteen die je hebt."]];
 /* De naam van kaart 13 staat alleen hier (Q, 29-12 00:46: niet De Toren maar iets met tegenhouden, voorlopig De Toren; kan nog één keer veranderen). Elders: KAART[13][0]. Het gebouw heet overal schutterstoren. */
 KAART[13]=["De Toren",0,null,"Speel dit buiten je beurt, als een ander een kaart gebruikt: voor het effect, een aanval, een beweging of in een gevecht. Dat gaat niet door. De ander is de kaart en de betaalde mana kwijt. Ook deze kaart kan zo worden tegengehouden.","Betaal 3 mana en neem de tegengehouden kaart op hand. Je speelt hem in je eigen beurt; daarna, of aan het einde van de ronde, gaat hij terug naar de aflegstapel van de eigenaar."]; // Q, 29-12 00:23 en 00:33
-/* DE VROUW, de muurkaart (Q, 30-12 08:36 en 08:39 UTC; naam van Q, 09:35): op proef, de naam staat alleen hier. Kies een gebied, van wie dan ook, en zet muren op 3 van zijn grenzen.
+/* DE VROUW, de muurkaart (Q, 30-12 08:36 en 08:39 UTC; naam van Q, 09:35): in het spel sinds 30-12 11:55 UTC (Q). Kies een gebied, van wie dan ook, en zet muren op 3 van zijn grenzen.
    Een muur is helemaal dicht, voor iedereen, ook voor wie hem zette: niet aanvallen, niet lopen, niet terugtrekken en geen versterking. Een oordeel gaat er wel overheen.
    Een oordeel sloopt alle muren om het gebied waar het valt, ook de blijvende (Q, 30-12 09:05). sterk in de vraag = hoeveel er blijven staan.
    Op proef, uit: muurBouw = de kaart zet 1 blijvende muur en bouwt 1 gebouw, met upgrade 2. bouwMuur = hetzelfde, maar dan als De Bouwmeester (Q, 30-12 09:09).
    Aan het einde van de ronde, na de oordelen, gaan ze weg. Er blijft er 1 het hele potje staan, met de upgrade 2 (Q, 30-12 10:23). S.muur = [{a, b, vast, p}], bestaat pas als er een muur staat. */
 KAART[14]=["De Vrouw",0,null,"Kies een gebied, ook van een ander, en sluit 3 van zijn grenzen af. Niemand kan daar aanvallen of lopen, ook jij niet. 2 doornhagen gaan aan het einde van de ronde weg, 1 witte muur blijft staan.","1 doornhaag en 2 witte muren."];
-const PROEFMUUR=typeof location!=='undefined'?!!window.MUURPROEF||/[?&]muur\b/.test(location.search):typeof process!=='undefined'&&!!process.env.MUUR; // alleen dan zit hij in een nieuw deck: ?muur achter de link, window.MUURPROEF in een losse proefversie, of MUUR=1 bij een test
 const NR=[0,3,12,1,8,2,11,4,9,5,7,6,7,10,13]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee
-const DECK=[1,2,3,4,5,6,7,8,9,10,11,13,...(PROEFMUUR?[14]:[])], /* één Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;
+const DECK=[1,2,3,4,5,6,7,8,9,10,11,13,14], /* één Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;
 const PN=['Blauw','Roze','Groen','Oranje'],THUIS=BORDDATA.thuis,STUK=BORDDATA.stuk,NV=T.length; // het bord (kaart.js of kaart-slang.js) zegt waar je begint
 /* Hoeveel spelers? Dat zegt het bord (BORDDATA.spelers, anders 4). De stand heeft altijd vier stoelen, want daar rekenen het scherm en de computerspelers op.
    Met 3 spelers is de vierde stoel leeg: geen land, geen kaarten, altijd gepast, en achteraan in elke volgorde. Dat is dezelfde stand als iemand die is uitgeschakeld (ligtUit).

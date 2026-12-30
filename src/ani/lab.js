@@ -37,7 +37,7 @@ const LAB = (() => {
       const O2 = kopie(O), ver = f => Math.hypot(PL[f].leg[0] - 1000, (PL[f].leg[1] - 720) * 1.4), l = O.o.map((q, f) => f).filter(f => O.a[f] > 2 && !hoofd(O, f)).sort((a, b) => ver(a) - ver(b)), van = l[0];
       const naar = [...T[van].n].filter(n => O.a[n] > 0).sort((a, b) => Math.hypot(PL[a].leg[0] - PL[van].leg[0], (PL[a].leg[1] - PL[van].leg[1]) * 2) - Math.hypot(PL[b].leg[0] - PL[van].leg[0], (PL[b].leg[1] - PL[van].leg[1]) * 2))[0] ?? T[van].n[0]; O2.bom = [{ id: 9500, f: van, p: 0 }];
       const N = kopie(O2); N.bom[0].f = naar; return [O2, N]; },
-    'oordeel-valt': O => { const O2 = VOORBEELD['oordeel-leg'](O), N = kopie(O2), b = N.bom.pop(); if (PROEFMUUR) O2.muur = T[b.f].n.slice(0, 2).map((x, i) => ({ a: b.f, b: x, vast: i, p: 0 })); N.knal = b.f; N.a[b.f] = Math.floor(O2.a[b.f] / 2); N.c[b.f] = []; return [O2, N]; },
+    'oordeel-valt': O => { const O2 = VOORBEELD['oordeel-leg'](O), N = kopie(O2), b = N.bom.pop(); O2.muur = T[b.f].n.slice(0, 2).map((x, i) => ({ a: b.f, b: x, vast: i, p: 0 })); N.knal = b.f; N.a[b.f] = Math.floor(O2.a[b.f] / 2); N.c[b.f] = []; return [O2, N]; },
     mana: O => { const N = kopie(O); N.mana[0] += 4; N.mana[2] += 1; return N; },
     upgrade: O => { const N = kopie(O), c = [5, 9, 7, 3].find(c => !O.up[0].includes(c)) || 6; N.up[0] = [...O.up[0], c]; return N; },
     kaart: O => [O, kopie(O), { t: 'beurt', p: Math.random() * 4 | 0 }, { c: 1 + (Math.random() * 11 | 0), k: 'effect' }],

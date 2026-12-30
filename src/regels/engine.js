@@ -16,12 +16,12 @@ const KAART=[null,
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij die je hebt.","Plaats eerst 3 legers op één van je boerderijen, en daarna 1 leger op elke boerderij die je hebt."]];
 /* De naam van kaart 13 staat alleen hier (Q, 29-12 00:46: niet De Toren maar iets met tegenhouden, voorlopig De Toren; kan nog één keer veranderen). Elders: KAART[13][0]. Het gebouw heet overal schutterstoren. */
 KAART[13]=["De Toren",0,null,"Speel dit buiten je beurt, als een ander een kaart gebruikt: voor het effect, een aanval, een beweging of in een gevecht. Dat gaat niet door. De ander is de kaart en de betaalde mana kwijt. Ook deze kaart kan zo worden tegengehouden.","Betaal 3 mana en neem de tegengehouden kaart op hand. Je speelt hem in je eigen beurt; daarna, of aan het einde van de ronde, gaat hij terug naar de aflegstapel van de eigenaar."]; // Q, 29-12 00:23 en 00:33
-/* DE MUUR (Q, 30-12 08:36 en 08:39 UTC): op proef, de naam is voorlopig en staat alleen hier. Kies een gebied, van wie dan ook, en zet muren op 3 van zijn grenzen.
+/* DE VROUW, de muurkaart (Q, 30-12 08:36 en 08:39 UTC; naam van Q, 09:35): op proef, de naam staat alleen hier. Kies een gebied, van wie dan ook, en zet muren op 3 van zijn grenzen.
    Een muur is helemaal dicht, voor iedereen, ook voor wie hem zette: niet aanvallen, niet lopen, niet terugtrekken en geen versterking. Een oordeel gaat er wel overheen.
    Een oordeel sloopt alle muren om het gebied waar het valt, ook de blijvende (Q, 30-12 09:05). sterk in de vraag = hoeveel er blijven staan.
    Op proef, uit: muurBouw = de kaart zet 1 blijvende muur en bouwt 1 gebouw, met upgrade 2. bouwMuur = hetzelfde, maar dan als De Bouwmeester (Q, 30-12 09:09).
    Aan het einde van de ronde, na de oordelen, gaan ze weg. Met de upgrade blijft er 1 staan, het hele potje. S.muur = [{a, b, vast, p}], bestaat pas als er een muur staat. */
-KAART[14]=["De Muur",0,null,"Kies een gebied, ook van een ander, en zet op 3 van zijn grenzen een muur. Tot het einde van de ronde kan niemand daardoor aanvallen of lopen, ook jij niet.","1 van de 3 muren blijft de rest van het spel staan."];
+KAART[14]=["De Vrouw",0,null,"Kies een gebied, ook van een ander, en zet op 3 van zijn grenzen een muur. Tot het einde van de ronde kan niemand daardoor aanvallen of lopen, ook jij niet.","1 van de 3 muren blijft de rest van het spel staan."];
 const PROEFMUUR=typeof location!=='undefined'?!!window.MUURPROEF||/[?&]muur\b/.test(location.search):typeof process!=='undefined'&&!!process.env.MUUR; // alleen dan zit hij in een nieuw deck: ?muur achter de link, window.MUURPROEF in een losse proefversie, of MUUR=1 bij een test
 const NR=[0,3,12,1,8,2,11,4,9,5,7,6,7,10,13]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee

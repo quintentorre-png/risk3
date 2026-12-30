@@ -1,6 +1,11 @@
 // node solo.js modus potjes zaad '{"opties"}'  modus solo: 1 speler heeft De Muur; alle: iedereen; geen: niemand
 const fs=require('fs'),d='/home/claude/risk3/src/',[,,modus,N,zaad,opt='{}']=process.argv;
-new Function('modus','N','zaad','o',['regels/kaart-slang.js','regels/engine.js','bots/brein.js','bots/ai.js','bots/stijl.js','bots/politiek.js','bots/vooruit.js'].map(f=>fs.readFileSync(d+f,'utf8')).join('\n')+`
+new Function('modus','N','zaad','o',['regels/kaart-slang.js','regels/engine.js','bots/brein.js','bots/ai.js','bots/stijl.js','bots/politiek.js','bots/vooruit.js'].map(f=>{let t=fs.readFileSync(d+f,'utf8');
+ // upgrades om te vergelijken bij 1 blijvend en 2 tijdelijk (Q, 30-12 09:31): poort = je eigen muren houden jou niet tegen, legers = 2 legers in het gebied
+ const O=JSON.parse(opt),ruil=(a,b)=>{if(!t.includes(a))throw 'niet gevonden: '+a;t=t.replace(a,b)};
+ if(f==='regels/engine.js'){if(O.poort){ruil("T[f].n.filter(n=>!muurOp(S,f,n)):T[f].n;","T[f].n.filter(n=>{const m=muurOp(S,f,n);return !m||m.p===S.o[f]&&S.up[m.p].includes(14)}):T[f].n;");ruil('const muurVrij=buren','const muurVrij=(S,f)=>T[f].n.filter(n=>!muurOp(S,f,n))')}
+  const na=O.legers?`{d:'plaats1',p,n:${O.legers},eigen:1}`:0;if(na)ruil("sterk:s?REGELS.murenVastUp:REGELS.murenVast})","sterk:s?REGELS.murenVastUp:REGELS.murenVast},...(s?["+na+"]:[]))")}
+ return t}).join('\n')+`
 {if(o.hand!==undefined)MUURB.hand=o.hand;if(o.rest!==undefined)MUURB.rest=o.rest;if(o.muren!==undefined)REGELS.muren=o.muren;if(o.vast!==undefined){REGELS.murenVast=o.vast;REGELS.murenVastUp=o.vastUp??o.vast+1}
 const R={n:0,win:0},op=(k,v=1)=>R[k]=(R[k]||0)+v;
 for(let i=0;i<N;i++){let S=nieuwePol(nieuwSpel({mens:[],soort:'dobbel',zaad:(i+zaad*1000)*7919+13,sterkte:o.sterk||1})),n=0;const M=i%4;

@@ -8,12 +8,12 @@ const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
 ["De Magiër",0,3,"Plaats 2 legers in een van je gebieden. Upgrade daarna 1 kaart uit je hand, voor de rest van het spel.",null,"Upgrade nog een kaart uit je hand."],
 ["De Volle Kelk",0,null,"Krijg 3 mana, en 2 mana voor elke hoofdstad die je hebt.","Krijg 6 mana, en 2 mana voor elke hoofdstad die je hebt."], /* Q, 30-12 12:50 en 12:52: 3 mana plus 2 per hoofdstad, en de kaart zit weer in het deck. De upgrade (6 plus 2 per hoofdstad) is een voorstel van de kaartenthread, zo staat het op het kaartbeeld; Q kiest nog */
-["Het Oordeel",0,null,"Leg een oordeel in een gebied. Aan het einde van de ronde gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond. De steden gaan dan wel allemaal kapot, ook de vesting. Een hoofdstad gaat nooit kapot. Je mag deze kaart niet als je laatste kaart spelen.","Betaal 3 mana en leg een tweede oordeel in een ander gebied."],
-["De Wending",0,null,"Plaats 4 legers in een gebied naar keuze. Of plaats er 2 en stuur één oordeel één gebied verder. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers en stuur alle oordelen één gebied verder."],
+["Het Oordeel",0,null,"Leg een oordeel in een gebied. Aan het einde van de ronde gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond. De steden gaan dan wel allemaal kapot, ook de vesting. Op een hoofdstad kun je geen oordeel leggen. Je mag deze kaart niet als je laatste kaart spelen.","Betaal 3 mana en leg een tweede oordeel in een ander gebied."],
+["De Wending",0,null,"Plaats 4 legers in een gebied naar keuze. Of plaats er 2 en stuur één oordeel één gebied verder. Is het gebied van een ander, dan zijn de legers van die speler. In een gevecht: plaats 2 legers bij jouw kant.","Plaats 4 legers en stuur alle oordelen één gebied verder."],
 ["De Bouwmeester",0,3 /* Q, 30-12 12:50: de tweede stad kost 3 mana (was 2) */,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
 ["Het Beloofde Land",0,null,"Verplaats met 10 beweging. Daarna kies je: val aan, of bouw een stad. Bouwen mag ook in een gebied dat je net hebt ingenomen. Leg je hem af in een gevecht, dan krijg je ook 10 beweging.","Na het verplaatsen doe je allebei: eerst aanvallen, daarna een stad bouwen."],
 ["De Geliefden",0,null,"Kies een andere speler. Die trekt 1 kaart. Betaalt die speler daarna 3 mana, dan trek jij ook 1 kaart. Dat hoeft niet.","De ander betaalt daarvoor maar 1 mana in plaats van 3."],
-["De Opmars",0,null,"Plaats 3 legers en verplaats met 10 beweging. Leg je hem af in een gevecht, dan krijg je ook 10 beweging.","Na het verplaatsen mag je als laatste nog aanvallen."],
+["De Opmars",0,null,"Plaats 3 legers en verplaats met 10 beweging. Dat mag ook in een gevecht: de legers komen dan bij jouw kant.","Na het verplaatsen mag je als laatste nog aanvallen."],
 ["De Heer",0,null,"Val aan en raak dat hele gevecht op 4, 5 en 6. Daarna mag je 3 mana betalen om nog een keer gewoon aan te vallen. Je mag hem ook spelen in een gevecht dat al loopt, als aanvaller of als verdediger: dan raak je de rest van dat gevecht op 4, 5 en 6.","Ook in de tweede aanval raak je op 4, 5 en 6."], /* Q, 30-12 12:52: de keuze tussen 1 keer met bonus of 2 keer gewoon is weg */
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij en 1 leger bij elke thuissteen die je hebt.","Plaats 1 leger op elke boerderij en 3 legers bij elke thuissteen die je hebt."]];
 /* De naam van kaart 13 staat alleen hier (Q, 29-12 00:46: niet De Toren maar iets met tegenhouden, voorlopig De Toren; kan nog één keer veranderen). Elders: KAART[13][0]. Het gebouw heet overal schutterstoren. */
@@ -149,7 +149,9 @@ const lopers=(S,p,v)=>{ // zetten die nu mogen: {van:{naar:max}}
  for(const f of van(S,p)){if(S.a[f]<=blijf||v.naar===f||v.uit!==undefined&&v.uit!==f)continue;const d=bereik(S,p,f,v.door);
   for(const n in d){if(v.naar!==undefined&&+n!==v.naar||S.o[n]!==p&&(v.nieuw||0)>=REGELS.leegPerLoop)continue;const m=Math.min(S.a[f]-blijf,Math.floor(v.over/d[n]));if(m>0)(u[f]=u[f]||{})[n]=m}}return u};
 // De Wending: waar mag een oordeel uit gebied f heen? ver: 1 gebied, of 2 met de upgrade. Er blijft niets liggen voor later in de ronde (Q, 28-12 20:18 UTC)
-const wendDoel=(S,f,ver=1)=>ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))].filter(n=>n!==f):T[f].n;
+/* Q, 30-12 13:40: een oordeel kan nooit op een hoofdstad vallen en er ook niet heen gestuurd worden */
+const bomVelden=(S,niet)=>T.map((_,i)=>i).filter(i=>i!==niet&&!hoofd(S,i));
+const wendDoel=(S,f,ver=1)=>(ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))].filter(n=>n!==f):T[f].n).filter(n=>!hoofd(S,n));
 const bouwplekken=(S,p)=>bouwbaar(S,p).reduce((n,f)=>n+plekken(S,f),0),vrijePlek=(S,p)=>bouwbaar(S,p).some(f=>!vol(S,f));
 const kanEffect=(S,p,c,sterk)=>{if(S.mana[p]<kost(S,p,c,sterk)||sterk&&(!DUBBEL.includes(c)||GRATIS2.includes(c)&&plus(S,p,c)))return false;const v=van(S,p).length;
  return {14:()=>true,13:()=>false, /* De Toren speel je alleen buiten je beurt */1:()=>kaartKeus(S,{p,wat:'terug'}).length>0,4:()=>S.hand[p].length>1, /* Het Oordeel nooit als laatste kaart */2:()=>v&&(!sterk||kaartKeus(S,{p}).length>1),5:()=>S.o.some(q=>q>=0),6:()=>bouwplekken(S,p)>(sterk?1:0),7:()=>bouwplekken(S,p),9:()=>v,10:()=>aanvallers(S,p).length,11:()=>boerderijen(S,p)}[soortKaart(c)]?.()??true};
@@ -369,7 +371,7 @@ const ANTW={
   if(v.n>1&&kaartKeus(S,{...v,n:1}).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:v.n-1});
   // De Magiër voor 1 kaart gespeeld en nog mana over: dan mag je er meteen nog een upgraden (Q koos dit scherm, 28-12)
   else if(v.nog&&S.mana[p]>=KAART[2][2]&&kaartKeus(S,v).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:1,prijs:KAART[2][2]})},
- bom(S,v,a){if(v.tweede){if(a.f===undefined)return;eis(a.f!==v.niet&&S.mana[v.p]>=v.prijs,'tweede oordeel');S.mana[v.p]-=v.prijs}eis(a.f>=0&&a.f<NV,'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:false,t:S.beurt};S.bom.push(b);meld(S,v.p,v.tweede?`betaalt ${v.prijs} mana en legt een tweede oordeel in ${naam(a.f)}`:`legt een oordeel in ${naam(a.f)}`);if(v.sterk)doe(S,{d:'bom2',p:v.p,niet:a.f})},
+ bom(S,v,a){if(v.tweede){if(a.f===undefined)return;eis(a.f!==v.niet&&S.mana[v.p]>=v.prijs,'tweede oordeel');S.mana[v.p]-=v.prijs}eis(a.f>=0&&a.f<NV&&!hoofd(S,a.f),'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:false,t:S.beurt};S.bom.push(b);meld(S,v.p,v.tweede?`betaalt ${v.prijs} mana en legt een tweede oordeel in ${naam(a.f)}`:`legt een oordeel in ${naam(a.f)}`);if(v.sterk)doe(S,{d:'bom2',p:v.p,niet:a.f})},
  /* {f, n: [buren aan de andere kant van de muur], vast: welke daarvan blijft staan} */
  muur(S,v,a){const vrij=muurVrij(S,a.f),n=[...new Set(a.n)];eis(n.length===Math.min(v.n,vrij.length)&&n.every(x=>vrij.includes(x)),'muren zetten');const vast=[...new Set([].concat(a.vast??[]))];eis(vast.length===Math.min(v.sterk||0,n.length)&&vast.every(x=>n.includes(x)),'welke muur blijft staan');
   S.muur=[...(S.muur||[]),...n.map(b=>({a:a.f,b,vast:vast.includes(b)?1:0,p:v.p}))];meld(S,v.p,`zet ${n.length===1?'een muur':n.length+' muren'} om ${naam(a.f)}${vast.length?', en die naar '+vast.map(naam).join(' en ')+(vast.length>1?' blijven':' blijft')+' staan':''}`)},
@@ -410,7 +412,7 @@ const ANTW={
  bond(S,v,a){eis(a.q!==v.p&&a.q>=0&&a.q<SPELERS,'speler');STAP.geef(S,{q:a.q,p:v.p,sterk:v.sterk})}};
 Object.assign(STAP,{
  plaats1(S,x){vraag(S,{t:'plaats1',...x})},
- schuif1(S,{p,f,ver,id}){if(id!==undefined){const b=S.bom.find(b=>b.id===id);if(b)vraag(S,{t:'schuif',p,f:b.f,id});return}if(S.bom.some(b=>b.f===f))vraag(S,{t:'schuif',p,f,ver})},
+ schuif1(S,{p,f,ver,id}){if(id!==undefined){const b=S.bom.find(b=>b.id===id);if(b&&wendDoel(S,b.f).length)vraag(S,{t:'schuif',p,f:b.f,id});return}if(S.bom.some(b=>b.f===f)&&wendDoel(S,f,ver).length)vraag(S,{t:'schuif',p,f,ver})},
  // De Wending zonder upgrade: 4 legers, of 2 legers en één oordeel een gebied verder. Ligt er geen oordeel, dan gewoon 4.
  wend(S,{p}){if(S.bom.length)vraag(S,{t:'wend',p});else doe(S,{d:'plaats1',p,n:4,los:1})},
  welk(S,{p}){const l=[...new Set(S.bom.map(b=>b.f))];if(l.length>1)vraag(S,{t:'welk',p});else if(l.length)doe(S,{d:'schuif1',p,id:S.bom[0].id})},

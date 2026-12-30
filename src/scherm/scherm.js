@@ -45,7 +45,7 @@ const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
 
 // Welke velden kun je nu aantikken?
 const opties=()=>{const v=S.vraag;if(POL&&S.pol.wacht)return [];if(ui.praat)return ui.praat.kies?ui.praat.kies():[];if(!v||S.einde||!mens(v.p)||v.p!==scherm)return [];const p=v.p;
- switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return S.o.flatMap((q,f)=>(v.eigen?q===p:q>=0)?[f]:[]);case 'terug':return terugPlek(S);case 'bouw':return bouwVelden(S,v);case 'bom':return T.map((_,i)=>i).filter(i=>i!==v.niet);case 'welk':return [...new Set(S.bom.map(b=>b.f))];case 'muur':return MUUR.kan();
+ switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return S.o.flatMap((q,f)=>(v.eigen?q===p:q>=0)?[f]:[]);case 'terug':return terugPlek(S);case 'bouw':return bouwVelden(S,v);case 'bom':return bomVelden(S,v.niet);case 'welk':return [...new Set(S.bom.map(b=>b.f))];case 'muur':return MUUR.kan();
  case 'opzet':return v.groepen.length?v.vrij:[];case 'oogst':return v.vrij;
  case 'schuif':return wendDoel(S,v.f,v.ver);
  case 'aanval':return LEGERBLAD.kanAanval();

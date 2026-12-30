@@ -83,7 +83,7 @@ const besteBouw=(S,p,legers=0,velden=bouwbaar(S,p))=>{const L=licht(S);let b=nul
 // de opzet: probeer elke verdeling van de groepen die nog over zijn. Geeft het gebied voor de volgende groep; de stad kiest hij daarna, bij de vraag 'bouw'
 const besteOpzet=(S,p,v)=>{let b=null;const L=licht(S),ga=(i,vrij,een)=>{if(i===v.groepen.length){const w=waarde(L,p);if(!b||w>b.x)b={x:w,f:een};return}
   for(const f of vrij){L.a[f]+=v.groepen[i];ga(i+1,vrij,i?een:f);L.a[f]-=v.groepen[i]} /* elke groep mag op elk eigen gebied (Q, 28-12 18:04) */};ga(0,v.vrij);return b.f};
-const besteBom=(S,p,zwaar)=>{let b=null;const L=licht(S),bom=S.bom;for(let f=0;f<NV;f++){const g=f;if(S.o[g]===p||S.o[g]<0&&!(zwaar&&S.a[g])||bom.some(y=>y.f===g))continue;L.bom=[...bom,{f:g,p,zwaar,t:S.beurt}];const x=waarde(L,p)+(S.pol?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
+const besteBom=(S,p,zwaar)=>{let b=null;const L=licht(S),bom=S.bom;for(let f=0;f<NV;f++){const g=f;if(hoofd(S,g)||S.o[g]===p||S.o[g]<0&&!(zwaar&&S.a[g])||bom.some(y=>y.f===g))continue; /* nooit op een hoofdstad (Q, 30-12 13:40) */L.bom=[...bom,{f:g,p,zwaar,t:S.beurt}];const x=waarde(L,p)+(S.pol?polZet(S,p,g):0);if(!b||x>b.x)b={x,f}}return b};
 /* De Vrouw: hoeveel scheelt één muur op elke grens? Tel per gebied de beste drie op en reken de beste vier gebieden echt door */
 const besteMuur=(S,p,sterk,aantal=REGELS.muren)=>{const L=licht(S),oud=S.muur||[],nul=waarde(L,p),w={},nm=(a,b,vast=0)=>({a,b,vast,p}),P=[];
  for(let a=0;a<NV;a++)for(const b of muurVrij(S,a))if(a<b){if(S.o[a]===S.o[b]){w[a*NV+b]=w[b*NV+a]=0;continue}L.muur=[...oud,nm(a,b)];w[a*NV+b]=w[b*NV+a]=waarde(L,p)-nul}
@@ -149,7 +149,7 @@ const antwoordNu=S=>{VT=new WeakMap();const v=S.vraag,p=v.p,P=S.plan&&(S.plan._p
  case 'schuif':{const n=uit('schuif'),l=wendDoel(S,v.f,v.ver);if(l.includes(n))return {naar:n};let b=null;for(const m of l){const L=licht(S);L.bom=L.bom.map(b=>(v.id!==undefined?b.id===v.id:b.f===v.f)?{...b,f:m}:b);const x=waarde(L,p);if(!b||x>b.x)b={x,m}}return {naar:b.m}}
  case 'muur':return uit('muur')||besteMuur(S,p,v.sterk,v.n).a;
  case 'bom':if(v.tweede){const M=licht(S);M.mana[p]-=v.prijs;const b=besteBom(M,p);return b&&b.x>waarde(S,p)+.003?{f:b.f}:{}} // tweede oordeel (upgrade) voor 2 mana, als het dat waard is
-  return uit('bom')||{f:besteBom(S,p,v.zwaar)?.f??HS.find(f=>S.o[f]!==p)};
+  {const u=uit('bom');return u&&!hoofd(S,u.f)?u:{f:besteBom(S,p,v.zwaar)?.f??bomVelden(S,v.niet).find(f=>S.o[f]!==p)}}
  case 'kiesKaart':{if(v.prijs)return {klaar:1}; // bedacht hij vooraf al, bij het spelen
   const l=kaartKeus(S,v),k=P.kies;while(k&&k.length){const c=k.shift();if(l.includes(c))return {c}}let b=null;for(const c of l){const L=licht(S);if(v.wat==='terug')L.hand[p]=[...L.hand[p],c];else L.up[p]=[...L.up[p],c];const x=waarde(L,p);if(!b||x>b.x)b={x,c}}return {c:b.c}}
  case 'bond':{const q=uit('bond'),bel=typeof tegoed==='function'?tegoed(S,p):[];

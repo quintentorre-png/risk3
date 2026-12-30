@@ -25,10 +25,12 @@ for v in V:
 c=tint(c,.2,.88); n=np.clip(dicht*1.15,0,1); c=c*(1-n*.7)+tint(A(k),.2,.88)*n*.7
 af(c).save(B+'rustig-kaal.webp',quality=84,method=4)
 hs=tint(hs,.13,.88)
+_z=A(Image.open(R+'ontwerp/landschap/hoog-zonder-bomen.webp').convert('RGBA').resize((W,H),Image.LANCZOS)); BOS=np.asarray(af((abs(_z-A(h)).max(-1)>40)*255.).filter(F.MedianFilter(5)))>0  # waar het bloesembos staat
 # de onderrand van een boerderij loopt zacht uit: anders zie je een rechte naad zodra de grond een andere kleur krijgt
 L=json.loads(re.search(r'const WERELD_LEVEN=(\{.*?\});',open(R+'src/scherm/wereld-data-slang.js').read()).group(1)); a=a.copy()
 for s_,_,x,y,_,_ in L['voet']:
     if s_!='hoeve': continue
     x0,x1,y0,y1=[int(v*f) for v in (x-112,x+112,y-34,y+10)]; a[y0:y1,x0:x1]*=np.linspace(1.15,-.15,y1-y0).clip(0,1)[:,None]
+a=np.where(BOS,A(h)[...,3],a)      # maar de bloesembomen ernaast blijven heel
 af(np.dstack([hc,a]),'RGBA').save(B+'hoog-zacht.webp',quality=84,method=4)
 af(np.dstack([hs,a]),'RGBA').save(B+'rustig-hoog.webp',quality=84,method=4)

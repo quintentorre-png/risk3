@@ -1,7 +1,7 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:3,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
  loop:10,loopUpgrade:10,leegPerLoop:1,gevechtLoop:10,
- dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,blijf:0,koop:0,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,murenVast:1,murenVastUp:2,muurBouw:0,bouwMuur:0,blijf:0,koop:0,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
@@ -17,20 +17,27 @@ const KAART=[null,
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij die je hebt.","Plaats eerst 3 legers op één van je boerderijen, en daarna 1 leger op elke boerderij die je hebt."]];
 /* De naam van kaart 13 staat alleen hier (Q, 29-12 00:46: niet De Toren maar iets met tegenhouden, voorlopig De Toren; kan nog één keer veranderen). Elders: KAART[13][0]. Het gebouw heet overal schutterstoren. */
 KAART[13]=["De Toren",0,null,"Speel dit buiten je beurt, als een ander een kaart gebruikt: voor het effect, een aanval, een beweging of in een gevecht. Dat gaat niet door. De ander is de kaart en de betaalde mana kwijt. Ook deze kaart kan zo worden tegengehouden.","Betaal 3 mana en neem de tegengehouden kaart op hand. Je speelt hem in je eigen beurt; daarna, of aan het einde van de ronde, gaat hij terug naar de aflegstapel van de eigenaar."]; // Q, 29-12 00:23 en 00:33
-/* DE MUUR (Q, 30-12 08:36 en 08:39 UTC): op proef, de naam is voorlopig en staat alleen hier. Kies een gebied, van wie dan ook, en zet muren op 3 van zijn grenzen.
+/* DE VROUW, de muurkaart (Q, 30-12 08:36 en 08:39 UTC; naam van Q, 09:35): op proef, de naam staat alleen hier. Kies een gebied, van wie dan ook, en zet muren op 3 van zijn grenzen.
    Een muur is helemaal dicht, voor iedereen, ook voor wie hem zette: niet aanvallen, niet lopen, niet terugtrekken en geen versterking. Een oordeel gaat er wel overheen.
+   Een oordeel sloopt alle muren om het gebied waar het valt, ook de blijvende (Q, 30-12 09:05). sterk in de vraag = hoeveel er blijven staan.
+   Op proef, uit: muurBouw = de kaart zet 1 blijvende muur en bouwt 1 gebouw, met upgrade 2. bouwMuur = hetzelfde, maar dan als De Bouwmeester (Q, 30-12 09:09).
    Aan het einde van de ronde, na de oordelen, gaan ze weg. Met de upgrade blijft er 1 staan, het hele potje. S.muur = [{a, b, vast, p}], bestaat pas als er een muur staat. */
-KAART[14]=["De Muur",0,null,"Kies een gebied, ook van een ander, en zet op 3 van zijn grenzen een muur. Tot het einde van de ronde kan niemand daardoor aanvallen of lopen, ook jij niet.","1 van de 3 muren blijft de rest van het spel staan."];
+KAART[14]=["De Vrouw",0,null,"Kies een gebied, ook van een ander, en zet op 3 van zijn grenzen een muur. Tot het einde van de ronde kan niemand daardoor aanvallen of lopen, ook jij niet.","1 van de 3 muren blijft de rest van het spel staan."];
 const PROEFMUUR=typeof location!=='undefined'?!!window.MUURPROEF||/[?&]muur\b/.test(location.search):typeof process!=='undefined'&&!!process.env.MUUR; // alleen dan zit hij in een nieuw deck: ?muur achter de link, window.MUURPROEF in een losse proefversie, of MUUR=1 bij een test
 const NR=[0,3,12,1,8,2,11,4,9,5,7,6,7,10,13]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee
 const DECK=[1,2,3,4,5,6,7,8,9,10,11,13,...(PROEFMUUR?[14]:[])], /* één Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;
 const PN=['Blauw','Roze','Groen','Oranje'],THUIS=BORDDATA.thuis,STUK=BORDDATA.stuk,NV=T.length; // het bord (kaart.js of kaart-slang.js) zegt waar je begint
+/* Hoeveel spelers? Dat zegt het bord (BORDDATA.spelers, anders 4). De stand heeft altijd vier stoelen, want daar rekenen het scherm en de computerspelers op.
+   Met 3 spelers is de vierde stoel leeg: geen land, geen kaarten, altijd gepast, en achteraan in elke volgorde. Dat is dezelfde stand als iemand die is uitgeschakeld (ligtUit).
+   Een bord mag ook eigen getallen voor REGELS meegeven (BORDDATA.regels). */
+const SPELERS=BORDDATA.spelers||4,STOELEN=[0,1,2,3].slice(0,SPELERS),LEEG=[0,1,2,3].slice(SPELERS);Object.assign(REGELS,BORDDATA.regels);
+const volgorde=van=>[...STOELEN.map(i=>(van+i)%SPELERS),...LEEG];
 const CON=BORDDATA.con,CN=BORDDATA.cn;
 const COF={};CON.forEach((c,i)=>c.forEach(f=>COF[f]=i));
 // Welk kaartje mag wie trekken? Kruisvuur: nooit het paar in je eigen kwart. De slang: nooit een land dat aan je eigen paar grenst.
 const lotMag=(p,k)=>BORDDATA.naam==='kruisvuur'?k!==p:!STUK[k].some(f=>THUIS[p].some(h=>T[h].n.includes(f)));
-const LOTEN=(()=>{const r=[],ga=(l,over)=>{if(!over.length){r.push(l);return}for(const k of over)if(lotMag(l.length,k))ga([...l,k],over.filter(x=>x!==k))};ga([],[0,1,2,3]);return r})();
+const LOTEN=(()=>{const r=[],ga=(l,over)=>{if(!over.length){r.push(l);return}for(const k of over)if(lotMag(l.length,k))ga([...l,k],over.filter(x=>x!==k))};ga([],STOELEN);return r.length?r:[STOELEN]})();
 const SLOTS={C:0,D:0,M:1,F:1,2:2,3:3,W:0},soort=t=>T.flatMap((x,i)=>x.t===t?[i]:[]);
 const DUBBEL=[2,6]; // hier kun je extra mana betalen voor meer: zie KAART[c][5]
 const GRATIS2=[]; // met de upgrade is dat extra gratis
@@ -52,7 +59,7 @@ const VELDNAAM=(()=>{const W={C:'de hoofdstad',D:'de woestijn',M:'de berg',F:'de
  /* liggen er drie of meer van een soort in een provincie (sinds de vier provincies, Q 30-12), dan krijgt elk een eigen richting, gemeten vanaf hun midden */
  const kant={};CON.forEach(l=>{const soort={};l.forEach(f=>(soort[T[f].t]=soort[T[f].t]||[]).push(f));for(const g of Object.values(soort)){if(g.length<2)continue;const mx=g.reduce((a,f)=>a+T[f].x,0)/g.length,my=g.reduce((a,f)=>a+T[f].y,0)/g.length,bezet=new Set();
    g.map(f=>{const dx=T[f].x-mx,dy=T[f].y-my,h=dx<0?'westelijke':'oostelijke',v=dy<0?'noordelijke':'zuidelijke';return {f,w:Math.abs(Math.abs(dx)-Math.abs(dy)),k:Math.abs(dx)>Math.abs(dy)?[h,v]:[v,h]}}).sort((a,b)=>b.w-a.w||a.f-b.f).forEach(x=>{const k=x.k.find(k=>!bezet.has(k))||'middelste';bezet.add(k);kant[x.f]=k})}});
- return T.map((t,i)=>{if(i===0)return 'de hoofdstad';const c=COF[i],[lid,...rest]=W[t.t].split(' ');return kant[i]?`${lid} ${kant[i]} ${rest.join(' ')} van ${CN[c]}`:`${W[t.t]} van ${CN[c]}`})})();
+ return T.map((t,i)=>{if(t.naam)return t.naam;if(i===0)return 'de hoofdstad';const c=COF[i],[lid,...rest]=W[t.t].split(' ');return kant[i]?`${lid} ${kant[i]} ${rest.join(' ')} van ${CN[c]}`:`${W[t.t]} van ${CN[c]}`})})();
 const naam=i=>VELDNAAM[i];
 
 // Toeval uit de stand zelf, zodat een bewaard potje precies zo verdergaat
@@ -172,20 +179,20 @@ const nieuwSpel=({mens=[0],soort='dobbel',zaad=Date.now()%2147483647,sterkte=1}=
   bom:[],todo:[],vraag:null,g:null,log:[],worpen:0,einde:null,stuk:[],stijl:[]};
  kiesZegels(S);
  /* Q 28-12 18:46: wie op welke van de vier startplekken begint wordt elk potje geloot. S.plek[p] = de startplek van speler p */
- S.plek=schud(S,[0,1,2,3]);
+ S.plek=schud(S,STOELEN);
  S.plek.forEach((k,p)=>THUIS[k].forEach(f=>{S.o[f]=p;S.a[f]=REGELS.startMin}));for(const f in BORDDATA.barbaren)S.a[f]=BORDDATA.barbaren[f]; // barbaren horen bij het bord
- for(let p=0;p<4;p++){S.stapel[p]=schud(S,DECK);S.stijl[p]=CAT.map(()=>.75+rnd(S)*.6)}
+ for(let p=0;p<4;p++){S.stapel[p]=p<SPELERS?schud(S,DECK):[];S.stijl[p]=CAT.map(()=>.75+rnd(S)*.6)}
  S.stuk=schud(S,[0,1,2,3]);
  /* Q 27-12 20:39 UTC: het paar dat je trekt ligt nooit in het kwadrant van je vaste paar. STUK[p] ligt bij THUIS[p], dus niemand krijgt zijn eigen nummer.
     Wie welk paar krijgt staat hier al vast, zodat ook de laatste altijd een geldig kaartje heeft; welk dicht kaartje je aantikt maakt niet uit. */
  {const L=kies(S,LOTEN);S.lot=S.plek.map(k=>L[k])} /* de loting hoort bij de startplek, niet bij de kleur */
  /* De slang: ieder krijgt een losse boerderij en een mijn (Q, 28-12 15:19). De boerderij ligt nooit in je eigen kwart of naast je paar; de mijnen zijn helemaal willekeurig (Q, 28-12 21:25) */
  if(BORDDATA.loting){const L=kies(S,BORDDATA.loting.boerderijen),M=schud(S,BORDDATA.loting.mijnen);S.los=S.plek.map((k,p)=>[L[k],M[p]])}
- S.start=tot(S,4);S.ord0=[0,1,2,3].map(i=>(S.start+i)%4);
+ S.start=tot(S,SPELERS);S.ord0=volgorde(S.start);
  S.vrijStuk=[0,1,2,3];
  meld(S,S.start,'begint: de hoogste worp');
  /* Q 28-12 13:20: je trekt geen kaartje meer voor je extra land. Het spel loot het zelf, en iedereen ziet meteen waar hij begint. */
- for(const p of S.ord0){const l=S.los?S.los[p]:STUK[S.lot[p]];for(const f of l){S.o[f]=p;S.a[f]=REGELS.startMin}meld(S,p,`begint ook in ${l.map(naam).join(' en ')}`)}S.vrijStuk=[];
+ for(const p of S.ord0.slice(0,SPELERS)){const l=S.los?S.los[p]:STUK[S.lot[p]];for(const f of l){S.o[f]=p;S.a[f]=REGELS.startMin}meld(S,p,`begint ook in ${l.map(naam).join(' en ')}`)}S.vrijStuk=[];
  doe(S,{d:'samen'},{d:'zegelsKlaar'},{d:'ronde'}); /* samen = iedereen zet tegelijk op (Q, 28-12 19:24); daarna gaan de zegels open en begint ronde I */
  loop(S);return S};
 
@@ -211,8 +218,8 @@ const STAP={
  zegelsKlaar(S){for(let i=0;i<REGELS.startOpen;i++)openZegel(S)},
  plaats(S,x){if(x.n>0&&van(S,x.p).length)vraag(S,{t:'plaats',p:x.p,over:x.n,n:x.n,waarom:x.waarom,gezet:{}})},
  opzet(S,{p}){vraag(S,{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)})},
- samen(S){const w=[0,1,2,3].map(p=>({vraag:{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)},todo:[],klaar:0,n:0,a:null,c:null}));S.spoor={p:-1,hoofd:S.todo,w};S.todo=[];draai(S,opzetNog(S)[0])},
- ronde(S){S.fase='ronde';S.rd++;S.orde=[0,1,2,3].map(i=>(S.start+S.rd-1+i)%4);S.pas.fill(false);S.gekeken.fill(false);
+ samen(S){const w=[0,1,2,3].map(p=>({vraag:{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)},todo:[],klaar:p<SPELERS?0:1,n:0,a:null,c:null}));S.spoor={p:-1,hoofd:S.todo,w};S.todo=[];draai(S,opzetNog(S)[0])},
+ ronde(S){S.fase='ronde';S.rd++;S.orde=volgorde((S.start+S.rd-1)%SPELERS);S.pas.fill(false);S.gekeken.fill(false);
   const z=[0,1,2,3].map(p=>aantalZegels(S,p)); // een zegel dat nu opengaat geeft pas volgende ronde mana
   if(S.rd>1&&openZ(S).includes('arend'))vliegArend(S); // eerst verhuizen (niet in ronde 1: dan zit hij er net): gaat het zegel nu pas open, dan kiest openZegel de eerste plek
   if(S.rd>1)openZegel(S);
@@ -238,7 +245,7 @@ const STAP={
  // upgrade van Het Oordeel: voor 2 mana een tweede oordeel in een ander gebied
  bom2(S,{p,niet}){if(S.mana[p]>=REGELS.oordeel2)vraag(S,{t:'bom',p,tweede:1,prijs:REGELS.oordeel2,niet})},
  muur(S,x){vraag(S,{t:'muur',...x})},
- knal(S,{b}){const i=S.bom.findIndex(x=>x.id===b.id);if(i<0)return;b=S.bom.splice(i,1)[0];const f=S.knal=b.f,a=S.a[f],c=S.c[f].length,w=S.c[f].indexOf('vest'),loon=n=>{if(b.zwaar&&n&&S.o[f]!==b.p){S.mana[b.p]+=n;meld(S,b.p,`krijgt ${n} mana voor de gevallen legers`)}};
+ knal(S,{b}){const i=S.bom.findIndex(x=>x.id===b.id);if(i<0)return;b=S.bom.splice(i,1)[0];const f=S.knal=b.f;if(S.muur)S.muur=S.muur.filter(m=>m.a!==f&&m.b!==f);const a=S.a[f],c=S.c[f].length,w=S.c[f].indexOf('vest'),loon=n=>{if(b.zwaar&&n&&S.o[f]!==b.p){S.mana[b.p]+=n;meld(S,b.p,`krijgt ${n} mana voor de gevallen legers`)}};
   /* Q, 29-12 22:31: een vesting redt de helft van de legers, maar geen steden meer: alle steden gaan weg, ook de vesting zelf. De hoofdstad blijft altijd staan. */
   if(heeft(S,f,'vest')){const n=Math.floor(a/2),H=hoofd(S,f);S.a[f]-=n;if(!H)S.c[f]=[];meld(S,-1,`Het oordeel valt in ${naam(f)}: ${H?'de muren vangen hem op':'de vesting redt de helft van de legers'}, ${n} ${n===1?'leger':'legers'} dood${!H&&c?` en ${c} ${c>1?'steden':'stad'} kapot`:''}`);loon(n);return}
   meld(S,-1,`Het oordeel valt in ${naam(f)}: ${a} ${a===1?'leger':'legers'} dood${c?` en ${c} ${c>1?'steden':'stad'} kapot`:''}`);loon(a);S.a[f]=0;S.o[f]=-1;S.c[f]=[]},
@@ -325,8 +332,8 @@ const ANTW={
   if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
   const st=!!a.sterk;eis(v.akkoord||kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c,s,twee)},
  _effect(S,p,c,s,twee){
-  ({14:()=>doe(S,{d:'muur',p,n:REGELS.muren,sterk:s?1:0}),1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
-   4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>s?doe(S,{d:'plaats1',p,n:4,los:1},...S.bom.map(b=>({d:'schuif1',p,id:b.id}))):doe(S,{d:'wend',p}), /* Q, 29-12 00:21 */6:()=>doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
+  ({14:()=>REGELS.muurBouw?doe(S,{d:'muur',p,n:1,sterk:1},{d:'bouw',p},...(s?[{d:'bouw',p}]:[])):doe(S,{d:'muur',p,n:REGELS.muren,sterk:s?REGELS.murenVastUp:REGELS.murenVast}),1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
+   4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>s?doe(S,{d:'plaats1',p,n:4,los:1},...S.bom.map(b=>({d:'schuif1',p,id:b.id}))):doe(S,{d:'wend',p}), /* Q, 29-12 00:21 */6:()=>REGELS.bouwMuur?doe(S,{d:'bouw',p},...(s?[{d:'bouw',p}]:[]),{d:'muur',p,n:1,sterk:1}):doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
    7:()=>doe(S,{d:'loop',p,over:REGELS.loop},...(s?[{d:'aanval',p,nr:1,na:1},{d:'bouw',p}]:[{d:'land',p}])), // Q, 28-12 22:44: gewoon aanvallen OF bouwen, met de upgrade allebei; // eerst bewegen, dan bouwen, ook in het gebied dat je net innam (Q, 28-12 14:25)
    8:()=>doe(S,{d:'bond',p,sterk:s}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,over:s?REGELS.loopUpgrade:REGELS.loop},...(s?[{d:'aanval',p,nr:1,na:1}]:[])),
    10:()=>s?doe(S,{d:'aanval',p,heer:1,nr:1},{d:'aanval',p,heer:1,nr:2}):doe(S,{d:'heer',p}), /* Q, 28-12 23:41: 1 keer met bonus of 2 keer gewoon; upgrade 2 keer met bonus. Doorvallen is weg */11:()=>{if(s)doe(S,{d:'oogst',p});for(const f of van(S,p))S.a[f]+=isBoer(S,f)+heeft(S,f,'boer')}})[soortKaart(c)]()},
@@ -337,8 +344,8 @@ const ANTW={
   else if(v.nog&&S.mana[p]>=KAART[2][2]&&kaartKeus(S,v).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:1,prijs:KAART[2][2]})},
  bom(S,v,a){if(v.tweede){if(a.f===undefined)return;eis(a.f!==v.niet&&S.mana[v.p]>=v.prijs,'tweede oordeel');S.mana[v.p]-=v.prijs}eis(a.f>=0&&a.f<NV,'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:false,t:S.beurt};S.bom.push(b);meld(S,v.p,v.tweede?`betaalt ${v.prijs} mana en legt een tweede oordeel in ${naam(a.f)}`:`legt een oordeel in ${naam(a.f)}`);if(v.sterk)doe(S,{d:'bom2',p:v.p,niet:a.f})},
  /* {f, n: [buren aan de andere kant van de muur], vast: welke daarvan blijft staan} */
- muur(S,v,a){const vrij=muurVrij(S,a.f),n=[...new Set(a.n)];eis(n.length===Math.min(v.n,vrij.length)&&n.every(x=>vrij.includes(x)),'muren zetten');eis(!v.sterk||!n.length||n.includes(a.vast),'welke muur blijft staan');
-  S.muur=[...(S.muur||[]),...n.map(b=>({a:a.f,b,vast:v.sterk&&b===a.vast?1:0,p:v.p}))];meld(S,v.p,`zet ${n.length===1?'een muur':n.length+' muren'} om ${naam(a.f)}${v.sterk&&n.length?', en die naar '+naam(a.vast)+' blijft staan':''}`)},
+ muur(S,v,a){const vrij=muurVrij(S,a.f),n=[...new Set(a.n)];eis(n.length===Math.min(v.n,vrij.length)&&n.every(x=>vrij.includes(x)),'muren zetten');const vast=[...new Set([].concat(a.vast??[]))];eis(vast.length===Math.min(v.sterk||0,n.length)&&vast.every(x=>n.includes(x)),'welke muur blijft staan');
+  S.muur=[...(S.muur||[]),...n.map(b=>({a:a.f,b,vast:vast.includes(b)?1:0,p:v.p}))];meld(S,v.p,`zet ${n.length===1?'een muur':n.length+' muren'} om ${naam(a.f)}${vast.length?', en die naar '+vast.map(naam).join(' en ')+(vast.length>1?' blijven':' blijft')+' staan':''}`)},
  plaats1(S,v,a){eis(v.eigen?S.o[a.f]===v.p:S.o[a.f]>=0,'plaatsen');S.a[a.f]+=v.n;if(v.eigen){meld(S,v.p,`zet ${v.n} legers in ${naam(a.f)}`);return}const q=S.o[a.f];if(q!==v.p)meld(S,v.p,`zet ${v.n} legers bij ${PN[q]} in ${naam(a.f)}`);if(!v.los)doe(S,{d:'schuif1',p:v.p,f:a.f,ver:v.ver})},
  wend(S,v,a){const p=v.p;if(a.k==='stuur')doe(S,{d:'plaats1',p,n:2,los:1},{d:'welk',p});else doe(S,{d:'plaats1',p,n:4,los:1})},
  welk(S,v,a){const b=S.bom.find(b=>b.f===a.f);eis(b,'oordeel kiezen');doe(S,{d:'schuif1',p:v.p,id:b.id})},
@@ -370,7 +377,7 @@ const ANTW={
  over(S,v,a){const n=a.n|0;eis(n>=1&&n<=v.max&&S.a[v.naar]===v.max,'overgaan');S.a[v.naar]=n;S.a[v.van]+=v.max-n;if(v.max>n)meld(S,v.p,`laat ${v.max-n} ${v.max-n===1?'leger':'legers'} achter in ${naam(v.van)}`);verlaat(S,v.van)},
  negeer(S,v,a){if(a.c){eis(magKaart(S,v.p,a.c)&&S.mana[v.p]>=REGELS.negeerMana,'negeren');S.mana[v.p]-=REGELS.negeerMana;leg(S,v.p,a.c);S.g.kaart[v.w]=true;S.g.tel[v.w]++;S.g.raak[1-v.w]=0;S.g.genegeerd[1-v.w]=true;meld(S,v.p,`negeert de worp met ${KAART[a.c][0]}`)}},
  zien(S){doe(S,{d:'naWorp'})},
- bond(S,v,a){eis(a.q!==v.p&&a.q>=0&&a.q<4,'speler');STAP.geef(S,{q:a.q,p:v.p,sterk:v.sterk})}};
+ bond(S,v,a){eis(a.q!==v.p&&a.q>=0&&a.q<SPELERS,'speler');STAP.geef(S,{q:a.q,p:v.p,sterk:v.sterk})}};
 Object.assign(STAP,{
  plaats1(S,x){vraag(S,{t:'plaats1',...x})},
  schuif1(S,{p,f,ver,id}){if(id!==undefined){const b=S.bom.find(b=>b.id===id);if(b)vraag(S,{t:'schuif',p,f:b.f,id});return}if(S.bom.some(b=>b.f===f))vraag(S,{t:'schuif',p,f,ver})},

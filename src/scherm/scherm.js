@@ -41,7 +41,7 @@ const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
 
 // Welke velden kun je nu aantikken?
 const opties=()=>{const v=S.vraag;if(POL&&S.pol.wacht)return [];if(ui.praat)return ui.praat.kies?ui.praat.kies():[];if(!v||S.einde||!mens(v.p)||v.p!==scherm)return [];const p=v.p;
- switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return S.o.flatMap((q,f)=>(v.eigen?q===p:q>=0)?[f]:[]);case 'terug':return terugPlek(S);case 'bouw':return bouwVelden(S,v);case 'bom':return T.map((_,i)=>i).filter(i=>i!==v.niet);case 'welk':return [...new Set(S.bom.map(b=>b.f))];
+ switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return S.o.flatMap((q,f)=>(v.eigen?q===p:q>=0)?[f]:[]);case 'terug':return terugPlek(S);case 'bouw':return bouwVelden(S,v);case 'bom':return T.map((_,i)=>i).filter(i=>i!==v.niet);case 'welk':return [...new Set(S.bom.map(b=>b.f))];case 'muur':return MUUR.kan();
  case 'opzet':return v.groepen.length?v.vrij:[];case 'oogst':return v.vrij;
  case 'schuif':return wendDoel(S,v.f,v.ver);
  case 'aanval':return LEGERBLAD.kanAanval();
@@ -51,7 +51,8 @@ const tik=f=>{const v=S.vraag;if(ui.praat){ui.praat.gekozen(f);teken();return}
  if(v.t==='plaats'){zeg({f,n:1});return}
  if(v.t==='opzet'){zeg({f});return}
  if(['oogst','plaats1','terug','welk'].includes(v.t)){zeg({f});return}
- if(v.t==='aanval')LEGERBLAD.tikAanval(f);
+ if(v.t==='muur')MUUR.tik(f);
+ else if(v.t==='aanval')LEGERBLAD.tikAanval(f);
  else if(v.t==='loop'){const l=lopers(S,v.p,v);if(ui.van!==undefined&&ui.van!==f&&l[ui.van]?.[f]){const m=l[ui.van][f];if(ui.n>m){ui.n=m;ui.ver=f;teken();return} /* zo ver kunnen er minder mee: eerst laten zien hoeveel, dan pas lopen */zeg({van:ui.van,naar:f,n:Math.min(ui.n||99,l[ui.van][f])});return}if(l[f]){ui.van=ui.van===f?undefined:f;ui.n=ui.ver=undefined}}
  else if(v.t==='schuif'){zeg({naar:f});return}
  else if(v.t==='bouw'&&v.opzet&&ui.stad){zeg({f,s:ui.stad});return} // in de opzet koos je de stad al (opzetvak.js)

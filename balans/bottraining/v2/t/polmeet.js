@@ -1,5 +1,5 @@
 // node polmeet.js '<json: {a:stoel,b:stoel,...}>' abbb N start : winst per soort en politieke cijfers, met wisselende plekken
-const G=require('./spel.js');
+const G=require('./spel.js');if(G.STOELEN.length!==4)throw Error('deze proef rekent met 4 spelers: zet BORD=slang');
 exports.doe=t=>{const u={},plus=(k,n=1)=>u[k]=(u[k]||0)+n;for(let i=0;i<t.n;i++){const r=(t.van+i)%4,b=[0,1,2,3].map(p=>t.bots[(p+r)%4]),st=b.map(k=>({...t.M[k]}));let al={},voor=[],rd=0;
  const S=G.speel({zaad:t.van+i,stoelen:st,op:(S,a,d)=>{if(d){const s=d.v.straf!==undefined;plus(s?'dreig':'bod');if(d.o.ja){plus(s?'dreigja':'deal');for(const t of [...d.v.geef,...d.v.vraag])plus('t:'+t.k)}return}
    rd=S.rd;voor=S.rd>=G.REGELS.vanafRonde&&S.fase==='ronde'?[0,1,2,3].filter(q=>G.aantalZegels(S,q)>=3):[]},na:S=>{for(const q of voor)al[rd+'-'+q]=S.einde&&S.einde.p===q?0:S.rd>rd||S.einde||G.aantalZegels(S,q)<3?1:0}});

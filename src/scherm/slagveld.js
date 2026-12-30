@@ -56,10 +56,12 @@ const SLAGVELD = (() => {
   /* ---------- kiezen ---------- */
   const tegel = (k, beeld, t, sub = '', kl = '') => `<button type="button" class="sv-tegel ${kl}" data-k="${k}"><img src="${beeld}" alt="">${HUIS.woord(t)}${sub ? `<small>${sub}</small>` : ''}</button>`;
   /* wat elke handkaart hier kan. Eén kaart kan bij de verdediger twee dingen: versterking halen en terugtrekken */
+  /* De Wending en De Magiër speel je in een gevecht om wat erop staat (Q, 30-12 12:36) */
+  const effectZin = (p, c) => soortKaart(c) === 2 ? '2 legers erbij en een kaart upgraden' : `${plus(S, p, c) ? 4 : 2} legers erbij in dit gevecht`;
   const kaarten = () => { const v = S.vraag, g = S.g, p = v.p, l = [];
     for (const c of S.hand[p]) { const heer = soortKaart(c) === 10, k = [];
-      if (v.t === 'vecht') { if (heer && !(g.heer & 1)) k.push(['heer', 'Raak op 4, 5 en 6']); if (!g.kaart[0] && kanHalen(S, 0, c)) k.push(['versterk', `Legers erbij halen, ${gevechtLoop(S, p, c).over} beweging`]); }
-      else { if (v.t === 'weer' && weerKaart(S, p) === c) k.push(['weer', `Raak op 4, 5 en 6${kost(S, p, c, false) ? ` <img src="assets/mana/druppel.webp" alt="mana">${kost(S, p, c, false)}` : ''}`]); if (g.worp && kanHalen(S, 1, c)) k.push(['steun', `Legers erbij halen, ${gevechtLoop(S, p, c).over} beweging`]); if (kanWeg(S, c)) k.push(['weg', `Legers terugtrekken, ${gevechtLoop(S, p, c).over} beweging`]); }
+      if (v.t === 'vecht') { if (heer && !(g.heer & 1)) k.push(['heer', 'Raak op 4, 5 en 6']); if (!g.kaart[0] && kanHalen(S, 0, c)) k.push(['versterk', `Legers erbij halen, ${gevechtLoop(S, p, c).over} beweging`]); if (kanInGevecht(S, 0, c)) k.push(['effect', effectZin(p, c)]); }
+      else { if (v.t === 'weer' && weerKaart(S, p) === c) k.push(['weer', `Raak op 4, 5 en 6${kost(S, p, c, false) ? ` <img src="assets/mana/druppel.webp" alt="mana">${kost(S, p, c, false)}` : ''}`]); if (g.worp && kanHalen(S, 1, c)) k.push(['steun', `Legers erbij halen, ${gevechtLoop(S, p, c).over} beweging`]); if (kanWeg(S, c)) k.push(['weg', `Legers terugtrekken, ${gevechtLoop(S, p, c).over} beweging`]); if (v.t === 'steun' && !v.voor && kanInGevecht(S, 1, c)) k.push(['effect', effectZin(p, c)]); }
       if (k.length) l.push([c, k]); }
     return l; };
   const antw = a => { if (bezig) return; kies = false; el.classList.remove('kies'); zeg(a); };
@@ -67,9 +69,9 @@ const SLAGVELD = (() => {
     if (k === 'kaart') { kies = true; keuze(); return; } if (k === 'dicht') { kies = false; keuze(); return; }
     if (k === 'door') { if (v.t === 'weer') over = {}; antw(v.t === 'vecht' ? { k: 'gooi' } : {}); return; }
     if (k === 'stop') { antw({ k: 'stop' }); return; }
-    if (k === 'heer' || k === 'versterk') { antw({ k, c }); return; }
+    if (k === 'heer' || k === 'versterk' || k === 'effect' && v.t === 'vecht') { antw({ k, c }); return; }
     if (k === 'weer') { antw({ c }); return; }
-    const a = k === 'weg' ? { c, weg: 1 } : { c }; if (v.t === 'weer') { over = a; antw({}); } else antw(a); };
+    const a = k === 'weg' ? { c, weg: 1 } : k === 'effect' ? { c, effect: 1 } : { c }; if (v.t === 'weer') { over = a; antw({}); } else antw(a); };
   /* de kans is alleen een hulpje, geen getal om op te studeren */
   const kans100 = () => pct(kansNu(S, S.g)[links ? 1 : 0] ?? 0);
   const keuze = () => {

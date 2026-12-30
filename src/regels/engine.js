@@ -46,11 +46,12 @@ const manaVan=(S,f)=>T[f].m??(hoofd(S,f)?REGELS.hoofdMana:T[f].t==='3'?REGELS.br
 const STAD={boer:['Boerderij','+1 leger per ronde'],vest:['Vesting','+1 steen bij verdedigen, een aanvaller raakt 1 hoger, en hij vangt een oordeel op'],toren:['Schutterstoren','+1 steen en je raakt 1 lager als je vanuit hier aanvalt']};
 const heeft=(S,f,s)=>{let n=hoofd(S,f)&&s==='vest'?1:0;for(const x of S.c[f])if(x===s)n++;return n}; // de hoofdstad is uit zichzelf een vesting
 /* Hoe een gebied heet in een zin (Q 27-12 20:39 UTC: geen veldnummers, die zegt niemand iets). Soort plus provincie, zoals
-   "de berg van Zuid". Liggen er twee van die soort in de provincie, dan komt de windrichting erbij: "de westelijke heide van Noord". */
+   "de berg van Zuid". Liggen er meer van die soort in de provincie, dan komt de windrichting erbij: "de westelijke heide van Noord". */
 const VELDNAAM=(()=>{const W={C:'de hoofdstad',D:'de woestijn',M:'de berg',F:'de boerderij',W:'de mijn',2:'de heide',3:'het manaveld'};
- return T.map((t,i)=>{if(i===0)return 'de hoofdstad';const c=COF[i],zelfde=CON[c].filter(f=>f!==i&&T[f].t===t.t),[lid,...rest]=W[t.t].split(' ');
-  if(!zelfde.length)return `${W[t.t]} van ${CN[c]}`;const o=T[zelfde[0]],dx=t.x-o.x,dy=t.y-o.y,kant=Math.abs(dx)>Math.abs(dy)?(dx<0?'westelijke':'oostelijke'):(dy<0?'noordelijke':'zuidelijke');
-  return `${lid} ${kant} ${rest.join(' ')} van ${CN[c]}`})})();
+ /* liggen er drie of meer van een soort in een provincie (sinds de vier provincies, Q 30-12), dan krijgt elk een eigen richting, gemeten vanaf hun midden */
+ const kant={};CON.forEach(l=>{const soort={};l.forEach(f=>(soort[T[f].t]=soort[T[f].t]||[]).push(f));for(const g of Object.values(soort)){if(g.length<2)continue;const mx=g.reduce((a,f)=>a+T[f].x,0)/g.length,my=g.reduce((a,f)=>a+T[f].y,0)/g.length,bezet=new Set();
+   g.map(f=>{const dx=T[f].x-mx,dy=T[f].y-my,h=dx<0?'westelijke':'oostelijke',v=dy<0?'noordelijke':'zuidelijke';return {f,w:Math.abs(Math.abs(dx)-Math.abs(dy)),k:Math.abs(dx)>Math.abs(dy)?[h,v]:[v,h]}}).sort((a,b)=>b.w-a.w||a.f-b.f).forEach(x=>{const k=x.k.find(k=>!bezet.has(k))||'middelste';bezet.add(k);kant[x.f]=k})}});
+ return T.map((t,i)=>{if(i===0)return 'de hoofdstad';const c=COF[i],[lid,...rest]=W[t.t].split(' ');return kant[i]?`${lid} ${kant[i]} ${rest.join(' ')} van ${CN[c]}`:`${W[t.t]} van ${CN[c]}`})})();
 const naam=i=>VELDNAAM[i];
 
 // Toeval uit de stand zelf, zodat een bewaard potje precies zo verdergaat
@@ -157,7 +158,7 @@ const kansNu=(S,g)=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),bonusV(S,g.n
 // Zegels schudden: hoofdstad plus vijf andere. De eerste Heilige Grond die opengaat heet altijd holy1, net zo bij de extra hoofdsteden
 const kiesZegels=S=>{const n={};S.zs=['kroon',...schud(S,CAT.slice(1)).slice(0,REGELS.zegels-1)].map(k=>{const m=/^(holy|hs)/.exec(k);return m?m[1]+(n[m[1]]=(n[m[1]]||0)+1):k});S.open=0;S.z={holy:[],hs:[]};S.h={};CAT.forEach(k=>S.h[k]=-1)};
 const openZegel=S=>{if(S.open>=S.zs.length)return;const k=S.zs[S.open];
- if(k.startsWith('holy'))S.z.holy.push(kies(S,[0,1,2,3,4,5].filter(c=>!S.z.holy.includes(c))));if(k.startsWith('hs')){const f=kies(S,HS.filter(f=>!S.z.hs.includes(f)));S.z.hs.push(f);if(S.c[f].length){S.c[f]=[];meld(S,-1,`De steden in ${naam(f)} maken plaats voor de nieuwe hoofdstad`)}}
+ if(k.startsWith('holy'))S.z.holy.push(kies(S,CON.map((_,c)=>c).filter(c=>!S.z.holy.includes(c))));if(k.startsWith('hs')){const f=kies(S,HS.filter(f=>!S.z.hs.includes(f)));S.z.hs.push(f);if(S.c[f].length){S.c[f]=[];meld(S,-1,`De steden in ${naam(f)} maken plaats voor de nieuwe hoofdstad`)}}
  if(k==='arend')vliegArend(S);
  S.open++;meld(S,-1,`Nieuw zegel open: ${zegel(S,k)[0]}`)};
 

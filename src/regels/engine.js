@@ -1,6 +1,6 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:4,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
- loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,murenVast:0,murenVastUp:1,muurBouw:0,bouwMuur:0,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
@@ -18,6 +18,8 @@ const KAART=[null,
 KAART[13]=["De Toren",0,null,"Speel dit buiten je beurt, als een ander een kaart gebruikt: voor het effect, een aanval, een beweging of in een gevecht. Dat gaat niet door. De ander is de kaart en de betaalde mana kwijt. Ook deze kaart kan zo worden tegengehouden.","Betaal 3 mana en neem de tegengehouden kaart op hand. Je speelt hem in je eigen beurt; daarna, of aan het einde van de ronde, gaat hij terug naar de aflegstapel van de eigenaar."]; // Q, 29-12 00:23 en 00:33
 /* DE MUUR (Q, 30-12 08:36 en 08:39 UTC): op proef, de naam is voorlopig en staat alleen hier. Kies een gebied, van wie dan ook, en zet muren op 3 van zijn grenzen.
    Een muur is helemaal dicht, voor iedereen, ook voor wie hem zette: niet aanvallen, niet lopen, niet terugtrekken en geen versterking. Een oordeel gaat er wel overheen.
+   Een oordeel sloopt alle muren om het gebied waar het valt, ook de blijvende (Q, 30-12 09:05). sterk in de vraag = hoeveel er blijven staan.
+   Op proef, uit: muurBouw = de kaart zet 1 blijvende muur en bouwt 1 gebouw, met upgrade 2. bouwMuur = hetzelfde, maar dan als De Bouwmeester (Q, 30-12 09:09).
    Aan het einde van de ronde, na de oordelen, gaan ze weg. Met de upgrade blijft er 1 staan, het hele potje. S.muur = [{a, b, vast, p}], bestaat pas als er een muur staat. */
 KAART[14]=["De Muur",0,null,"Kies een gebied, ook van een ander, en zet op 3 van zijn grenzen een muur. Tot het einde van de ronde kan niemand daardoor aanvallen of lopen, ook jij niet.","1 van de 3 muren blijft de rest van het spel staan."];
 const PROEFMUUR=typeof location!=='undefined'?!!window.MUURPROEF||/[?&]muur\b/.test(location.search):typeof process!=='undefined'&&!!process.env.MUUR; // alleen dan zit hij in een nieuw deck: ?muur achter de link, window.MUURPROEF in een losse proefversie, of MUUR=1 bij een test
@@ -231,7 +233,7 @@ const STAP={
  // upgrade van Het Oordeel: voor 2 mana een tweede oordeel in een ander gebied
  bom2(S,{p,niet}){if(S.mana[p]>=REGELS.oordeel2)vraag(S,{t:'bom',p,tweede:1,prijs:REGELS.oordeel2,niet})},
  muur(S,x){vraag(S,{t:'muur',...x})},
- knal(S,{b}){const i=S.bom.findIndex(x=>x.id===b.id);if(i<0)return;b=S.bom.splice(i,1)[0];const f=S.knal=b.f,a=S.a[f],c=S.c[f].length,w=S.c[f].indexOf('vest'),loon=n=>{if(b.zwaar&&n&&S.o[f]!==b.p){S.mana[b.p]+=n;meld(S,b.p,`krijgt ${n} mana voor de gevallen legers`)}};
+ knal(S,{b}){const i=S.bom.findIndex(x=>x.id===b.id);if(i<0)return;b=S.bom.splice(i,1)[0];const f=S.knal=b.f;if(S.muur)S.muur=S.muur.filter(m=>m.a!==f&&m.b!==f);const a=S.a[f],c=S.c[f].length,w=S.c[f].indexOf('vest'),loon=n=>{if(b.zwaar&&n&&S.o[f]!==b.p){S.mana[b.p]+=n;meld(S,b.p,`krijgt ${n} mana voor de gevallen legers`)}};
   /* Q, 29-12 22:31: een vesting redt de helft van de legers, maar geen steden meer: alle steden gaan weg, ook de vesting zelf. De hoofdstad blijft altijd staan. */
   if(heeft(S,f,'vest')){const n=Math.floor(a/2),H=hoofd(S,f);S.a[f]-=n;if(!H)S.c[f]=[];meld(S,-1,`Het oordeel valt in ${naam(f)}: ${H?'de muren vangen hem op':'de vesting redt de helft van de legers'}, ${n} ${n===1?'leger':'legers'} dood${!H&&c?` en ${c} ${c>1?'steden':'stad'} kapot`:''}`);loon(n);return}
   meld(S,-1,`Het oordeel valt in ${naam(f)}: ${a} ${a===1?'leger':'legers'} dood${c?` en ${c} ${c>1?'steden':'stad'} kapot`:''}`);loon(a);S.a[f]=0;S.o[f]=-1;S.c[f]=[]},
@@ -318,8 +320,8 @@ const ANTW={
   if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
   const st=!!a.sterk;eis(v.akkoord||kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c,s,twee)},
  _effect(S,p,c,s,twee){
-  ({14:()=>doe(S,{d:'muur',p,n:REGELS.muren,sterk:s?1:0}),1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
-   4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>s?doe(S,{d:'plaats1',p,n:4,los:1},...S.bom.map(b=>({d:'schuif1',p,id:b.id}))):doe(S,{d:'wend',p}), /* Q, 29-12 00:21 */6:()=>doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
+  ({14:()=>REGELS.muurBouw?doe(S,{d:'muur',p,n:1,sterk:1},{d:'bouw',p},...(s?[{d:'bouw',p}]:[])):doe(S,{d:'muur',p,n:REGELS.muren,sterk:s?REGELS.murenVastUp:REGELS.murenVast}),1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
+   4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>s?doe(S,{d:'plaats1',p,n:4,los:1},...S.bom.map(b=>({d:'schuif1',p,id:b.id}))):doe(S,{d:'wend',p}), /* Q, 29-12 00:21 */6:()=>REGELS.bouwMuur?doe(S,{d:'bouw',p},...(s?[{d:'bouw',p}]:[]),{d:'muur',p,n:1,sterk:1}):doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
    7:()=>doe(S,{d:'loop',p,over:REGELS.loop},...(s?[{d:'aanval',p,nr:1,na:1},{d:'bouw',p}]:[{d:'land',p}])), // Q, 28-12 22:44: gewoon aanvallen OF bouwen, met de upgrade allebei; // eerst bewegen, dan bouwen, ook in het gebied dat je net innam (Q, 28-12 14:25)
    8:()=>doe(S,{d:'bond',p,sterk:s}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,over:s?REGELS.loopUpgrade:REGELS.loop},...(s?[{d:'aanval',p,nr:1,na:1}]:[])),
    10:()=>s?doe(S,{d:'aanval',p,heer:1,nr:1},{d:'aanval',p,heer:1,nr:2}):doe(S,{d:'heer',p}), /* Q, 28-12 23:41: 1 keer met bonus of 2 keer gewoon; upgrade 2 keer met bonus. Doorvallen is weg */11:()=>{if(s)doe(S,{d:'oogst',p});for(const f of van(S,p))S.a[f]+=isBoer(S,f)+heeft(S,f,'boer')}})[soortKaart(c)]()},
@@ -330,8 +332,8 @@ const ANTW={
   else if(v.nog&&S.mana[p]>=KAART[2][2]&&kaartKeus(S,v).length)doe(S,{d:'kiesKaart',p,wat:v.wat,n:1,prijs:KAART[2][2]})},
  bom(S,v,a){if(v.tweede){if(a.f===undefined)return;eis(a.f!==v.niet&&S.mana[v.p]>=v.prijs,'tweede oordeel');S.mana[v.p]-=v.prijs}eis(a.f>=0&&a.f<NV,'bom');const b={id:S.worpen*1000+S.beurt*10+S.bom.length,f:a.f,p:v.p,zwaar:false,t:S.beurt};S.bom.push(b);meld(S,v.p,v.tweede?`betaalt ${v.prijs} mana en legt een tweede oordeel in ${naam(a.f)}`:`legt een oordeel in ${naam(a.f)}`);if(v.sterk)doe(S,{d:'bom2',p:v.p,niet:a.f})},
  /* {f, n: [buren aan de andere kant van de muur], vast: welke daarvan blijft staan} */
- muur(S,v,a){const vrij=muurVrij(S,a.f),n=[...new Set(a.n)];eis(n.length===Math.min(v.n,vrij.length)&&n.every(x=>vrij.includes(x)),'muren zetten');eis(!v.sterk||!n.length||n.includes(a.vast),'welke muur blijft staan');
-  S.muur=[...(S.muur||[]),...n.map(b=>({a:a.f,b,vast:v.sterk&&b===a.vast?1:0,p:v.p}))];meld(S,v.p,`zet ${n.length===1?'een muur':n.length+' muren'} om ${naam(a.f)}${v.sterk&&n.length?', en die naar '+naam(a.vast)+' blijft staan':''}`)},
+ muur(S,v,a){const vrij=muurVrij(S,a.f),n=[...new Set(a.n)];eis(n.length===Math.min(v.n,vrij.length)&&n.every(x=>vrij.includes(x)),'muren zetten');const vast=[...new Set([].concat(a.vast??[]))];eis(vast.length===Math.min(v.sterk||0,n.length)&&vast.every(x=>n.includes(x)),'welke muur blijft staan');
+  S.muur=[...(S.muur||[]),...n.map(b=>({a:a.f,b,vast:vast.includes(b)?1:0,p:v.p}))];meld(S,v.p,`zet ${n.length===1?'een muur':n.length+' muren'} om ${naam(a.f)}${vast.length?', en die naar '+vast.map(naam).join(' en ')+(vast.length>1?' blijven':' blijft')+' staan':''}`)},
  plaats1(S,v,a){eis(v.eigen?S.o[a.f]===v.p:S.o[a.f]>=0,'plaatsen');S.a[a.f]+=v.n;if(v.eigen){meld(S,v.p,`zet ${v.n} legers in ${naam(a.f)}`);return}const q=S.o[a.f];if(q!==v.p)meld(S,v.p,`zet ${v.n} legers bij ${PN[q]} in ${naam(a.f)}`);if(!v.los)doe(S,{d:'schuif1',p:v.p,f:a.f,ver:v.ver})},
  wend(S,v,a){const p=v.p;if(a.k==='stuur')doe(S,{d:'plaats1',p,n:2,los:1},{d:'welk',p});else doe(S,{d:'plaats1',p,n:4,los:1})},
  welk(S,v,a){const b=S.bom.find(b=>b.f===a.f);eis(b,'oordeel kiezen');doe(S,{d:'schuif1',p:v.p,id:b.id})},

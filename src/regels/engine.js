@@ -2,12 +2,12 @@
 const REGELS={muren:3,murenVast:1,murenVastUp:2,muurBouw:0,bouwMuur:0, /* De Vrouw */
  doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:3,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
  loop:10,loopUpgrade:10,leegPerLoop:1,gevechtLoop:10,
- dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:2 /* Q, 30-12 12:18: steeds 2 worpen, daarna de kaarten (was 3) */,stenenMax:5,raak:5,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:4,landMin:8,deelMin:4,bergMin:3,kluisKaarten:3,thuisMin:2,nestMin:2,nesten:3,oogstThuis:1,oogstThuisUp:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:2 /* Q, 30-12 12:18: steeds 2 worpen, daarna de kaarten (was 3) */,stenenMax:5,raak:5,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:4,landMin:8,deelMin:4,graanMin:5 /* Q, 30-12 12:37: Boerderijen vanaf 5 */,bergMin:3,kluisKaarten:3,thuisMin:2,nestMin:2,nesten:3,oogstThuis:1,oogstThuisUp:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
 ["De Magiër",0,3,"Plaats 2 legers in een van je gebieden. Upgrade daarna 1 kaart uit je hand, voor de rest van het spel.",null,"Upgrade nog een kaart uit je hand."],
-["De Volle Kelk",0,null,"Krijg 4 mana.","Krijg 7 mana."],
+["De Volle Kelk",0,null,"Krijg 2 mana, en 2 mana voor elke hoofdstad die je hebt.","Krijg 7 mana."], /* op de reservebank (Q, 30-12 12:37): zit niet in het deck, tekst is 2 plus 2 per hoofdstad. De upgrade is nog de oude */
 ["Het Oordeel",0,null,"Leg een oordeel in een gebied. Aan het einde van de ronde gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond. De steden gaan dan wel allemaal kapot, ook de vesting. Een hoofdstad gaat nooit kapot. Je mag deze kaart niet als je laatste kaart spelen.","Betaal 2 mana en leg een tweede oordeel in een ander gebied."],
 ["De Wending",0,null,"Plaats 4 legers in een gebied naar keuze. Of plaats er 2 en stuur één oordeel één gebied verder. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers en stuur alle oordelen één gebied verder."],
 ["De Bouwmeester",0,2,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
@@ -26,7 +26,7 @@ KAART[13]=["De Toren",0,null,"Speel dit buiten je beurt, als een ander een kaart
 KAART[14]=["De Vrouw",0,null,"Kies een gebied, ook van een ander, en sluit 3 van zijn grenzen af. Niemand kan daar aanvallen of lopen, ook jij niet. 2 doornhagen gaan aan het einde van de ronde weg, 1 witte muur blijft staan.","1 doornhaag en 2 witte muren."];
 const NR=[0,3,12,1,8,2,11,4,9,5,7,6,7,10,13]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee
-const DECK=[1,2,3,4,5,6,7,8,9,10,11,14], /* De Toren (13) is uit het deck (Q, 30-12 12:18); de kaart bestaat nog voor potjes die al liepen. Eén Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;
+const DECK=[1,2,4,5,6,7,8,9,10,11,14], /* De Volle Kelk (3) staat op de reservebank (Q, 30-12 12:37). De Toren (13) is uit het deck (Q, 30-12 12:18); de kaart bestaat nog voor potjes die al liepen. Eén Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;
 const PN=['Blauw','Roze','Groen','Oranje'],THUIS=BORDDATA.thuis,STUK=BORDDATA.stuk,NV=T.length; // het bord (kaart.js of kaart-slang.js) zegt waar je begint
 /* Hoeveel spelers? Dat zegt het bord (BORDDATA.spelers, anders 4). De stand heeft altijd vier stoelen, want daar rekenen het scherm en de computerspelers op.
    Met 3 spelers is de vierde stoel leeg: geen land, geen kaarten, altijd gepast, en achteraan in elke volgorde. Dat is dezelfde stand als iemand die is uitgeschakeld (ligtUit).
@@ -84,7 +84,7 @@ const zegel=(S,k)=>({
  stad:()=>['Meeste steden',`Heb de meeste zelfgebouwde steden, minstens ${REGELS.stadMin}. De stad van de opzet telt mee, en ook een stad die je van een ander overneemt. Voorgedrukte boerderijen en hoofdsteden tellen niet.`,REGELS.stadMin,p=>{let n=0;for(let f=0;f<NV;f++)if(S.o[f]===p)n+=S.c[f].length;return n},S.c.flatMap((c,f)=>c.length?[f]:[])],
  land:()=>['Meeste gebieden',`Heb de meeste gebieden op de hele kaart, minstens ${REGELS.landMin}.`,REGELS.landMin,p=>van(S,p).length,[]],
  holy1:()=>holy(S,0),holy2:()=>holy(S,1),hs1:()=>extraStad(S,0),hs2:()=>extraStad(S,1),
- graan:()=>['Boerderijen',`Heb de meeste boerderijen van de kaart, minstens ${REGELS.deelMin}. Zelfgebouwde boerderijen tellen mee.`,REGELS.deelMin,p=>boerderijen(S,p),S.c.flatMap((c,f)=>isBoer(S,f)||c.includes('boer')?[f]:[])],
+ graan:()=>['Boerderijen',`Heb de meeste boerderijen van de kaart, minstens ${REGELS.graanMin}. Zelfgebouwde boerderijen tellen mee.`,REGELS.graanMin,p=>boerderijen(S,p),S.c.flatMap((c,f)=>isBoer(S,f)||c.includes('boer')?[f]:[])],
  mana:()=>['Manavelden',`Heb de meeste manavelden, minstens ${REGELS.manaMin}. Het zijn er ${DRIE.length}. De hoofdsteden tellen niet mee.`,REGELS.manaMin,p=>tel(S,p,DRIE),DRIE],
  heide:()=>['Heide',`Heb de meeste heidevelden, minstens ${REGELS.heideMin}. Heide is een veld met 2 bouwplekken en verder niets.`,REGELS.heideMin,p=>tel(S,p,HEIDE),HEIDE],
  arend:()=>["Eagle’s Flight",`Bezit ${naam(S.z.arend)}, waar de adelaar deze ronde zit. Elke ronde vliegt hij naar een ander gebied: eerst naar barbaren, dan naar lege gebieden, dan naar het gebied met de minste legers.`,1,p=>+(S.o[S.z.arend]===p),[S.z.arend]],
@@ -348,7 +348,7 @@ const ANTW={
   if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
   const st=!!a.sterk;eis(v.akkoord||kanEffect(S,p,c,st),'effect');S.mana[p]-=kost(S,p,c,st);const s=c===2?st:plus(S,p,c),twee=st||GRATIS2.includes(c)&&s;leg(S,p,c);meld(S,p,`speelt ${KAART[c][0]}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c,s,twee)},
  _effect(S,p,c,s,twee){
-  ({14:()=>REGELS.muurBouw?doe(S,{d:'muur',p,n:1,sterk:1},{d:'bouw',p},...(s?[{d:'bouw',p}]:[])):doe(S,{d:'muur',p,n:REGELS.muren,sterk:s?REGELS.murenVastUp:REGELS.murenVast}),1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:4},
+  ({14:()=>REGELS.muurBouw?doe(S,{d:'muur',p,n:1,sterk:1},{d:'bouw',p},...(s?[{d:'bouw',p}]:[])):doe(S,{d:'muur',p,n:REGELS.muren,sterk:s?REGELS.murenVastUp:REGELS.murenVast}),1:()=>doe(S,{d:'kiesKaart',p,wat:'terug',n:1}),2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1},{d:'kiesKaart',p,wat:'sterk',n:s?2:1,nog:!s}),3:()=>{S.mana[p]+=s?7:2+2*tel(S,p,STEDEN)},
    4:()=>vraag(S,{t:'bom',p,sterk:s}),5:()=>s?doe(S,{d:'plaats1',p,n:4,los:1},...S.bom.map(b=>({d:'schuif1',p,id:b.id}))):doe(S,{d:'wend',p}), /* Q, 29-12 00:21 */6:()=>REGELS.bouwMuur?doe(S,{d:'bouw',p},...(s?[{d:'bouw',p}]:[]),{d:'muur',p,n:1,sterk:1}):doe(S,{d:'bouw',p,legers:s?4:2},...(twee?[{d:'bouw',p}]:[])),
    7:()=>doe(S,{d:'loop',p,over:REGELS.loop},...(s?[{d:'aanval',p,nr:1,na:1},{d:'bouw',p}]:[{d:'land',p}])), // Q, 28-12 22:44: gewoon aanvallen OF bouwen, met de upgrade allebei; // eerst bewegen, dan bouwen, ook in het gebied dat je net innam (Q, 28-12 14:25)
    8:()=>doe(S,{d:'bond',p,sterk:s}),9:()=>doe(S,{d:'plaats',p,n:3,waarom:'opmars'},{d:'loop',p,over:s?REGELS.loopUpgrade:REGELS.loop},...(s?[{d:'aanval',p,nr:1,na:1}]:[])),

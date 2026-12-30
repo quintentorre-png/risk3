@@ -4,7 +4,7 @@
 const GROOT = ['kiesKaart']; // vragen met een eigen schermvullend blad: het gewone vel en de telefoon laten die over
 const KAARTKEUS = (() => {
   /* wat er verandert, in één korte zin; de hele tekst staat op de kaart zelf */
-  const l6 = `${REGELS.loop} beweging`, l10 = `${REGELS.loopUpgrade} beweging, daarna een aanval`;
+  const l6 = `${REGELS.loop} beweging`, l10 = `${REGELS.loopUpgrade} beweging en daarna een aanval`;
   const NIEUW = { 1: ['Uit je aflegstapel', 'Ook uit je trekstapel'], 3: ['4 mana', '7 mana'], 4: ['Eén oordeel', 'Voor 2 mana een tweede'], 5: ['4 legers, of 2 en één oordeel verder', '4 legers en alle oordelen verder'], 6: ['Een stad en 2 legers', 'Een stad en 4 legers'], 7: ['Aanvallen of bouwen', 'Aanvallen en bouwen'], 8: ['De ander betaalt 3 mana', 'De ander betaalt 1 mana'], 9: [l6, l10], 10: ['1 aanval met bonus, of 2 gewone', '2 aanvallen met bonus'], 14: ['3 muren, deze ronde', '1 van de 3 blijft altijd staan'], 11: ['1 leger per boerderij', 'Eerst 3 extra legers'], 13: ['Houdt een kaart tegen', 'En voor 3 mana neem je hem'] };
   const blad = document.createElement('div'); blad.id = 'kaartkeus'; blad.className = 'grootblad'; blad.hidden = true; blad.setAttribute('role', 'dialog'); blad.setAttribute('aria-label', 'Kies een kaart'); document.body.appendChild(blad);
   const $$ = s => blad.querySelector(s), staand = () => innerHeight > innerWidth;

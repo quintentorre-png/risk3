@@ -58,8 +58,8 @@ const SLAGVELD = (() => {
   /* wat elke handkaart hier kan. Eén kaart kan bij de verdediger twee dingen: versterking halen en terugtrekken */
   const kaarten = () => { const v = S.vraag, g = S.g, p = v.p, l = [];
     for (const c of S.hand[p]) { const heer = soortKaart(c) === 10, k = [];
-      if (v.t === 'vecht') { if (heer && !(g.heer & 1)) k.push(['heer', 'Raak op 4, 5 en 6']); if (!g.kaart[0] && kanHalen(S, 0, c)) k.push(['versterk', `Tot ${gevechtLoop(S, p, c).over} erbij halen`]); }
-      else { if (v.t === 'weer' && weerKaart(S, p) === c) k.push(['weer', `Raak op 4, 5 en 6${kost(S, p, c, false) ? ` <img src="assets/mana/druppel.webp" alt="mana">${kost(S, p, c, false)}` : ''}`]); if (g.worp && kanHalen(S, 1, c)) k.push(['steun', `Tot ${gevechtLoop(S, p, c).over} erbij halen`]); if (kanWeg(S, c)) k.push(['weg', `Tot ${gevechtLoop(S, p, c).over} terugtrekken`]); }
+      if (v.t === 'vecht') { if (heer && !(g.heer & 1)) k.push(['heer', 'Raak op 4, 5 en 6']); if (!g.kaart[0] && kanHalen(S, 0, c)) k.push(['versterk', `Legers erbij halen, ${gevechtLoop(S, p, c).over} beweging`]); }
+      else { if (v.t === 'weer' && weerKaart(S, p) === c) k.push(['weer', `Raak op 4, 5 en 6${kost(S, p, c, false) ? ` <img src="assets/mana/druppel.webp" alt="mana">${kost(S, p, c, false)}` : ''}`]); if (g.worp && kanHalen(S, 1, c)) k.push(['steun', `Legers erbij halen, ${gevechtLoop(S, p, c).over} beweging`]); if (kanWeg(S, c)) k.push(['weg', `Legers terugtrekken, ${gevechtLoop(S, p, c).over} beweging`]); }
       if (k.length) l.push([c, k]); }
     return l; };
   const antw = a => { if (bezig) return; kies = false; el.classList.remove('kies'); zeg(a); };

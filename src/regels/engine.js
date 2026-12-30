@@ -1,6 +1,7 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:3,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
- loop:6,loopUpgrade:10,leegPerLoop:1,gevechtLoop:6,dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,murenVast:0,murenVastUp:1,muurBouw:0,bouwMuur:0,buit:2,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ loop:10,loopUpgrade:10,leegPerLoop:1,gevechtLoop:10,
+ dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,murenVast:0,murenVastUp:1,muurBouw:0,bouwMuur:0,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
@@ -9,9 +10,9 @@ const KAART=[null,
 ["Het Oordeel",0,null,"Leg een oordeel in een gebied. Aan het einde van de ronde gaat daar alles kapot: alle legers en alle steden. Ligt er een vesting, dan sterft maar de helft van de legers, naar beneden afgerond. De steden gaan dan wel allemaal kapot, ook de vesting. Een hoofdstad gaat nooit kapot. Je mag deze kaart niet als je laatste kaart spelen.","Betaal 2 mana en leg een tweede oordeel in een ander gebied."],
 ["De Wending",0,null,"Plaats 4 legers in een gebied naar keuze. Of plaats er 2 en stuur één oordeel één gebied verder. Is het gebied van een ander, dan zijn de legers van die speler.","Plaats 4 legers en stuur alle oordelen één gebied verder."],
 ["De Bouwmeester",0,2,"Bouw een stad en plaats er 2 legers.","Je plaatst 4 legers in plaats van 2.","Bouw nog een stad."],
-["Het Beloofde Land",0,null,"Verplaats met 6 beweging. Daarna kies je: val aan, of bouw een stad. Bouwen mag ook in een gebied dat je net hebt ingenomen. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Na het verplaatsen doe je allebei: eerst aanvallen, daarna een stad bouwen."],
+["Het Beloofde Land",0,null,"Verplaats met 10 beweging. Daarna kies je: val aan, of bouw een stad. Bouwen mag ook in een gebied dat je net hebt ingenomen. Leg je hem af in een gevecht, dan krijg je ook 10 beweging.","Na het verplaatsen doe je allebei: eerst aanvallen, daarna een stad bouwen."],
 ["De Geliefden",0,null,"Kies een andere speler. Die trekt 1 kaart. Betaalt die speler daarna 3 mana, dan trek jij ook 1 kaart. Dat hoeft niet.","De ander betaalt daarvoor maar 1 mana in plaats van 3."],
-["De Opmars",0,null,"Plaats 3 legers en verplaats met 6 beweging. Leg je hem af in een gevecht, dan krijg je ook 6 beweging.","Je krijgt 10 beweging in plaats van 6, ook als je hem aflegt in een gevecht. Na het verplaatsen mag je als laatste nog aanvallen."],
+["De Opmars",0,null,"Plaats 3 legers en verplaats met 10 beweging. Leg je hem af in een gevecht, dan krijg je ook 10 beweging.","Na het verplaatsen mag je als laatste nog aanvallen."],
 ["De Heer",0,null,"Kies: val 1 keer aan en raak dat hele gevecht op 4, 5 en 6, of val 2 keer gewoon aan. Je mag hem ook spelen in een gevecht dat al loopt, als aanvaller of als verdediger: dan raak je de rest van dat gevecht op 4, 5 en 6.","Val 2 keer aan en raak in beide gevechten op 4, 5 en 6."],
 ["De Oogst",0,null,"Plaats 1 leger op elke boerderij die je hebt.","Plaats eerst 3 legers op één van je boerderijen, en daarna 1 leger op elke boerderij die je hebt."]];
 /* De naam van kaart 13 staat alleen hier (Q, 29-12 00:46: niet De Toren maar iets met tegenhouden, voorlopig De Toren; kan nog één keer veranderen). Elders: KAART[13][0]. Het gebouw heet overal schutterstoren. */
@@ -66,6 +67,7 @@ const tot=(S,n)=>Math.floor(rnd(S)*n),kies=(S,l)=>l[tot(S,l.length)];
 const schud=(S,l)=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=tot(S,i+1);[l[i],l[j]]=[l[j],l[i]]}return l};
 
 const van=(S,p)=>S.o.flatMap((q,i)=>q===p?[i]:[]);
+const ligtUit=(S,p)=>S.rd>0&&!S.o.includes(p); // uitgeschakeld: na de opzet geen enkel gebied meer
 const tel=(S,p,l)=>{let n=0;for(const f of l)if(S.o[f]===p)n++;return n};
 const boerderijen=(S,p)=>van(S,p).reduce((n,f)=>n+isBoer(S,f)+heeft(S,f,'boer'),0);
 // Q 28-12 11:29: zegels geven geen mana meer. Elke hoofdstad (het midden en een tweede door een zegel) geeft 2 mana per ronde, een manaveld 1.
@@ -120,11 +122,13 @@ const bouwbaar=(S,p)=>van(S,p).filter(f=>plekken(S,f));
 // waar je bij deze vraag mag bouwen: in de opzet op elke vrije plek die je hebt, bij `alleen` (een ouder potje) alleen daar
 const bouwVelden=(S,v)=>v.opzet&&v.alleen===undefined?van(S,v.p).filter(f=>plekken(S,f)>S.c[f].length):v.alleen!==undefined?[v.alleen].filter(f=>plekken(S,f)>S.c[f].length):bouwbaar(S,v.p);
 const vol=(S,f)=>S.c[f].length>=plekken(S,f);
-// Bewegen gaat per leger: 1 beweging is 1 leger, zo ver als het wil door aaneengesloten eigen gebied (Q, 27-12 20:49). Grenzen tellen niet.
+// Bewegen gaat per grens: elk leger dat een grens over gaat kost 1 beweging, door aaneengesloten eigen gebied (Q, 30-12; daarvoor telden alleen de legers).
+// Wat kost het om n legers van gebied a naar gebied b te brengen? Altijd langs de kortste weg.
+const loopKost=(S,p,van,naar,n,door)=>n*bereik(S,p,van,door)[naar];
 const lopers=(S,p,v)=>{ // zetten die nu mogen: {van:{naar:max}}
  const u={};const blijf=v.strijd&&v.uit!==undefined?0:1; // de verdediger mag een gevecht helemaal verlaten
  for(const f of van(S,p)){if(S.a[f]<=blijf||v.naar===f||v.uit!==undefined&&v.uit!==f)continue;const d=bereik(S,p,f,v.door);
-  for(const n in d){if(v.naar!==undefined&&+n!==v.naar||S.o[n]!==p&&(v.nieuw||0)>=REGELS.leegPerLoop)continue;const m=Math.min(S.a[f]-blijf,v.over);if(m>0)(u[f]=u[f]||{})[n]=m}}return u};
+  for(const n in d){if(v.naar!==undefined&&+n!==v.naar||S.o[n]!==p&&(v.nieuw||0)>=REGELS.leegPerLoop)continue;const m=Math.min(S.a[f]-blijf,Math.floor(v.over/d[n]));if(m>0)(u[f]=u[f]||{})[n]=m}}return u};
 // De Wending: waar mag een oordeel uit gebied f heen? ver: 1 gebied, of 2 met de upgrade. Er blijft niets liggen voor later in de ronde (Q, 28-12 20:18 UTC)
 const wendDoel=(S,f,ver=1)=>ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))].filter(n=>n!==f):T[f].n;
 const bouwplekken=(S,p)=>bouwbaar(S,p).reduce((n,f)=>n+plekken(S,f),0),vrijePlek=(S,p)=>bouwbaar(S,p).some(f=>!vol(S,f));
@@ -215,17 +219,19 @@ const STAP={
   if(S.rd>1&&openZ(S).includes('arend'))vliegArend(S); // eerst verhuizen (niet in ronde 1: dan zit hij er net): gaat het zegel nu pas open, dan kiest openZegel de eerste plek
   if(S.rd>1)openZegel(S);
   doe(S,...(S.rd>1?S.orde.map(p=>({d:'inkomen',p,z:z[p]})):[]),{d:'trekken'},{d:'zet',i:0,k:1})},
- inkomen(S,{p,z}){if(!van(S,p).length){vraag(S,{t:'terug',p});doe(S,{d:'inkomen2',p,z});return}STAP.inkomen2(S,{p,z})},
+ /* Q, 30-12 08:45: wie geen gebied meer heeft is uitgeschakeld en komt niet terug. Hij krijgt niets, trekt niets en speelt niet meer (ligtUit) */
+ inkomen(S,{p,z}){if(ligtUit(S,p))return;STAP.inkomen2(S,{p,z})},
  inkomen2(S,{p,z=0}){const m=manaPlus(S,p)+z*REGELS.zegelMana;let l=0;S.mana[p]+=m;
   /* Q 27-12 20:48 UTC: geen vaste legers meer per ronde. Elk boerderijleger komt vanzelf op zijn eigen boerderij te staan. */
   for(const f of van(S,p)){const n=isBoer(S,f)+heeft(S,f,'boer');S.a[f]+=n;l+=n}
   if(m||l)meld(S,p,`krijgt ${m?m+' mana':''}${m&&l?' en ':''}${l?`${l} ${l===1?'leger':'legers'} op ${l===1?'zijn boerderij':'zijn boerderijen'}`:''}`);
   if(REGELS.basisLegers)doe(S,{d:'plaats',p,n:REGELS.basisLegers,waarom:'inkomen'})},
- trekken(S){for(const p of S.orde)trek(S,p,REGELS.kaarten)},
+ trekken(S){for(const p of S.orde)if(!ligtUit(S,p))trek(S,p,REGELS.kaarten)},
  zet(S,{i,k}){ // speler i in de volgorde, k-de keer rond
   if(i>3){if(k>1&&S.pas.every(x=>x)){doe(S,{d:'eindeRonde'});return}i=0;k++}
   const p=S.orde[i];doe(S,{d:'zet',i:i+1,k});
   if(k===2)S.gekeken[p]=true;
+  if(!S.pas[p]&&ligtUit(S,p)){S.pas[p]=true;while(S.hand[p].length)leg(S,p,S.hand[p][0])}
   if(!S.pas[p]&&!S.hand[p].length){S.pas[p]=true;meld(S,p,'heeft geen kaarten meer')}
   if(S.pas[p])return;
   S.beurt++;doe(S,{d:'beurt',p},{d:'naBeurt',p})},
@@ -272,11 +278,11 @@ const STAP={
  negeer(S,{w}){const g=S.g,p=w?g.v:g.p;if(p>=0&&g.raak[1-w]>0&&!g.kaart[w]&&S.hand[p].length&&S.mana[p]>=REGELS.negeerMana)vraag(S,{t:'negeer',p,w})},
  doden(S){const g=S.g,x=Math.min(g.raak[0],S.a[g.naar]),y=Math.min(g.raak[1],g.n);g.dood=[y,x];g.n-=y;S.a[g.naar]-=x;vraag(S,{t:'zien',p:g.p})},
  naWorp(S){const g=S.g,f=g.naar;
-  if(S.a[f]<=0&&g.n>0){const w=g.v;neem(S,g.p,f,g.n);meld(S,g.p,`verovert ${naam(f)}${w>=0?' op '+PN[w]:' op de barbaren'} met ${g.n} over`);if(w<0){S.mana[g.p]+=REGELS.buit;meld(S,g.p,`krijgt ${REGELS.buit} mana buit`)}S.g=null;if(g.door>0)doe(S,{d:'door',p:g.p,f,door:g.door,gratis:g.gratis});doe(S,{d:'over',p:g.p,van:g.van,naar:f})}
-  else if(g.n<=0){if(S.a[f]<=0)S.a[f]=1;meld(S,g.p,`verliest het gevecht om ${naam(f)}`);S.g=null;verlaat(S,g.van)}
+  if(S.a[f]<=0&&g.n>0){const w=g.v;neem(S,g.p,f,g.n);meld(S,g.p,`verovert ${naam(f)}${w>=0?' op '+PN[w]:' op de barbaren'} met ${g.n} over`);if(w<0&&REGELS.buit){S.mana[g.p]+=REGELS.buit;meld(S,g.p,`krijgt ${REGELS.buit} mana buit`)}S.g=null;if(g.door>0)doe(S,{d:'door',p:g.p,f,door:g.door,gratis:g.gratis});doe(S,{d:'over',p:g.p,van:g.van,naar:f})}
+  else if(g.n<=0){const beide=S.a[f]<=0; /* Q, 30-12 08:46: sterven de laatsten tegelijk, dan zijn ze allebei dood; de verdediger houdt er geen 1 over en zijn gebied is van niemand */meld(S,g.p,beide?`en ${g.v>=0?PN[g.v]:'de barbaren'} verliezen allebei hun laatste legers bij ${naam(f)}`:`verliest het gevecht om ${naam(f)}`);S.g=null;if(beide){S.a[f]=0;S.o[f]=-1}verlaat(S,g.van)}
   else doe(S,{d:'worp'})}};
 // Bewegen in een gevecht kost 1 kaart. Versterking halen mag pas na de eerste worpen; de verdediger mag ook al daarvoor legers terugtrekken (stap vlucht). De aanvaller mag dan gratis stoppen.
-// De Opmars loopt met de upgrade verder en valt dan als laatste aan (Q, 28-12 22:39). Het Beloofde Land loopt altijd 6 (Q, 22:44).
+// Bewegen is overal 10: met elke kaart, in een gevecht en op De Opmars en Het Beloofde Land (Q, 30-12). De Opmars valt met de upgrade als laatste nog aan (Q, 28-12 22:39).
 // Door gebieden van anderen heen lopen bestaat niet meer.
 const loopMet=(S,p,c)=>({over:soortKaart(c)===9&&plus(S,p,c)?REGELS.loopUpgrade:REGELS.loop});
 const gevechtLoop=(S,p,c)=>VERLOOP.includes(c)?loopMet(S,p,c):{over:REGELS.gevechtLoop};
@@ -298,7 +304,7 @@ const gebruik=(S,v,a)=>{const c=a&&a.c;if(c===undefined||c===null)return null;
  if(v.t==='beurt'&&a.k!=='pas')return {p:v.p,c,hoe:a.k==='aanval'?'aanval':a.k==='loop'?'loop':'effect'};
  if(v.t==='weer'||v.t==='steun')return {p:v.p,c,hoe:'gevecht'};
  if(v.t==='vecht'&&['heer','weg','versterk'].includes(a.k))return {p:v.p,c,hoe:'gevecht'};return null};
-const dwazen=(S,na)=>[1,2,3].map(i=>(na+i)%4).filter(q=>S.hand[q].includes(13));
+const dwazen=(S,na)=>[1,2,3].map(i=>(na+i)%4).filter(q=>S.hand[q].includes(13)&&!ligtUit(S,q));
 const dwaasVraag=S=>{const W=S.dw;W.rij=W.rij.filter(q=>q!==W.p||(W.keer%2===1&&(W.c!==13||S.hand[q].filter(x=>x===13).length>1))); /* je houdt je eigen kaart niet tegen, en de kaart die je net uitspeelt kan zichzelf niet redden */if(!W.rij.length){dwaasLos(S);return}const q=W.rij.shift();
  S.vraag={t:'dwaas',p:q,van:W.keer?W.laatst:W.p,c:W.keer?13:W.c,eerst:W.c,wie:W.p,hoe:W.hoe,keer:W.keer,steel:W.keer%2===0&&plus(S,q,13)&&S.mana[q]>=REGELS.dwaasSteel?REGELS.dwaasSteel:0}}; /* upgrade (Q, 29-12 00:44): betaal 3 mana en neem de tegengehouden kaart op hand */
 const dwaasLos=S=>{const W=S.dw;S.dw=null;if(W.keer%2===0){ANTW[W.v.t](S,{...W.v,akkoord:1},W.a);return} /* akkoord: de zet was al goedgekeurd. Je eigen Toren kan intussen uit je hand zijn, en dan zou Het Oordeel ineens je laatste kaart zijn */const {p,c}=W;
@@ -348,8 +354,8 @@ const ANTW={
   /* elke groep mag op elk eigen gebied, ook meer groepen op hetzelfde (Q, 28-12 18:04) */
   /* na de vier groepen kies en plaats je als vijfde een stad, waar je wilt (Q, 28-12 18:29; dit vervangt de stad bij je grootste groep) */
   if(!v.groepen.length)doe(S,{d:'bouw',p:v.p,opzet:1},{d:'opzetVerder',v});else S.vraag=v},
- loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');
-  S.a[a.van]-=a.n;if(S.o[a.naar]!==v.p){v.nieuw=(v.nieuw||0)+1;neem(S,v.p,a.naar,a.n);meld(S,v.p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=a.n;v.over-=a.n;v.gedaan+=a.n;S.vraag=v},
+ loop(S,v,a){if(a.klaar)return;const m=lopers(S,v.p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');const prijs=loopKost(S,v.p,a.van,a.naar,a.n,v.door);
+  S.a[a.van]-=a.n;if(S.o[a.naar]!==v.p){v.nieuw=(v.nieuw||0)+1;neem(S,v.p,a.naar,a.n);meld(S,v.p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=a.n;v.over-=prijs;v.gedaan+=a.n;S.vraag=v},
  aanval(S,v,a){if(!a.van&&a.van!==0){if(v.land)doe(S,{d:'bouw',p:v.p});else if(v.nr!==2)meld(S,v.p,'valt toch niet aan');return}eis(S.o[a.van]===v.p&&doelen(S,v.p,a.van).includes(a.naar)&&S.a[a.van]>0&&(v.alleen===undefined||a.van===v.alleen)&&S.mana[v.p]>=(v.prijs||0),'aanvallen');S.mana[v.p]-=v.prijs||0;
   a={...a,n:S.a[a.van]}; /* al je legers gaan mee; hoeveel er blijven kies je erna */
   if(leegVeld(S,a.naar)){S.a[a.van]-=a.n;neem(S,v.p,a.naar,a.n);meld(S,v.p,`neemt ${naam(a.naar)} over`);if(v.heer&&v.door>0)doe(S,{d:'door',p:v.p,f:a.naar,door:v.door,gratis:v.gratis});doe(S,{d:'over',p:v.p,van:a.van,naar:a.naar});return}

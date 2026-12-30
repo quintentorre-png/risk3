@@ -2,7 +2,7 @@
 const REGELS={muren:3,murenVast:1,murenVastUp:2,muurBouw:0,bouwMuur:0, /* De Vrouw */
  doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:3,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
  loop:10,loopUpgrade:10,leegPerLoop:1,gevechtLoop:10,
- dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:4,landMin:8,deelMin:4,bergMin:3,kluisKaarten:3,thuisMin:2,nestMin:2,nesten:3,oogstThuis:1,oogstThuisUp:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:2 /* Q, 30-12 12:18: steeds 2 worpen, daarna de kaarten (was 3) */,stenenMax:5,raak:5,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:4,landMin:8,deelMin:4,bergMin:3,kluisKaarten:3,thuisMin:2,nestMin:2,nesten:3,oogstThuis:1,oogstThuisUp:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
@@ -26,7 +26,7 @@ KAART[13]=["De Toren",0,null,"Speel dit buiten je beurt, als een ander een kaart
 KAART[14]=["De Vrouw",0,null,"Kies een gebied, ook van een ander, en sluit 3 van zijn grenzen af. Niemand kan daar aanvallen of lopen, ook jij niet. 2 doornhagen gaan aan het einde van de ronde weg, 1 witte muur blijft staan.","1 doornhaag en 2 witte muren."];
 const NR=[0,3,12,1,8,2,11,4,9,5,7,6,7,10,13]; // nummer dat op de kaart staat (van Q, 27-12), per plek in KAART
 KAART[12]=KAART[10]; // de tweede Heer in elk deck is een eigen kaart, dus een upgrade geldt voor één van de twee
-const DECK=[1,2,3,4,5,6,7,8,9,10,11,13,14], /* één Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;
+const DECK=[1,2,3,4,5,6,7,8,9,10,11,14], /* De Toren (13) is uit het deck (Q, 30-12 12:18); de kaart bestaat nog voor potjes die al liepen. Eén Heer per deck (Q, 28-12 22:51); kaart 12 was de tweede en bestaat nog voor oude potjes */soortKaart=c=>c===12?10:c;
 const PN=['Blauw','Roze','Groen','Oranje'],THUIS=BORDDATA.thuis,STUK=BORDDATA.stuk,NV=T.length; // het bord (kaart.js of kaart-slang.js) zegt waar je begint
 /* Hoeveel spelers? Dat zegt het bord (BORDDATA.spelers, anders 4). De stand heeft altijd vier stoelen, want daar rekenen het scherm en de computerspelers op.
    Met 3 spelers is de vierde stoel leeg: geen land, geen kaarten, altijd gepast, en achteraan in elke volgorde. Dat is dezelfde stand als iemand die is uitgeschakeld (ligtUit).
@@ -288,7 +288,7 @@ const STAP={
  over(S,{p,van,naar}){if(S.o[naar]!==p||S.o[van]!==p){verlaat(S,van);return}if(S.a[naar]>1)vraag(S,{t:'over',p,van,naar,max:S.a[naar]});else verlaat(S,van)},
  weer(S){const p=S.g.v;if(p>=0&&weerKaart(S,p))vraag(S,{t:'weer',p})},
  worp(S){const g=S.g;if(g.st)g.vorig={st:g.st,vanaf:g.vanaf,raak:g.raak,dood:g.dood,keus:g.keus,gen:g.genegeerd,bonus:g.bonus};g.kaart=[false,false];g.st=g.raak=null;g.genegeerd=[false,false];
-  /* Q 28-12 00:52: een aanval gaat vanzelf drie worpen door. Pas daarna kiest de aanvaller (stoppen, doorgaan of een kaart voor versterking), en dan de verdediger. */
+  /* Q 28-12 00:52: een aanval gaat vanzelf een paar worpen door (REGELS.reeks: eerst 3, sinds Q 30-12 12:18 2). Pas daarna kiest de aanvaller (stoppen, doorgaan of een kaart voor versterking), en dan de verdediger. */
   if(g.worp%REGELS.reeks||!g.worp){doe(S,{d:'gooi'});return}vraag(S,{t:'vecht',p:g.p})},
  steun(S){const g=S.g;if(kanHalen(S,1)||kanWeg(S))vraag(S,{t:'steun',p:g.v})},
  /* Q, 29-12 00:35: de verdediger mag al vóór de eerste worpen een kaart afleggen om legers terug te trekken, een deel of allemaal. Staat er daarna niemand meer, dan neemt de aanvaller het gebied zonder te gooien. Versterking halen kan pas na de eerste worpen. */

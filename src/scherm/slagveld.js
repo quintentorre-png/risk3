@@ -1,4 +1,4 @@
-/* SLAGVELD · zo zie en bedien je een gevecht (Q, 28-12 00:52 en 00:53 UTC: drie worpen vanzelf, dan kiezen; simpel, wel met animatie).
+/* SLAGVELD · zo zie en bedien je een gevecht (Q, 28-12 00:52 en 00:53 UTC: een paar worpen vanzelf (REGELS.reeks, sinds Q 30-12 twee), dan kiezen; simpel, wel met animatie).
    Het echte bord blijft altijd de achtergrond en wordt alleen donkerder (Q, 28-12 13:28 UTC). De twee legers springen van hun gebied naar voren:
    links jij, rechts de ander. Eronder rollen de stenen, of staan een paar grote knoppen. Een kaart kies je uit je hand, groot in beeld.
    Hier staan de namen, aantallen, knoppen en het lint; alles wat beweegt tekent TONEEL (slagtoneel.js).
@@ -41,7 +41,7 @@ const SLAGVELD = (() => {
     return tl.add(TONEEL.worp([0, 1].map(w => g.st[w].map((n, i) => ({ n, raak: n >= vanaf[w], extra: i >= Math.min(5, w ? e.nV : e.nA) }))), TONEEL.stil()), .01);
   };
   /* de hoeveelste worp van de drie dit is */
-  const nr = n => { const q = $$('.sv-nr'); if (q) { q.setAttribute('aria-label', `Worp ${n} van 3`); q.innerHTML = !n ? '' : [1, 2, 3].map(i => `<i class="${i <= n ? 'aan' : ''}"></i>`).join(''); } };
+  const nr = n => { const q = $$('.sv-nr'); if (q) { q.setAttribute('aria-label', `Worp ${n} van ${REGELS.reeks}`); q.innerHTML = !n ? '' : Array.from({ length: REGELS.reeks }, (_, i) => i + 1).map(i => `<i class="${i <= n ? 'aan' : ''}"></i>`).join(''); } };
   const maat = () => { const w = innerWidth, h = innerHeight; return staand() ? Math.min(w / 390, h / 780) : Math.min(w / 1600, h / 900); };
   /* hoe het afliep, op een lint in de kleur van wie won. Daarna landen de stukken weer op het bord en wordt het licht */
   const slot = (t, p, f) => {

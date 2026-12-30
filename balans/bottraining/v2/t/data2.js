@@ -1,6 +1,6 @@
 // potjes maken om van te leren. Per stand vier rijen: kenmerken, uitslag (0/1), en een rustiger doel: uitslag gemengd met latere schattingen (lambda)
 // node data2.js naam N start net praatkans [rondes]
-const fs=require('fs'),G=require('./spel.js');const KAR=['eed','koop','slang','beer'];
+const fs=require('fs'),G=require('./spel.js');if(G.STOELEN.length!==4)throw Error('deze proef rekent met 4 spelers: zet BORD=slang');const KAR=['eed','koop','slang','beer'];
 exports.doe=t=>{const B=G.laad(t.net),K=B.AANTAL,uit=[],x=new Float64Array(K),L=.96;let w=[0,0,0,0];
  for(let i=0;i<t.n;i++){const z=t.van+i;let r=Math.imul(z,2654435761)>>>0;const ra=()=>{r=(Math.imul(r,1103515245)+12345)>>>0;return (r>>>8)/16777216};const st=ra()<+(process.env.STIJLEN||0)?['bekers','keizer','keizerin','zwaarden'].map(k=>[ra(),k]).sort((a,b)=>a[0]-b[0]).map(x=>ra()<.2?'':x[1]):null,praat=!!st||ra()<t.praat;const rij=[[],[],[],[]];
   const stoelen=[0,1,2,3].map(()=>({net:t.net,ruis:.012,praat:praat&&(!!st||ra()<.8),kar:KAR[Math.floor(ra()*4)],ai:process.env.MENG?['nieuw.js','nieuw.js','vd.js'][Math.floor(ra()*3)]:undefined}));

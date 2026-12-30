@@ -10,6 +10,8 @@
      d,h    hoe hard het doek en de halmen gaan (1 is gewoon). draai = radialen per tel om het eigen midden. drijf = [snelheid, begin]: schuift langs, van links naar rechts.
      as     het draaipunt in delen van de laag. slinger = [uitslag, snelheid]: gaat als een klok heen en weer. zweef = [uitslag, snelheid, begin]: deint op en neer.
      soort 'water' = een spiegel: b en b3 zijn de twee spiegelbeelden, val = waar de druppel valt, plat = hoe schuin je erop kijkt. w = hoe hard gemaskeerd water stroomt.
+     kantel = vaste draai in radialen. baan = functie van de tijd die [x, y, draai] teruggeeft: een eigen weg over de kaart. flakker = [laagste, snelheid]: gaat zacht aan en uit, zoals licht achter een raam; of een functie van de tijd.
+     soort 'vuur' = een vlam die likt (d = hoe wild). soort 'spiegel' = een beeld op golvend water. dozen[naam].helft = functie van de tijd: rechts van die plek (0 tot 1) staat alles in negatief.
      licht  een laag zonder tekening: 'stralen' om een punt, 'stof' dat langs waait, of 'sterren' (zie LICHT).
    Gebruik: zet KIJKDOOS.doek('naam', plek op het pad, negatief) in een scherm. Zolang er een doos te zien is loopt de klok.
    Zonder WebGL of met "minder beweging" staat hij stil. */
@@ -47,7 +49,8 @@ const KIJKDOOS = (() => {
 layout(location=0) in vec2 a;uniform vec4 vak;uniform vec2 heel,as;uniform float sp,hoek;out vec2 uv;
 void main(){uv=vec2(mix(a.x,1.-a.x,sp),a.y);vec2 p=vak.xy+a*vak.zw;if(hoek!=0.){vec2 m=(vak.xy+vak.zw*as)*heel,q=p*heel-m;p=(m+vec2(q.x*cos(hoek)-q.y*sin(hoek),q.x*sin(hoek)+q.y*cos(hoek)))/heel;}gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1);}`;
   const KOP = `#version 300 es
-precision highp float;in vec2 uv;out vec4 uit;uniform float t,neg,masker,schaduw,kd,kh,kw;uniform vec2 maat,oog;uniform sampler2D b,m;
+precision highp float;in vec2 uv;out vec4 uit;uniform float t,neg0,helft,doekb,masker,schaduw,kd,kh,kw,al;uniform vec2 maat,oog;uniform sampler2D b,m;
+#define neg (helft<0.?neg0:abs(neg0-step(helft,gl_FragCoord.x/doekb)))
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ruis(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 `;
@@ -61,8 +64,12 @@ if(masker>.5)for(int i=0;i<2;i++){q=texture(m,z);float f=z.x*17.-t*3.4+z.y*4.5;g
 float vl=sin(z.x*5.5*a-t*1.2)*.5+.5;vl=vl*vl*1.25+.25*ruis(vec2(z.x*7.-t,t*.35));g+=q.g*kh*.02*vec2(vl/a,.28*vl*vl);z=uv-g;}
 if(schaduw>.5){uit=vec4(vec3(neg*.75),1.)*texture(b,z,2.5).a*.38;return;}
 vec4 k=texture(b,z,-.6);if(q.b>.02){float sn=.35*(1.+kw*.6),f1=fract(t*sn),f2=fract(t*sn+.5),wg=.035*(.4+.6*kw)*q.b;vec4 w=mix(texture(b,z-vec2(0,(f1-.5)*wg)),texture(b,z-vec2(0,(f2-.5)*wg)),abs(f1*2.-1.));k=mix(k,w,smoothstep(.02,.3,q.b));}
-k.rgb*=1.+q.r*.2*sin(z.x*17.-t*3.4+z.y*4.5+1.2);k.rgb=clamp(k.rgb,0.,k.a);k.rgb=mix(k.rgb,k.a-k.rgb,neg);uit=k;}`;
+k.rgb*=1.+q.r*.2*sin(z.x*17.-t*3.4+z.y*4.5+1.2);k.rgb=clamp(k.rgb,0.,k.a);k.rgb=mix(k.rgb,k.a-k.rgb,neg);uit=k*al;}`;
 
+  /* VUUR: een getekende vlam die likt: onderaan staat hij vast, naar boven toe zwiept hij steeds meer. SPIEGEL: een beeld op het water, dat in stroken heen en weer schuift */
+  const VUUR = KOP + `void main(){float h=pow(1.-uv.y,1.35);vec2 z=uv;z.x+=(ruis(vec2(uv.x*2.2,uv.y*3.2+t*2.1))-.5)*.30*h*(.6+kd)+sin(uv.y*7.+t*4.3)*.02*h;z.y+=(ruis(vec2(uv.x*5.,t*2.6+uv.y))-.42)*.20*h*(.6+kd);
+vec4 k=z.x<0.||z.x>1.||z.y<0.?vec4(0):texture(b,z,-.6);if(schaduw>.5){uit=vec4(0);return;}k.rgb=min(k.rgb*(.94+.14*ruis(vec2(t*5.,1.))),vec3(k.a));k.rgb=mix(k.rgb,k.a-k.rgb,neg);uit=k*al;}`;
+  const SPIEGEL = KOP + `void main(){vec2 z=uv;float d=.25+uv.y;z.x+=(sin(uv.y*38.-t*1.9)+.6*sin(uv.y*71.+t*2.7))*.009*d*kd;z.y+=sin(uv.y*22.-t*1.4)*.012*d;vec4 k=z.x<0.||z.x>1.?vec4(0):texture(b,z,-.6);k*=smoothstep(-.75,-.35,sin(uv.y*64.+sin(uv.x*9.+t*.6)*1.7-t*.9)+.55-uv.y*.5);k.rgb=mix(k.rgb,k.a-k.rgb,neg);uit=k*al;}`;
   /* WATER: een spiegel met twee beelden (b en m). Om de paar tellen valt er een druppel; de kring die uitdijt laat het andere beeld achter. as = waar de druppel valt */
   const WATER = KOP + `uniform float plat;uniform vec2 val;void main(){vec2 p=(uv-val)*vec2(1.,maat.y/maat.x*plat);float r=length(p),T=9.,n=floor(t/T),a=t-n*T,R=a*.17,d=r-R;
 float golf=0.;for(int i=0;i<3;i++){float e=d+float(i)*.055;golf+=sin(e*70.)*exp(-e*e*900.)*(1.-.28*float(i));}golf*=exp(-a*.28);
@@ -70,7 +77,7 @@ vec2 z=uv+normalize(p+1e-4)*golf*.022+vec2(sin(uv.y*46.+t*1.5)*.0022+sin(uv.y*21
 vec3 k=mix(texture(b,z,-.5).rgb,texture(m,z,-.5).rgb,wissel);float glans=smoothstep(.45,.75,golf);k=mix(k,vec3(.62,.66,.86),glans*.75);k*=1.-.35*smoothstep(.35,.8,-golf);float al=smoothstep(1.,.97,length((uv-.5)*2.));uit=vec4(mix(k,1.-k,neg)*al,al);}`;
 
   /* LICHT: lagen zonder tekening. oogk = waar de kijker is, maat = het vak in punten van een kaart van 374 breed, mid = midden, kl = kleur */
-  const LICHT = KOP + `uniform vec2 oogk,mid;uniform vec3 kl;uniform float wat,sterk,cel,diep,groot,zaad,rand;
+  const LICHT = KOP + `uniform vec2 oogk,mid;uniform vec3 kl;uniform float alleen,wat,sterk,cel,diep,groot,zaad,rand;
 float straal(vec2 p,float g,float s){float a=abs(p.x),b=abs(p.y),d=g*.34/(1.+s);return max(0.,1.-(a/d+b/g))+max(0.,1.-(b/d+a/g));}
 void main(){vec2 p=uv*maat;vec3 k=mix(kl,1.-kl,neg);
 if(wat<.5){vec2 r=p-mid*maat;float l=length(r),h=atan(r.y,r.x)+t*.035,n=h*18./3.14159,j=floor(n+.5),lang=mod(j,2.)<.5?groot:groot*(.62+.05*sin(t*1.1+j));
@@ -83,13 +90,13 @@ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 h=g+vec2(x,y);float r1=h2(h+za
 if(rand>.5){float in_=min(min(m.x,maat.x-m.x),min(m.y,maat.y-m.y));if(in_>18.||in_<3.)continue;}
 float draai=r1*6.2832+oogk.x*(2.2+1.4*r2)+oogk.y*(1.4+1.6*r3)+t*(.10+.12*r2),gl=pow(max(0.,cos(draai)),8.),li=.2+.8*gl,gr=groot*(.35+.65*r3*r3)*(.72+.38*gl);
 float s=max(straal(d,gr,li),straal(mat2(.7071,-.7071,.7071,.7071)*d,gr*.5,1.)),a=smoothstep(0.,.16,s)*(.34+.5*gl);vec3 goud=mix(vec3(.90,.70,.30),vec3(1.,.93,.72),gl);if(r2>.76)goud=mix(vec3(.46,.72,.80),vec3(.88,.97,1.),gl);som+=vec4(goud*a,a)*(1.-som.a);}
-uit=som*sterk;}`;
+uit=som*sterk*(alleen>.5?neg:1.);}`;
   const SOORT = { stralen: 0, stof: 1, sterren: 2 };
 
   const el = document.createElement('canvas'), B = {}, T = {}, PR = {}; let g = null, gaf = false, loopt = false, laatst = 0;
   const maakProg = (n, src) => {
     const p = g.createProgram(); for (const [s, tekst] of [[g.VERTEX_SHADER, HOEK], [g.FRAGMENT_SHADER, src]]) { const q = g.createShader(s); g.shaderSource(q, tekst); g.compileShader(q); if (!g.getShaderParameter(q, g.COMPILE_STATUS)) console.error('kijkdoos', n, g.getShaderInfoLog(q)); g.attachShader(p, q); }
-    g.linkProgram(p); PR[n] = { p, u: Object.fromEntries(['vak', 'sp', 't', 'neg', 'masker', 'schaduw', 'maat', 'oog', 'b', 'm', 'heel', 'hoek', 'kd', 'kh', 'kw', 'as', 'val', 'plat', 'oogk', 'mid', 'kl', 'wat', 'sterk', 'cel', 'diep', 'groot', 'zaad', 'rand'].map(k => [k, g.getUniformLocation(p, k)])) };
+    g.linkProgram(p); PR[n] = { p, u: Object.fromEntries(['vak', 'sp', 't', 'neg0', 'helft', 'doekb', 'alleen', 'masker', 'schaduw', 'maat', 'oog', 'b', 'm', 'heel', 'hoek', 'kd', 'kh', 'kw', 'as', 'val', 'plat', 'oogk', 'mid', 'kl', 'wat', 'sterk', 'cel', 'diep', 'groot', 'zaad', 'rand', 'al'].map(k => [k, g.getUniformLocation(p, k)])) };
     g.useProgram(p); g.uniform1i(PR[n].u.b, 0); g.uniform1i(PR[n].u.m, 1); return g.getProgramParameter(p, g.LINK_STATUS);
   };
   const start = () => {
@@ -98,7 +105,7 @@ uit=som*sterk;}`;
     el.addEventListener('webglcontextlost', e => { e.preventDefault(); g = null; for (const k in T) delete T[k]; for (const k in PR) delete PR[k]; }, { once: true });
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-    if (!maakProg('lucht', LUCHT) || !maakProg('leef', LEEF) || !maakProg('licht', LICHT) || !maakProg('plaat', PLAAT) || !maakProg('water', WATER)) { gaf = true; g = null; } return g;
+    if (!maakProg('lucht', LUCHT) || !maakProg('leef', LEEF) || !maakProg('licht', LICHT) || !maakProg('plaat', PLAAT) || !maakProg('water', WATER) || !maakProg('vuur', VUUR) || !maakProg('spiegel', SPIEGEL)) { gaf = true; g = null; } return g;
   };
   const beeld = n => { if (!B[n]) { B[n] = new Image(); B[n].src = 'assets/doos/' + n; } return B[n]; }, klaar = i => i.complete && i.naturalWidth > 0;
   const metMasker = l => !!l.m;
@@ -130,19 +137,19 @@ uit=som*sterk;}`;
     const l = dozen[d.dataset.doos], s = scherp(d), w = Math.round(d.clientWidth * s), h = Math.round(d.clientHeight * s);
     if (!l || !w || !h || !l.every(x => x.licht || klaar(beeld(x.b + '.webp')) && (!metMasker(x) || klaar(beeld(x.b + '-m.png'))) && (!x.b3 || klaar(beeld(x.b3 + '.webp'))))) return false;
     if (d.width !== w || d.height !== h) { d.width = w; d.height = h; }
-    const c = d.getContext('2d'), ver = w / h, o = kijk(d, t), neg = +d.dataset.neg || 0;
+    const c = d.getContext('2d'), ver = w / h, o = kijk(d, t), neg = +d.dataset.neg || 0, helft = l.helft ? l.helft(t) : -1;
     if (!start()) { c.clearRect(0, 0, w, h); c.filter = neg ? 'invert(1)' : 'none'; for (const x of l) { if (x.licht) continue; const i = beeld(x.b + '.webp'), v = plek(x, i, o, ver); c.save(); if (x.sp) { c.translate(w, 0); c.scale(-1, 1); } c.drawImage(i, v[0] * w, v[1] * h, v[2] * w, v[3] * h); c.restore(); } return true; }
     if (el.width < w || el.height < h) { el.width = Math.max(el.width, w); el.height = Math.max(el.height, h); }
     g.viewport(0, el.height - h, w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
     for (const x of l) {
       if (x.licht) {
-        if (x.neg && !neg) continue; const { p, u } = PR.licht, br = x.maat || 374; g.useProgram(p); g.uniform1f(u.hoek, 0); g.uniform2f(u.heel, w, h); g.uniform4f(u.vak, 0, 0, 1, 1); g.uniform1f(u.sp, 0); g.uniform1f(u.t, t); g.uniform1f(u.neg, neg); g.uniform2f(u.maat, br, br / ver);
-        g.uniform2f(u.oogk, o[0], o[1]); g.uniform2f(u.mid, ...(x.mid || [.5, .5])); g.uniform3f(u.kl, ...(x.kl || [1, .85, .4])); g.uniform1f(u.wat, SOORT[x.licht]);
+        if (x.neg && !neg && helft < 0) continue; const { p, u } = PR.licht, br = x.maat || 374; g.useProgram(p); g.uniform1f(u.hoek, 0); g.uniform2f(u.heel, w, h); g.uniform4f(u.vak, 0, 0, 1, 1); g.uniform1f(u.sp, 0); g.uniform1f(u.t, t); g.uniform1f(u.neg0, neg); g.uniform1f(u.helft, helft); g.uniform1f(u.doekb, w); g.uniform2f(u.maat, br, br / ver);
+        g.uniform2f(u.oogk, o[0], o[1]); g.uniform2f(u.mid, ...(x.mid || [.5, .5])); g.uniform3f(u.kl, ...(x.kl || [1, .85, .4])); g.uniform1f(u.wat, SOORT[x.licht]); g.uniform1f(u.alleen, x.neg ? 1 : 0);
         for (const [k, st] of [['sterk', 1], ['cel', 60], ['diep', 6], ['groot', 9], ['zaad', 3], ['rand', 0]]) g.uniform1f(u[k], x[k] ?? st); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); continue;
       }
       const i = beeld(x.b + '.webp'), { p, u } = PR[x.soort || 'leef'], mm = metMasker(x); g.useProgram(p); stof(x.b + '.webp', 0, true); if (mm) stof(x.b + '-m.png', 1, false); if (x.b3) { stof(x.b3 + '.webp', 1, true); g.uniform2f(u.val, ...(x.val || [.5, .5])); g.uniform1f(u.plat, x.plat || 2.5); }
-      g.uniform1f(u.hoek, x.draai ? t * x.draai : x.slinger ? x.slinger[0] * Math.sin(t * x.slinger[1]) : 0); g.uniform2f(u.as, ...(x.as || [.5, .5])); g.uniform1f(u.kw, x.w ?? 0); g.uniform2f(u.heel, w, h); g.uniform1f(u.kd, x.d ?? 1); g.uniform1f(u.kh, x.h ?? 1); g.uniform1f(u.t, t); g.uniform1f(u.neg, neg); g.uniform1f(u.masker, mm ? 1 : 0); g.uniform1f(u.sp, x.sp ? 1 : 0); g.uniform2f(u.oog, o[0], o[1]);
-      for (const schaduw of x.s ? [1, 0] : [0]) { const v = plek(x, i, o, ver, schaduw ? .022 : 0); if (x.zweef) v[1] += Math.sin(t * x.zweef[1] + (x.zweef[2] || 0)) * x.zweef[0]; if (x.drijf) v[0] = (t * x.drijf[0] + x.drijf[1]) % 1 * (1 + x.b2 * 2) - x.b2 * 1.5; g.uniform1f(u.schaduw, schaduw); g.uniform4fv(u.vak, v); g.uniform2f(u.maat, v[2] * w, v[3] * h); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
+      const bn = x.baan ? x.baan(t) : [0, 0, 0]; g.uniform1f(u.hoek, (x.kantel || 0) + bn[2] + (x.draai ? t * x.draai : x.slinger ? x.slinger[0] * Math.sin(t * x.slinger[1]) : 0)); if (u.al) g.uniform1f(u.al, typeof x.flakker === 'function' ? x.flakker(t) : x.flakker ? x.flakker[0] + (1 - x.flakker[0]) * (.5 + .3 * Math.sin(t * x.flakker[1]) + .2 * Math.sin(t * x.flakker[1] * 2.7 + 1)) : 1); g.uniform2f(u.as, ...(x.as || [.5, .5])); g.uniform1f(u.kw, x.w ?? 0); g.uniform2f(u.heel, w, h); g.uniform1f(u.kd, x.d ?? 1); g.uniform1f(u.kh, x.h ?? 1); g.uniform1f(u.t, t); g.uniform1f(u.neg0, neg); g.uniform1f(u.helft, helft); g.uniform1f(u.doekb, w); g.uniform1f(u.masker, mm ? 1 : 0); g.uniform1f(u.sp, x.sp ? 1 : 0); g.uniform2f(u.oog, o[0], o[1]);
+      for (const schaduw of x.s ? [1, 0] : [0]) { const v = plek(x, i, o, ver, schaduw ? .022 : 0); v[0] += bn[0]; v[1] += bn[1]; if (x.zweef) v[1] += Math.sin(t * x.zweef[1] + (x.zweef[2] || 0)) * x.zweef[0]; if (x.drijf) v[0] = (t * x.drijf[0] + x.drijf[1]) % 1 * (1 + x.b2 * 2) - x.b2 * 1.5; g.uniform1f(u.schaduw, schaduw); g.uniform4fv(u.vak, v); g.uniform2f(u.maat, v[2] * w, v[3] * h); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
     }
     c.clearRect(0, 0, w, h); c.drawImage(el, 0, 0, w, h, 0, 0, w, h); return ANI.RM;
   };
@@ -173,5 +180,5 @@ uit=som*sterk;}`;
   /* voor: een andere plek op het pad, zodat vier dozen naast elkaar niet gelijk bewegen. neg: de sterke kant */
   let straks = false;
   const doek = (naam, voor = 0, neg = false) => { requestAnimationFrame(wek); if (!straks) { straks = true; queueMicrotask(() => { straks = false; direct(); }); } return `<canvas data-doos="${naam}" data-voor="${voor}"${neg ? ' data-neg="1"' : ''}></canvas>`; };
-  return { doek, wek, laad, warm, dozen };
+  return { doek, wek, laad, warm, teken, dozen };
 })();

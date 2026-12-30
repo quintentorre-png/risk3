@@ -45,6 +45,18 @@ def kaart(f, l, r, t, o, dwars, neg):
 def lijst(m): return [f for f in sorted(glob.glob(f'assets/kaart/{m}/*.webp')) if len(sys.argv) < 2 or f[13:-5] in sys.argv[1:]]
 
 
+# alleen de lijn om de prent, doorzichtig: die ligt boven het bewegende venster (assets/kaart/lijst/, zie KAARTLEEF)
+def los(naam, l, r, t, y):
+    for neg in (0, 1):
+        laag = Image.new('RGBA', (630 * S, 1080 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(laag); k = LICHT if neg else INKT
+        streep(d, (l - 4, t), (r + 4, t), 9, k, 7); streep(d, (l - 4, y), (r + 4, y), 9, k, 9)
+        for i, x in enumerate([l, r]):
+            g = Image.new('RGBA', laag.size, (0, 0, 0, 0)); streep(ImageDraw.Draw(g), (x, t - 4), (x, 1026), 9, k, 20 + i, True); laag.alpha_composite(g.crop((0, 0, 630 * S, (y + 3) * S)))
+        laag.resize((630, 1080), Image.LANCZOS).save(f'assets/kaart/lijst/{naam}-{neg}.webp', 'WEBP', lossless=True)
+
+
+os.makedirs('assets/kaart/lijst', exist_ok=True); los('teken', 32, 598, 33, 672)
+for n in sorted(set(NAAM.values())): los(f'tekst-{n}', 30, 599, 30, n - 84)
 for f in lijst('heel'):
     nr, k = map(int, os.path.basename(f)[:-5].split('-')); y = NAAM[nr]; kaart(f, 30, 599, 30, 1022, [y - 84, y + 2], k)
 for f in lijst('sym'):

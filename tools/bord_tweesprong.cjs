@@ -17,8 +17,8 @@ const C=[3,9,18,24].map(i=>nr[i]);
 const D={naam:'tweesprong',spelers:3,
  thuis:[[4,7],[19,22],[26,28]].map(l=>l.map(i=>nr[i])),stuk:[[],[],[]], // boven, onder, links
  loting:{boerderijen:[[nr[23],nr[2],NOORD]],mijnen:W}, // de losse boerderij ligt vast, de drie mijnen worden geloot
- con:C.map(c=>[c,...N[c].n]),cn:['de hoofdstad linksboven','de hoofdstad rechtsboven','de hoofdstad rechtsonder','de hoofdstad linksonder'], // Heilige Grond: een buitenste hoofdstad met zijn buren
- barbaren,hoofdsteden:3,zegels:['kroon','stad','land','holy1','holy2','graan','ring','arend'],veelGroepen:true,
+ con:[0,2,3].map(c=>B.con[c].filter(f=>f in nr).map(f=>nr[f])),cn:[0,2,3].map(c=>B.cn[c]), // Heilige Grond: Noord, Zuid of West van De slang; Oost ligt niet op dit bord (Q, 30-12, Zegellab)
+ barbaren,hoofdsteden:3,zegels:['kroon','stad','land','holy1','graan','ring','arend','berg','kluis','thuis'],veelGroepen:true,
  regels:{zegels:5,landMin:9}}; // voorstel van Claude: vijf zegels per potje, Meeste gebieden vanaf 9
 fs.writeFileSync(d+'kaart-tweesprong.js',`/* De tweesprong (Q, 30-12-2026): De slang met het losse stuk voor 3 spelers, ${N.length} landen. Gemaakt door tools/bord_tweesprong.cjs, niet met de hand bewerken.
    Alleen voor testpotjes en metingen: er staan geen vormen in, dus het speelscherm kan dit bord nog niet tekenen. */

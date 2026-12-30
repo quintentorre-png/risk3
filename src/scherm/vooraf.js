@@ -8,7 +8,7 @@ const VOORAF = (() => {
   const MENU_BEELD = ['assets/titel/lucht.webp', 'assets/titel/bank.webp', 'assets/titel/vaan.webp', 'assets/titel/pijl.webp', ...nummers('kaart/rug', '', 4), 'assets/huis/papier.webp'];
   /* het spelbord achter de wolken */
   const SPEL_BEELD = [...BORDKEUS.beelden, ...nummers('rand', 'speler', 4), 'assets/rand/deal.webp', 'assets/rand/pas.webp', ...['geit', 'schaap', 'das', 'gans', 'varken', 'haas', 'mol', 'haan', 'ezel'].map(n => `assets/dier/${n}.webp`), 'assets/stuk/ruiterb.webp', ...['aanval', 'speel', 'loop'].map(n => `assets/tafel/los-${n}-klein.webp`), ...AANKONDIG.beelden(),
-    ...['hond', 'kat'].map(n => `assets/dier/${n}.webp`), ...['kroon', 'mana', 'ring', 'holy', 'graan', 'arend', 'stad'].map(n => `assets/zegel/${n}.webp`), ...['handdruk-r', 'gebroken-r', 'druppel', 'kaart'].map(n => `assets/sym/${n}.webp`)];
+    ...['hond', 'kat'].map(n => `assets/dier/${n}.webp`), ...['kroon', 'mana', 'ring', 'holy', 'graan', 'arend', 'stad', 'berg', 'kluis', 'thuis'].map(n => `assets/zegel/${n}.webp`), ...['handdruk-r', 'gebroken-r', 'druppel', 'kaart'].map(n => `assets/sym/${n}.webp`)];
   const LETTER = ['400 20px Kopletter', '400 20px Kaartletter', '700 20px Caudex', '700 20px "Alegreya Sans"', '800 20px "Alegreya Sans"'];
   const bewaard = [], wacht = ms => new Promise(k => setTimeout(k, ms)); /* bewaard: anders gooit de browser een plaatje dat nergens staat meteen weer weg */
   const beeld = n => { const i = new Image(); bewaard.push(i); return new Promise(k => { i.onload = () => i.decode().then(k, k); i.onerror = k; i.src = n; }); };

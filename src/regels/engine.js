@@ -1,7 +1,7 @@
 // Spelregels van Risk 3, zonder scherm. Stand S is gewone JSON. Elke keuze is een vraag in S.vraag, beantwoord met antwoord(S, a).
 const REGELS={doorMana:3,doorUpgrade:2,rondes:7,vanafRonde:1,winZegels:3,zegelMana:0,hoofdMana:2,negeerMana:2,basisMana:0,basisLegers:0,bronMana:1,startMana:3,startGroepen:[4,3,2,1],startMin:2,kaarten:5,
  loop:10,loopUpgrade:10,leegPerLoop:1,gevechtLoop:10,
- dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,murenVast:1,murenVastUp:2,muurBouw:0,bouwMuur:0,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:6,landMin:8,deelMin:3,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
+ dankMana:3,dwaasSteel:3,oordeel2:2,dankUpgrade:1,reeks:3,stenenMax:5,raak:5,muren:3,murenVast:1,murenVastUp:2,muurBouw:0,bouwMuur:0,buit:0 /* Q, 30-12 08:46: barbaren verslaan geeft geen mana meer */,stadMin:4,landMin:8,deelMin:4,bergMin:3,kluisKaarten:3,thuisMin:2,ringMin:4,heideMin:4,manaMin:4,startOpen:3,zegels:6,barbaren:3,barbarenHoofdstad:6,terugLegers:5};
 // [naam, kost, extra kost, gewone kant, upgrade, wat de extra kost geeft]. Een upgrade krijg je alleen met De Magiër, voor de rest van het spel.
 const KAART=[null,
 ["De Herinnering",0,null,"Pak 1 kaart uit je aflegstapel op hand.","Je mag de kaart ook uit je trekstapel kiezen."],
@@ -81,13 +81,17 @@ const legerPlus=(S,p)=>REGELS.basisLegers+boerderijen(S,p);
 // Eén zegel: [titel, uitleg, minimum, telling per speler, gebieden]
 const zegel=(S,k)=>({
  kroon:()=>BORDDATA.hoofdsteden>1?['Hoofdsteden',`Heb ${BORDDATA.hoofdsteden} hoofdsteden.`,BORDDATA.hoofdsteden,p=>tel(S,p,STEDEN),STEDEN]:['Hoofdstad','Bezit de hoofdstad.',1,p=>+(S.o[0]===p),[0]],
- stad:()=>['Meeste steden',`Heb de meeste gebouwde steden, minstens ${REGELS.stadMin}. Veroverde steden tellen mee.`,REGELS.stadMin,p=>{let n=0;for(let f=0;f<NV;f++)if(S.o[f]===p)n+=S.c[f].length;return n},S.c.flatMap((c,f)=>c.length?[f]:[])],
+ stad:()=>['Meeste steden',`Heb de meeste zelfgebouwde steden, minstens ${REGELS.stadMin}. De stad van de opzet telt mee, en ook een stad die je van een ander overneemt. Voorgedrukte boerderijen en hoofdsteden tellen niet.`,REGELS.stadMin,p=>{let n=0;for(let f=0;f<NV;f++)if(S.o[f]===p)n+=S.c[f].length;return n},S.c.flatMap((c,f)=>c.length?[f]:[])],
  land:()=>['Meeste gebieden',`Heb de meeste gebieden op de hele kaart, minstens ${REGELS.landMin}.`,REGELS.landMin,p=>van(S,p).length,[]],
  holy1:()=>holy(S,0),holy2:()=>holy(S,1),hs1:()=>extraStad(S,0),hs2:()=>extraStad(S,1),
  graan:()=>['Boerderijen',`Heb de meeste boerderijen van de kaart, minstens ${REGELS.deelMin}. Zelfgebouwde boerderijen tellen mee.`,REGELS.deelMin,p=>boerderijen(S,p),S.c.flatMap((c,f)=>isBoer(S,f)||c.includes('boer')?[f]:[])],
  mana:()=>['Manavelden',`Heb de meeste manavelden, minstens ${REGELS.manaMin}. Het zijn er ${DRIE.length}. De hoofdsteden tellen niet mee.`,REGELS.manaMin,p=>tel(S,p,DRIE),DRIE],
  heide:()=>['Heide',`Heb de meeste heidevelden, minstens ${REGELS.heideMin}. Heide is een veld met 2 bouwplekken en verder niets.`,REGELS.heideMin,p=>tel(S,p,HEIDE),HEIDE],
  arend:()=>["Eagle’s Flight",`Bezit ${naam(S.z.arend)}, waar de adelaar deze ronde zit. Elke ronde vliegt hij naar een ander gebied: eerst naar barbaren, dan naar lege gebieden, dan naar het gebied met de minste legers.`,1,p=>+(S.o[S.z.arend]===p),[S.z.arend]],
+ /* drie nieuwe zegels (Q, 30-12, Zegellab) */
+ berg:()=>['De Heilige Bergen',`Heb ${REGELS.bergMin} van de ${BERG.length} bergen.`,REGELS.bergMin,p=>tel(S,p,BERG),BERG],
+ kluis:()=>['De Kluizenaar',`Pas als eerste van de ronde, met minstens ${REGELS.kluisKaarten} kaarten in je hand. Elke ronde ligt dit zegel weer open. Je kaarten mag je daarna nog in gevechten gebruiken.`,1,p=>+(S.z.kluis===p),[]],
+ thuis:()=>['De Thuislanden',(THUIS3?'Heb je eigen thuissteen en die van 1 andere speler.':`Heb de thuisstenen van ${REGELS.thuisMin} andere spelers.`)+' Je thuisland is het gebied waar je bij de opzet je stad zette, daar ligt je thuissteen. Wie een thuisland verovert, neemt de steen mee.',THUIS3?1:REGELS.thuisMin,p=>thuisTel(S,p),(S.thuis||[]).filter(f=>f>=0)],
  ring:()=>['Rond de hoofdstad',`Heb de meeste gebieden die aan de hoofdstad grenzen, minstens ${REGELS.ringMin}.`,REGELS.ringMin,p=>tel(S,p,RING),RING]}[k]());
 const holy=(S,i)=>{const c=S.z.holy[i];return [`${i?'Tweede ':'De '}Heilige Grond: ${CN[c]}`,`Heb de meeste gebieden in ${CN[c]}, minstens ${REGELS.deelMin}.`,REGELS.deelMin,p=>tel(S,p,CON[c]),CON[c]]};
 const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdstad`,`Bezit de ${i?'derde':'tweede'} hoofdstad. Dat was ${naam(f)}: het is nu een hoofdstad zoals die in het midden, met muren, 1 mana per ronde en geen bouwplekken.`,1,p=>+(S.o[f]===p),[f]]};
@@ -96,12 +100,20 @@ const extraStad=(S,i)=>{const f=S.z.hs[i];return [`${i?'Derde':'Tweede'} hoofdst
    zijn die er ook niet, een van de gebieden met de minste legers. Hij blijft nooit zitten waar hij zit. */
 const arendPlekken=S=>{const l=T.map((_,f)=>f).filter(f=>f!==S.z.arend),b=l.filter(f=>S.o[f]<0&&S.a[f]>0),leeg=l.filter(f=>leegVeld(S,f)),m=Math.min(...l.map(f=>S.a[f]));return b.length?b:leeg.length?leeg:l.filter(f=>S.a[f]===m)};
 const vliegArend=S=>{S.z.arend=kies(S,arendPlekken(S));meld(S,-1,`De adelaar vliegt naar ${naam(S.z.arend)}`)};
+/* De Thuislanden: S.thuis[p] = het gebied waar speler p bij de opzet zijn stad zette, S.steen[p] = wie de thuissteen van p nu heeft.
+   Wie het gebied verovert, neemt de steen mee; laat hij het gebied daarna leeg achter, dan houdt hij de steen tot een ander het pakt (lezing van Claude).
+   Met drie spelers telt het zegel alleen als je ook je eigen steen nog hebt. */
+const THUIS3=SPELERS<4;
+const thuisStenen=S=>{if(!S.thuis)return;S.steen=S.steen||[-1,-1,-1,-1];S.thuis.forEach((f,q)=>{if(f>=0&&S.o[f]>=0)S.steen[q]=S.o[f]})};
+const thuisTel=(S,p)=>{const st=S.steen||[],n=STOELEN.filter(q=>q!==p&&st[q]===p).length;return THUIS3&&st[p]!==p?0:n};
+/* De Kluizenaar: S.z.kluis = null zolang deze ronde niemand heeft gepast, daarna de speler die als eerste paste, of -1 als die te weinig kaarten had (lezing van Claude: dan krijgt niemand hem deze ronde) */
+const eerstePas=(S,p)=>{if(S.z.kluis==null)S.z.kluis=S.hand[p].length>=REGELS.kluisKaarten?p:-1};
 const openZ=S=>S.zs.slice(0,S.open);
 /* in welke ronde gaat zegel i open? De eerste drie na de opzet, vlak voor ronde 1 (Q, 28-12 19:26): bij het neerzetten kent nog niemand de zegels. Daarna elke ronde een */
 const zegelRonde=i=>Math.max(1,i-REGELS.startOpen+2);
 const houder=(S,k)=>{const i=zegel(S,k),n=[0,1,2,3].map(i[3]),m=Math.max(...n),h=S.h[k];if(m<i[2])return -1;if(h>=0&&n[h]===m)return h;return n.filter(x=>x===m).length===1?n.indexOf(m):-1};
 const aantalZegels=(S,p)=>openZ(S).filter(k=>S.h[k]===p).length;
-const hertel=S=>{for(const k of openZ(S)){const w=houder(S,k);if(w!==S.h[k]){if(S.fase==='ronde'&&w>=0)meld(S,w,`pakt het zegel ${zegel(S,k)[0]}`);S.h[k]=w}}};
+const hertel=S=>{thuisStenen(S);for(const k of openZ(S)){const w=houder(S,k);if(w!==S.h[k]){if(S.fase==='ronde'&&w>=0)meld(S,w,`pakt het zegel ${zegel(S,k)[0]}`);S.h[k]=w}}};
 
 const meld=(S,p,t)=>{S.log.push([S.rd,p,t]);if(S.log.length>2000)S.log.shift()};
 const doe=(S,...l)=>S.todo.push(...l.reverse());
@@ -167,7 +179,7 @@ const kans=(sys,a,v,ba,bv)=>{ // [kans dat aanval wint, legers over bij winst]
 const kansNu=(S,g)=>kans(S.gevechtsoort,g.n,S.a[g.naar],bonusA(S,g),bonusV(S,g.naar));
 
 // Zegels schudden: hoofdstad plus vijf andere. De eerste Heilige Grond die opengaat heet altijd holy1, net zo bij de extra hoofdsteden
-const kiesZegels=S=>{const n={};S.zs=['kroon',...schud(S,CAT.slice(1)).slice(0,REGELS.zegels-1)].map(k=>{const m=/^(holy|hs)/.exec(k);return m?m[1]+(n[m[1]]=(n[m[1]]||0)+1):k});S.open=0;S.z={holy:[],hs:[]};S.h={};CAT.forEach(k=>S.h[k]=-1)};
+const kiesZegels=S=>{const n={};S.zs=['kroon',...schud(S,CAT.slice(1)).slice(0,REGELS.zegels-1)].map(k=>{const m=/^(holy|hs)/.exec(k);return m?m[1]+(n[m[1]]=(n[m[1]]||0)+1):k});S.open=0;S.z={holy:[],hs:[],kluis:null};S.h={};CAT.forEach(k=>S.h[k]=-1)};
 const openZegel=S=>{if(S.open>=S.zs.length)return;const k=S.zs[S.open];
  if(k.startsWith('holy'))S.z.holy.push(kies(S,CON.map((_,c)=>c).filter(c=>!S.z.holy.includes(c))));if(k.startsWith('hs')){const f=kies(S,HS.filter(f=>!S.z.hs.includes(f)));S.z.hs.push(f);if(S.c[f].length){S.c[f]=[];meld(S,-1,`De steden in ${naam(f)} maken plaats voor de nieuwe hoofdstad`)}}
  if(k==='arend')vliegArend(S);
@@ -215,11 +227,11 @@ const spoorKlaar=S=>{const s=S.spoor;if(s.p>=0)s.w[s.p].klaar=1;const nog=opzetN
  draai(S,-1);for(let p=0;p<4;p++)pakUit(S,p);S.todo=s.hoofd;delete S.spoor;return true};
 const STAP={
  kaartje(S,{p}){vraag(S,{t:'kaartje',p})},
- zegelsKlaar(S){for(let i=0;i<REGELS.startOpen;i++)openZegel(S)},
+ zegelsKlaar(S){S.thuis=S.thuis||[-1,-1,-1,-1];STOELEN.forEach(p=>{if(!(S.thuis[p]>=0)){const l=van(S,p);S.thuis[p]=l.length?l.reduce((a,f)=>S.a[f]>S.a[a]?f:a):-1}});thuisStenen(S);for(let i=0;i<REGELS.startOpen;i++)openZegel(S)},
  plaats(S,x){if(x.n>0&&van(S,x.p).length)vraag(S,{t:'plaats',p:x.p,over:x.n,n:x.n,waarom:x.waarom,gezet:{}})},
  opzet(S,{p}){vraag(S,{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)})},
  samen(S){const w=[0,1,2,3].map(p=>({vraag:{t:'opzet',p,groepen:[...REGELS.startGroepen],vrij:van(S,p)},todo:[],klaar:p<SPELERS?0:1,n:0,a:null,c:null}));S.spoor={p:-1,hoofd:S.todo,w};S.todo=[];draai(S,opzetNog(S)[0])},
- ronde(S){S.fase='ronde';S.rd++;S.orde=volgorde((S.start+S.rd-1)%SPELERS);S.pas.fill(false);S.gekeken.fill(false);
+ ronde(S){S.fase='ronde';S.rd++;S.orde=volgorde((S.start+S.rd-1)%SPELERS);S.pas.fill(false);S.z.kluis=null;S.gekeken.fill(false);
   const z=[0,1,2,3].map(p=>aantalZegels(S,p)); // een zegel dat nu opengaat geeft pas volgende ronde mana
   if(S.rd>1&&openZ(S).includes('arend'))vliegArend(S); // eerst verhuizen (niet in ronde 1: dan zit hij er net): gaat het zegel nu pas open, dan kiest openZegel de eerste plek
   if(S.rd>1)openZegel(S);
@@ -237,7 +249,7 @@ const STAP={
   const p=S.orde[i];doe(S,{d:'zet',i:i+1,k});
   if(k===2)S.gekeken[p]=true;
   if(!S.pas[p]&&ligtUit(S,p)){S.pas[p]=true;while(S.hand[p].length)leg(S,p,S.hand[p][0])}
-  if(!S.pas[p]&&!S.hand[p].length){S.pas[p]=true;meld(S,p,'heeft geen kaarten meer')}
+  if(!S.pas[p]&&!S.hand[p].length){eerstePas(S,p);S.pas[p]=true;meld(S,p,'heeft geen kaarten meer')}
   if(S.pas[p])return;
   S.beurt++;doe(S,{d:'beurt',p},{d:'naBeurt',p})},
  beurt(S,{p}){vraag(S,{t:'beurt',p})},
@@ -326,7 +338,7 @@ const ANTW={
  plaats(S,v,a){if(a.klaar){eis(!v.over,'nog legers over');return}eis(S.o[a.f]===v.p,'plaatsen');const n=Math.min(a.n||1,v.over);S.a[a.f]+=n;v.over-=n;v.gezet[a.f]=(v.gezet[a.f]||0)+n;S.vraag=v},
  terug(S,v,a){const l=terugPlek(S);eis(l.includes(a.f),'terugkomen');neem(S,v.p,a.f,REGELS.terugLegers);meld(S,v.p,`komt terug in ${naam(a.f)}`)},
  beurt(S,v,a){const p=v.p;
-  if(a.k==='pas'){S.pas[p]=true;meld(S,p,'past');return}
+  if(a.k==='pas'){eerstePas(S,p);S.pas[p]=true;meld(S,p,'past');return}
   const c=a.c;eis(magKaart(S,p,c),'kaart');
   if(a.k==='aanval'){leg(S,p,c);doe(S,{d:'aanval',p});return}
   if(a.k==='loop'){leg(S,p,c);meld(S,p,`legt ${KAART[c][0]} af om te bewegen`);doe(S,{d:'loop',p,over:REGELS.loop});return}
@@ -353,7 +365,7 @@ const ANTW={
  oogst(S,v,a){eis(v.vrij.includes(a.f),'oogst');S.a[a.f]+=v.n;meld(S,v.p,`zet ${v.n} legers op ${naam(a.f)}`)},
  bouw(S,v,a){if(a.klaar){eis(v.alleen!==undefined||!v.opzet&&!vrijePlek(S,v.p),'niet bouwen');return}const c=S.c[a.f];eis(bouwVelden(S,v).includes(a.f)&&STAD[a.s],'bouwen');
   if(vol(S,a.f)){eis(c[a.weg],'welke stad weg');meld(S,v.p,`breekt een ${STAD[c[a.weg]][0].toLowerCase()} af in ${naam(a.f)}`);c.splice(a.weg,1)}
-  c.push(a.s);if(!S.spoor)meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`);if(v.legers)S.a[a.f]+=v.legers},
+  c.push(a.s);if(v.opzet){S.thuis=S.thuis||[-1,-1,-1,-1];S.thuis[v.p]=a.f}if(!S.spoor)meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`);if(v.legers)S.a[a.f]+=v.legers},
  heer(S,v,a){const p=v.p;if(a.n===1)doe(S,{d:'aanval',p,heer:1,nr:1});else doe(S,{d:'aanval',p,nr:1},{d:'aanval',p,nr:2})},
  opzet(S,v,a){if(a.klaar){eis(!v.groepen.length,'nog groepen over');return}eis(v.vrij.includes(a.f)&&v.groepen.length,'opzet');S.a[a.f]+=v.groepen.shift();
   /* elke groep mag op elk eigen gebied, ook meer groepen op hetzelfde (Q, 28-12 18:04) */

@@ -38,6 +38,9 @@ def erbij(naam, im, breed): stuk[naam] = [im.resize((round(breed * F), round(im.
 knip = lambda im: im.crop(im.getchannel('A').point(lambda v: 255 * (v > 30)).getbbox())
 for i, q in enumerate(los('bergen.png', 4)): erbij(f'berg{i}', voetzacht(glad(q, 2)), 150)
 for i, q in enumerate(los('ketens.png', 3)): erbij(f'keten{i}', voetzacht(glad(q, 2), .1), 270)
+# de bloesembomen van de manavelden: roze op de vier grote, een witte op de twee kleine (Q, 30-12). Vel en plekken komen uit ontwerp/bloesembos/bos.py
+BOS = json.loads((BRON / 'bomen.json').read_text()); _vel = Image.open(BRON / 'bomen.png').convert('RGBA'); BOOM = [q for q in BOS['bomen'] if q[0] in (0, 1, 4)]  # struiken blijven weg
+for i in (0, 1, 4): x, y, b, h = BOS['vak'][i]; erbij(f'boom{i}', _vel.crop((x, y, x + b, y + h)), 124 if i == 4 else 62)
 e = knip(Image.open(BRON / 'erf.png').convert('RGBA')); erbij('erf', voetzacht(e.crop((0, 0, e.width, round(e.height * .6))), .2, .05), 192)  # alleen huis en bomen staan; het pad en de heggen liggen op het bord
 for n, b in (('schutterstoren', 62), ('vesting', 92), ('boerderij', 104)): erbij(n, knip(Image.open(SPEL / f'stad/{n}.webp').convert('RGBA')), b)
 for p in '0123b': erbij('man' + p, knip(Image.open(SPEL / f'stuk/leger{p}.webp').convert('RGBA')), 42); erbij('ros' + p, knip(Image.open(SPEL / f'stuk/ruiter{p}.webp').convert('RGBA')), 68)
@@ -47,8 +50,8 @@ for n, b in MAAT.items(): erbij(n, knip(Image.open(SPEL / f'dier/{n}.webp').conv
 v = Image.open(SPEL / 'bord/vlam0.webp'); rij = Image.new('RGBA', (88 * v.n_frames, 119))
 for i in range(v.n_frames): v.seek(i); rij.paste(v.convert('RGBA'), (88 * i, 0))
 VLAM = v.n_frames; stuk['vlam'] = [rij, 88 * v.n_frames / F]
-# mijnen en genummerde stenen komen van het bord zelf
-hoog = np.asarray(Image.open(R / BORD['hoog']).convert('RGBA')); z = hoog.shape[1] / B; l, _ = nd.label(nd.binary_dilation(hoog[..., 3] > 100, iterations=3)); LOS = []
+# mijnen en stenen komen van het bord zelf, uit de hoge laag zonder het bloesembos (anders zit een mijn aan een boom vast). Verandert een mijn of steen, vernieuw dan ook dit beeld
+hoog = np.asarray(Image.open(BRON / 'hoog-zonder-bomen.webp').convert('RGBA')); z = hoog.shape[1] / B; l, _ = nd.label(nd.binary_dilation(hoog[..., 3] > 100, iterations=3)); LOS = []
 for i, (vy, vx) in enumerate(nd.find_objects(l), 1):
     b, h = (vx.stop - vx.start) / z, (vy.stop - vy.start) / z; p = hoog[vy, vx].copy(); p[l[vy, vx] != i] = 0; q = p[p[..., 3] > 200][:, :3].astype(int)
     if not len(q) or not 1000 < b * h < 30000 or b > 220 or 45 < b < 100: continue
@@ -60,9 +63,10 @@ uit = []  # [naam, midden, voet, breedte, spiegel, soort] soort: '' vast, 'k' ka
 def zet(n, x, y, b=None, om=0, soort=''): uit.append([n, round(x, 1), round(y, 1), round(b or stuk[n][1], 1), om, soort])
 for i, (im, x, y, b, h) in enumerate(LOS): stuk[f'los{i}'] = [voetzacht(im.resize((round(b * F), round(h * F)), Image.LANCZOS), .08), b]; zet(f'los{i}', x + b / 2, y + h)
 for _, x, y, om in ERF: zet('erf', x + 96, y + 98, om=om)
+for i, x, y, b, om in BOOM: zet(f'boom{i}', x, y, b, om=om)
 def vlak(v):
     g = Image.new('L', (B, H)); ImageDraw.Draw(g).polygon([tuple(map(float, q.split())) for q in re.findall(r'[\d.]+ [\d.]+', v['d'])], fill=1); return np.asarray(g)
-voet = [(x + 96 + d, y + e) for _, x, y, _ in ERF for d in (-60, 0, 60) for e in (50, 98)] + [(x + b / 2, y + h) for _, x, y, b, h in LOS] + [tuple(q) for q in LEVEN.get('fakkel', [])]
+voet = [(x + 96 + d, y + e) for _, x, y, _ in ERF for d in (-60, 0, 60) for e in (50, 98)] + [(x + b / 2, y + h) for _, x, y, b, h in LOS] + [(x, y) for _, x, y, *_ in BOOM] + [tuple(q) for q in LEVEN.get('fakkel', [])]
 # per kleur twee thuislanden in het zichtbare stuk
 RUW = {int(k) for k in lees('src/regels/kaart-slang.js', 'BORDDATA')['barbaren']}; THUIS = []
 for q in ((.55, .3), (.68, .55), (.42, .68), (.24, .42)):

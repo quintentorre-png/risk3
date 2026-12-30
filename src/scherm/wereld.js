@@ -156,6 +156,9 @@ const WERELD = (() => {
     /* de adelaar van het zegel Eagle's Flight staat als een leger in zijn gebied (arend.js) */
     if (S.z.arend != null) { const [z, h] = AREND.opBord(S.z.arend); ding.push([z, `<g id="w-arend-${S.z.arend}" ${isWeg('arend', S.z.arend) ? 'style="display:none"' : ''}>${h}</g>`]); }
     ding.push(...MUUR.dingen(MUUR.opBord(), k => isWeg('muur', k))); grond += MUUR.voet(MUUR.open()); /* De Vrouw (muur.js) */
+    /* thuisstenen van het zegel De Thuislanden (Q, 30-12): een steen in de kleur van wie daar begon, met een rand in de kleur van wie hem nu heeft */
+    if (S.thuis && S.zs.slice(0, S.open).includes('thuis')) S.thuis.forEach((f, q) => { if (!(f >= 0)) return; const [x, y] = legerPlek(f), h = S.steen && S.steen[q] >= 0 ? S.steen[q] : q;
+      ding.push([y - 3, `<g id="w-thuis-${q}" pointer-events="none" transform="translate(${x - 58} ${y - 4})"><ellipse cy="15" rx="19" ry="6" fill="#18121e" opacity=".4"/><circle r="17" fill="${PC[q]}" stroke="${h === q ? '#18121e' : PC[h]}" stroke-width="${h === q ? 3 : 6}"/>${h === q ? '' : '<circle r="20.5" fill="none" stroke="#18121e" stroke-width="2"/>'}<path d="M-9 9V-1L0-9L9-1V9Z" fill="#f6ecd2" stroke="#18121e" stroke-width="2.5" stroke-linejoin="round"/></g>`]); });
     ding.push(...ervoor(), ...DIEREN.dingen().map(([, h]) => [-1, h])); /* dieren staan altijd achter alles, zodat er nooit een voor een leger of zijn getal staat */
     q += ding.sort((a, b) => a[0] - b[0]).map(([z, h]) => h.replace(/^\s*<(\w+)/, `<$1 data-z="${z}"`)).join('') /* data-z: wat beweegt komt er op zijn eigen diepte tussen (DIEPTE) */;
     /* het perkament rechts (Q koos het perkament, niet de toren): per ronde een kring. Een zegel dat open is ligt erop,

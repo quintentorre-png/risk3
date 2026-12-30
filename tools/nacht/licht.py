@@ -53,19 +53,19 @@ def groep(n,z): return np.random.default_rng(z).integers(0,3,n+1)
 g=groep(nr,5); kl=np.array([[255,214,107],[255,190,82],[255,232,150]])[np.random.default_rng(8).integers(0,3,nr+1)]
 for q in range(3):
     m=(ram>0)&(g[ram]==q); o=np.zeros((H2,W2,4),np.uint8); o[...,:3]=kl[ram]; o[...,3]=m*255; Image.fromarray(o).save(f'stukken/ramen{q}.webp',quality=90,method=5,alpha_quality=90)
-# ---- maanlicht op schuim en sneeuw, sterren in het water, goud in de mijn
+# ---- goud in de mijn (vroeger ook schuim en sterren in het water)
 sch=np.isin(V2,[i for i,t in enumerate(TY) if t=='Manaveld'])&(a2.min(2)>.55)&(h2[...,3]<.5)
 sch=nd.binary_erosion(np.isin(V2,[i for i,t in enumerate(TY) if t=='Manaveld']),iterations=9)&sch
 rond=np.ones((H2,W2),bool)
 for v in VE:
     for x,y in v['sl']+[q for q in LE['steen']]:
         x,y=int(x),int(y); yy,xx=np.ogrid[-30:30,-34:34]; rond[y-30:y+30,x-34:x+34]&=(xx**2/1.2+yy**2)>27**2
-sch&=rond
+sch&=rond&False      # sinds het bloesembos (Q, 30-12) ligt er geen water meer op de manavelden: geen schuim en geen sterren in het water
 vlak=nd.zoom(np.random.default_rng(3).random((H2//11+4,W2//30+4)),(11,30),order=3)[:H2,:W2]; vl=np.interp(vlak,np.sort(vlak[::7,::7].ravel()),np.linspace(0,.999,vlak[::7,::7].size))  # vloeiende vlekken, geen blokken
 wa=rond&nd.binary_erosion(np.isin(V2,[i for i,t in enumerate(TY) if t=='Manaveld']),iterations=16)&(l2<.4)
 ster=[np.zeros((H2,W2),bool) for _ in range(3)]
 zet=[];yy,xx=np.nonzero(wa); r3=np.random.default_rng(11)
-while len(zet)<150:
+while len(zet)<0:
     i=r3.integers(len(yy)); x,y=xx[i],yy[i]
     if all((x-a)**2+(y-b)**2>22**2 for a,b in zet): zet.append((x,y))
 for i,(x,y) in enumerate(zet):
@@ -95,7 +95,10 @@ warm=np.maximum(warm,trap(np.clip(dicht,0,1)*.85*ss(0,.1,nd.gaussian_filter(stad
 blauw=trap(kring([(x,y+2) for x,y in LE['fakkel']],104)); kern=trap(kring([(x,y-24) for x,y in LE['fakkel']],50,1.25),2)
 bl_kern=ss(.2,.6,kern)
 # ---- slagschaduw van alles wat omhoog steekt
-LB,NB=nd.label(ha>.5); GR=np.bincount(LB.ravel()); OB=nd.find_objects(LB)
+munt=np.zeros((h,w),bool)       # de bouwplekken liggen ook in de hoge laag, maar het zijn platte munten: geen slagschaduw, en in het donker vangen ze wat maanlicht, zodat je ze kunt blijven tellen
+for v in VE:
+    for x,y in v['sl']: munt|=np.hypot((X-x*k)/(28*k),(Y-(y+3)*k)/(24*k))<1
+LB,NB=nd.label((ha>.5)&~munt); GR=np.bincount(LB.ravel()); OB=nd.find_objects(LB)
 def slag(L,zak,groot):
     # elk los ding werpt een schaduw vanaf zijn eigen voet: hoe hoger een punt, hoe verder de schaduw. Steden schuiven alleen opzij
     o=np.zeros((h,w),np.float32); m=(ha>.5)
@@ -117,6 +120,7 @@ def bewaar(naam,D,Dh=None):
     Image.fromarray(q).save(f'stukken/licht-{naam}.webp',quality=82,method=5)
     Image.fromarray((np.clip(art*L,0,1)*255).astype(np.uint8)).save(f'proef-{naam}.png')
 def tint(a,s): g=a@np.array([.3,.59,.11],np.float32); return a*(1-s)+g[...,None]*s
+maan=lambda c,s:np.where(munt[...,None],np.maximum(c,c*(1-s)+art*np.array([.86,.92,1])*s),c)
 def maak():
     s=slag(-.9,.35,-30)[...,None]*.42
     bewaar('ochtend',art*kleur((1,.90,.80),(.80,.70,.86),.12,.6)*(1-s*np.array([.9,.8,.55])))
@@ -124,10 +128,10 @@ def maak():
     bewaar('avond',art*kleur((1,.86,.60),(.84,.60,.72),.1,.55)*(1-s*np.array([.75,.85,.6])))
     s=slag(1.1,.3,40)[...,None]*.3; b=tint(art,.18); wm=(warm*.75)[...,None]
     c=b*kleur((.86,.60,.72),(.50,.40,.70),.1,.66)*(1-s); c=c*(1-wm)+art*np.array([1,.80,.52])*wm; bk=(blauw*.35+bl_kern*.65)[...,None]; c=c*(1-bk)+art*np.array([.8,.95,1])*bk
-    bewaar('schemer',c)
+    c=maan(c,.5); bewaar('schemer',c)
     s=slag(-.7,.35,-24)[...,None]*.4; b=tint(art,.35); c=b*kleur((.60,.72,.98),(.34,.42,.74),.12,.72)*(1-s)
-    sn=((mn>.6)&(berg|water))[...,None]; c=np.where(sn,art*np.array([.84,.93,1]),c)
+    sn=((mn>.6)&berg)[...,None]; c=np.where(sn,art*np.array([.84,.93,1]),c)
     wm=warm[...,None]; c=c*(1-wm)+art*np.array([1,.76,.44])*wm*.98+0
     bk=np.clip(blauw*.55,0,1)[...,None]; c=c*(1-bk)+art*np.array([.62,.90,1])*bk; bk=bl_kern[...,None]; c=c*(1-bk)+art*bk
-    bewaar('nacht',c)
+    c=maan(c,.7); bewaar('nacht',c)
 maak()

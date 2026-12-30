@@ -316,10 +316,10 @@ const kanHalen=(S,w,c)=>{const g=S.g,p=w?g.v:g.p;return p>=0&&g.worp>0&&kanLoop(
 /* Kaarten die je in een gevecht speelt om wat erop staat (Q, 30-12 12:36): De Heer (bonus, zie weer en vecht), De Opmars (10 stappen, hetzelfde als afleggen),
    De Wending en De Magiër. Na elke reeks worpen mag eerst de aanvaller en dan de verdediger 1 kaart gebruiken. De Wending geeft in het gevecht 2 legers, met de upgrade 4
    (lezing van Claude); De Magiër 2 legers en daarna de upgrade van een handkaart, zoals buiten een gevecht. De legers komen bij je eigen kant van het gevecht. */
-const INGEVECHT=[2,5];
-const kanInGevecht=(S,w,c)=>{const g=S.g,p=w?g.v:g.p;return p>=0&&g.worp>0&&S.hand[p].some(k=>(c===undefined||k===c)&&INGEVECHT.includes(soortKaart(k)))};
-const speelIn=(S,w,c)=>{const g=S.g,p=w?g.v:g.p,s=plus(S,p,c),k=soortKaart(c),n=k===5&&s?4:2;leg(S,p,c);g.tel[w]++;if(w)S.a[g.naar]+=n;else g.n+=n;
- meld(S,p,`speelt ${KAART[c][0]} in het gevecht om ${naam(g.naar)}: ${n} legers erbij`);if(k===2)doe(S,{d:'kiesKaart',p,wat:'sterk',n:1,nog:true})};
+const INGEVECHT=[2,5,9]; /* De Opmars om wat erop staat: 3 legers bij je kant en daarna 10 stappen versterking (voorstelpagina waar Q ja op zei, 30-12) */
+const kanInGevecht=(S,w,c)=>{const g=S.g,p=w?g.v:g.p;return p>=0&&g.worp>0&&!g.kaart[w]&&S.hand[p].some(k=>(c===undefined||k===c)&&INGEVECHT.includes(soortKaart(k)))}; /* 1 kaart per keuzemoment */
+const speelIn=(S,w,c,loopt)=>{const g=S.g,p=w?g.v:g.p,s=plus(S,p,c),k=soortKaart(c),n=k===9?3:k===5&&s?4:2;leg(S,p,c);g.kaart[w]=true;g.tel[w]++;if(w)S.a[g.naar]+=n;else g.n+=n;
+ meld(S,p,`speelt ${KAART[c][0]} in het gevecht om ${naam(g.naar)}: ${n} legers erbij`);if(k===2)doe(S,{d:'kiesKaart',p,wat:'sterk',n:1,nog:true});if(k===9&&loopt)doe(S,{d:'haal',p,f:w?g.naar:g.van,w,c})}; /* loopt: er valt iets te halen. Bij de aanvaller vraagt naHaal daarna opnieuw 'vecht' */
 // De Heer als reactie, vóór een worp: de goedkoopste die je kunt betalen
 const weerKaart=(S,p)=>[10,12].filter(c=>S.hand[p].includes(c)&&S.mana[p]>=kost(S,p,c,false)).sort((a,b)=>kost(S,p,a,false)-kost(S,p,b,false))[0];
 // Eenvoudige keuze, alleen nog voor metingen met de oude computerspelers (balans/bottraining): alleen als het de kans echt verandert
@@ -397,9 +397,9 @@ const ANTW={
   if(a.k==='versterk'){eis(!g.kaart[0]&&magKaart(S,g.p,a.c)&&kanHalen(S,0,a.c),'versterken');leg(S,g.p,a.c);g.kaart[0]=true;g.tel[0]++;doe(S,{d:'haal',p:g.p,f:g.van,w:0,c:a.c});return}
   // vóór elke volgende worp mag de verdediger alsnog De Heer spelen (vóór de eerste is dat al gevraagd)
   const verder=[...(g.worp&&!(g.heer&2)?[{d:'weer'}]:[]),{d:'steun'},{d:'gooi'}];
-  if(a.k==='effect'){eis(magKaart(S,g.p,a.c)&&kanInGevecht(S,0,a.c),'kaart in het gevecht');doe(S,...verder);speelIn(S,0,a.c);return} /* speelIn zet de keuze van De Magiër ervoor */
+  if(a.k==='effect'){eis(magKaart(S,g.p,a.c)&&kanInGevecht(S,0,a.c),'kaart in het gevecht');const loopt=soortKaart(a.c)===9&&kanHalen(S,0,a.c);if(!loopt)doe(S,...verder);speelIn(S,0,a.c,loopt);return} /* speelIn zet de keuze van De Magiër ervoor */
   doe(S,...(g.worp&&!(g.heer&2)?[{d:'weer'}]:[]),{d:'steun'},{d:'gooi'})},
- steun(S,v,a){if(a.c&&a.effect){eis(!v.voor&&magKaart(S,v.p,a.c)&&kanInGevecht(S,1,a.c),'kaart in het gevecht');speelIn(S,1,a.c);return}
+ steun(S,v,a){if(a.c&&a.effect){eis(!v.voor&&magKaart(S,v.p,a.c)&&kanInGevecht(S,1,a.c),'kaart in het gevecht');speelIn(S,1,a.c,soortKaart(a.c)===9&&kanHalen(S,1,a.c));return}
   if(a.c){const g=S.g;eis(magKaart(S,v.p,a.c)&&(a.weg?kanWeg(S,a.c):!v.voor&&kanHalen(S,1,a.c)),'bewegen in gevecht');leg(S,v.p,a.c);g.kaart[1]=true;g.tel[1]++;doe(S,{d:'haal',p:v.p,f:g.naar,w:1,weg:a.weg,c:a.c})}},
  verdeel(S,v,a){S.g.keus[v.w]=a.i?1:0},
  over(S,v,a){const n=a.n|0;eis(n>=1&&n<=v.max&&S.a[v.naar]===v.max,'overgaan');S.a[v.naar]=n;S.a[v.van]+=v.max-n;if(v.max>n)meld(S,v.p,`laat ${v.max-n} ${v.max-n===1?'leger':'legers'} achter in ${naam(v.van)}`);verlaat(S,v.van)},

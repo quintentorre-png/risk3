@@ -57,7 +57,7 @@ const SLAGVELD = (() => {
   const tegel = (k, beeld, t, sub = '', kl = '') => `<button type="button" class="sv-tegel ${kl}" data-k="${k}"><img src="${beeld}" alt="">${HUIS.woord(t)}${sub ? `<small>${sub}</small>` : ''}</button>`;
   /* wat elke handkaart hier kan. Eén kaart kan bij de verdediger twee dingen: versterking halen en terugtrekken */
   /* De Wending en De Magiër speel je in een gevecht om wat erop staat (Q, 30-12 12:36) */
-  const effectZin = (p, c) => soortKaart(c) === 2 ? '2 legers erbij en een kaart upgraden' : `${plus(S, p, c) ? 4 : 2} legers erbij in dit gevecht`;
+  const effectZin = (p, c) => soortKaart(c) === 2 ? '2 legers erbij en een kaart upgraden' : soortKaart(c) === 9 ? `3 legers erbij en ${gevechtLoop(S, p, c).over} beweging` : `${plus(S, p, c) ? 4 : 2} legers erbij in dit gevecht`;
   const kaarten = () => { const v = S.vraag, g = S.g, p = v.p, l = [];
     for (const c of S.hand[p]) { const heer = soortKaart(c) === 10, k = [];
       if (v.t === 'vecht') { if (heer && !(g.heer & 1)) k.push(['heer', 'Raak op 4, 5 en 6']); if (!g.kaart[0] && kanHalen(S, 0, c)) k.push(['versterk', `Legers erbij halen, ${gevechtLoop(S, p, c).over} beweging`]); if (kanInGevecht(S, 0, c)) k.push(['effect', effectZin(p, c)]); }

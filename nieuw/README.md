@@ -8,3 +8,6 @@ Los van het gewone spel: niets uit deze map wordt door het spel geladen en ander
 - **Scherm**: `bordbeeld.js` (bord), `hand.js`, `strijd.js` (gevecht), `doen.js` (wat je kunt doen bij elke vraag), `vellen.js` (begin, menu, regels), `scherm.js` (verloop).
 - **Testen**: `node test/nieuw.js 10`.
 - **Kleine kaarten**: elke kleine kaart is snel en plaatst 2 legers (`REGELS.kleinZelfde`). Met 0 komen de losse effecten per soort terug. De 56 blauwe prenten staan in `beeld/arcana/` (`<id>.webp` groot, `<id>-k.webp` voor in de hand).
+- **Strook onderaan een kaart** (leg 1 minor arcana af voor iets extra's): `STROOK` in `src/kaarten.js`, de vraag heet `extra` in `src/regels.js`.
+- **Steden na een verovering**: de vraag `steden` in `src/regels.js`; `REGELS.sloopLegers` is het aantal legers per vernietigde stad. Zelfgebouwde boerderijen tellen mee, die van het landschap niet.
+- **Alleen ander beeld op hetzelfde bord**: geef `tools/nieuw_bord.py` een derde map met `kaal.jpg`, `plek.json` (voorbeeld: `borden/twee-poorten/plek.json`) en als die er is `hoog.png`.

@@ -31,6 +31,6 @@ const BEELD = {
     for (const e of $('l-tik').children) { const k = kan.has(+e.dataset.f); e.classList.toggle('kan', k); if (k) { e.setAttribute('tabindex', 0); e.setAttribute('role', 'button'); e.setAttribute('aria-label', naam(+e.dataset.f)); } else e.removeAttribute('tabindex'); } },
   info(S, f) { const t = T[f], o = S.o[f], n = S.a[f], l = [], s = S.st[f], b = boerenOp(S, f), V = vestingen(S, f), R = torens(S, f);
     l.push(o >= 0 ? `Van ${PN[o]}, ${legers(n)}.` : n ? `Barbaren, ${legers(n)}.` : 'Leeg. Innemen kan zonder te gooien.'); if (S.thuis.includes(f)) l.push(`Beginhoofdstad van ${PN[S.thuis.indexOf(f)]}.`);
-    if (b) l.push(`${b} ${b === 1 ? 'boerderij' : 'boerderijen'}: ${legers(b)} per ronde.`); if (isStad(f)) l.push(`Geeft ${f === MIDDEN ? '2 kleine kaarten' : '1 kleine kaart'} per ronde.`); if (V) l.push(`Verdedigt als ${V} ${V === 1 ? 'vesting' : 'vestingen'}.`); if (R) l.push(`Aanvallen van hieruit raken vanaf ${raakA(R)}.`);
+    if (b) l.push(`${b} ${b === 1 ? 'boerderij' : 'boerderijen'}: ${legers(b)} per ronde.`); if (isStad(f)) l.push(`Geeft ${f === MIDDEN ? '2 minor arcana' : '1 minor arcana'} per ronde.`); if (V) l.push(`Verdedigt als ${V} ${V === 1 ? 'vesting' : 'vestingen'}.`); if (R) l.push(`Aanvallen van hieruit raken vanaf ${raakA(R)}.`);
     if (t.mijn) l.push('Alle mijnen grenzen aan elkaar.'); if (isVulk(f)) l.push('Elk leger dat erin gaat sterft bij een 5 of 6.'); if (!magBouwen(f)) l.push('Hier kun je niet bouwen.'); return `<b>${t.naam[0].toUpperCase() + t.naam.slice(1)}</b>${l.join(' ')}`; },
 };

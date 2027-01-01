@@ -10,17 +10,19 @@ const REGELS = {
 };
 /* nummer: [naam, snel, gewoon, upgrade] */
 const KAART = [null,
-  ['De Magiër', 0, 'Upgrade 2 kaarten uit je hand of je aflegstapel.', 'Upgrade 2 kaarten uit je hand of je aflegstapel. Speel een van die twee meteen.'],
+  ['De Magiër', 0, 'Upgrade 1 kaart uit je hand of je aflegstapel.', 'Upgrade 1 kaart uit je hand of je aflegstapel. Speel hem meteen.'],
   ['De Herinnering', 0, 'Speel een kaart uit je aflegstapel.', 'Speel een kaart uit je aflegstapel of je trekstapel.'],
   ['De Vrouw', 1, 'Een aanval gaat niet door. Zet een blijvende muur op die grens.', 'Een aanval gaat niet door. Zet 2 blijvende muren om dat gebied.'],
   ['De Heer', 1, 'Val aan. Je hebt dit gevecht 1 schutterstoren extra.', 'Val aan. Je hebt dit gevecht 2 schutterstorens extra.'],
   ['De Oogst', 0, 'Krijg 1 leger voor elke boerderij die je hebt, ook voor elke die je hebt gebouwd. Verdeel ze over je boerderijen zoals je wilt.', 'Krijg 1 leger voor elke boerderij die je hebt, ook voor elke die je hebt gebouwd. Zet ze in je eigen gebieden waar je wilt. Bouw een boerderij.'],
   ['De Bouwmeester', 0, 'Bouw 2 steden.', 'Bouw 3 steden.'],
   ['De Genade', 1, 'Stuur een vallend Oordeel naar een gebied ernaast. Of plaats 3 legers, ook bij een ander.', 'Stuur een vallend Oordeel tot 2 grenzen ver. Of plaats 5 legers, ook bij een ander.'],
-  ['Het Oordeel', 1, 'Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.', 'Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft. Trek 2 kleine kaarten.'],
+  ['Het Oordeel', 1, 'Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.', 'Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft. Trek 2 minor arcana.'],
   ['Het Beloofde Land', 0, 'Bouw een stad. Val aan.', 'Bouw een stad. Val 2 keer aan.'],
   ['De Opmars', 1, 'Verplaats je legers vrij door je eigen land. Kies 1: val aan, bouw een stad of plaats 3 legers.', 'Verplaats je legers vrij door je eigen land. Kies 2: val aan, bouw een stad of plaats 3 legers.'],
 ];
+/* de strook onderaan: leg 1 minor arcana af, dan mag dit ook (gekozen door Q, 1-1-2027). [gewoon, upgrade]. Telt niet mee voor de ene minor arcana per beurt. */
+const STROOK = { 1: ['upgrade nog een kaart', 'upgrade nog een kaart'], 4: ['je hebt nog 1 schutterstoren extra', 'val nog een keer aan, met dezelfde bonus'], 6: ['bouw nog een stad', 'bouw nog een stad'], 9: ['bouw nog een stad', 'bouw nog een stad'] };
 const ROMEIN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 /* id: [naam, snel, effect]. Snel = ook in een gevecht te spelen om wat erop staat. */
 const KLEIN = {
@@ -54,6 +56,6 @@ const ARCANA = {}; for (const [s, n] of [['z', 'Zwaarden'], ['s', 'Staven'], ['c
 const KLEINSTAPEL = REGELS.kleinZelfde ? Object.keys(ARCANA) : Object.keys(KLEIN).flatMap(k => k[0] === 'h' ? [k] : [k, k]); /* 56, of 44 met losse effecten */
 const isKlein = c => typeof c === 'string';
 const kaartNaam = c => isKlein(c) ? REGELS.kleinZelfde ? ARCANA[c] : KLEIN[c][0] : KAART[c][0];
-const kaartTekst = (c, up) => isKlein(c) ? REGELS.kleinZelfde ? `Plaats ${REGELS.kleinZelfde} legers.` : KLEIN[c][2] : KAART[c][up ? 3 : 2];
+const kaartTekst = (c, up) => isKlein(c) ? REGELS.kleinZelfde ? `Plaats ${REGELS.kleinZelfde} legers.` : KLEIN[c][2] : KAART[c][up ? 3 : 2] + (STROOK[c] ? ` Leg 1 minor arcana af: ${STROOK[c][up ? 1 : 0]}.` : '');
 const isSnel = c => !!(isKlein(c) ? REGELS.kleinZelfde || KLEIN[c][1] : KAART[c][1]);
 const STAD = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };

@@ -37,7 +37,7 @@ const muurGrenzen = (S, f) => buren(S, f);
 /* kaarten */
 const legAf = (S, p, c) => { const h = isKlein(c) ? S.klein[p] : S.hand[p], i = h.indexOf(c); eis(i >= 0, 'deze kaart heb je niet'); h.splice(i, 1); (isKlein(c) ? S.kaf : S.af[p]).push(c); };
 const trek = (S, p, n) => { while (n-- > 0) { if (!S.stapel[p].length) { S.stapel[p] = schud(S, S.af[p]); S.af[p] = []; } if (!S.stapel[p].length) return; S.hand[p].push(S.stapel[p].pop()); } };
-const trekKlein = (S, p, n) => { let k = 0; while (k < n && S.klein[p].length < REGELS.kleinMax) { if (!S.kstapel.length) { S.kstapel = schud(S, S.kaf); S.kaf = []; } if (!S.kstapel.length) break; S.klein[p].push(S.kstapel.pop()); k++; } S.toeval++; if (k) meld(S, p, `trekt ${k} kleine ${k === 1 ? 'kaart' : 'kaarten'}`); return k; };
+const trekKlein = (S, p, n) => { let k = 0; while (k < n && S.klein[p].length < REGELS.kleinMax) { if (!S.kstapel.length) { S.kstapel = schud(S, S.kaf); S.kaf = []; } if (!S.kstapel.length) break; S.klein[p].push(S.kstapel.pop()); k++; } S.toeval++; if (k) meld(S, p, `trekt ${k} minor arcana`); return k; };
 const kleinPlus = (S, p) => landen(S, p).reduce((n, f) => n + (f === MIDDEN ? REGELS.kleinMidden : isStad(f) ? REGELS.kleinHoofdstad : 0), 0);
 
 /* waaruit mag je kiezen bij De Magiër, De Herinnering en Twee Pentakels */
@@ -90,6 +90,8 @@ const STAP = {
     if (uit(S, p) || !groot && !klein) { S.b = null; return; } S.vraag = { t: 'beurt', p, groot: groot ? 1 : 0, klein: klein ? 1 : 0, mag: b.groot ? 1 : 0 }; },
   eindeRonde(S) { for (let p = 0; p < NP; p++) while (S.hand[p].length) S.af[p].push(S.hand[p].pop()); if (!kijkWinst(S)) doe(S, { d: 'ronde' }); },
   acties(S, x) { const l = actieLijst(S, x); if (!l.length) return; if (l.length === 1 && !x.kies) { kiesActie(S, x, l[0]); return; } S.vraag = { t: 'acties', ...x, lijst: l }; },
+  /* een minor arcana afleggen voor het extra van je kaart */
+  extra(S, x) { const p = x.p; if (S.klein[p].length && { sterk: () => keusLijst(S, { p, wat: 'sterk', af: 1 }).length, bouw: () => bouwbaar(S, p).length, aanval: () => aanvallers(S, p).length, toren: () => S.g && !S.g.uit }[x.wat]()) S.vraag = { t: 'extra', ...x }; },
   aanval(S, x) { if (aanvallers(S, x.p, x.ver).length) S.vraag = { t: 'aanval', ...x }; },
   bouw(S, x) { if (bouwbaar(S, x.p, x.soort).length) S.vraag = { t: 'bouw', ...x }; },
   loop(S, x) { const v = { t: 'loop', nieuw: 0, ...x }; if (Object.keys(lopers(S, x.p, v)).length) S.vraag = v; },
@@ -115,7 +117,7 @@ const ketsDoel = (S, q, f) => { const l = up(S, q, 7) ? [...new Set(BUREN[f].fla
 const actieLijst = (S, x) => { const p = x.p, kan = { aanval: () => aanvallers(S, p).length, bouw: () => bouwbaar(S, p).length, boer: () => bouwbaar(S, p, 'boer').length, loop: () => Object.keys(lopers(S, p, { vrij: 1, nieuw: 0 })).length, drie: () => landen(S, p).length, oogst: () => boerderijen(S, p) };
   return [...Object.keys(x.doen || {}).filter(k => x.doen[k] > 0), ...(x.kies ? x.uit : [])].filter(k => kan[k]()); };
 const kiesActie = (S, x, k) => { const p = x.p, n = { ...x, doen: { ...x.doen } }; if (x.doen && x.doen[k] > 0) n.doen[k]--; else { eis(x.kies && x.uit.includes(k), 'kiezen'); n.kies--; n.uit = x.uit.filter(u => u !== k); }
-  doe(S, { aanval: { d: 'aanval', p, kaart: x.kaart }, bouw: { d: 'bouw', p, kaart: x.kaart }, boer: { d: 'bouw', p, soort: 'boer', kaart: x.kaart }, loop: { d: 'loop', p, vrij: 1, over: 999, kaart: x.kaart }, drie: { d: 'plaats', p, n: 3, kaart: x.kaart }, oogst: { d: 'plaats', p, n: boerderijen(S, p), kaart: x.kaart } }[k], n); };
+  doe(S, { aanval: { d: 'aanval', p, kaart: x.kaart }, bouw: { d: 'bouw', p, kaart: x.kaart }, boer: { d: 'bouw', p, soort: 'boer', kaart: x.kaart }, loop: { d: 'loop', p, vrij: 1, over: 999, kaart: x.kaart }, drie: { d: 'plaats', p, n: 3, kaart: x.kaart }, oogst: { d: 'plaats', p, n: boerderijen(S, p), kaart: x.kaart } }[k], ...(k === 'bouw' && x.kaart === 9 ? [{ d: 'extra', p, wat: 'bouw', kaart: 9 }] : []), n); };
 
 /* een missie halen: meteen in je eigen beurt, hooguit 1 per ronde, elke missie 1 keer per speler. De hoogste eerst. */
 const punt = (S, p) => { if (S.scoorde[p] >= REGELS.missiePerRonde) return; const k = S.open.filter(k => !S.gehaald[p].includes(k) && missieKlaar(S, p, k)).sort((a, b) => MISSIE[b].p - MISSIE[a].p)[0]; if (!k) return;
@@ -128,11 +130,11 @@ const kijkWinst = S => { const veilig = [0, 1, 2, 3].filter(p => S.punten[p] >= 
 
 /* wat een kaart doet in je eigen beurt */
 const effect = (S, p, c) => { const u = up(S, p, c); S.b.gedaan.push(c); if (isKlein(c) && REGELS.kleinZelfde) { doe(S, { d: 'plaats', p, n: REGELS.kleinZelfde, kaart: c }); return; } ({
-  1: () => doe(S, { d: 'kies', p, wat: 'sterk', af: 1, n: 2, speel: u ? 1 : 0, kaart: c }),
+  1: () => doe(S, { d: 'kies', p, wat: 'sterk', af: 1, n: 1, speel: u ? 1 : 0, kaart: c }, { d: 'extra', p, wat: 'sterk', kaart: c }),
   2: () => doe(S, { d: 'kies', p, wat: 'speel', trek: u ? 1 : 0, kaart: c }),
-  4: () => doe(S, { d: 'aanval', p, heer: u ? 2 : 1, kaart: c }),
+  4: () => u ? doe(S, { d: 'aanval', p, heer: 2, kaart: c }, { d: 'extra', p, wat: 'aanval', kaart: c }) : doe(S, { d: 'aanval', p, heer: 1, plus: 1, kaart: c }),
   5: () => u ? doe(S, { d: 'acties', p, doen: { boer: 1, oogst: 1 }, kaart: c }) : doe(S, { d: 'plaats', p, n: boerderijen(S, p), op: landen(S, p).filter(f => boerenOp(S, f)), kaart: c }),
-  6: () => doe(S, ...Array.from({ length: u ? 3 : 2 }, (_, i, n = u ? 3 : 2) => ({ d: 'bouw', p, kaart: c, nog: n - i }))),
+  6: () => doe(S, ...Array.from({ length: u ? 3 : 2 }, (_, i, n = u ? 3 : 2) => ({ d: 'bouw', p, kaart: c, nog: n - i })), { d: 'extra', p, wat: 'bouw', kaart: c }),
   7: () => doe(S, { d: 'plaats', p, n: u ? 5 : 3, wie: 'elk', samen: 1, kaart: c }),
   8: () => doe(S, { d: 'oordeel', p, u: u ? 1 : 0, kaart: c }),
   9: () => doe(S, { d: 'acties', p, doen: { bouw: 1, aanval: u ? 2 : 1 }, kaart: c }),
@@ -152,12 +154,14 @@ const knal = (S, x) => { const f = x.f, g = S.g, aan = g && g.van === f; if (aan
 const ANTW = {
   opzet(S, v, a) { eis(S.o[a.f] === v.p && v.groepen.length, 'neerzetten'); S.a[a.f] += v.groepen.shift(); if (v.groepen.length) S.vraag = v; else doe(S, { d: 'bouw', p: v.p, opzet: 1 }); },
   beurt(S, v, a) { const p = v.p, b = S.b; if (a.k === 'pas') { eis(!b.groot, 'passen'); S.pas[p] = 1; S.b = null; meld(S, p, 'past'); return; } if (a.k === 'klaar') { eis(v.mag, 'eerst een gewone kaart'); S.b = null; return; }
-    const c = a.c, kl = isKlein(c); eis((kl ? v.klein && S.klein[p] : v.groot && S.hand[p]).includes(c), 'deze kaart'); if (kl && REGELS.kleinZelfde) eis(a.hoe === 'effect', 'een kleine kaart plaatst alleen legers'); if (a.hoe === 'effect') eis(kanEffect(S, p, c), 'dit effect');
+    const c = a.c, kl = isKlein(c); eis((kl ? v.klein && S.klein[p] : v.groot && S.hand[p]).includes(c), 'deze kaart'); if (kl && REGELS.kleinZelfde) eis(a.hoe === 'effect', 'een minor arcana plaatst alleen legers'); if (a.hoe === 'effect') eis(kanEffect(S, p, c), 'dit effect');
     if (a.hoe === 'aanval') eis(aanvallers(S, p).length, 'aanvallen'); legAf(S, p, c); b[kl ? 'klein' : 'groot']++; S.speelt = { p, c, hoe: a.hoe }; doe(S, { d: 'beurt' });
     if (a.hoe === 'aanval') { meld(S, p, `legt ${kaartNaam(c)} af om aan te vallen`); doe(S, { d: 'aanval', p }); } else if (a.hoe === 'loop') { meld(S, p, `legt ${kaartNaam(c)} af om te lopen`); doe(S, { d: 'loop', p, over: REGELS.loop }); }
     else { meld(S, p, `speelt ${kaartNaam(c)}${up(S, p, c) ? ' (upgrade)' : ''}`); effect(S, p, c); } },
   steden(S, v, a) { eis(a.k === 'houd' || a.k === 'sloop', 'kiezen'); const t = `${v.n} ${v.n === 1 ? 'stad' : 'steden'}`; if (a.k === 'houd') { meld(S, v.p, `neemt ${t} over in ${naam(v.f)}`, v.f); return; }
     S.st[v.f] = { boer: 0, vest: 0, toren: 0 }; S.a[v.f] += v.n * REGELS.sloopLegers; meld(S, v.p, `vernietigt ${t} in ${naam(v.f)} en krijgt ${legers(v.n * REGELS.sloopLegers)}`, v.f); },
+  extra(S, v, a) { if (!a.ja) return; const { p, kaart } = v; legAf(S, p, S.klein[p][0]); meld(S, p, `legt 1 minor arcana af bij ${kaartNaam(kaart)}: ${v.wat === 'toren' ? STROOK[4][0] : STROOK[kaart][1]}`.replace('je hebt ', ''));
+    if (v.wat === 'toren') S.g.heer[v.w]++; else doe(S, { sterk: { d: 'kies', p, wat: 'sterk', af: 1, n: 1, kaart }, bouw: { d: 'bouw', p, kaart }, aanval: { d: 'aanval', p, heer: 2, kaart } }[v.wat]); },
   acties(S, v, a) { if (a.klaar) return; const { t, lijst, ...x } = v; eis(lijst.includes(a.k), 'dit'); kiesActie(S, { d: 'acties', ...x }, a.k); },
   aanval(S, v, a) { if (a.klaar) { meld(S, v.p, 'valt niet aan'); return; } beginAanval(S, v, a); },
   bouw(S, v, a) { if (a.klaar) { eis(!v.opzet, 'je bouwt hier altijd een stad'); return; } eis(S.o[a.f] === v.p && STAD[a.s] && (!v.soort || v.soort === a.s) && kanStad(S, a.f, a.s), 'bouwen'); S.st[a.f][a.s]++; meld(S, v.p, `bouwt een ${STAD[a.s]} in ${naam(a.f)}`, a.f); },
@@ -168,8 +172,8 @@ const ANTW = {
   kies(S, v, a) { if (a.klaar) return; const c = a.c; eis(keusLijst(S, v).includes(c), 'deze kaart'); const p = v.p; if (v.wat === 'sterk') { S.up[p].push(c); meld(S, p, `upgradet ${kaartNaam(c)}`); const l = [...(v.net || []), c]; if (v.n > 1 && keusLijst(S, v).length) doe(S, { d: 'kies', ...v, n: v.n - 1, net: l }); else if (v.speel) doe(S, { d: 'magierNa', p, l }); return; }
     for (const h of ['hand', 'stapel']) if (!S.af[p].includes(c) && S[h][p].includes(c)) { S[h][p].splice(S[h][p].indexOf(c), 1); S.af[p].push(c); } meld(S, p, `speelt ${kaartNaam(c)}${up(S, p, c) ? ' (upgrade)' : ''}`); S.speelt = { p, c, hoe: 'effect' }; effect(S, p, c); },
   speler(S, v, a) { eis(a.q !== v.p && !uit(S, a.q), 'deze speler'); if (v.wat === 'vier') { doe(S, { d: 'plaats', p: v.p, n: 4, kaart: v.kaart }, { d: 'plaats', p: a.q, n: 4, kaart: v.kaart, van: v.p }); return; }
-    eis(S.klein[a.q].length, 'die heeft geen kleine kaarten'); S.vraag = { t: 'knaap', p: v.p, q: a.q, kaart: v.kaart }; },
-  knaap(S, v, a) { const l = S.klein[v.q], i = l.indexOf(a.c); eis(i >= 0, 'deze kaart'); S.toeval++; l.splice(i, 1); if (S.klein[v.p].length < REGELS.kleinMax) S.klein[v.p].push(a.c); else S.kaf.push(a.c); meld(S, v.p, `pakt een kleine kaart van ${PN[v.q]}`); },
+    eis(S.klein[a.q].length, 'die heeft geen minor arcana'); S.vraag = { t: 'knaap', p: v.p, q: a.q, kaart: v.kaart }; },
+  knaap(S, v, a) { const l = S.klein[v.q], i = l.indexOf(a.c); eis(i >= 0, 'deze kaart'); S.toeval++; l.splice(i, 1); if (S.klein[v.p].length < REGELS.kleinMax) S.klein[v.p].push(a.c); else S.kaf.push(a.c); meld(S, v.p, `pakt een minor arcana van ${PN[v.q]}`); },
   sprong(S, v, a) { if (a.klaar) return; eis(S.o[a.van] === v.p && S.o[a.naar] === v.p && a.van !== a.naar && S.a[a.van] > 1, 'verplaatsen'); const n = Math.min(5, S.a[a.van] - 1, a.n || 5); S.a[a.van] -= n; S.a[a.naar] += doorVuur(S, v.p, a.naar, n); S.loopt = { p: v.p, ...a }; meld(S, v.p, `verplaatst ${legers(n)} naar ${naam(a.naar)}`, a.naar); },
   sleep(S, v, a) { if (a.klaar) return; eis(sleepPlek(S, v.p).some(x => x.van === a.van && x.naar === a.naar), 'verplaatsen'); const n = Math.min(2, S.a[a.van] - 1), q = S.o[a.van]; S.a[a.van] -= n; S.a[a.naar] += doorVuur(S, q, a.naar, n); S.loopt = { p: q, ...a }; meld(S, v.p, `verplaatst ${legers(n)} van ${PN[q]} naar ${naam(a.naar)}`, a.naar); },
   muur(S, v, a) { eis(muurKeus(S, v).some(([x, y]) => x === a.a && y === a.b || x === a.b && y === a.a), 'een muur zetten'); zetMuur(S, v.p, a.a, a.b); if (v.n > 1) doe(S, { d: 'muur', ...v, n: v.n - 1 }); },

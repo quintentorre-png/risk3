@@ -46,14 +46,14 @@
         const o = e.ctx.opstelling(g.van, g.naar), midden = [(o.leger[0] + o.b[0]) / 2, (o.leger[1] + o.b[1]) / 2];
         return tl.call(() => { SC.wolkjes(midden, 8, '#f0e4c4', 1.3); SC.klap(midden, 38); ANI.schud(BORD.kaart(), 3, 220); LEGER.schrik(document.getElementById('w-leger-' + g.naar), o.u); }).to({}, { duration: .55 });
       }
-      const st = e.ctx.zetStenen(g, e.soort); if (!st) return tl;
+      const st = e.ctx.zetStenen(g); if (!st) return tl;
       const laatste = e.nA === 1 || e.nV === 1, traag = laatste ? 1.5 : 1;
       st.lijst.forEach(s => { const q = s.el.querySelector('.st-ster'); if (q) gsap.set(q, { scale: 0, transformOrigin: '50% 50%' }); });
-      /* waar je extra steen vandaan komt (g-bonus): kort en hard, zwaarden = aanval, schild = verdediging */
+      /* waarom iemand makkelijker raakt of meer stenen heeft (g-bonus): kort en hard, zwaarden = aanval, schild = verdediging */
       (e.bonus || [[], []]).forEach((l, w) => l.forEach((b, i) => {
         const kl = w ? '#6fc3ff' : '#ff6a3d', pl = BORD.plek(b.f), r = SC.rand(b.f, kl, 15);
         const teken = `<image href="${SYM.pad(w ? 'schild-r' : 'zwaarden-r')}" x="-32" y="-32" width="64" height="64"/>`;
-        const gg = BORD.maak(`${teken}<text y="-34" text-anchor="middle" font-family="Kopletter,Alegreya Sans,serif" font-weight="700" font-size="30" fill="#fff" stroke="${SC.INK}" stroke-width="6" paint-order="stroke">+1 ${b.wat}</text>`, pl[0], pl[1] - 46);
+        const gg = BORD.maak(`${teken}<text y="-34" text-anchor="middle" font-family="Kopletter,Alegreya Sans,serif" font-weight="700" font-size="30" fill="#fff" stroke="${SC.INK}" stroke-width="6" paint-order="stroke">${b.wat}</text>`, pl[0], pl[1] - 46);
         if (r) tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .08, yoyo: true, repeat: 3, onComplete: () => SC.wegMet(r) }, i * .05);
         if (gg) { e.ctx.tmp(gg); tl.fromTo(gg, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1.25, duration: .12, ease: 'power3.out' }, i * .05).to(gg, { scale: 1, duration: .08 }).call(() => ANI.schud(BORD.kaart(), 3, 140), null, i * .05 + .1).to(gg, { opacity: 0, y: pl[1] - 70, duration: .22, onComplete: () => gg.remove() }, i * .05 + .42); }
       }));
@@ -66,7 +66,7 @@
         const t0 = t00 + i * .045, d = (.5 + Math.random() * .12) * traag;
         vak.setAttribute('fill', '#fff'); s.el.firstChild.setAttribute('opacity', 1);
         tl.fromTo(s.el, { x: bron[s.w][0], y: bron[s.w][1], scale: .3, rotation: ANI.rnd(-540, 540), opacity: 0 },
-          { x: doel.x, scale: gsap.getProperty(s.el, 'scaleX') || 1, rotation: 0, opacity: 1, duration: d, ease: 'power2.out', onUpdate() { if (this.progress() < .8 && e.soort !== 'klap') tekst.textContent = 1 + (Math.random() * 6 | 0); else tekst.textContent = echt; } }, t0)
+          { x: doel.x, scale: gsap.getProperty(s.el, 'scaleX') || 1, rotation: 0, opacity: 1, duration: d, ease: 'power2.out', onUpdate() { if (this.progress() < .8) tekst.textContent = 1 + (Math.random() * 6 | 0); else tekst.textContent = echt; } }, t0)
           .to(s.el, { y: doel.y, duration: d, ease: 'bounce.out' }, t0)
           .call(() => { tekst.textContent = echt; }, null, t0 + d * .45);
         /* de uitslag: raak springt op, mis dooft */
@@ -74,14 +74,14 @@
         if (q) tl.to(q, { scale: 1, duration: .22, ease: 'back.out(3)' }, t1 + i * .03);
         if (s.raak) tl.call(() => { vak.setAttribute('fill', goud); }, null, t1 + i * .03)
           .to(s.el, { y: doel.y - 12, duration: .12, ease: 'power2.out', yoyo: true, repeat: 1 }, t1 + i * .03);
-        else if (e.soort !== 'klap') tl.to(s.el.firstChild, { opacity: .45, duration: .25 }, t1);
+        else tl.to(s.el.firstChild, { opacity: .45, duration: .25 }, t1);
       });
       if (laatste) tl.to(ANI.cam, { donker: 0, duration: .3 }, '>');
       return tl.to({}, { duration: .2 });
     },
     /* B: rustiger, de stenen vallen recht naar beneden op hun plek */
     B(e) {
-      const tl = gsap.timeline(), st = e.ctx.zetStenen(e.g, e.soort); if (!st) return tl;
+      const tl = gsap.timeline(), st = e.ctx.zetStenen(e.g); if (!st) return tl;
       st.lijst.forEach((s, i) => {
         const y = gsap.getProperty(s.el, 'y');
         tl.from(s.el, { y: y - 90, opacity: 0, duration: .4, ease: 'bounce.out' }, i * .05);

@@ -14,7 +14,7 @@ const NACHT = (() => {
     schemer: { vuur: true, diep: .5, lang: 1.3, sterk: .2 },
     nacht: { vuur: true, diep: .62, lang: -.7, sterk: .34 },
   };
-  const M = 'assets/nacht/', kan = typeof WERELD_BORD !== 'undefined' && WERELD_BORD.naam === 'slang';
+  const M = 'assets/nacht/', kan = typeof WERELD_BORD !== 'undefined' && (WERELD_BORD.naam === 'slang' || !!WERELD_BORD.nacht) /* een bord met zijn eigen licht (WERELD_BORD.nacht.map) */;
   /* waar de vlam zit bij elk stuk met een fakkel: [x, y, breed, hoog] in bordmaten vanaf de voet (tools/nacht/mantelfakkel.py), en hoe het vlamplaatje daaromheen past */
   const FAKKEL = { leger0: [20, -68.8, 7, 12.2], leger1: [20.5, -69.5, 7.1, 12.5], leger2: [12.4, -69.8, 7.5, 12.8], leger3: [20.2, -70.1, 7.2, 13], legerb: [20.4, -67.6, 6.9, 12.1],
     ruiter0: [20.3, -82.9, 8, 14.5], ruiter1: [19.6, -83.3, 8.1, 14.6], ruiter2: [19.5, -83, 8.1, 14.2], ruiter3: [17.7, -83, 7.6, 14.2], ruiterb: [22.5, -82.8, 8.3, 13.7] }, VLAM = [1.625, 1.357, .566];

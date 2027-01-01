@@ -6,9 +6,9 @@
 const TOETSEN = (() => {
   const $$ = i => document.getElementById(i), $q = s => document.querySelector(s), $a = s => [...document.querySelectorAll(s)];
   const LIJST = [
-    ['Jouw beurt', [['1 – 9', 'Kies een kaart'], ['A', 'Aanvallen'], ['S', 'Spelen'], ['B', 'Bewegen'], ['P', 'Pas, nog een keer is zeker']]],
+    ['Jouw beurt', [['1 – 9', 'Kies een kaart of een minor arcana'], ['A', 'Aanvallen'], ['S', 'Spelen'], ['B', 'Bewegen'], ['P', 'Pas of klaar, nog een keer is zeker']]],
     ['Op het bord', [['← ↑ → ↓', 'Wijs een gebied aan'], ['Enter', 'Kies het, of ga verder'], ['1 – 9', 'Hoeveel legers, of welke stad'], ['+ −', 'Een leger meer of minder'], ['R', 'Zet de rest hier neer'], ['N', 'Niet doen'], ['Backspace', 'Zet terug'], ['Esc', 'Kies iets anders']]],
-    ['In een gevecht', [['Enter', 'Vecht door of houd stand'], ['K', 'Speel een kaart'], ['S', 'Stop']]],
+    ['In een gevecht', [['Enter', 'Vecht door of houd stand'], ['K', 'Speel een kaart'], ['S', 'Stop'], ['G', 'Geen kaarten meer, dit hele gevecht']]],
     ['Altijd', [['M', 'Menu'], ['D', 'Deal'], ['K', 'Al je kaarten'], ['L', 'Terugblik'], ['Z', 'Beeld'], ['F', 'Volledig scherm'], ['?', 'Deze lijst']]],
   ];
   const laag = document.createElement('div'); laag.id = 'toetsen'; laag.setAttribute('aria-hidden', 'true'); laag.hidden = true; document.body.append(laag);
@@ -50,13 +50,13 @@ const TOETSEN = (() => {
     if (kan($$('seinen'))) return [...nummers($a('#seinen .se-keus')), ['Escape', $q('#seinen .se-niet')]];
     if (MANAKEUS.open) return [...nummers($a('#manakeus .mk-keus')), ['Escape', $q('#manakeus .mk-terug')]];
     if (KAARTKEUS.open) return [...nummers($a('#kaartkeus .kk-rij button')), ['Enter', $q('#kaartkeus [data-k=ok]')], ['N', $q('#kaartkeus [data-k=klaar]')]];
-    if (SLAGVELD.open && $q('.sv-keus')) return $q('.sv-keus.een') ? [...nummers($a('.sv-hand button')), ['Escape', $q('.sv-keus [data-k=dicht]')]] : [['Enter', $q('.sv-keus [data-k=door]')], ['K', $q('.sv-keus [data-k=kaart]')], ['S', $q('.sv-keus [data-k=stop]')]];
+    if (SLAGVELD.open && $q('.sv-keus')) return $q('.sv-keus.een') ? [...nummers($a('.sv-hand button')), ['Escape', $q('.sv-keus [data-k=dicht]')]] : [['Enter', $q('.sv-keus [data-k=door]')], ['K', $q('.sv-keus [data-k=kaart]')], ['S', $q('.sv-keus [data-k=stop]')], ['G', $q('.sv-keus [data-k=rest]')]];
     const l = [['M', $$('menu')], ['D', $$('kr-deal')], ['Z', $$('kr-bord')], ['K', null, () => KAARTBLAD.open()], ['L', null, () => LOGBOEK.open()]], bb = $$('bordblad');
     if (kan(bb)) return [...nummers($a('#bordblad button')), ['Z', $$('kr-bord')], ['Escape', $$('kr-bord')]];
     if (opBlad()) { const k = (w, extra = '') => $q(`#legerblad [data-k=${w}]${extra}`);
       if (wijs !== null) l.push(['Enter', null, kiesVeld]); else l.push(['Enter', $q('#legerblad .lb-verder,#legerblad .lb-knop.goud')]);
       l.push(...nummers($a('#legerblad .lb-bouw button,#legerblad .oz-steden button')), ['Backspace', k('terug')], ['Escape', k('anders')], ['N', k('niet') || k('klaar', ':not(.goud,.lb-verder)')], ['R', k('rest')]); return l; }
-    if ($$('hand').dataset.mag) l.push(...nummers($a('#hand button[data-c]')), ['P', $$('kr-pas')], ['Escape', $q('#hand button[aria-pressed=true]') || null, ui.pas ? () => { leeg(); TEKEN(); } : null]);
+    if ($$('hand').dataset.mag || $q('#kleinhand.mag')) l.push(...nummers([...($$('hand').dataset.mag ? $a('#hand button[data-c]') : []), ...$a('#kleinhand.mag button')]), ['P', $$('kr-pas')], ['Escape', $q('#hand button[aria-pressed=true],#kleinhand button[aria-pressed=true]') || null, ui.pas ? () => { leeg(); TEKEN(); } : null]);
     const p = $$('paneel'); if (kan(p)) { const k = i => p.querySelector('#k-' + i); l.push(['A', k('aanval')], ['S', k('speel')], ['B', k('loop')], ['N', k('nee')], ['Backspace', k('terug')]); if (!ui.kaart) l.push(['Enter', p.querySelector('.go')], ...nummers([...p.querySelectorAll('.st4 button')])); }
     return l;
   };

@@ -2,7 +2,7 @@
 // Heeft playwright nodig, net als test/online.js. Met BEELD=map komen er schermbeelden in die map.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
 const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, poort = +process.env.POORT || 8137, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'text/plain' }); r.end(d); }); }).listen(poort);
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'text/plain' }); r.end(d); }); }).listen(poort);
 const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goed:', t); }, wacht = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch(), fouten = [];
@@ -17,7 +17,7 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
   };
   const info = p => p.evaluate(() => { const i = document.getElementById('info'), r = i.getBoundingClientRect(); return i.hidden || !r.width ? '' : i.textContent; }), donker = p => p.evaluate(() => !!document.querySelector('#w-uitleg g[opacity]'));
   const heet = async (p, f) => (await info(p)).trim().toLowerCase().startsWith((await p.evaluate(f => naam(f), f)).toLowerCase());
-  const veld = (p, f) => p.evaluate(f => { const q = WERELD_VELD[f].c, m = document.getElementById('kaart').getScreenCTM(), d = new DOMPoint(q[0], q[1]).matrixTransform(m); return [d.x, d.y]; }, f), zeg = (p, i) => p.evaluate(i => { const r = document.getElementById('w-zegel-' + i).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, i);
+  const veld = (p, f) => p.evaluate(f => { const q = WERELD_VELD[f].c, m = document.getElementById('kaart').getScreenCTM(), d = new DOMPoint(q[0], q[1]).matrixTransform(m); return [d.x, d.y]; }, f), zeg = (p, i) => p.evaluate(i => { const l = [...document.querySelectorAll('#kr-tablet .z-zegel')] /* de open missies */, r = l[i % l.length].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, i);
   const foto = async (p, n) => { if (beeld) await p.screenshot({ path: `${beeld}/${n}.jpg`, type: 'jpeg', quality: 85 }); };
 
   console.log('muis'); let p = await open(1440, 810);
@@ -34,7 +34,7 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
   await p.mouse.move(...await zeg(p, 1)); await wacht(600); eis(await info(p) && await donker(p), 'een zegel aanwijzen licht het bord op');
   await p.mouse.move(5, 400); await wacht(60); eis(!await info(p) && !await donker(p), 'muis weg en alles is weer gewoon');
   await p.mouse.click(...await zeg(p, 1)); await p.mouse.move(400, 400); await wacht(500); eis(/Terug naar het spel/.test(await info(p)) && await donker(p), 'een aangeklikt zegel blijft staan, met een knop terug'); await foto(p, 'zegel');
-  const voor = await p.evaluate(() => JSON.stringify([S, ui])); await p.mouse.click(...await veld(p, 14)); await wacht(60); eis(!await info(p) && !await donker(p), 'een klik op het bord sluit hem'); eis(voor === await p.evaluate(() => JSON.stringify([S, ui])), 'en doet verder niets');
+  const voor = await p.evaluate(() => JSON.stringify([S, ui])); await p.mouse.click(...await veld(p, 0)); await wacht(60); eis(!await info(p) && !await donker(p), 'een klik op het bord sluit hem'); eis(voor === await p.evaluate(() => JSON.stringify([S, ui])), 'en doet verder niets');
   await p.mouse.click(...await zeg(p, 2)); await wacht(100); await p.keyboard.press('Escape'); await wacht(60); eis(!await info(p) && !await donker(p), 'Esc sluit hem');
   await p.mouse.move(5, 400); await p.mouse.click(...await zeg(p, 2)); await wacht(100); await p.click('#u-terug'); await wacht(60); eis(!await info(p) && !await donker(p), 'de knop sluit hem');
   await wacht(800); await p.mouse.click(...await zeg(p, 2)); await wacht(100); await p.mouse.click(...await zeg(p, 2)); await wacht(700); eis(!await info(p) && !await donker(p), 'nog eens op het zegel klikken sluit hem ook');
@@ -45,15 +45,5 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
   await p.touchscreen.tap(...await veld(p, nog)); await wacht(250); eis(await heet(p, nog), 'tikken toont het gebied'); await foto(p, 'rand gebied');
   await wacht(900); await p.touchscreen.tap(...await veld(p, 0)); await wacht(250); eis(!await heet(p, nog), 'ernaast tikken haalt het weg');
 
-  /* het oude bord heeft op de telefoon nog bord en kaarten boven elkaar */
-  for (const [naam, w, h] of [['telefoon rechtop', 390, 844], ['telefoon op zijn kant', 844, 390]]) {
-    console.log(naam); p = await open(w, h, true, '?bord=kruisvuur'); eis(await p.evaluate(() => document.body.classList.contains('half')), 'bord en kaarten op één scherm');
-    await p.touchscreen.tap(...await veld(p, 19)); await wacht(250); eis((await heet(p, 19)), 'tikken toont het gebied'); await foto(p, naam + ' gebied');
-    await p.touchscreen.tap(...await veld(p, 19)); await wacht(250); eis(!await info(p), 'nog een tik haalt het weg'); await wacht(700);
-    await p.touchscreen.tap(...await zeg(p, 1)); await wacht(250); eis(await info(p) && await donker(p), 'een zegel licht het bord op'); await foto(p, naam + ' zegel');
-    eis(await p.evaluate(() => { const r = document.getElementById('info').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }), 'de uitleg past op het scherm');
-    await p.touchscreen.tap(...await veld(p, 14)); await wacht(250); eis(!await info(p) && !await donker(p), 'een tik op het bord brengt je terug');
-    await p.touchscreen.tap(...await zeg(p, 2)); await wacht(250); await p.tap('#u-terug'); await wacht(100); eis(!await info(p) && !await donker(p), 'de knop ook');
-  }
   await b.close(); web.close(); if (fouten.length) throw Error(fouten.join('\n')); console.log('Alles goed.');
 })().catch(e => { console.error(e); process.exit(1); });

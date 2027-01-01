@@ -16,7 +16,7 @@ const TERUGBLIK = (() => {
   const speel = async na => {
     stop(); if (!kan() || !BORD.kaart()) return; WINNAAR.weg(); const L = OORLOGSLOG.nu, N = JSON.parse(JSON.stringify(S)), later = f => ik.opruimen.push(f), ik = nu = { N, opruimen: [], lab: !S.einde }, mag = () => nu === ik;
     const klaar = () => { if (!mag()) return; stop(); if (S) teken(); if (typeof na === 'function') na(); };
-    Object.assign(N, { vraag: null, g: null, knal: null, bom: [], a: N.a.map(() => 0), o: N.o.map(() => -1), c: N.c.map(() => []), z: { ...N.z, arend: null }, open: L.begin.open, h: { ...L.begin.h }, rd: 1, pas: N.pas.map(() => false) });
+    Object.assign(N, { vraag: null, g: null, knal: null, bom: [], a: N.a.map(() => 0), o: N.o.map(() => -1), c: N.c.map(() => []), open: L.begin.open, weg: L.begin.weg, gehaald: L.begin.geh.map(l => [...l]), punten: [0, 0, 0, 0], half: -1, klein: N.klein.map(() => []), rd: 1, pas: N.pas.map(() => false) });
     /* op een staande telefoon past het bord niet in zijn vak: dan zoomt de camera uit tot je het hele bord ziet */
     const th = BORD.thuisVb(), [BB, BH] = WERELD_BORD.maat; BORD.camUit(0); if (document.body.classList.contains('half')) BORD.cam(BB / 2, BH / 2, th.w / BB, 0); later(() => BORD.camUit(0)); document.body.classList.add('tf-aan'); later(() => document.body.classList.remove('tf-aan')); const F = FILM.bouw(L); alsof(N);
     /* twee beelden met de grenzen om en om: het nieuwe staat klaar voor het oude weggaat */
@@ -31,7 +31,7 @@ const TERUGBLIK = (() => {
     leg(); addEventListener('resize', leg); later(() => { removeEventListener('resize', leg); balk.remove(); pauze.remove(); });
     const vul = vakken.map(v => v.firstChild), klok = { t: 0 }; let strook = -1, naam = null; const laag = ANI.laag(() => { SCHETSLAAG.opBord(() => FILM.teken(F, klok.t, ANI.ctx)); }); later(() => { ANI.weg(laag); if (naam) naam.remove(); });
     const toon = () => { const t = klok.t; let i = F.kaarten.findLastIndex(k => k.t <= t); if (i !== wil || ligt < 0) grens(Math.max(0, i)); haal(i + 1); haal(i + 2);
-      i = F.strook.findLastIndex(s => s.t <= t); if (i !== strook) { const s = F.strook[i]; strook = i; N.h = { ...s.h }; N.open = s.open; N.rd = s.rd; alsof(N); }
+      i = F.strook.findLastIndex(s => s.t <= t); if (i !== strook) { const s = F.strook[i]; strook = i; N.gehaald = s.geh; N.punten = s.geh.map(l => l.reduce((n, k) => n + MISSIE[k].p, 0)); N.open = s.open; N.weg = s.weg; N.rd = s.rd; alsof(N); }
       vul.forEach((e, j) => { const a = F.rondes[j], z = F.rondes[j + 1] || F.einde; e.style.transform = `scaleX(${Math.max(0, Math.min(1, (t - a) / (z - a)))})`; });
       if (t >= F.einde + .5 && !naam) { naam = WINST.letters(F.wint); gsap.to(naam.querySelectorAll('span'), { scaleY: 1, opacity: 1, duration: .5, stagger: .08, ease: 'back.out(1.5)' }); } else if (t < F.einde && naam) { naam.remove(); naam = null; } };
     let tw = null; const vanaf = t => { if (tw) tw.kill(); klok.t = t; tw = gsap.to(klok, { t: F.duur, duration: F.duur - t, ease: 'none', onUpdate: toon, onComplete: klaar }); toon(); }; later(() => tw && tw.kill()); ik.film = { F, klok, vanaf };

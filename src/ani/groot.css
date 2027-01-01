@@ -6,14 +6,10 @@
 .gr.uit>.gr-w.boven{top:8%;font-size:calc(var(--w)*.062)}
 .gr-rij{position:absolute;left:0;right:0;bottom:-2%;height:56%;display:flex;justify-content:center;align-items:flex-end}.gr-rij .gr-sil{height:100%;margin:0 -1%}.gr-rij .held{height:112%}
 .gr .jager{position:absolute;left:0;bottom:3%;height:66%}
-.gr-burcht{position:absolute;left:50%;translate:-50% 0;bottom:23%;height:51%;aspect-ratio:1388/670;background:#18121e;-webkit-mask:url(../../assets/groot/burcht.webp) 0 0/100% 100%;mask:url(../../assets/groot/burcht.webp) 0 0/100% 100%}
+.gr-burcht{position:absolute;left:50%;translate:-50% 0;bottom:23%;height:51%;aspect-ratio:1388/588;background:#18121e;-webkit-mask:url(../../assets/groot/burcht.webp) 0 0/100% 100%;mask:url(../../assets/groot/burcht.webp) 0 0/100% 100%}
 .gr-stoet{position:absolute;left:0;right:0;bottom:18%;height:20%;display:flex;gap:1%}.gr-stoet .gr-sil{height:100%}
 /* de banier van een aankondiging */
 .gr-banier{position:absolute;left:-1%;right:-1%;top:38.5%;height:23%;background:#f4ead0;border:calc(var(--h)*.007) solid #18121e;outline:3px solid #f4ead0;box-shadow:0 7px 0 3px #0006;display:grid;place-items:center}.gr-banier .gr-w{font-size:min(calc(var(--h)*.16),calc(var(--w)*.085))}
-/* De Geliefden (scenes/geliefden.js): twee groepen legers gooien elkaar een kaart toe */
-.gl-dim{position:absolute;inset:0;background:#0a07123d}.gl-pop,.gl-krt{position:absolute;left:0;top:0;width:0;height:0}
-.gl-pop img{position:absolute;height:calc(var(--h)*.42);width:auto;max-width:none;left:0;bottom:0;translate:-50% 0;transform-origin:50% 94%;filter:drop-shadow(5px 5px 0 #0006)}.gl-pop i{position:absolute;width:calc(var(--h)*.2);left:calc(var(--h)*-.1);height:calc(var(--h)*.034);top:calc(var(--h)*(-.036 - .024*var(--s)));scale:var(--s);border-radius:50%;background:#18121e8c}
-.gl-krt>div{position:absolute;width:calc(var(--h)*.15);height:calc(var(--h)*.255);left:calc(var(--h)*-.075);top:calc(var(--h)*-.127)}.gl-krt img{width:100%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 0 0 2.5px #18121e,5px 6px 0 #0006}
 /* de laatste ronde (scenes/laatste.js): vier ruiters dragen de banier. --b is de breedte van de stoet */
 .gr-dragers{--b:min(calc(var(--w)*.8),calc(var(--h)*1.45));position:absolute;left:calc(50% - var(--b)/2);width:var(--b);top:calc(48% - var(--b)*.24);height:calc(var(--b)*.48)}
 .gr-dragers canvas{position:absolute;left:0;top:0;width:100%;height:70%}

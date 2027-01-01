@@ -3,7 +3,7 @@
 // Aan het eind moet iedereen precies dezelfde stand hebben. Heeft playwright en ws nodig (geen onderdeel van de gewone test).
 const POORT = +process.env.POORT || 8123, http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
 const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(POORT + 1);
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(POORT + 1);
 const lijn = require('./lijn.js')(POORT, { verlies: 0 }), url = `http://localhost:${POORT + 1}/?lijn=ws://127.0.0.1:${POORT}/ws`;
 const wacht = ms => new Promise(r => setTimeout(r, ms)), eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goed:', t); };
 const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date.now() < e) { if (await f()) { console.log('  goed:', t); return; } await wacht(200); } throw Error('Duurde te lang: ' + t); };
@@ -35,15 +35,15 @@ const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date
   await Promise.all([A.evaluate(() => zeg(bedenk(S))), B.evaluate(() => zeg(bedenk(S)))]); await wacht(2500);
   const a1 = await zie(A), b1 = await zie(B); console.log('na 2 A', JSON.stringify(a1)); console.log('na 2 B', JSON.stringify(b1));
   eis(a1.n[0] === 2 && a1.n[1] === 2 && b1.n[0] === 2 && b1.n[1] === 2, 'beide antwoorden van allebei zijn aangekomen, ook al kwamen ze tegelijk');
-  eis(a1.ander[1] === 8 && b1.ander[0] === 8 && a1.ander[0] > 8 && b1.ander[1] > 8, 'je ziet je eigen legers en niet die van de ander');
-  eis(a1.ander[2] === 8 && a1.klaar[2] === 1 && a1.klaar[3] === 1, 'de computers zijn al klaar en je ziet hun opzet niet');
+  eis(a1.ander[1] === 6 && b1.ander[0] === 6 && a1.ander[0] > 6 && b1.ander[1] > 6, 'je ziet je eigen legers en niet die van de ander');
+  eis(a1.ander[2] === 6 && a1.klaar[2] === 1 && a1.klaar[3] === 1, 'de computers zijn al klaar en je ziet hun opzet niet');
   /* Bram maakt het af, Anna nog niet */
   for (let i = 0; i < 8; i++) { if (!(await zie(B)).vraag) break; await B.evaluate(() => S.vraag && ONLINE.mens(S.vraag.p) && zeg(bedenk(S))); await wacht(500); } await wacht(1500);
   const b2 = await zie(B), a2 = await zie(A), t2 = await zie(T); console.log('Bram klaar B', JSON.stringify(b2)); console.log('Bram klaar A', JSON.stringify(a2)); console.log('tv', JSON.stringify(t2));
   eis(b2.klaar[1] === 1 && !b2.vraag && /Wachten op/.test(b2.briefje) && /Anna/.test(b2.briefje), 'Bram is klaar en ziet dat er op Anna wordt gewacht');
-  eis(b2.ander[1] === 18 && b2.ander[0] === 8, 'Bram blijft zijn eigen opzet zien');
-  eis(a2.vraag && a2.vraag[1] === 0 && a2.n[0] === 2 && a2.ander[1] === 8, 'Anna gaat gewoon door waar ze was');
-  eis(t2.voor === -1 && t2.ander.every(x => x === 8), 'de tv laat niemands opzet zien');
+  eis(b2.ander[1] === 16 && b2.ander[0] === 6, 'Bram blijft zijn eigen opzet zien');
+  eis(a2.vraag && a2.vraag[1] === 0 && a2.n[0] === 2 && a2.ander[1] === 6, 'Anna gaat gewoon door waar ze was');
+  eis(t2.voor === -1 && t2.ander.every(x => x === 6), 'de tv laat niemands opzet zien');
   if (beeld) { await B.screenshot({ path: beeld + '/samen-bram-wacht.png' }); await A.screenshot({ path: beeld + '/samen-anna.png' }); await T.screenshot({ path: beeld + '/samen-tv.png' }); }
   for (let i = 0; i < 8; i++) { if ((await zie(A)).voor == null) break; await A.evaluate(() => S.vraag && ONLINE.mens(S.vraag.p) && zeg(bedenk(S))); await wacht(500); } await wacht(2500);
   const eind = await Promise.all([A, B, T].map(p => p.evaluate(() => JSON.stringify([S.spoor ? 1 : 0, S.fase, S.rd, S.a, S.c]))));

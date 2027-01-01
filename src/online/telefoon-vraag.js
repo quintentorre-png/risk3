@@ -11,9 +11,9 @@ const TVRAAG = (() => {
   const zetUi = x => { Object.assign(ui, x); teken(); };
 
   /* een kaart gebruiken: aanvallen, spelen of bewegen */
-  const mag = (doe, c) => doe === 'aanval' ? aanvallers(S, scherm).length > 0 : doe === 'loop' ? Object.keys(lopers(S, scherm, { over: REGELS.loop })).length > 0 : kanEffect(S, scherm, c, false);
+  const mag = (doe, c) => doe === 'aanval' ? aanvallers(S, scherm).length > 0 : doe === 'loop' ? kanLopen(S, scherm, { over: REGELS.loop }) : !isKlein(c) && kanEffect(S, scherm, c);
   const gebruik = (doe, c) => { if (!mag(doe, c)) return false; if (doe !== 'speel') { schoon(); zeg({ k: doe, c }); return true; }
-    schoon(); if (!MANAKEUS.speel(c)) zeg({ k: 'effect', c }); return true; };
+    schoon(); zeg({ k: 'effect', c }); return true; };
 
   /* terug binnen de vraag, of anders de vorige zet ongedaan maken */
   const terugStap = v => { if (st.stap) return () => { schoon(); teken(); }; 
@@ -29,11 +29,10 @@ const TVRAAG = (() => {
   const kiesHand = (kop, knoppen, l = S.hand[scherm]) => ({ kop, hand: l, knoppen });
 
   const VRAAG = {
-    kaartje: v => ({ kop: 'Trek een kaartje', html: `<div class="t-dicht">${S.vrijStuk.map(i => `<button type="button" data-t="k${i}" aria-label="Dicht kaartje"><img src="assets/tel/rug.webp" alt=""></button>`).join('')}</div>`, stil: S.vrijStuk.map(i => knop('k' + i, '', () => zeg({ i }))) }),
     beurt: v => { const p = scherm;
       if (st.stap === 'pas') return { kop: 'Passen?', html: '<p class="t-zin">Je kaarten gebruik je deze ronde dan alleen nog in gevechten.</p>', knoppen: [knop('ok', 'Ja, ik pas', () => { schoon(); zeg({ k: 'pas' }); }, 'reus')] };
-      return { kop: 'Jouw beurt', beurt: 1, hand: S.hand[p] }; },
-    bond: v => ({ kop: 'Wie krijgt een kaart?', html: `<div class="t-wie">${[0, 1, 2, 3].filter(q => q !== scherm).map(q => `<button type="button" data-t="q${q}" style="${OBEELD.vak(q)}">${OBEELD.stuk(q)}<b>${PN[q]}</b></button>`).join('')}</div>`, stil: [0, 1, 2, 3].map(q => knop('q' + q, '', () => zeg({ q }))) }),
+      /* je gewone kaarten zolang je er nog een mag spelen, en daarachter je minor arcana */
+      return { kop: v.mag ? 'Nog een minor arcana?' : 'Jouw beurt', beurt: 1, hand: [...(v.groot ? S.hand[p] : []), ...(v.klein ? S.klein[p] : [])] }; },
   };
 
   /* een ander legt je een voorstel voor */
@@ -43,7 +42,7 @@ const TVRAAG = (() => {
 
   /* wat moet er nu op de telefoon? null = wachten op een ander */
   const nu = () => { const v = S.vraag, w = S.pol && S.pol.wacht;
-    if (S.einde) return { einde: 1, kop: `${PN[S.einde.p]} wint!`, html: `<div class="t-winnaar">${OBEELD.stuk(S.einde.p, 'ruiter')}<p>${aantalZegels(S, S.einde.p)} zegels na ronde ${S.rd}</p></div>`, knoppen: [knop('nieuw', 'Nog een potje', naarBegin, 'reus'), document.body.classList.contains('half') && typeof TERUGBLIK !== 'undefined' && TERUGBLIK.kan() && knop('terugblik', 'Bekijk het potje terug', () => TERUGBLIK.speel())].filter(Boolean) };
+    if (S.einde) return { einde: 1, kop: `${PN[S.einde.p]} wint!`, html: `<div class="t-winnaar">${OBEELD.stuk(S.einde.p, 'ruiter')}<p>${puntTekst(punten(S, S.einde.p))} na ronde ${S.rd}</p></div>`, knoppen: [knop('nieuw', 'Nog een potje', naarBegin, 'reus'), document.body.classList.contains('half') && typeof TERUGBLIK !== 'undefined' && TERUGBLIK.kan() && knop('terugblik', 'Bekijk het potje terug', () => TERUGBLIK.speel())].filter(Boolean) };
     if (w) return w.nu && w.nu.geef && w.fase === 0 && mens(w.nu.naar) ? deal(w.nu) : null;
     if (!v || !mens(v.p)) return null; if (v.p !== scherm) return { kop: `Geef door aan ${PN[v.p]}`, paneel: 1 };
     if (LEGERBLAD.mag()) return { kop: LEGERBLAD.kop(v), html: '', blad: 1 };   // het legerblad ligt eronder

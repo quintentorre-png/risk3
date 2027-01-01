@@ -3,7 +3,7 @@
 Het spel zelf heeft dit niet nodig. Gebruik: python3 tools/bundel.py"""
 import re, os
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-s = open('oud.html').read()
+s = open('index.html').read()
 s = re.sub(r'<link rel="stylesheet" href="(src/[^"]+)">', lambda m: '<style>\n' + open(m[1]).read() + '</style>', s)
 lijst = re.findall(r"'([^']+\.js)'", open('src/laad.js').read().split('const lijst')[1].split('];')[0])
 js = '\n'.join(f'<script>\n{open(os.path.normpath("src/" + f)).read().replace("</script", "<\\\\/script")}\n</script>' for f in lijst)

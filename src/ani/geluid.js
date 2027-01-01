@@ -58,9 +58,9 @@ const GELUID = (() => {
     'oordeel-valt': () => { dreun(1.9, .9); ruis(1.1, 'lowpass', 1800, .5, .3, 1.95, 120); },
     'oordeel-klap': () => { dreun(0, .9); ruis(1.1, 'lowpass', 1800, .5, .3, .05, 120); },
     'zegel-open': () => klok(0, 523),
-    /* vleugelslagen, en een roep als hij aankomt */
-    arend: () => { for (let i = 0; i < 4; i++) ruis(.2, 'lowpass', 900, .8, .2, i * .42, 260); [1.5, 1.72].forEach((t, i) => toon(2100 - i * 250, .3, 'triangle', .1, t, 1150)); },
-    zegel: e => { klok(0, 784, .14); if (e.naar >= 0) wijsje(e.naar, .2); },
+    zegel: e => { klok(0, 784, .14); if (e.p >= 0) wijsje(e.p, .2); },
+    vuur: e => { const n = e.st ? e.st.length : 4; for (let i = 0; i < Math.min(12, n); i++) bot(i * .06, .25); if (e.dood) ruis(.9, 'lowpass', 900, .6, .3, .9 + n * .05, 200); },
+    versterk: () => bot(0, .25),
     ronde: () => { klok(0, 262, .25); klok(.5, 392, .15); },
     beurt: e => { if (e.p >= 0) wijsje(e.p); },
     pas: () => papier(),

@@ -22,3 +22,6 @@
   .mk-paar{top:calc(50vh - var(--u)*190);gap:calc(var(--u)*14)}.grootblad .mk-keus{--k:calc(var(--u)*304)}
   .mk-beurs{top:calc(50vh + var(--u)*140);font-size:calc(var(--u)*24)}.grootblad .mk-terug{left:50%;translate:-50% 0;top:calc(50vh + var(--u)*200)}
 }
+/* de prijs is een minor arcana: een lege plek tot hij uit je hand is aangevlogen */
+.mk-prijs .mk-munt{height:calc(var(--k)*.115);aspect-ratio:504/838;border-radius:3px;box-shadow:0 0 0 2px #18121e}.mk-prijs .mk-munt img{filter:grayscale(1) opacity(.45);object-fit:cover;border-radius:3px}.mk-prijs .mk-munt.vol img{filter:none}
+.mk-drup img{border-radius:4px;box-shadow:0 0 0 2px #18121e}

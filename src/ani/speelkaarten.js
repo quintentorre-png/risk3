@@ -1,4 +1,4 @@
-/* SPEELKAARTEN · de speelkaarten als kijkdoos (Q keurde ze goed op 28-12 14:40 UTC). Kaart 1, 2, 3, 10, 11 en 12 staan in speelkaarten-zes.js. Alle tekeningen zijn los getekend in PixelLab.
+/* SPEELKAARTEN · de speelkaarten als kijkdoos (Q keurde ze goed op 28-12 14:40 UTC). Sinds 1-1-2027 zijn er tien kaarten met een nieuw nummer: welke doos bij welke kaart hoort staat in speelkaarten-tien.js. Alle tekeningen zijn los getekend in PixelLab.
    KAARTDOOS maakt per kaart de doos 'kaart-<nummer>'; zijn venster is 374 breed en hoog[nummer] hoog, op een kaart van 420 bij 720.
    KAARTLEEF legt zo'n venster over een gewone kaart. Het stilstaande beeld eronder (assets/kaart/heel/) heeft de lijst en de tekst en is
    uit dezelfde doos gemaakt met tools/kaart-stil.cjs: verander je hier een laag, draai dat dan opnieuw. */
@@ -27,31 +27,18 @@ const KAARTDOOS = (() => {
   return { hoog };
 })();
 const KAARTLEEF = (() => {
-  const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII'];
-  const kant = (c, up) => { const nr = NR[c]; return [nr, !!up && nr !== 12]; }; /* De Magiër heeft geen sterke kant */
-  /* het bewegende venster, met het nummer en het manahoekje er weer bovenop. svg: hij ligt over een kaart van SC.kaartSvg, die een rand om zich heen heeft */
-  /* tekst: over de kaart met tekst (assets/kaart/heel/), waar het venster per kaart een eigen hoogte heeft. Zonder tekst ligt hij over de kaart met
-     pictogrammen (assets/kaart/sym/): daar is het venster altijd 428 hoog, dus we kijken door een raam van die maat naar hetzelfde bewegende beeld.
-     OOG = welk deel je dan ziet (0 = de bovenkant), gelijk aan de uitsnede van het stilstaande beeld */
-  const OOG = { 1: 8, 2: 20, 3: 60, 4: 40, 5: 60, 6: 22, 7: 45, 8: 30, 9: 72, 10: 20, 11: 20, 12: 12, 13: 20 };
-  /* NAAMTOP: het naamvak van deze kaarten schoof omhoog toen er meer tekst op kwam (28-12 23:05). De tekening is hoger, dus ook hier een raam: anders ligt hij over de naam */
-  const NAAMTOP = { 5: 435, 9: 435 };
-  const raamtekst = (nr, H, doek) => { const V = Math.min(H, NAAMTOP[nr] || H), h = `height:${(V + 4.4) / 7.2}%`; return V === H ? doek.replace('<canvas', `<canvas style="${h}"`) : `<span class="raam-t" style="${h}">${doek.replace('<canvas', `<canvas style="height:${(H / V * 100).toFixed(2)}%;top:${(-(H - V) * OOG[nr] / V).toFixed(2)}%"`)}</span>`; };
-  /* de zwarte lijn om het venster ligt nog een keer BOVEN het bewegende beeld (assets/kaart/lijst/, uit tools/kaart_lijn.py). Het venster loopt eronder door,
-     dus je ziet nooit een kier met het stilstaande beeld erachter (Q 29-12: geen lelijke randjes). NAAMVAK = waar de naam eindigt, zoals NAAM in kaart_lijn.py */
-  const NAAMVAK = { 1: 883, 6: 830, 8: 759 };
-  const lijst = (nr, st, tekst) => `<img class="lijst" src="assets/kaart/lijst/${tekst ? 'tekst-' + (NAAMVAK[nr] || 773) : 'teken'}-${st ? 1 : 0}.webp" alt="" draggable="false">`;
-  const laag = (c, up, svg, tekst) => {
-    const [nr, st] = kant(c, up); if (!KIJKDOOS.dozen['kaart-' + nr]) return ''; /* nog geen bewegend beeld: alleen de stilstaande kaart */
-    const H = KAARTDOOS.hoog[nr], doek = KIJKDOOS.doek('kaart-' + nr, nr * 3, st);
-    return `<span class="lk ${st ? 'sterk' : ''} ${svg ? 'op-svg' : ''} ${tekst ? '' : 'sym'}" aria-hidden="true">${tekst ? raamtekst(nr, H, doek) : `<span class="raam">${doek.replace('<canvas', `<canvas style="height:${(H / 4.28).toFixed(2)}%;top:${(-Math.max(0, H - 428) * OOG[nr] / 428).toFixed(2)}%"`)}</span>`}`
-      + lijst(nr, st, tekst) + `${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}<span class="nr">${HUIS.woord(ROM[nr])}</span></span>`;
+  /* het bewegende venster over een kaart. Het stilstaande beeld eronder (assets/kaart/heel/) heeft de tekst; de zwarte lijn, het nummer en het woord SNEL liggen nog een keer
+     BOVEN het bewegende beeld (assets/kaart/lijst/, uit tools/kaart_tien.py), zodat je nooit een kier ziet (Q 29-12: geen lelijke randjes).
+     RAAM = zo hoog is het venster bij een breedte van 374; een tekening die hoger is schuift erachter. OOG = welk deel je dan ziet (0 = de bovenkant).
+     svg: hij ligt over een kaart van SC.kaartSvg, die een rand om zich heen heeft */
+  const RAAM = 361, OOG = { 3: 14, 4: 25, 5: 22, 8: 30, 9: 40, 10: 20 };
+  const laag = (c, up, svg) => {
+    const nr = NR[c], st = !!up, n = 'kaart-' + nr; if (!KIJKDOOS.dozen[n]) return '';
+    const H = Math.max(RAAM, KAARTDOOS.hoog[nr]), doek = KIJKDOOS.doek(n, nr * 3, st).replace('<canvas', `<canvas style="height:${(H / RAAM * 100).toFixed(2)}%;top:${(-(H - RAAM) * (OOG[nr] || 0) / RAAM).toFixed(2)}%"`);
+    return `<span class="lk ${st ? 'sterk' : ''} ${svg ? 'op-svg' : ''}" aria-hidden="true"><span class="raam">${doek}</span><img class="lijst" src="assets/kaart/lijst/${nr}-${st ? 1 : 0}.webp" alt="" draggable="false">${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}</span>`;
   };
   /* een hele kaart als plaatje met het venster eroverheen */
-  /* een hele kaart als plaatje met het venster eroverheen: de kaart met tekst, of met o.sym de kaart met pictogrammen */
-  const kaart = (c, up, alt = '', o = {}) => `<span class="lk-kaart"><img src="${o.sym ? SC.symPad(c, up) : SC.heelPad(c, up)}" alt="${alt}" draggable="false">${laag(c, up, false, !o.sym)}</span>`;
-  /* groot bekijken: de kaart met tekst, en klein in de hoek dezelfde kaart met pictogrammen (Q 28-12) */
-  const beide = (c, up, alt = '', sym = 0) => `<span class="lk-beide">${kaart(c, up, alt, { sym })}<span class="lk-klein">${kaart(c, up, '', { sym: !sym })}</span></span>`; /* sym: andersom, de pictogrammen groot en de tekst klein (telefoon) */
+  const kaart = (c, up, alt = '') => `<span class="lk-kaart"><img src="${SC.heelPad(c, up)}" alt="${alt}" draggable="false">${laag(c, up)}</span>`, beide = kaart;
   const laad = l => { if (typeof VOORAF !== 'undefined') VOORAF.kaarten(); /* alle kaartbeelden staan klaar voor er een gespeeld wordt */ return laadDoos(l); };
   const laadDoos = l => KIJKDOOS.laad([...new Set(l.filter(c => c > 0).map(c => 'kaart-' + NR[c]).filter(n => KIJKDOOS.dozen[n]))]);
   return { laag, kaart, beide, laad };

@@ -2,7 +2,7 @@
 # Sinds 1-1-2027 (Q, 18:29) plaatsen ze geen legers meer, dus er staat geen effect meer op. Gebruik: python3 tools/minor_arcana.py <map met scans>
 from PIL import Image
 import numpy as np,json,base64,io,subprocess,os,sys
-H=os.path.dirname(os.path.abspath(__file__));R=sys.argv[1].rstrip('/')+'/';U=H+'/../nieuw/beeld/arcana/';TMP='/tmp/w/';os.makedirs(TMP,exist_ok=True);N='ace two three four five six seven eight nine ten page knight queen king'.split()
+H=os.path.dirname(os.path.abspath(__file__));R=sys.argv[1].rstrip('/')+'/';U=H+'/../assets/kaart/arcana/';TMP='/tmp/w/';os.makedirs(TMP,exist_ok=True);N='ace two three four five six seven eight nine ten page knight queen king'.split()
 NL='Aas Twee Drie Vier Vijf Zes Zeven Acht Negen Tien Schildknaap Ridder Koningin Koning'.split();S=dict(z=('swords','Zwaarden'),s=('wands','Staven'),c=('cups','Kelken'),p=('pentacles','Pentakels'))
 T=[(0,(10,20,56)),(.22,(20,58,122)),(.5,(64,138,200)),(.78,(150,208,238)),(1,(232,247,253))]
 def kader(a):

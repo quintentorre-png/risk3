@@ -1,8 +1,8 @@
 /* BORDBLAD · de knop Beeld boven Menu en de kaart met schakelaars erachter: alles wat het scherm makkelijker te lezen maakt, op één plek
    (Q, 28-12 22:17 en 22:20 UTC). Hij werkt op elk moment, ook als een ander speelt of er iets beweegt. Het bord blijft licht en zichtbaar, dus je ziet
-   meteen wat een schakelaar doet. De keuzes van het bord staan in BORDKEUS, die van de kaarten in HANDPLEK. Een schakelaar erbij is een regel in RIJ. */
+   meteen wat een schakelaar doet. De keuzes van het bord staan in BORDKEUS, en een schakelaar erbij is een regel in RIJ. */
 const BORDBLAD = (() => {
-  const uitsnede = (x, y, n, extra = '') => `<svg viewBox="${x} ${y} 150 110" preserveAspectRatio="xMidYMid slice"><image href="assets/bord/slang/${n}.webp" width="2402" height="1186"/>${extra}</svg>`;
+  const uitsnede = (x, y, n, extra = '') => `<svg viewBox="${x} ${y} 150 110" preserveAspectRatio="xMidYMid slice"><image href="${WERELD_BORD.rustig}${n}.webp" width="2402" height="1186"/>${extra}</svg>`;
   const popje = (x, y, p, r = 0) => `<g transform="translate(${x} ${y})">${WERELD.stuk(r, p, false)}</g>`, getal = (x, y, n, p) => `<g transform="translate(${x} ${y})">${WERELD.schild(n, p)}</g>`;
   /* sleutel, woord, plaatje, staat hij aan, zet hem, bestaat hij hier */
   const RIJ = [
@@ -10,8 +10,6 @@ const BORDBLAD = (() => {
     ['land', 'Rustig land', () => uitsnede(1440, 400, 'rustig-kaal')],
     ['een', 'Eén poppetje per leger', () => `<svg viewBox="0 0 150 110">${popje(56, 102, 0)}${getal(106, 74, 3, 0)}</svg>`],
   ].map(([k, naam, beeld]) => ({ k, naam, beeld, aan: () => BORDKEUS.aan(k), zet: v => BORDKEUS.zet(k, v), kan: () => BORDKEUS.kan(k) }));
-  const heeftTekst = () => typeof HANDPLEK !== 'undefined' && !!HANDPLEK.zetTekst;
-  RIJ.push({ k: 'tekst', naam: 'Tekst op je kaarten', beeld: () => `<svg viewBox="0 0 150 110"><rect x="40" y="5" width="70" height="100" rx="6" fill="#fff8e4" stroke="#18121e" stroke-width="5"/>${[26, 42, 58, 74].map((y, i) => `<path d="M53 ${y}H${i === 3 ? 80 : 97}" stroke="#18121e" stroke-width="6"/>`).join('')}</svg>`, aan: () => HANDPLEK.tekst(), zet: v => HANDPLEK.zetTekst(v), kan: heeftTekst });
 
   let knop, blad;
   const teken = () => {

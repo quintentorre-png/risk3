@@ -16,10 +16,10 @@ const BEWAARD = (() => {
     return stempel = BORDDATA.naam + '-' + h.toString(36);
   };
   /* past de stand op dit bord en op deze vragen? */
-  const vorm = S => S && S.v === 1 && [S.o, S.a, S.c].every(l => Array.isArray(l) && l.length === NV) && [S.hand, S.stapel, S.af, S.up, S.mana].every(l => Array.isArray(l) && l.length === 4) && Array.isArray(S.mens) && S.mens.length > 0 && Array.isArray(S.log) && !!(S.einde || S.vraag);
+  const vorm = S => S && S.v === 3 && [S.o, S.a, S.c].every(l => Array.isArray(l) && l.length === NV) && [S.hand, S.stapel, S.af, S.up, S.mana].every(l => Array.isArray(l) && l.length === 4) && Array.isArray(S.mens) && S.mens.length > 0 && Array.isArray(S.log) && !!(S.einde || S.vraag);
   /* proefspelen op een kopie: ongeveer een ronde, of zolang het vlot gaat */
   const proef = x => {
-    const P = kopie(x.S), tot = performance.now() + 500; if (P.einde) return true; oudPotje(P); if (POL && !P.pol) nieuwePol(P); P.sterkte = 1;
+    const P = kopie(x.S), tot = performance.now() + 500; if (P.einde) return true; if (POL && !P.pol) nieuwePol(P); P.sterkte = 1;
     for (let i = 0; i < 40 && !P.einde && performance.now() < tot; i++) { if (!P.vraag || !ANTW[P.vraag.t]) return false; if (POL && P.vraag.t === 'beurt' && P.fase === 'ronde') politiek(P, P.vraag.p); (POL ? zet2 : antwoord)(P, bedenk(P)); if (P.mana.some(m => !(m >= 0)) || P.a.some(a => !(a >= 0))) return false; }
     return true;
   };

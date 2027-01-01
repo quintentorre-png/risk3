@@ -4,7 +4,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
 const wortel = path.join(__dirname, '..'), SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 const DUUR = (+process.argv[2] || 120) * 1000, ZAAD = +process.argv[3] || 1, TEL = process.argv[4] === 'telefoon', STILTE = 60000;
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
 let z = ZAAD * 7919 + 13; const R = () => (z = (z * 1103515245 + 12345) % 2147483648) / 2147483648;
 web.listen(0, async () => {
   const b = await chromium.launch(), c = await b.newContext({ ...(TEL ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 768 } }), ...(process.env.RUSTIG ? { reducedMotion: 'reduce' } : {}) });

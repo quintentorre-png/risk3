@@ -5,7 +5,7 @@
   const INKT = '#18121e', PUNT = 196 /* van de ring tot de punt, zie SCHETSLAAG.zwaardSvg */, zw = () => SCHETSLAAG.zwaardSvg(), hang = f => WERELD.zwaardPlek(f), kantVan = q => q.s.x >= 0 ? 1 : -1;
   const dichtbij = f => { const [x, y] = BORD.plek(f); BORD.cam(x, y - 128, 1.95, .7); }; /* pas aanroepen als de scène loopt */
   /* de schaduw op de grond, achter de legers; u = hoe dichtbij het zwaard is (0 tot 1) */
-  const schaduw = (e, f, u) => { const [x, y] = BORD.plek(f), g = BORD.maak(`<ellipse rx="46" ry="13" fill="${INKT}"/>`, x, y + 8), o = { u, x: 0, y: 0 }; if (!g) return null; e.ctx.tmp(g); g.parentNode.prepend(g); const el = g.firstChild; o.zet = () => { el.setAttribute('opacity', (o.u * .5).toFixed(3)); el.setAttribute('transform', `translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(${(.5 + o.u * .5).toFixed(3)})`); }; o.zet(); return o; };
+  const schaduw = (e, f, u) => { const [x, y] = BORD.plek(f), g = BORD.maak(`<ellipse rx="46" ry="13" fill="${INKT}"/>`, x, y + 8), o = { u, x: 0, y: 0 }; if (!g) return null; e.ctx.tmp(g); g.parentNode.prepend(g); const el = g.firstChild; o.weg = () => g.remove(); o.zet = () => { el.setAttribute('opacity', (o.u * .5).toFixed(3)); el.setAttribute('transform', `translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(${(.5 + o.u * .5).toFixed(3)})`); }; o.zet(); return o; };
   /* bibberen: elk stuk trilt en leunt van het midden af. sterk mag tussendoor veranderen */
   const bibber = (L, o) => L.st.forEach((q, i) => { q.s.r = (Math.sin(o.t * 23 + i * 2) * .045 + .07 * kantVan(q)) * o.sterk; });
   ANI.scene('oordeel-leg', { titel: 'Het Oordeel komt boven een gebied te hangen', code: 'k-oordeel', versies: {
@@ -19,14 +19,15 @@
       const L = e.ctx.los(e.f), b = { t: 0, sterk: 0 };
       if (L) tl.call(() => L.elk((p, i, tw) => { const k = kantVan(p), v = Math.min(.12, .6 / L.st.length) * i; tw(p.s, { z: 14, duration: .16, delay: v, yoyo: true, repeat: 1, ease: 'power1.out' }); tw(p.s, { sx: -k, duration: .3, delay: .5 + v, ease: 'power1.inOut' }); tw(p.s, { sx: 1, duration: .3, delay: 1.4 + v, ease: 'power1.inOut' }); }), null, .85)
         .to(b, { t: 2.5, duration: 2.5, ease: 'none', onUpdate: () => bibber(L, b) }, .85).to(b, { sterk: 1, duration: .5 }, .85).to(b, { sterk: 0, duration: .4 }, 2.95);
+      if (e.valt) return tl.call(() => { z.remove(); if (s) s.weg(); }, null, 2.5).timeScale(1.25); /* het valt meteen: de volgende scène neemt het zwaard over */
       return tl.add(() => {}, 3.4);
     } } });
 
-  /* De Wending stuurt het Oordeel meteen naar een ander gebied (Q, 28-12 20:18 UTC: twee poppetjes pakken het touw en geven het een zwieber).
+  /* De Genade (vroeger De Wending) stuurt het Oordeel meteen naar een ander gebied (Q, 28-12 20:18 UTC: twee poppetjes pakken het touw en geven het een zwieber).
      De twee voorste springen op, hangen aan het zwaard, trekken het naar achteren en zwaaien het weg. Het blijft daar aan zijn touw hangen, het gaat niet af.
      Ze schommelen eerst een keer heen en weer, trekken dan ver naar achteren en laten los als het zwaard op zijn hardst gaat. */
   const PAK = .35, HEEN = .85, TERUG = 1.35, TREK = 1.95, LOS = 2.2, DAAR = 2.75, UIT = 4.3;
-  ANI.scene('oordeel-schuift', { titel: 'De Wending: twee poppetjes zwaaien het Oordeel weg', code: 'k-wending', versies: {
+  ANI.scene('oordeel-schuift', { titel: 'De Genade: twee poppetjes zwaaien het Oordeel weg', code: 'k-wending', versies: {
     A(e) {
       const tl = gsap.timeline(), a = hang(e.van), b = hang(e.naar), kant = Math.sign(b[0] - a[0]) || 1, z = BORD.maak(`<g>${zw()}</g>`, 0, 0); if (!z) return tl;
       e.ctx.tmp(z); const s = schaduw(e, e.van, .75), o = { u: 0, r: 0 }, g = z.firstChild, L = e.ctx.los(e.van), G = BORD.plek(e.van);
@@ -49,6 +50,7 @@
       /* wie het zwaard nu boven zich krijgt schrikt, en de twee die het deden springen van blijdschap */
       const N = e.ctx.los(e.naar); if (N) tl.call(() => N.elk((q, i, tw) => { tw(q.s, { z: 12, duration: .15, delay: i * .03, yoyo: true, repeat: 1, ease: 'power1.out' }); tw(q.s, { r: .09 * kantVan(q), duration: .2, delay: .2, yoyo: true, repeat: 1, repeatDelay: .5 }); }), null, DAAR - .1);
       if (L) tl.call(() => wie.forEach((q, i) => gsap.to(q.s, { z: 20, duration: .2, delay: i * .1, yoyo: true, repeat: 3, ease: 'power1.out' })), null, DAAR);
+      if (e.valt) return tl.call(() => { z.remove(); if (s) s.weg(); }, null, UIT);
       return tl.call(() => BORD.camUit(.6), null, UIT - .4).add(() => {}, UIT);
     } } });
 

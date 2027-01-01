@@ -1,0 +1,9 @@
+/* KLEINHAND · je minor arcana naast je hand (kleinhand.js) */
+#kleinhand{position:absolute;inset:0;pointer-events:none;z-index:13}.hand-midden #kleinhand{z-index:41}
+#kleinhand button{position:absolute;width:270px;padding:0;margin:0;border:0;background:none;box-shadow:none;translate:-50% -100%;scale:var(--s);transform-origin:50% 100%;cursor:pointer;pointer-events:auto;transition:left .26s cubic-bezier(.3,.9,.3,1),top .26s,scale .2s cubic-bezier(.3,.9,.3,1)}
+#kleinhand button{transform-origin:50% 100%}
+#kleinhand img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 0 0 2px #18121e}
+#kleinhand.mag button:not([aria-pressed=true]) img{box-shadow:0 0 0 7px #e9f2ff,0 0 0 11px #18121e}
+#kleinhand span{display:none;position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:#f1e7cf;color:#18121e;border:3px solid #18121e;border-radius:0 0 12px 12px;font:700 19px/1.15 "Alegreya Sans",sans-serif;text-align:left}
+#kleinhand .wijs span{display:block}
+#kleinhand button:focus-visible{outline:6px solid #e3b440}

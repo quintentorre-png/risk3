@@ -1,7 +1,7 @@
 """Maakt het landschap achter het beginscherm van het nieuwe spel (src/scherm/landschap.js) uit een bord met losse stukken.
    python3 tools/nieuw_land.py <map met grond.png, stuk/ en stukken.json> <map van hetzelfde bord met kaal.png> <naam>
    Bijvoorbeeld: .../landen-nieuw/los-goud .../landen-nieuw/spel-goud twee-poorten   (heeft pillow, numpy en scipy nodig)
-   Schrijft in nieuw/borden/<naam>/: grond.webp (het bord zonder losse stukken), rechtop.webp (alles wat overeind staat, op een vel),
+   Schrijft in ontwerp/borden/<naam>/: grond.webp (het bord zonder losse stukken), rechtop.webp (alles wat overeind staat, op een vel),
    verland.webp (het land achter en naast het bord) en land.js (LANDBORD). Poppetjes, dieren, schuren en verre bergen komen van het oude vel
    assets/bord/rechtop.webp, zodat het beginscherm dezelfde figuren houdt. Draai eerst tools/nieuw_bord.py, want de landvormen komen uit bord.js."""
 import json, re, sys
@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
-R = Path(__file__).resolve().parent.parent; LOS, SPEL, NAAM = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]; UIT = R / 'nieuw/borden' / NAAM
+R = Path(__file__).resolve().parent.parent; LOS, SPEL, NAAM = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]; UIT = R / 'ontwerp/borden' / NAAM
 tekst = (UIT / 'bord.js').read_text(); BORD = json.JSONDecoder().raw_decode(tekst, tekst.index('=', tekst.index(f'"{NAAM}"')) + 1)[0]
 B, H = BORD['maat']; LAND = BORD['land']; d = json.loads((LOS / 'stukken.json').read_text()); Z = d['maat'][0] / B  # Z = beeldpunten per bordmaat
 oudtekst = (R / 'src/scherm/landschap-data.js').read_text(); OUD = json.JSONDecoder().raw_decode(oudtekst, oudtekst.index('LANDBORD = ') + 11)[0]
@@ -83,7 +83,7 @@ for n, im in sorted(stuk.items(), key=lambda s: -s[1].height):
     waar[n] = [x, y, im.width, im.height]; x += im.width + 4; rij = max(rij, im.height)
 vel = Image.new('RGBA', (W, y + rij))
 for n, im in stuk.items(): vel.paste(im, tuple(waar[n][:2]))
-vel.save(UIT / 'rechtop.webp', quality=86, method=6); uit.sort(key=lambda q: q[2]); m = f'nieuw/borden/{NAAM}/'
+vel.save(UIT / 'rechtop.webp', quality=86, method=6); uit.sort(key=lambda q: q[2]); m = f'ontwerp/borden/{NAAM}/'
 # wie al op het beginscherm staat, en waar: [tekening, x in stuk, plek op het beginscherm]. Daar liggen geen tarotkaarten overheen
 def wie(n, k=0): return [q for q in uit if q[0] == n][k]
 VROEG = [('ros0', 0, 1318, 318), ('man0', 0, 1274, 327), ('man0', 1, 1360, 327), ('ros1', 0, 905, 322), ('man1', 0, 861, 330), ('varken', 0, 1432, 322), ('schaap', 0, 1585, 400), ('geit', 0, 1700, 640), ('graas', 0, 690, 452), ('hond', 0, 705, 640), ('gans', 0, 1640, 470)]

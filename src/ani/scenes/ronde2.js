@@ -34,7 +34,7 @@
   ANI.scene('loop', { titel: 'Legers lopen', code: 'l-lopen', versies: {
     A(e) {
       const { P, io, mix } = SCHETSLAAG.h;
-      const tl = gsap.timeline(), a = BORD.plek(e.van), b = BORD.plek(e.naar), eind = e.ctx.N.a[e.naar];
+      const tl = gsap.timeline(), a = BORD.plek(e.van), b = BORD.plek(e.naar), eind = e.eind;
       if (T[e.van].t === 'W' && T[e.naar].t === 'W') { const aan = doorMijn(tl, e), af = Math.max(.75, Math.min(1.6, Math.hypot(b[0] - mond(e.naar)[0], b[1] - mond(e.naar)[1] - 30) / 230)) / LEGER.GANG; return tl.call(() => e.ctx.tel(e.naar, eind, 'land'), null, aan + af + .1); }
       tl.call(() => { e.ctx.erbij(e.naar, e.ctx.neem(e.van, e.n), 'loop'); });
       /* liep je met een kaart, dan gaan de vaan of de laars mee met de voorste, over dezelfde weg om de gebouwen heen */
@@ -46,19 +46,4 @@
       } };
       return tl.add(SCHETSLAAG.speel(sc, sc.d, { vast: true }), 0);
     } } });
-
-  /* mag niet (schets kaA): de kaart gaat in de ketting met een slot waar de prijs op staat, en de kelken op het bord lichten op.
-     Dit is geen gebeurtenis uit de stand: het speelt als je op "Speel" tikt terwijl je te weinig mana hebt. */
-  ANI.scene('magniet', { titel: 'Te weinig mana voor deze kaart', code: 'm-kanniet', versies: {
-    A(e) {
-      return gsap.timeline().call(() => SCHETSLAAG.kaarten(e.c)).add(SCHETSLAAG.speel('kaA', 3.4, { p: e.p, zet: { kost: e.kost } }), 0);
-    } } });
-  let magTl = null;
-  addEventListener('pointerdown', ev => {
-    const b = document.getElementById('k-speel'); if (!b || !b.disabled || typeof S === 'undefined' || !S || !S.vraag || S.vraag.t !== 'beurt' || !ANI.aan()) return;
-    const r = b.getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
-    const p = S.vraag.p, c = typeof ui !== 'undefined' ? ui.kaart : null; if (!c || kost(S, p, c, false) <= S.mana[p] || REGIE.bezig || (magTl && magTl.isActive())) return;
-    magTl = ANI.maak('magniet', { p, c, kost: kost(S, p, c, false) });
-    if (magTl && typeof GELUID !== 'undefined') GELUID.speel('magniet', { p });
-  }, true);
 })();

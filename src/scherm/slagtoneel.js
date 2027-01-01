@@ -2,7 +2,7 @@
    een groot scherm). Eén doorzichtig doek over het echte bord. Alles behalve de stukken is lijnwerk dat hier getekend wordt, dus het is op elk
    scherm scherp; de stukken komen uit assets/gevecht/ (tools/mantels.py) en zijn groot genoeg voor een 4K-tv.
    Maten in u (zie groot.css), met (0,0) midden op het scherm, of op een staand scherm midden boven het vak onder het bord.
-   Dit bestand weet niets van de regels: slagveld.js zegt wat er moet gebeuren (in het nieuwe spel nieuw/src/slag.js). */
+   Dit bestand weet niets van de regels: slagveld.js zegt wat er moet gebeuren. */
 const TONEEL = (() => {
   const INK = '#18121e', BOT = '#f4ead0', GOUD = '#f3c23a', KL = ['#2f86f0', '#e0304a', '#f4c20d', '#8a80a6'], BARB = '#5fae52';
   const kleur = p => p < 0 ? BARB : KL[p], stil = () => ANI.RM || !ANI.aan(), D = s => LEGER.D(s), rnd = ANI.rnd;

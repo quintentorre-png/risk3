@@ -14,7 +14,7 @@ const HAND = (() => {
     bezig = true;
     for (const b of knoppen) {
       const c = +b.dataset.c, goud = b.classList.contains('st');
-      b.insertAdjacentHTML('afterbegin', `<span class="hk">${SC.kaartSvg(c, { goud })}${KAARTLEEF.laag(c, goud, true)}<i></i><span class="hk-tekst" aria-hidden="true">${document.body.classList.contains('kaartrand') ? KAARTLEEF.kaart(c, goud) : `<img src="${SC.heelPad(c, goud)}" alt="" loading="lazy"><img class="hk-klein" src="${SC.symPad(c, goud)}" alt="" loading="lazy">`}</span></span>`); /* hk-tekst: til je een kaart op (aanwijzen of aantikken), dan zie je de tekstkaart met de pictogramkaart klein erbij (Q, 28-12 19:18) */
+      b.insertAdjacentHTML('afterbegin', `<span class="hk">${SC.kaartSvg(c, { goud })}${KAARTLEEF.laag(c, goud, true)}<i></i></span>`);
       b.setAttribute('aria-label', b.textContent.trim());
     }
     h.classList.add('als-kaarten');
@@ -29,7 +29,7 @@ const HAND = (() => {
         k.insertAdjacentHTML('beforeend', KAARTDRAAI.rug(scherm)); k.dataset.rust = ''; rij.push(tl);
         /* alleen het blok in de knop beweegt: op de knop zelf staan plek, maat en stand van handplek.js, en die zou gsap dubbel tellen */
         tl.fromTo(k, { x: 260, y: 40, rotation: 25, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .38, ease: 'back.out(1.3)', clearProps: 'transform,opacity' });
-        KAARTDRAAI.om(tl, k, .42, () => { if (typeof GELUID !== 'undefined') GELUID.speel('pas'); }, { naar: (document.body.classList.contains('kaarttekst') ? SC.heelPad : SC.symPad)(+b.dataset.c, b.classList.contains('st')) });
+        KAARTDRAAI.om(tl, k, .42, () => { if (typeof GELUID !== 'undefined') GELUID.speel('pas'); }, { naar: SC.heelPad(+b.dataset.c, b.classList.contains('st')) });
       });
       /* pas uitdelen als elke kant klaarstaat; duurt dat te lang, dan liggen ze meteen open */
       KAARTDRAAI.klaar(h, alle.map(b => +b.dataset.c), 1800).then(goed => rij.forEach(tl => { if (goed) tl.play(); else tl.progress(1); }));

@@ -5,11 +5,9 @@
 .vaandel b,.vaandel span,.vaandel small{position:absolute;left:0;right:0;white-space:nowrap;font-weight:700;line-height:1}
 .vaandel b{top:calc(var(--h)*.3);translate:0 -50%;line-height:.9}.vaandel span{top:calc(var(--h)*.5);font-size:min(calc(var(--h)*.15),calc(var(--w)*.112))}.vaandel small{top:calc(var(--h)*.685);font-size:calc(var(--h)*.11)}
 #t-vaandel{position:absolute;right:18px;top:16px;width:calc(var(--k) - 40px);height:186px}
-#tv-vaandel{position:absolute;right:18px;top:18px;width:calc(var(--k) - 40px);height:186px}
 .t-kop>.t-vaandel{position:relative;align-self:flex-start;height:92px;margin:2px 4px 0}
-
 /* ruimte voor het vaandel op het perkament */
-#z-perkament .z-ronde,#tv-perkament .z-ronde{top:212px}#z-perkament .z-lijst{top:252px;bottom:calc(var(--rol) + 34px)}#tv-perkament .z-lijst{top:252px;bottom:calc(var(--rol) + 8px)}
+#z-perkament .z-ronde{top:212px}#z-perkament .z-lijst{top:252px;bottom:calc(var(--rol) + 34px)}
 /* klein op de telefoon: de twee regels onder de naam naar verhouding groter */
 .t-vaandel .vaandel span{font-size:calc(var(--h)*.17)}.t-vaandel .vaandel small{font-size:calc(var(--h)*.145)}
 /* het grote doek dat aan het begin van een beurt voor het bord valt */

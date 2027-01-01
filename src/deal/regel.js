@@ -6,13 +6,11 @@ const WR = (() => {
   const NIEUW = () => ({ naar: undefined, mij: [], hem: [], straf: undefined, lang: true, fase: 'maak' });
   /* de symbolen in de la, met wat ze betekenen */
   const LA = [
-    { id: 'kaart', k: 'kaart', naam: 'Kaart nu', nu: 1, uit: 'De ander trekt meteen een kaart. Kost je beurt en De Geliefden.' },
-    { id: 'later', k: 'later', naam: 'Kaart later', uit: 'Een kaart via je volgende Geliefden. Een belofte.' },
-    { id: 'wending', k: 'wending', naam: 'De Wending', gebied: 1, uit: 'Bescherming: komt hier Het Oordeel, dan schuift De Wending het weg. Een belofte.' },
+    { id: 'legers', k: 'legers', naam: 'Legers', gebied: 1, nu: 1, uit: 'Je speelt De Genade voor de ander: er komen meteen legers in een gebied van die speler.' },
     { id: 'vrede', k: 'vrede', naam: 'Vrede hier', gebied: 1, uit: 'Niet aanvallen in dit gebied en alles wat eraan grenst.' },
     { id: 'vriend', k: 'vrede', naam: 'Vrienden', uit: 'Elkaars land met rust laten, overal.' },
     { id: 'aanval', k: 'aanval', naam: 'Val aan', speler: 1, uit: 'Samen tegen een ander: val die speler aan. Kies wie.' },
-    { id: 'dreigO', k: 'zwaard', met: 'oordeel', naam: 'Het Oordeel', gebied: 1, uit: 'Dreigen: zegt de ander nee, dan leg je Het Oordeel op dit gebied.' },
+    { id: 'dreigO', k: 'zwaard', met: 'oordeel', naam: 'Het Oordeel', gebied: 1, uit: 'Dreigen: zegt de ander nee, dan valt Het Oordeel op dit gebied.' },
     { id: 'dreigA', k: 'zwaard', met: 'aanval', naam: 'Aanval', gebied: 1, uit: 'Dreigen: zegt de ander nee, dan val je dit gebied aan.' },
   ];
   const la = id => LA.find(t => t.id === id), dreigt = id => id === 'dreigO' || id === 'dreigA', idVan = t => t.k === 'zwaard' ? (t.met === 'oordeel' ? 'dreigO' : 'dreigA') : t.k === 'vrede' && t.f === undefined ? 'vriend' : t.k;
@@ -21,25 +19,24 @@ const WR = (() => {
     : { van: ik, naar: q, geef: D.hem.map(kaal), vraag: D.mij.map(kaal), tot: tot(D), ...(D.straf === undefined ? {} : { straf: D.straf, met: D.met }) };
   const kaal = t => { const { k, f, q } = t, x = { k }; if (f !== undefined) x.f = f; if (q !== undefined) x.q = q; return x; };
   const tot = D => Math.min(REGELS.rondes, S.rd + (D.lang ? 1 : 0));
-  const heeftBelofte = D => [...D.mij, ...D.hem].some(t => t.k === 'vrede' || t.k === 'aanval' || t.k === 'wending') || D.straf !== undefined;
+  const heeftBelofte = D => [...D.mij, ...D.hem].some(t => t.k === 'vrede' || t.k === 'aanval') || D.straf !== undefined;
 
   /* waarom iets niet mag, in gewone woorden; undefined = het mag */
   const magNiet = (D, id, kant, mijnBeurt) => {
     const ander = D.van !== undefined ? D.van : D.naar, wieN = ander === undefined ? 'De ander' : PN[ander];
     if (dreigt(id) && kant === 'mij') return 'Een dreigement leg je bij de ander in de schaal.';
     if (dreigt(id) && D.van !== undefined) return 'Dreigen doe je met een eigen voorstel.';
-    if (id === 'kaart' && D.bond && kant === 'hem') return;
-    if (id === 'kaart') {
-      if (kant === 'mij') return `${wieN} kan dat alleen in zijn eigen beurt geven. Vraag een kaart later.`.replace('zijn eigen', 'een eigen');
-      if (!mijnBeurt) return 'Dat kan alleen in je eigen beurt. Beloof een kaart later.';
-      if (!S.hand[ik].includes(8) || !kanEffect(S, ik, 8, false)) return 'Daar heb je De Geliefden voor nodig.';
+    if (id === 'legers') {
+      if (kant === 'mij') return `${wieN} kan dat alleen in een eigen beurt geven.`;
+      if (!mijnBeurt) return 'Dat kan alleen in je eigen beurt.';
+      if (!S.hand[ik].includes(5) || !S.vraag.groot) return 'Daar heb je De Genade voor nodig.';
     }
   };
   /* welke gebieden kun je kiezen? q = met wie; is die nog niet gekozen (voorstel 2 en 3), dan die van iedereen */
   const kan = (id, kant, q) => {
     const and = q === undefined ? [0, 1, 2, 3].filter(r => r !== ik) : [q];
-    if (id === 'wending') return kant === 'mij' ? van(S, ik) : and.flatMap(r => van(S, r));
-    if (id === 'dreigO') return and.flatMap(r => van(S, r)); // Het Oordeel mag overal, en bluffen mag ook
+    if (id === 'legers') return and.flatMap(r => van(S, r));
+    if (id === 'dreigO') return and.flatMap(r => van(S, r)).filter(f => !hoofd(S, f)); // op een hoofdstad kan Het Oordeel niet; bluffen mag ook
     if (id === 'dreigA') return [...new Set(aanvallers(S, ik).flatMap(x => doelen(S, ik, x)))].filter(n => and.includes(S.o[n]));
     return T.flatMap((t, i) => [i, ...t.n].some(n => S.o[n] === ik || and.includes(S.o[n])) ? [i] : []);
   };
@@ -53,9 +50,9 @@ const WR = (() => {
   let nr = 0; const weg = (l, f) => { for (let i = l.length - 1; i >= 0; i--) if (f(l[i])) l.splice(i, 1); };
   const haal = (D, kant, i) => { if (kant === 'zwaard') { D.straf = undefined; return { k: 'zwaard', met: D.met }; } return D[kant].splice(i, 1)[0]; };
   /* past dit bij speler q? (het land van rood beschermen is niets voor wit) */
-  const past = (D, q) => ![...D.mij, ...D.hem].some(t => t.k === 'aanval' && t.q === q) && !D.hem.some(t => t.k === 'wending' && S.o[t.f] !== q) && (D.straf === undefined || S.o[D.straf] === q);
+  const past = (D, q) => ![...D.mij, ...D.hem].some(t => t.k === 'aanval' && t.q === q) && !D.hem.some(t => t.k === 'legers' && S.o[t.f] !== q) && (D.straf === undefined || S.o[D.straf] === q);
 
-  /* het oordeel van q komt uit politiek.js; dat kent ook De Wending en het dreigen met Het Oordeel */
+  /* het oordeel van q komt uit politiek.js; dat kent ook het dreigen met Het Oordeel */
   const antwoordVan = (D, q) => { const v = voorstel(D, q);
     if (D.van !== undefined) { const r = [], e = som(S, q, v, K(q), r); return { x: e, d: e - .002, ja: e > .002, r }; }
     const o = oordeel(S, v), grens = v.straf === undefined ? kar(S, q).marge : 0; return { x: o.x, d: o.x - grens, ja: o.ja, r: o.r, tegen: o.tegen }; };

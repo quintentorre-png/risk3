@@ -33,3 +33,5 @@
   #slagveld.kies .sv-mid{translate:none}#slagveld .sv-hand{top:0;bottom:calc(var(--u)*110);align-items:center;align-content:center;flex-wrap:wrap;gap:calc(var(--u)*10)}#slagveld.kies .sv-sluier{top:0}
   .sv-hand>div{width:calc(var(--u)*118);gap:calc(var(--u)*6)}.grootblad .sv-hand .g-knop{font-size:calc(var(--u)*16);padding:calc(var(--u)*9) calc(var(--u)*2)}
 }
+.sv-arcana{width:100%;display:block;border-radius:calc(var(--u)*10);box-shadow:0 0 0 2px #18121e}
+.sv-dood{margin:0 0 calc(var(--u)*14);text-align:center;font:700 calc(var(--u)*40)/1 Kopletter,"Alegreya Sans",serif;color:#fff;-webkit-text-stroke:calc(var(--u)*8) #18121e;paint-order:stroke fill}

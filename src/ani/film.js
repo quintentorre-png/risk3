@@ -39,12 +39,12 @@ const FILM = (() => {
 
     /* de beginstand */
     S.c = R.c; T.forEach((_, f) => { land.push({ t: -1, f, p: eig(f) }); stad(-1, f, R.c[f]); if (R.a[f]) { veld[f] = vak(f, R.a[f]).map(s => nieuw(R.o[f], s.r, s.x, s.y, s.m, -1)); } });
-    strook.push({ t: -1, h: { ...R.h }, open: L.begin.open, rd: 1 }); nu = 1.2;
+    strook.push({ t: -1, geh: R.geh.map(l => [...l]), open: L.begin.open, weg: L.begin.weg, rd: 1 }); nu = 1.2;
     const bij = (t, o) => strook.push({ ...strook.at(-1), ...o, t: Math.max(t, strook.at(-1).t) });
     for (const x of L.e) { const [k, p, q, r, s, u] = x;
       if (k === 'r') { const t = Math.max(nu, ...vrij, 0); if (rondes.length) nu = Math.max(nu + .3, t - 2.6); rondes.push(rondes.length ? nu : 0); bij(rondes.length > 1 ? nu : 0, { rd: p }); OORLOGSLOG.stap(R, x); continue; }
-      if (k === 'z') { OORLOGSLOG.stap(R, x); bij(Math.max(...vrij.filter(v => v <= nu + 1.5), nu), { h: { ...R.h } }); continue; }
-      if (k === 'q') { bij(nu, { open: p }); continue; }
+      if (k === 'z') { OORLOGSLOG.stap(R, x); bij(Math.max(...vrij.filter(v => v <= nu + 1.5), nu), { geh: R.geh.map(l => [...l]) }); continue; }
+      if (k === 'q') { bij(nu, { open: p, weg: q }); continue; }
       if (k === 'e') { einde = Math.max(nu, ...vrij) + .5; continue; }
       if (k === '+') { const t = start(q); merk(t + .3, [q], () => OORLOGSLOG.stap(R, x)); veld[q] = zet(t, .28, veld[q], vak(q, R.a[q]), p); vrij[q] = t + .42; }
       else if (k === '-') { const t = start(p), w = R.o[p]; schop(t, veld[p], w, q, [plek(p)[0] < 1200 ? -1 : 1, -.4]); merk(t + .2, [p], () => OORLOGSLOG.stap(R, x)); veld[p] = zet(t, .25, veld[p], R.a[p] ? vak(p, R.a[p]) : [], w); vrij[p] = t + .4; }

@@ -1,7 +1,7 @@
 /* ALLEEN · zonder tv en zonder kamer op een telefoon spelen: het bord en je kaarten delen één scherm, zonder schuiven.
    Rechtop staat het bord boven en liggen je kaarten en keuzes eronder; op zijn kant staan ze naast elkaar.
    De kaarten en keuzes zijn die van de telefoon als controller (telefoon.js), het bord is het gewone bord met zijn animaties.
-   Hier staat alleen de indeling, plus wat er op het bord bij hoort: de spelers in de hoeken en een strook met de zegels.
+   Hier staat alleen de indeling, plus wat er op het bord bij hoort: de spelers in de hoeken en een strook met de missies.
    De namen van de klassen (z-speler, z-kelk, z-zegel, z-eig) zijn die van zijkant.js, zodat de animaties ze vanzelf vinden. */
 const ALLEEN = (() => {
   const $$ = i => document.getElementById(i), STROOK = 38, rand = { l: 0, r: 0, t: 0, b: 0 };
@@ -15,16 +15,16 @@ const ALLEEN = (() => {
     if (h >= w) { const b = Math.round(Math.min(w * .775, h * .37)); return { bord: { x: 0, y: 0, w, h: b }, strook: { x: 0, y: b, w }, vak: { x: 0, y: b + STROOK, w, h: h - b - STROOK } }; }
     const v = Math.round(Math.min(w * .42, Math.max(250, h * .65))); return { bord: { x: 0, y: 0, w: w - v, h: h - STROOK }, strook: { x: 0, y: h - STROOK, w: w - v }, vak: { x: w - v, y: 0, w: v, h } };
   };
-  const speler = p => { const n = ZIJ.nu(S), k = S.hand[p].length; return `<button type="button" class="z-speler h-speler h${p}${n === p ? ' nu' : ''}${S.pas[p] ? ' past' : ''}" data-p="${p}" style="--k:${PC[p]};--t:${PT[p]};--r:${PR[p]}" aria-label="${PN[p]}, ${S.mana[p]} mana, ${k} kaarten"><span class="z-kelk"><img src="assets/mana/druppel.webp" alt=""><b>${S.mana[p]}</b><i></i>${k}</span></button>`; };
-  const zegelRij = (z, i) => { const open = i < (S.open || 0), e = open && !WERELD.isWeg('zstuk', i) ? S.h[z] : -1;
-    return `<span class="z-rij"><button type="button" class="z-zegel" id="w-zegel-${i}" data-i="${i}" aria-label="Zegel"${WERELD.isWeg('zegel', i) ? ' style="visibility:hidden"' : ''}><img src="${open ? SCHETSLAAG.zegelUrl(z) : 'assets/zegel/achter.webp'}" alt=""></button><i class="z-eig" data-i="${i}" style="${e >= 0 ? `background:${PC[e]};border-color:${PR[e]}` : ''}"></i></span>`; };
+  const speler = p => { const n = ZIJ.nu(S), k = S.hand[p].length; return `<button type="button" class="z-speler h-speler h${p}${n === p ? ' nu' : ''}${S.pas[p] ? ' past' : ''}" data-p="${p}" style="--k:${PC[p]};--t:${PT[p]};--r:${PR[p]}" aria-label="${PN[p]}, ${puntTekst(punten(S, p))}, ${S.klein[p].length} minor arcana, ${k} kaarten"><span class="z-kelk">★${komma(punten(S, p))}<i></i><img src="assets/kaart/arcana/rug.webp" alt=""><b>${S.klein[p].length}</b><i></i>${k}</span></button>`; };
+  const zegelRij = i => { const z = S.zs[i], wie = [0, 1, 2, 3].filter(p => S.gehaald[p].includes(z) && !WERELD.isWeg('zegel', i + '-' + p));
+    return `<span class="z-rij"><button type="button" class="z-zegel" id="w-zegel-${i}" data-i="${i}" aria-label="Missie ${MISSIE[z].naam}"${WERELD.isWeg('zegel', i) ? ' style="visibility:hidden"' : ''}><img src="${SCHETSLAAG.zegelUrl(z)}" alt=""></button>${wie.map(p => `<i class="z-eig" style="background:${PC[p]};border-color:${PR[p]}"></i>`).join('')}</span>`; };
   const teken = () => {
     if (!half() || !S) return; const m = maten(), zet = (e, r) => Object.assign(e.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: (r.h || STROOK) + 'px' });
     zet($$('bord'), m.bord); zet(laag.firstChild, m.bord); zet(laag.lastChild, m.strook);
     /* het eiland loopt van 62 tot 1336 en van 36 tot 1058: dat past altijd precies in het vak */
     const e = Math.min(m.bord.w / 1286, m.bord.h / 1030), w = m.bord.w / e, h = m.bord.h / e; BORD.thuis(699 - w / 2, 547 - h / 2, w, h);
     laag.firstChild.innerHTML = [0, 1, 2, 3].map(speler).join('');
-    laag.lastChild.innerHTML = `<b>${S.rd ? `Ronde ${S.rd}` : 'Begin'}</b>${(S.zs || []).map(zegelRij).join('')}`; TAFEL.meet(laag); BORD.leg(); if (doel.length) kijk(doel);
+    laag.lastChild.innerHTML = `<b>${S.rd ? `Ronde ${S.rd}` : 'Begin'}</b>${(S.zs || []).map((_, i) => i).filter(i => i >= S.weg && i < S.open).map(zegelRij).join('')}`; TAFEL.meet(laag); BORD.leg(); if (doel.length) kijk(doel);
   };
   /* het bord is hier klein. Gaat het nieuws over een gebied en is het daarna aan jou, of tik je zelf op een gebiedsnaam, dan schuift het beeld
      daar even naartoe (Q 27-12 20:39 UTC). Bij de eerste aanraking zie je het hele bord weer; tijdens een gevecht of animatie blijft de camera van REGIE. */
@@ -44,7 +44,7 @@ const ALLEEN = (() => {
     if (aan && !laag) {
       laag = document.createElement('div'); laag.id = 'half'; laag.innerHTML = '<div class="h-hoeken"></div><div class="h-strook"></div>'; document.body.appendChild(laag);
       laag.addEventListener('click', ev => { const z = ev.target.closest('.z-zegel'), p = ev.target.closest('.h-speler'); if (!z && !p) return;
-        if (z) { const i = +z.dataset.i; UITLEG.tik('zegel', i < (S.open || 0) ? S.zs[i] : 'dicht' + i); } else UITLEG.tik('speler', +p.dataset.p); });
+        if (z) { const i = +z.dataset.i; UITLEG.tik('zegel', S.zs[i]); } else UITLEG.tik('speler', +p.dataset.p); });
       /* een gebied op het grote bord aantikken is hetzelfde als het op het kaartje kiezen */
       $$('kaart').addEventListener('click', ev => { if (!half()) return; const g = ev.target.closest('[data-i]'); if (g && TELEFOON.kies(+g.dataset.i)) { ev.stopPropagation(); ev.preventDefault(); } }, true);
     }

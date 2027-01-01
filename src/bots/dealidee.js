@@ -5,11 +5,10 @@ const dealIdeeen = (S, p, q, n = 3) => {
   if (!S.pol || S.einde || S.fase !== 'ronde' || p === q) return [];
   const K = kijk(S, p), B = K.B, tot = Math.min(REGELS.rondes, S.rd + 1), uit = [], gezien = new Set();
   const ik = druk(S, B, p, q), jij = druk(S, B, q, p), al = alarm(S).find(a => a.q !== p && a.q !== q);
-  const hangt = (van, voor) => S.bom.map(b => b.f).filter(f => S.o[f] === voor).map(f => ({ k: 'wending', f }));
   const mijn = ik ? { k: 'vrede', f: ik.f } : { k: 'vrede' }, jouw = jij ? { k: 'vrede', f: jij.f } : { k: 'vrede' };
-  let top = al ? al.q : -1; if (top < 0) for (let r = 0; r < 4; r++) if (r !== p && r !== q && aantalZegels(S, r) >= 2 && (top < 0 || aantalZegels(S, r) > aantalZegels(S, top))) top = r;
-  const geef = [[jouw], [{ k: 'vrede' }], [{ k: 'later' }], [{ k: 'kaart' }], [jouw, { k: 'later' }], ...hangt(p, q).map(t => [t])];
-  const vraag = [[mijn], [{ k: 'vrede' }], [{ k: 'later' }], ...hangt(q, p).map(t => [t])];
+  let top = al ? al.q : -1; if (top < 0) for (let r = 0; r < 4; r++) if (r !== p && r !== q && punten(S, r) >= 3 && (top < 0 || punten(S, r) > punten(S, top))) top = r;
+  const geef = [[jouw], [{ k: 'vrede' }], ...van(S, q).sort((a, b) => dreiging(B, q, b) - dreiging(B, q, a)).slice(0, 1).map(f => [{ k: 'legers', f }])];
+  const vraag = [[mijn], [{ k: 'vrede' }]];
   if (top >= 0) { const t = { k: 'aanval', q: top }; geef.push([t]); vraag.push([t]); }
   for (const g of geef) for (const w of vraag) {
     const v = { van: p, naar: q, geef: g, vraag: w, tot }, soort = w.map(t => t.k).join();

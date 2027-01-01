@@ -1,4 +1,4 @@
-/* DE OOGST · bij elke boerderij die iets opbrengt groeit een schoof. Hij schudt, er springen poppetjes uit en die lopen naar hun leger
+/* DE OOGST · in elk gebied waar legers bij komen groeit een schoof. Hij schudt, er springen poppetjes uit en die lopen naar hun leger
    (st-oogst, goedgekeurd door Q 29-12). Het bord houdt zijn eigen kleur. Een oogst op tien boerderijen duurt niet veel langer dan op twee. */
 (() => {
   const BREED = 84, HOOG = BREED * 186 / 139;

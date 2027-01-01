@@ -3,7 +3,7 @@
 // node test/ontmoeting.js [breedte x hoogte]   FOTO=map maakt beelden. Heeft 'ws' en 'playwright' nodig, net als test/online.js.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'), wortel = path.join(__dirname, '..');
 const POORT = +process.env.POORT || 8170, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
-http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(POORT + 1);
+http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(POORT + 1);
 require('./lijn.js')(POORT, {}); const url = `http://localhost:${POORT + 1}/?lijn=ws://127.0.0.1:${POORT}/ws`, [w, h] = (process.argv[2] || '390x844').split('x').map(Number);
 const wacht = ms => new Promise(r => setTimeout(r, ms)), eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goed: ' + t); };
 const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date.now() < e) { if (await f()) { console.log('  goed: ' + t); return; } await wacht(100); } throw Error('Duurt te lang: ' + t); };
@@ -28,15 +28,15 @@ const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date
   /* staat Anna nog klein ernaast, dan eerst op haar tikken; daarna alles uitzetten waar het venster zelf mee begon */
   if (await B.$('#deal [data-doe=kijk0]')) await tik('#deal [data-doe=kijk0]'); await foto(B, 'anna');
   for (let i = 0; i < 6; i++) { const e = await B.$('#deal .dl-tegel[aria-pressed=true]'); if (!e) break; await e.tap(); await wacht(60); } eis(await B.evaluate(() => document.querySelector('#deal [data-doe=stuur0]').disabled), 'een leeg voorstel kan niet weg');
-  await tik('#deal [data-kant=mij][data-id=later]'); await past(B, 'met een ding erin');
+  await tik('#deal [data-kant=mij][data-id=aanval][data-q="2"]'); await past(B, 'met een ding erin');
   await tik('#deal [data-kant=hem][data-id=vrede]'); await foto(B, 'kies-gebied'); await past(B, 'een gebied kiezen');
   await B.evaluate(() => { const f = document.querySelector('#deal .kan[data-f]'); if (f) f.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); await wacht(150); await past(B, 'twee dingen'); await foto(B, 'klaar');
   const n0 = await A.evaluate(() => ONLINE.n); await tik('#deal [data-doe=stuur0]'); await tot(() => B.evaluate(() => !DEALS.open() && BOD.van(1).length === 1), 'het voorstel is weg');
   await tot(() => A.evaluate(() => !document.getElementById('dealbrieven').hidden), 'Anna krijgt een brief'); await foto(A, 'brief');
   await weg(A); await wacht(300); await A.click('#dealbrieven button', { force: true }); await past(A, 'het voorstel van Bram'); eis(await A.evaluate(() => !!document.querySelector('#deal .dl-ding .land')), 'je ziet om welk gebied het gaat'); await foto(A, 'gelezen');
-  await A.click('#deal [data-doe=anders]'); await A.click('#deal [data-kant=mij][data-id=later]'); await foto(A, 'tegen'); await A.click('#deal [data-doe=stuur1]');
+  await A.click('#deal [data-doe=anders]'); await A.click('#deal [data-kant=mij][data-id=aanval][data-q="2"]'); await foto(A, 'tegen'); await A.click('#deal [data-doe=stuur1]');
   await tot(() => B.evaluate(() => !document.getElementById('dealbrieven').hidden), 'Bram krijgt het tegenvoorstel'); await foto(B, 'brief'); await B.tap('#dealbrieven button', { force: true }); await past(B, 'het tegenvoorstel'); await foto(B, 'tegenvoorstel');
-  eis(await B.evaluate(() => WV.D.mij.map(t => t.k).join() + '/' + WV.D.hem.map(t => t.k).join()) === 'later/vrede,later', 'met aan elke kant wat Anna erin legde');
+  eis(await B.evaluate(() => WV.D.mij.map(t => t.k).join() + '/' + WV.D.hem.map(t => t.k).join()) === 'aanval/vrede,aanval', 'met aan elke kant wat Anna erin legde');
   eis(await A.evaluate(() => !S.pol.praat.some(m => m.t === 'deal' && m.ja && m.van + m.naar === 1)), 'zolang niemand ja zegt is er niets afgesproken');
   await tik('#deal [data-doe=neem]'); await tot(() => B.evaluate(() => !DEALS.open()), 'Goed sluit het venster');
   await tot(() => A.evaluate(n => ONLINE.n > n && S.pol.bod.length > 0, n0), 'Anna voert de afspraak uit');

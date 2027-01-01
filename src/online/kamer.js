@@ -111,7 +111,7 @@ const ONLINE = (() => {
     if (!(m.n > 0) || typeof m.s !== 'string' || typeof m.w !== 'string') return;
     if (nu && m.n === nu.n && m.w === nu.w && antwoordKlok) { clearTimeout(antwoordKlok); antwoordKlok = null; }
     if (!nieuwer(m.n, m.w, nu)) return;
-    const j = await uit(m.s), s = veilig(j); if (s.v !== 1 || !Array.isArray(s.o) || !nieuwer(m.n, m.w, nu)) return;
+    const j = await uit(m.s), s = veilig(j); if (s.v !== 3 || !Array.isArray(s.o) || !nieuwer(m.n, m.w, nu)) return;
     const volgt = nu && m.n === nu.n + 1; nu = { n: m.n, w: m.w, j: JSON.stringify(s), v: m.v ? veilig(JSON.stringify(m.v)) : null, a: m.a ? veilig(JSON.stringify(m.a)) : null, e: !!s.einde, m: String(m.m || '') }; bekend = true; laatst = Date.now(); bewaarKamer();
     if (!geladen || !tv && plek() < 0) { teken_(); return; }
     rij.push({ ...nu, volgt }); if (rij.length > 4) rij = [{ ...rij.at(-1), volgt: false }];
@@ -120,11 +120,11 @@ const ONLINE = (() => {
 
   /* ---------- de stand tonen ---------- */
   const namen = () => { for (let p = 0; p < 4; p++) PN[p] = aan && stoel[p].id && stoel[p].naam ? stoel[p].naam : KLEUR[p]; };
-  const toon = x => { const ouder = isOud();   // mijn versie is de oude
+  const toon = x => {
     const nieuw = JSON.parse(x.j), stil = !!(nieuw.spoor && S && S.spoor && S.zaad === nieuw.zaad);   // midden in de opzet: ieder is met zijn eigen opzet bezig, dus niets afspelen en je eigen keuze laten staan
     clearTimeout(klok); aniNr++; const oud = S, nr = S && S.pol ? S.pol.nr : 0, volgt = !stil && !anders(x.m) && x.volgt && oud && x.v && x.a && !document.hidden && typeof REGIE !== 'undefined' && ANI.aan();
     if (!volgt && !stil && typeof REGIE !== 'undefined') REGIE.stop();
-    if (!oud) logVan = 1e9; S = nieuw; if (anders(x.m) && !ouder && !S.einde) oudPotje(S); /* een stand van oudere regels: maak hem passend */ if (S.spoor) draai(S, plek()); logVan = Math.min(logVan, S.log.length); if (!stil) { stapelTerug = []; ui = {}; } vlug = false; scherm = plek(); laatst = Date.now();
+    if (!oud) logVan = 1e9; S = nieuw; if (S.spoor) draai(S, plek()); logVan = Math.min(logVan, S.log.length); if (!stil) { stapelTerug = []; ui = {}; } vlug = false; scherm = plek(); laatst = Date.now();
     for (const m of S.pol ? S.pol.praat : []) if (oud && m.nr > nr && m.van === plek() && m.ja !== undefined) meld_(`${PN[m.naar]} zegt ${m.ja ? 'ja' : 'nee'} tegen je voorstel.`);
     bezig = Date.now(); if (!oud && S.spoor && S.spoor.w.every((w, p) => !echt(p) || !w.n && !w.klaar)) setTimeout(BEGIN.speel, 0); /* de kamer begint */ naAni(volgt ? SAMEN.zonder(oud, S) : null, x.v || { t: 'x', p: 0 }, x.a || {});
   };
@@ -168,7 +168,7 @@ const ONLINE = (() => {
   const open = (c, alsTv, nieuw) => {
     const was = (opslag('thuis', 'risk3-kamers') || {})[c]; aan = true; tv = !!alsTv; code = c; bekend = !!nieuw; lobby = true; geladen = false;
     id = opslag('tab', 'risk3-wie') || nummer(); mijnIds = was && !was.tv && !tv ? was.mijn || [was.id] : [];
-    if (was && !nieuw) { stoel = was.stoel; nu = was.nu; }
+    if (was && !nieuw) { stoel = was.stoel; nu = was.nu && JSON.parse(was.nu.j).v === 3 ? was.nu : null; /* een potje van de vorige regels kan niet verder */ }
     history.replaceState(null, '', `${location.pathname}${location.search}#${tv ? 'tv' : 'kamer'}=${c}`); DRAAI.adres();
     document.body.classList.add('online'); document.body.classList.toggle('tv', tv); namen();
     lijn = new Lijn(c, { bericht, staat: ok => { if (ok) { klop = Date.now(); hier(1); if (nu && nu.w.startsWith(klant)) stuurStand(); } na(); } });

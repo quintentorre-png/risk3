@@ -52,3 +52,4 @@ section{min-width:0;position:relative}#hand,#klein{z-index:3}#hand{grid-area:h;p
 .blad:has(.rgl){max-width:1480px}.rgl{columns:2;column-gap:44px}.rgl h2{break-after:avoid}.rgl ul,.rgl p{break-inside:avoid}.tel .rgl{columns:1}
 #bord .raak{outline:none}
 #klein .krt{width:98px}.tel #klein .krt{width:118px}.tel #groot.kleinst{width:320px}
+#bord path{fill-rule:evenodd;clip-rule:evenodd}

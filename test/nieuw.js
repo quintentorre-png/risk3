@@ -1,6 +1,6 @@
-/* node test/nieuw.js [potjes] [zaad]: speelt potjes van de testversie in nieuw/ met alleen computers en controleert na elke zet de stand */
+/* node test/nieuw.js [potjes] [zaad] [bord]: speelt potjes van de testversie in nieuw/ met alleen computers en controleert na elke zet de stand */
 const fs = require('fs'), vm = require('vm'), map = __dirname + '/../nieuw/';
-const code = ['borden/drie-wegen/bord.js', 'src/kaarten.js', 'src/kaart.js', 'src/missies.js', 'src/regels.js', 'src/gevecht.js', 'src/bot.js'].map(f => fs.readFileSync(map + f, 'utf8')).join('\n');
+const code = ['borden/' + (process.argv[4] || 'twee-poorten') + '/bord.js', 'src/kaarten.js', 'src/kaart.js', 'src/missies.js', 'src/regels.js', 'src/gevecht.js', 'src/bot.js'].map(f => fs.readFileSync(map + f, 'utf8')).join('\n');
 const N = +process.argv[2] || 12, zaad = +process.argv[3] || 1;
 vm.runInNewContext('var window=this;' + code + `;
 const tel={},win=[0,0,0,0],hoe={},rd={},kaart={},mis={},rij=[0,0,0,0];let zetten=0,fout=0;

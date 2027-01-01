@@ -4,7 +4,7 @@ const map = `borden/${BORDNAAM}/`, B = { kan: [], kies: [], doel: null };
 const MB = [57, 53, 43, 42, 43], MH = 82;
 const land = (f, x) => `<path d="${T[f].d}" ${x}/>`;
 /* geeft het bord geen bouwplekken (vulkanen), zoek dan 3 plekken binnen het land, vrij van de rand, de legers en elkaar */
-const stadPlek = f => { const t = T[f]; if (t.stad.length > 2) return t.stad; if (t.eigen) return t.eigen; const c = document.createElement('canvas').getContext('2d'), d = new Path2D(t.d), [px, py] = t.plek, l = [], in_ = (x, y) => c.isPointInPath(d, x, y);
+const stadPlek = f => { const t = T[f]; if (t.stad.length > 2) return t.stad; if (t.eigen) return t.eigen; const c = document.createElement('canvas').getContext('2d'), d = new Path2D(t.d), [px, py] = t.plek, l = [], in_ = (x, y) => c.isPointInPath(d, x, y, 'evenodd');
   for (const ruim of [1, .8, .6, .4]) for (let x = px - 320; x <= px + 320 && l.length < 9999; x += 12) for (let y = py - 260; y <= py + 260; y += 12) if ([[-48, 16], [48, 16], [-34, -62], [34, -62], [0, 20]].every(([a, b]) => in_(x + a * ruim, y + b * ruim)) && (Math.abs(x - px) > 125 || y < py - 75 || y > py + 125)) l.push([x, y, Math.hypot(x - px, y - py) + (1 - ruim) * 900]);
   l.sort((a, b) => a[2] - b[2]); const uit = []; for (const p of l) if (uit.length < 3 && uit.every(q => Math.abs(q[0] - p[0]) > 84 || Math.abs(q[1] - p[1]) > 84)) uit.push(p); while (uit.length < 3) uit.push([px + 84 * (uit.length - 1), py + 70]); return t.eigen = uit; };
 const BEELD = {

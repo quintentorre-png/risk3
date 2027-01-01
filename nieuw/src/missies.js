@@ -1,16 +1,17 @@
 /* De openbare missies (winsysteem van Q, 31-12). v = hoe ver je bent, n = zoveel heb je nodig, p = punten.
-   Aangepast aan Drie wegen: dat bord heeft geen "vuren" en maar 3 landen tegen het midden. ronde:1 = telt wat je deze ronde doet. */
+   Zonder de missies met "vuren", die hoorden bij een ander bord. Liggen er weinig landen tegen het midden, dan vraagt Voor de poort er 2 in plaats van 3. ronde:1 = telt wat je deze ronde doet. */
 const telVan = (S, p, l) => l.reduce((n, f) => n + (S.o[f] === p), 0);
 const landen = (S, p) => S.o.flatMap((q, f) => q === p ? [f] : []);
 const gebouwd = (S, p, s) => landen(S, p).reduce((n, f) => n + (s ? S.st[f][s] : S.st[f].boer + S.st[f].vest + S.st[f].toren), 0);
 const boerenOp = (S, f) => T[f].boer + S.st[f].boer;
 const boerderijen = (S, p) => landen(S, p).reduce((n, f) => n + boerenOp(S, f), 0);
 const thuisVan = (S, p) => S.thuis.filter((f, q) => q !== p && S.o[f] === p).length;
+const POORTEN = POORT.length > 4 ? 3 : 2;
 const MISSIE = {
   hs3: { p: 1, naam: 'Drie hoofdsteden', tekst: 'Heb 3 hoofdsteden. Die waarmee je begint telt mee.', n: 3, v: (S, p) => telVan(S, p, STEDEN), op: () => STEDEN },
   mijn2: { p: 1, naam: 'Twee mijnen', tekst: 'Heb 2 mijnen.', n: 2, v: (S, p) => telVan(S, p, MIJN), op: () => MIJN },
   alles: { p: 1, naam: 'Vulkaan, mijn en woestijn', tekst: 'Heb van elk minstens 1.', n: 3, v: (S, p) => [VULK, MIJN, ZAND].filter(l => telVan(S, p, l)).length, op: () => [...VULK, ...MIJN, ...ZAND] },
-  poort: { p: 1, naam: 'Voor de poort', tekst: 'Heb 2 gebieden die tegen De Middenstad liggen.', n: 2, v: (S, p) => telVan(S, p, POORT), op: () => POORT },
+  poort: { p: 1, naam: 'Voor de poort', tekst: `Heb ${POORTEN} gebieden die tegen De Middenstad liggen.`, n: POORTEN, v: (S, p) => telVan(S, p, POORT), op: () => POORT },
   land9: { p: 1, naam: 'Negen gebieden', tekst: 'Heb 9 gebieden.', n: 9, v: (S, p) => landen(S, p).length },
   boer7: { p: 1, naam: 'Zeven boerderijen', tekst: 'Heb er samen 7. Die van het bord en die je zelf bouwt.', n: 7, v: (S, p) => boerderijen(S, p), op: S => T.flatMap((t, f) => boerenOp(S, f) ? [f] : []) },
   stad5: { p: 1, naam: 'Vijf steden', tekst: 'Heb 5 gebouwde steden. De soort maakt niet uit.', n: 5, v: (S, p) => gebouwd(S, p) },

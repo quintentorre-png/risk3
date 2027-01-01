@@ -62,7 +62,8 @@ const nieuwSpel = ({ mens = [0], zaad = Date.now() % 2147483647 } = {}) => {
   plek.forEach((k, p) => { S.thuis[p] = BORD.start[k][0]; for (const f of BORD.start[k]) { S.o[f] = p; S.a[f] = REGELS.startLegers; } });
   /* barbaren in de vrije hoofdsteden en op de dubbele boerderijen; woestijnen, vulkanen en losse mijnen beginnen leeg; de rest wordt verdeeld */
   const los = []; T.forEach((t, f) => { if (S.o[f] >= 0) return; if (t.t === 'S') S.a[f] = REGELS.barbMidden; else if (t.t === 'Z') S.a[f] = REGELS.barbStad; else if (t.boer > 1) S.a[f] = REGELS.barbBoer; else if (t.boer) los.push(f); });
-  schud(S, los).slice(0, NP * REGELS.lossePerSpeler).forEach((f, i) => { S.o[f] = i % NP; S.a[f] = REGELS.startLegers; });
+  /* iedereen evenveel losse landen; wat overblijft is voor de barbaren */
+  const elk = Math.min(REGELS.lossePerSpeler, Math.floor(los.length / NP)); schud(S, los).forEach((f, i) => { if (i < NP * elk) { S.o[f] = i % NP; S.a[f] = REGELS.startLegers; } else S.a[f] = REGELS.barbBoer; });
   S.muur = schud(S, BORD.muurplek).slice(0, REGELS.muren).map(m => [...m]);
   for (let p = 0; p < NP; p++) { S.stapel[p] = schud(S, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); for (let i = 0; i < REGELS.kleinStart; i++) S.klein[p].push(S.kstapel.pop()); }
   const soort = n => schud(S, Object.keys(MISSIE).filter(k => MISSIE[k].p === n)); S.missies = { 1: soort(1), 2: soort(2) };

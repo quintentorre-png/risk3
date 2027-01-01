@@ -53,3 +53,7 @@ section{min-width:0;position:relative}#hand,#klein{z-index:3}#hand{grid-area:h;p
 #bord .raak{outline:none}
 #klein .krt{width:98px}.tel #klein .krt{width:118px}.tel #groot.kleinst{width:320px}
 #bord path{fill-rule:evenodd;clip-rule:evenodd}
+
+/* kamer */
+.zaal{display:flex;justify-content:space-between;gap:24px}.zaal .qr{flex:none;width:170px}.zaal .qr svg{display:block;width:100%;height:auto;border-radius:8px}.code{letter-spacing:.14em}.blad input{font:700 1em "Alegreya Sans";padding:8px 12px;border:3px solid #18121e;border-radius:9px;background:#fffaf0;color:#18121e}.stoel button:disabled{opacity:.85}
+.tel .zaal .qr{width:200px}.tel .blad .stoel img{height:96px}

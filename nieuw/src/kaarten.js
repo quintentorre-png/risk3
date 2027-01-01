@@ -5,7 +5,8 @@ const REGELS = {
   hand: 5, loop: 10, leegPerLoop: 1, groepen: [4, 3, 2, 1], startLegers: 2, lossePerSpeler: 2,
   kleinStart: 2, kleinMax: 5, kleinPerBeurt: 1, kleinHoofdstad: 1, kleinMidden: 2,
   muren: 4, stenen: 5, raak: 5, vulkaanDood: 5, maxVest: 2, maxToren: 2, barbStad: 4, barbMidden: 4, barbBoer: 2,
-  kleinZelfde: 2, sloopLegers: 1, /* elke kleine kaart is snel: plaats zoveel legers (Q, 1-1-2027); 0 = elke soort doet wat bij KLEIN staat */
+  kleinZelfde: 2, sloopLegers: 1, sloopBoer: 1, /* 1 = barakken tellen mee bij vernietigen, 0 = ze blijven staan. Een barak (sleutel 'boer') is een zelfgebouwde boerderij (naam van Q, 1-1-2027) */
+  /* elke kleine kaart is snel: plaats zoveel legers (Q, 1-1-2027); 0 = elke soort doet wat bij KLEIN staat */
   redPerGevecht: 99, /* na elke worp mag je redden; 1 = maar een keer per gevecht */
 };
 /* nummer: [naam, snel, gewoon, upgrade] */
@@ -14,7 +15,7 @@ const KAART = [null,
   ['De Herinnering', 0, 'Speel een kaart uit je aflegstapel.', 'Speel een kaart uit je aflegstapel of je trekstapel.'],
   ['De Vrouw', 1, 'Een aanval gaat niet door. Zet een blijvende muur op die grens.', 'Een aanval gaat niet door. Zet 2 blijvende muren om dat gebied.'],
   ['De Heer', 1, 'Val aan. Je hebt dit gevecht 1 schutterstoren extra.', 'Val aan. Je hebt dit gevecht 2 schutterstorens extra.'],
-  ['De Oogst', 0, 'Krijg 1 leger voor elke boerderij die je hebt, ook voor elke die je hebt gebouwd. Verdeel ze over je boerderijen zoals je wilt.', 'Krijg 1 leger voor elke boerderij die je hebt, ook voor elke die je hebt gebouwd. Zet ze in je eigen gebieden waar je wilt. Bouw een boerderij.'],
+  ['De Oogst', 0, 'Krijg 1 leger voor elke boerderij en elke barak die je hebt. Verdeel ze over je boerderijen en barakken zoals je wilt.', 'Krijg 1 leger voor elke boerderij en elke barak die je hebt. Zet ze in je eigen gebieden waar je wilt. Bouw een barak.'],
   ['De Bouwmeester', 0, 'Bouw 2 steden.', 'Bouw 3 steden.'],
   ['De Genade', 1, 'Stuur een vallend Oordeel naar een gebied ernaast. Of plaats 3 legers, ook bij een ander.', 'Stuur een vallend Oordeel tot 2 grenzen ver. Of plaats 5 legers, ook bij een ander.'],
   ['Het Oordeel', 1, 'Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.', 'Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft. Trek 2 minor arcana.'],
@@ -58,4 +59,4 @@ const isKlein = c => typeof c === 'string';
 const kaartNaam = c => isKlein(c) ? REGELS.kleinZelfde ? ARCANA[c] : KLEIN[c][0] : KAART[c][0];
 const kaartTekst = (c, up) => isKlein(c) ? REGELS.kleinZelfde ? `Plaats ${REGELS.kleinZelfde} legers.` : KLEIN[c][2] : KAART[c][up ? 3 : 2] + (STROOK[c] ? ` Leg 1 minor arcana af: ${STROOK[c][up ? 1 : 0]}.` : '');
 const isSnel = c => !!(isKlein(c) ? REGELS.kleinZelfde || KLEIN[c][1] : KAART[c][1]);
-const STAD = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };
+const STAD = { boer: 'barak', vest: 'vesting', toren: 'schutterstoren' };

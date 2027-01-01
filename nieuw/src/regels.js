@@ -24,12 +24,12 @@ const lopers = (S, p, v) => { const u = {}; for (const f of landen(S, p)) {
   for (const n in d) { if (S.o[n] !== p && (v.strijd !== undefined || v.nieuw >= REGELS.leegPerLoop)) continue; const m = Math.min(S.a[f] - blijf, v.vrij ? 999 : Math.floor(v.over / d[n])); if (m > 0) (u[f] = u[f] || {})[n] = { n: m, d: d[n] }; } } return u; };
 const neem = (S, p, f, n) => { const q = S.o[f]; S.o[f] = p; S.a[f] = n; if (q >= 0 && q !== p) { S.buit[p].n++; if (!S.buit[p].wie.includes(q)) S.buit[p].wie.push(q); }
   if (f === MIDDEN && S.half < 0) { S.half = p; meld(S, p, 'is als eerste in De Middenstad en krijgt een half punt', f); } };
-const stedenOp = (S, f) => S.st[f].boer + S.st[f].vest + S.st[f].toren; /* gebouwde steden, niet de boerderijen van het landschap */
+const stedenOp = (S, f) => (REGELS.sloopBoer ? S.st[f].boer : 0) + S.st[f].vest + S.st[f].toren; /* wat je na een verovering mag vernietigen */
 const verlaat = (S, f) => { if (S.o[f] >= 0 && S.a[f] <= 0) { meld(S, S.o[f], `laat ${naam(f)} leeg achter`, f); S.a[f] = 0; S.o[f] = -1; } };
 /* een steen voor elk leger dat een vulkaan in gaat: bij 5 of 6 sterft het */
 const doorVuur = (S, p, f, n) => { if (!isVulk(f) || !n) return n; const st = Array.from({ length: n }, () => d6(S)), dood = st.filter(x => x >= REGELS.vulkaanDood).length; S.vuur = { f, st, p }; meld(S, p, `gaat ${naam(f)} in met ${legers(n)}: ${dood ? legers(dood) + ' verbrand' : 'iedereen komt erdoor'}`, f); return n - dood; };
 
-/* bouwen: oneindig veel boerderijen, hooguit 2 vestingen en 2 schutterstorens per gebied */
+/* bouwen: oneindig veel barakken, hooguit 2 vestingen en 2 schutterstorens per gebied */
 const kanStad = (S, f, s) => magBouwen(f) && (s === 'boer' || S.st[f][s] < (s === 'vest' ? REGELS.maxVest : REGELS.maxToren));
 const bouwbaar = (S, p, s) => landen(S, p).filter(f => s ? kanStad(S, f, s) : magBouwen(f));
 const muurGrenzen = (S, f) => buren(S, f);
@@ -79,7 +79,7 @@ const STAP = {
   opzet(S, { p }) { S.vraag = { t: 'opzet', p, groepen: [...REGELS.groepen] }; },
   ronde(S) { S.rd++; S.volg = [0, 1, 2, 3].map(i => (S.start + S.rd - 1 + i) % NP); S.pas.fill(0); S.scoorde.fill(0); S.buit = S.pas.map(() => ({ n: 0, wie: [] }));
     if (S.rd === 1) for (let i = 0; i < REGELS.missiesOpen; i++) openMissie(S); else { const weg = S.open.shift(), k = openMissie(S); meld(S, -1, `Ronde ${S.rd}. De missie ${MISSIE[weg].naam} gaat weg${k ? `, ${MISSIE[k].naam} komt erbij` : ''}`); }
-    if (S.rd > 1) for (const p of S.volg) { if (uit(S, p)) continue; let l = 0; for (const f of landen(S, p)) { S.a[f] += boerenOp(S, f); l += boerenOp(S, f); } if (l) meld(S, p, `krijgt ${legers(l)} van de boerderijen`); trekKlein(S, p, kleinPlus(S, p)); }
+    if (S.rd > 1) for (const p of S.volg) { if (uit(S, p)) continue; let l = 0; for (const f of landen(S, p)) { S.a[f] += boerenOp(S, f); l += boerenOp(S, f); } if (l) meld(S, p, `krijgt ${legers(l)} van boerderijen en barakken`); trekKlein(S, p, kleinPlus(S, p)); }
     for (const p of S.volg) if (!uit(S, p)) trek(S, p, REGELS.hand); else S.pas[p] = 1;
     doe(S, { d: 'rij', i: 0 }); },
   rij(S, { i }) { if (S.pas.every(x => x)) { doe(S, { d: 'eindeRonde' }); return; } const p = S.volg[i]; doe(S, { d: 'rij', i: (i + 1) % NP }); if (S.pas[p]) return;
@@ -159,7 +159,7 @@ const ANTW = {
     if (a.hoe === 'aanval') { meld(S, p, `legt ${kaartNaam(c)} af om aan te vallen`); doe(S, { d: 'aanval', p }); } else if (a.hoe === 'loop') { meld(S, p, `legt ${kaartNaam(c)} af om te lopen`); doe(S, { d: 'loop', p, over: REGELS.loop }); }
     else { meld(S, p, `speelt ${kaartNaam(c)}${up(S, p, c) ? ' (upgrade)' : ''}`); effect(S, p, c); } },
   steden(S, v, a) { eis(a.k === 'houd' || a.k === 'sloop', 'kiezen'); const t = `${v.n} ${v.n === 1 ? 'stad' : 'steden'}`; if (a.k === 'houd') { meld(S, v.p, `neemt ${t} over in ${naam(v.f)}`, v.f); return; }
-    S.st[v.f] = { boer: 0, vest: 0, toren: 0 }; S.a[v.f] += v.n * REGELS.sloopLegers; meld(S, v.p, `vernietigt ${t} in ${naam(v.f)} en krijgt ${legers(v.n * REGELS.sloopLegers)}`, v.f); },
+    S.st[v.f] = { boer: REGELS.sloopBoer ? 0 : S.st[v.f].boer, vest: 0, toren: 0 }; S.a[v.f] += v.n * REGELS.sloopLegers; meld(S, v.p, `vernietigt ${t} in ${naam(v.f)} en krijgt ${legers(v.n * REGELS.sloopLegers)}`, v.f); },
   extra(S, v, a) { if (!a.ja) return; const { p, kaart } = v; legAf(S, p, S.klein[p][0]); meld(S, p, `legt 1 minor arcana af bij ${kaartNaam(kaart)}: ${v.wat === 'toren' ? STROOK[4][0] : STROOK[kaart][1]}`.replace('je hebt ', ''));
     if (v.wat === 'toren') S.g.heer[v.w]++; else doe(S, { sterk: { d: 'kies', p, wat: 'sterk', af: 1, n: 1, kaart }, bouw: { d: 'bouw', p, kaart }, aanval: { d: 'aanval', p, heer: 2, kaart } }[v.wat]); },
   acties(S, v, a) { if (a.klaar) return; const { t, lijst, ...x } = v; eis(lijst.includes(a.k), 'dit'); kiesActie(S, { d: 'acties', ...x }, a.k); },

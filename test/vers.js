@@ -2,7 +2,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
 const wortel = path.join(__dirname, '..'), SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 let versie = new Date('2026-01-01').toUTCString();
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream', 'last-modified': versie }); r.end(d); }); });
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream', 'last-modified': versie }); r.end(d); }); });
 web.listen(0, async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 810 } }), fouten = []; p.on('pageerror', e => fouten.push(e.message));
   let ladingen = 0; p.on('load', () => ladingen++); const eis = (ja, wat) => { if (!ja) throw Error(wat); };

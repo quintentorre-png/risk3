@@ -1,17 +1,15 @@
 """Maakt van een getekend bord (data.json uit /mnt/project-files/bordspel-stijlen/<naam>/) een bordbestand voor de testversie in nieuw/.
-   python3 tools/nieuw_bord.py <map met data.json> <naam> [map met ander beeld]     -> nieuw/borden/<naam>/bord.js
+   python3 tools/nieuw_bord.py <map met data.json> <naam>      -> nieuw/borden/<naam>/bord.js
    Maakt ook bord.webp en hoog.webp uit kaal.png (of .jpg) en hoog.png. Zonder hoog.png ligt er niets over de bezitslijnen.
-   Een map met ander beeld heeft dezelfde landen, met plek.json: {bordje: {land: [x, y]}, ingang: {land: [x, y]}, vulkaan: {land: [x, y, rx]}}. Zet daarna de naam in nieuw/index.html."""
+   Ligt er een plek.json met {land: {nummer: {bordje: [x, y]}}}, dan blijven legers en gebouwen van die bordjes af. Zet daarna de naam in nieuw/index.html."""
 import json, math, os, sys
 from PIL import Image
 bron, naam = sys.argv[1], sys.argv[2]
-beeld = sys.argv[3] if len(sys.argv) > 3 else bron
 d = json.load(open(bron + '/data.json')); ids = d['ids']; nr = {v: k for k, v in enumerate(ids)}
 W, H = d['maat']
-ander = json.load(open(beeld + '/plek.json')) if beeld != bron else None
-if ander: d['voet'] = [dict(soort='mijn', vak=int(i), x=q[0], y=q[1], rx=40) for i, q in ander['ingang'].items()] + [dict(soort='vulkaan', vak=int(i), x=q[0], y=q[1], rx=q[2]) for i, q in ander['vulkaan'].items()]
+plekken = json.load(open(bron + '/plek.json'))['land'] if os.path.exists(bron + '/plek.json') else {}
 # het bordje met de huisjes: midden en halve breedte; daar komt niets overheen
-bordje = {int(i): (q[0], q[1], 30 if d['boerderijen'][i] == 1 else 52) for i, q in ander['bordje'].items()} if ander else {}
+bordje = {int(i): (*q['bordje'], 30 if d['boerderijen'][i] == 1 else 52) for i, q in plekken.items() if 'bordje' in q}
 def opBordje(i, x0, y0, x1, y1):
     if i not in bordje: return 0
     x, y, b = bordje[i]; return max(0, min(x1, x + b) - max(x0, x - b)) * max(0, min(y1, y + 24) - max(y0, y - 24)) / (b * 96)
@@ -105,7 +103,7 @@ start = [sorted(start[p], key=lambda k: L[k]['t'] != 'Z') for p in sorted(start)
 B = dict(naam=d['naam'], maat=d['maat'], land=L, grens=G, buren=[[nr[a], nr[b]] for a, b in paren] , start=start, muurplek=[sorted(nr[x] for x in m['landen']) for m in d['muurplekken']])
 os.makedirs(f'nieuw/borden/{naam}', exist_ok=True)
 for van, naar in (('kaal', 'bord'), ('hoog', 'hoog')):
-    pad_ = next((q for q in (f'{beeld}/{van}.png', f'{beeld}/{van}.jpg') if os.path.exists(q)), None)
+    pad_ = next((q for q in (f'{bron}/{van}.png', f'{bron}/{van}.jpg') if os.path.exists(q)), None)
     if not pad_: im = Image.new('RGBA', (8, 4)); im.save(f'nieuw/borden/{naam}/{naar}.webp'); continue
     im = Image.open(pad_); im.resize((int(W * 1.5), int(H * 1.5)), Image.LANCZOS).save(f'nieuw/borden/{naam}/{naar}.webp', quality=82, method=6)
 open(f'nieuw/borden/{naam}/bord.js', 'w').write('/* gemaakt door tools/nieuw_bord.py, niet met de hand wijzigen */\n(window.BORDEN=window.BORDEN||{})' + f'[{json.dumps(naam)}]=' + json.dumps(B, ensure_ascii=False, separators=(',', ':')) + ';\n')

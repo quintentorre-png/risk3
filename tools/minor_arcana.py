@@ -26,4 +26,4 @@ for s,(en,nl) in S.items():
         a=blauw(a.crop(b)).resize((446,round(446*(b[3]-b[1])/(b[2]-b[0]))),3);K.append([f'{s}{i+1}',uri(a,'JPEG',quality=94),f'{NL[i]} van {nl}' if i in(0,10,11,12,13) else f'{NL[i]} {nl}']);print(K[-1][0],b,a.height,end=' | ')
 json.dump(K,open(TMP+'r.json','w'));subprocess.run(['node',H+'/minor_arcana.cjs'],check=True)
 for i,_,_ in K:
-    m=Image.open(f'{TMP}rk-{i}.png').convert('RGBA');m.save(U+f'{i}.webp',quality=86);m.resize((252,460),3).save(U+f'{i}-k.webp',quality=86)
+    m=Image.open(f'{TMP}rk-{i}.png').convert('RGBA');m.save(U+f'{i}.webp',quality=86)

@@ -3,8 +3,8 @@
    Hier staat alleen hoe het vel eruitziet en beweegt; ZEGELOPEN bepaalt wanneer het komt en gaat. */
 const ZEGELRIJ = (() => {
   const TEMPO = 1.3; // zo veel sneller dan de tijden hieronder (Q, 28-12 22:24 UTC)
-  const LES = 'Heb je na een ronde drie zegels, dan win je.', klem = (x, a, b) => Math.max(a, Math.min(b, x));
-  const zin = k => k === 'arend' ? 'Bezit het gebied waar de adelaar zit. Elke ronde vliegt hij verder.' : zegel(S, k)[1].split('. ')[0].replace(/\.?$/, '.');
+  const LES = `Elke missie is 1 punt. Heb je na een ronde ${REGELS.winPunten} punten en je eigen beginhoofdstad, dan win je.`, klem = (x, a, b) => Math.max(a, Math.min(b, x));
+  const zin = k => zegel(S, k)[1];
   /* wie heeft er hoeveel: alleen als dat al iets zegt */
   const stand = k => { const z = zegel(S, k); return z[2] === 1 || ![0, 1, 2, 3].some(p => z[3](p)) ? '' : `<div class="zr-stand">${[0, 1, 2, 3].map(p => `<span><img src="assets/stuk/leger${p}.webp" alt="${PN[p]}">${z[3](p)}</span>`).join('')}</div>`; };
   const schijf = k => `<div class="zo-vlieg"><div class="kt-lijf">${KAARTDRAAI.ring}<img src="assets/zegel/achter.webp" alt=""><img class="voor" src="${SCHETSLAAG.zegelUrl(k)}" alt=""></div></div>`;
@@ -12,7 +12,7 @@ const ZEGELRIJ = (() => {
   /* l: de plekken van de zegels, knop: wat erop staat ('' = geen, op de tv), plek(i): waar zegel i boven het bord hangt, om(i): zegel i draait nu om */
   const maak = (l, { knop, plek, om }) => {
     const el = document.createElement('div'); el.id = 'zegelopen'; el.className = 'rij';
-    el.innerHTML = `<div class="zo-vel zr-vel" role="dialog" aria-modal="true" aria-label="De zegels"><h2>De zegels</h2><p class="zr-les">${LES}</p><div class="zr-rij" style="--n:${l.length}">${l.map(i => `<div class="zr-een"><i></i><div class="zr-uit"><h3>${zegel(S, S.zs[i])[0].replace(/:.*/, '')}</h3><p>${zin(S.zs[i])}</p>${stand(S.zs[i])}</div></div>`).join('')}</div>${knop ? `<button type="button" id="zo-ok">${knop}</button>` : ''}</div>${l.map(i => schijf(S.zs[i])).join('')}`;
+    el.innerHTML = `<div class="zo-vel zr-vel" role="dialog" aria-modal="true" aria-label="De missies"><h2>De missies</h2><p class="zr-les">${LES}</p><div class="zr-rij" style="--n:${l.length}">${l.map(i => `<div class="zr-een"><i></i><div class="zr-uit"><h3>${zegel(S, S.zs[i])[0]}</h3><p>${zin(S.zs[i])}</p>${stand(S.zs[i])}</div></div>`).join('')}</div>${knop ? `<button type="button" id="zo-ok">${knop}</button>` : ''}</div>${l.map(i => schijf(S.zs[i])).join('')}`;
     document.body.append(el);
     const vel = el.firstElementChild, vak = [...el.querySelectorAll('.zr-een i')], uit = [...el.querySelectorAll('.zr-uit')], sch = [...el.querySelectorAll('.zo-vlieg')], ok = el.querySelector('#zo-ok');
     /* elke missie een kolom, of op een staand scherm een rij. Past het niet, dan wordt alles samen kleiner */

@@ -6,7 +6,7 @@ const UITLEGKAART = (() => {
   const svg = b => `<svg class="ic" viewBox="0 0 40 40" aria-hidden="true">${b}</svg>`, foto = (n, k = '') => `<img class="ic ${k}" src="assets/${n}.webp" alt="">`;
   const STER = 'M20 7L27.6 30.5L7.6 16H32.4L12.4 30.5Z';
   const IC = {
-    aanval: foto('sym/zwaarden'), boer: foto('stad/boerderij', 'groter'), vest: foto('stad/vesting', 'groter'), toren: foto('stad/schutterstoren', 'groter'), mana: foto('mana/druppel'),
+    aanval: foto('sym/zwaarden'), boer: foto('stad/boerderij', 'groter'), vest: foto('stad/vesting', 'groter'), toren: foto('stad/schutterstoren', 'groter'), arcana: svg('<rect x="8" y="2.5" width="24" height="35" rx="3" fill="#e6eef6" stroke="#18121e" stroke-width="2.6"/><rect x="12" y="7" width="16" height="26" fill="#3f6fa3" stroke="#18121e" stroke-width="1.6"/>'), vuur: foto('mana/vlam'),
     berg: foto('sym/berg'),
     mijn: foto('sym/mijn'),
     plek: svg(`<circle cx="20" cy="20" r="16.5" fill="#f4ead0" stroke="#18121e" stroke-width="2.6"/><path d="${STER}" fill="none" stroke="#a3172a" stroke-width="1.7" stroke-linejoin="round"/>`),
@@ -27,22 +27,19 @@ const UITLEGKAART = (() => {
     return `<svg class="prent" viewBox="${b.x + b.width / 2 - w / 2} ${b.y + b.height / 2 - h / 2} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${NACHT.plaat() || zee.outerHTML + '<use href="#w-bezit"/>'}<use href="#w-vlak"/><use href="#w-dyn"/></svg>`;
   };
   const oordeel = f => {
-    const b = S.bom.find(b => b.f === f), o = S.o[f]; if (!b) return [];
-    const gevolg = heeft(S, f, 'vest') ? `sterft de helft van de legers${hoofd(S, f) ? '' : ' en gaan alle steden kapot'}` : 'gaat hier alles kapot';
-    return [[IC.oordeel, `Na ${o >= 0 && !S.pas[o] ? `de beurt van ${PN[o]}` : 'deze ronde'} ${gevolg}`], ...(b.zwaar && o !== b.p ? [[IC.mana, `${PN[b.p]} krijgt 1 mana per dood leger`]] : [])];
+    const b = S.bom.find(b => b.f === f); return b ? [[IC.oordeel, 'Hier valt een oordeel, tenzij De Genade het wegstuurt']] : [];
   };
   const dingen = f => {
-    const t = T[f].t, n = c => S.c[f].filter(x => x === c).length, boer = n('boer') + (isBoer(S, f) ? 1 : 0), vest = n('vest'), toren = n('toren'), vrij = plekken(S, f) - S.c[f].length, r = oordeel(f);
-    const nr = S.z.hs.indexOf(f); if (nr >= 0) r.push([IC.vest, `Dit is de ${nr ? 'derde' : 'tweede'} hoofdstad en telt als vesting`]); else if (f === 0) r.push([IC.vest, 'Telt als een vesting']);
-    if (S.z.nest && S.z.nest.includes(f)) r.push([IC.zegel, 'Hier ligt een nest: wie na de ronde 2 van de 3 nesten heeft, heeft het zegel De Drie Nesten']);
-    if (S.z.arend === f) r.push([IC.zegel, 'De adelaar is hier: wie dit gebied na de ronde heeft, heeft het zegel Eagle’s Flight']);
-    if (t === 'D') r.push([IC.aanval, 'Aanval vanaf hier: 1 steen extra, en je raakt 1 lager']);
-    if (t === 'M') r.push([IC.berg, 'Verdedigen: 1 steen extra, en de ander raakt 1 hoger']);
-    if (boer) r.push([IC.boer, `+${meer(boer, 'leger', 'legers')} per ronde`]);
-    if (hoofd(S, f) || DRIE.includes(f)) r.push([IC.mana, `+${hoofd(S, f) ? REGELS.hoofdMana : REGELS.bronMana} mana per ronde`]);
-    if (t === 'W') r.push([IC.mijn, 'Grenst aan de andere drie mijnen']);
-    if (vest) r.push([IC.vest, `Vesting${keer(vest)}: 1 steen extra, en de ander raakt 1 hoger`]);
-    if (toren) r.push([IC.toren, `Schutterstoren${keer(toren)}: 1 steen extra, en je raakt 1 lager`]);
+    const t = T[f].t, n = c => heeftGebouwd(S, f, c), vrij = plekken(S, f) - S.c[f].length, r = oordeel(f), land = isBoer(S, f), thuis = S.thuis.indexOf(f);
+    if (thuis >= 0) r.push([IC.zegel, `Beginhoofdstad van ${PN[thuis]}. Alleen wie de zijne nog heeft kan winnen`]);
+    if (hoofd(S, f)) r.push([IC.vest, f ? 'Verdedigt als een vesting' : 'Verdedigt als twee vestingen'], [IC.arcana, `+${manaVan(S, f)} minor arcana per ronde`]);
+    if (t === 'D') r.push([IC.aanval, 'Aanval vanaf hier: je raakt 1 lager']);
+    if (t === 'V') r.push([IC.vuur, `Loop je erin, dan verbrandt elk leger dat ${REGELS.vulkaanDood} of 6 gooit`]);
+    if (land) r.push([IC.boer, `${land > 1 ? 'Dubbele boerderij' : 'Boerderij'}: +${leg1(land)} per ronde`]);
+    if (n('boer')) r.push([IC.boer, `Barak${keer(n('boer'))}: +${leg1(n('boer'))} per ronde`]);
+    if (t === 'W') r.push([IC.mijn, `Grenst aan de ${POORT.length - 1} andere mijnen`]);
+    if (n('vest')) r.push([IC.vest, `Vesting${keer(n('vest'))}: de aanvaller gooit ${meer(n('vest'), 'steen', 'stenen')} minder, jij ${n('vest')} meer`]);
+    if (n('toren')) r.push([IC.toren, `Schutterstoren${keer(n('toren'))}: je raakt ${n('toren')} lager als je vanuit hier aanvalt`]);
     if (vrij > 0) r.push([IC.plek, `Nog ${meer(vrij, 'bouwplek', 'bouwplekken')} vrij`]);
     return r;
   };
@@ -52,17 +49,17 @@ const UITLEGKAART = (() => {
   /* ---------- een zegel ---------- */
   const zegelBeeld = b => `<div class="beeld velours"><img src="${b}" alt=""></div>`;
   const zegelVel = k => {
-    if (!openZ(S).includes(k)) return vel(zegelBeeld('assets/zegel/achter.webp'), 'Dicht zegel', 'Nog van niemand', kleur(-1), `<p class="u-zin">${+String(k).replace('dicht', '') < REGELS.startOpen ? 'Gaat open als iedereen zijn legers heeft neergezet.' : `Gaat open aan het begin van ronde ${zegelRonde(+String(k).replace('dicht', ''))}.`}</p>`);
-    const z = zegel(S, k), h = S.h[k], zin = z[2] === 1 && k !== 'arend' ? z[1].split('. ')[0].replace(/\.?$/, '.') : z[1];
-    const stand = z[2] === 1 ? '' : `<div class="stand">${[0, 1, 2, 3].map(p => `<span class="${p === h ? 'top' : ''}" style="${kleur(p)}" role="img" aria-label="${PN[p]} ${z[3](p)}">${z[3](p)}</span>`).join('')}</div>`;
-    return vel(zegelBeeld(SCHETSLAAG.zegelUrl(k)), z[0].replace(/:.*/, ''), h < 0 ? 'Nog van niemand' : `Nu van ${PN[h]}`, kleur(h), `<p class="u-zin">${zin}</p>${stand}`);
+    const z = zegel(S, k), wie = STOELEN.filter(p => S.gehaald[p].includes(k)), h = wie.length === 1 ? wie[0] : -1;
+    /* wie heeft er nu hoeveel van; wie hem al haalde is rood */
+    const stand = z[2] === 1 ? '' : `<div class="stand">${STOELEN.map(p => `<span class="${wie.includes(p) ? 'top' : ''}" style="${kleur(p)}" role="img" aria-label="${PN[p]} ${z[3](p)}">${z[3](p)}</span>`).join('')}</div>`;
+    return vel(zegelBeeld(SCHETSLAAG.zegelUrl(k)), z[0], wie.length ? `Gehaald door ${wie.map(p => PN[p]).join(', ')}` : `${puntTekst(z[5])}, voor wie het lukt`, kleur(h), `<p class="u-zin">${z[1]}${MISSIE[k].ronde ? '' : ''}</p>${stand}`);
   };
 
   /* ---------- een speler, alleen op de oude telefoonindeling; anders is het SPELERKAART ---------- */
   const speler = p => {
-    const l = van(S, p), n = aantalZegels(S, p), deals = document.body.classList.contains('half') && !$$('deals').hidden ? `<div class="deals">${$$('deals').innerHTML}</div>` : '';
+    const l = van(S, p), n = puntTekst(punten(S, p)), deals = document.body.classList.contains('half') && !$$('deals').hidden ? `<div class="deals">${$$('deals').innerHTML}</div>` : '';
     return vel(`<div class="beeld velours"><img class="stuk" src="assets/stuk/ruiter${p}.webp" alt=""></div>`, PN[p], S.pas[p] && S.rd ? 'Heeft gepast' : meer(l.reduce((x, f) => x + S.a[f], 0), 'leger', 'legers'), kleur(p), regels([
-      [IC.zegel, meer(n, 'zegel', 'zegels')], [IC.gebied, meer(l.length, 'gebied', 'gebieden')], [IC.mana, `+${manaPlus(S, p)} mana per ronde`], [IC.boer, `+${meer(legerPlus(S, p), 'leger', 'legers')} per ronde`],
+      [IC.zegel, n], [IC.gebied, meer(l.length, 'gebied', 'gebieden')], [IC.arcana, `+${manaPlus(S, p)} minor arcana per ronde`], [IC.boer, `+${meer(legerPlus(S, p), 'leger', 'legers')} per ronde`],
       ...(S.up[p].length ? [[IC.upgrade, S.up[p].map(c => KAART[c][0]).join(', ')]] : [])]) + deals);
   };
   const html = d => d.soort === 'veld' ? veld(d.wat) : d.soort === 'speler' ? (SPELERKAART.past() ? SPELERKAART.html(d.wat) : speler(d.wat)) : zegelVel(d.wat);
@@ -71,7 +68,7 @@ const UITLEGKAART = (() => {
   const doel = d => {
     if (d.soort === 'veld') return document.querySelector(`#kaart path[data-i="${d.wat}"]`);
     if (d.soort === 'speler') return document.querySelector(`.z-speler[data-p="${d.wat}"]`);
-    const i = String(d.wat).startsWith('dicht') ? +d.wat.slice(5) : S.zs.indexOf(d.wat); return $$('w-zegel-' + i);
+    const i = S.zs.indexOf(d.wat); return $$('w-zegel-' + i);
   };
   /* een zegel op een groot scherm: de kaart op zijn kant, in het midden onder de zegelbalk (st-kaartje, goedgekeurd door Q 28-12 19:34 UTC) */
   const balk = () => { const e = $$('kr-tablet'), r = e && e.getBoundingClientRect(); return r && r.width ? r : null; };

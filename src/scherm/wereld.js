@@ -97,18 +97,18 @@ const WERELD = (() => {
   /* ---------- tekenen ---------- */
   const opTafel = () => typeof TAFEL !== 'undefined' ? TAFEL.naast() : document.body.classList.contains('tafel'), isWeg = (soort, sleutel) => weg[soort].has(String(sleutel));
   /* de omtrek van de kelk in de hoofdstad: ster, schaal en de twee watervallen (bordeenheden) */
-  const bordBeeld = () => WB ? `<image href="${WB.kaal}" width="${BB}" height="${BH}"/>` : opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/>' : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/>';
+  const bordBeeld = () => WB ? `<image href="${WB.kaal}" width="${BB}" height="${BH}" preserveAspectRatio="none"/>` : opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/>' : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/>';
   const KELKVORM = 'M671.9 367.1L676.7 384.8L693.8 390L680.2 396.3L677.5 402.5L697.9 403.5L716.7 409.8L720.4 416L720.8 498.3L726 501.5L725 506.7L620.8 506.7L619.8 501.5L624.6 498.3L624.6 416L627.1 409.8L646.9 403.5L666.3 402.5L663.5 396.3L650 390L667.1 384.8Z';
   /* het water in de grote kelk stroomt: zes beeldjes in één bewegend beeld, zonder rook (Q, 28-12) */
   const KELKLOOP = !matchMedia('(prefers-reduced-motion:reduce)').matches ? '<image href="assets/bord/kelkloop.webp" x="610.6" y="385.5" width="132" height="137.1"/>' : '';
   /* alles wat omhoog steekt (bergtoppen, stad, hoeven, kelken, mijnen) ligt nog eens boven de grenslijn, zodat die er achterlangs loopt (Q, 28-12 13:43 UTC) */
-  const hoogLaag = () => WB ? `<image class="w-hoog" href="${WB.hoog}" width="${BB}" height="${BH}" pointer-events="none"/>` : '<image class="w-hoog" href="assets/bord/hoog.webp" width="1400" height="1090" pointer-events="none"/>';
+  const hoogLaag = () => WB ? `<image class="w-hoog" href="${WB.hoog}" width="${BB}" height="${BH}" preserveAspectRatio="none" pointer-events="none"/>` : '<image class="w-hoog" href="assets/bord/hoog.webp" width="1400" height="1090" pointer-events="none"/>';
   const lagen = k => {
     if (k.querySelector('#w-dyn') && k.dataset.tafel === String(opTafel())) return;
     k.dataset.tafel = opTafel();
     k.setAttribute('viewBox', typeof BORD !== 'undefined' ? BORD.vbTekst() : VB0);
     /* op het speelscherm (TAFEL) ligt het eiland in een wijde zee en staan de zegels op de papieren zijkanten; anders het bord met het perkament */
-    const bord = WB ? `${bordBeeld()}<image id="w-bezit" width="${BB}" height="${BH}" pointer-events="none"/>${hoogLaag()}<g id="w-nacht" pointer-events="none"></g>` : opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>' + hoogLaag()
+    const bord = WB ? `${bordBeeld()}<image id="w-bezit" width="${BB}" height="${BH}" preserveAspectRatio="none" pointer-events="none"/>${hoogLaag()}<g id="w-nacht" pointer-events="none"></g>` : opTafel() ? '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>' + hoogLaag()
       : '<image href="assets/bord/kaart.webp" width="1635" height="1090"/><image id="w-bezit" width="1635" height="1090" pointer-events="none"/>' + hoogLaag() + '<image href="assets/mana/zeehoek.webp" x="1172" y="906" width="220" height="170"/><g id="w-rol"><rect x="1348" y="30" width="40" height="1030" fill="url(#w-rolsch)"/><rect x="1388" y="44" width="228" height="1004" fill="#2a1c18"/><image href="assets/bord/perkament.webp" x="1378" y="20" width="246" height="1050" preserveAspectRatio="none"/></g><defs><linearGradient id="w-rolsch"><stop offset="0" stop-color="#0c0818" stop-opacity="0"/><stop offset="1" stop-color="#0c0818" stop-opacity=".55"/></linearGradient></defs>';
     k.innerHTML = `${bord}<g id="w-molens" pointer-events="none">${molens(WERELD_LEVEN)}${vlammen(WERELD_LEVEN)}</g><g class="leven" id="w-leven">${leven(WERELD_LEVEN)}</g><g id="w-vlak"></g>${NACHTLEVEN.laag()}<g id="w-dyn"></g>${VOGELS.laag()}${UREN.laag()}<clipPath id="w-stadknip"><rect x="-200" y="-400" width="400" height="410"/></clipPath>`;
   };

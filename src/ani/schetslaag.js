@@ -76,27 +76,8 @@ const SCHETSLAAG = (() => {
   const kaartDoek = (kaart, goud) => {
     const sl = kaart + (goud ? 'g' : ''); if (KD[sl]) return KD[sl];
     const d = KD[sl] = document.createElement('canvas'); d.width = 420; d.height = 720;
-    const x = d.getContext('2d'), k = 420 / 144; let plaat = null;
-    if (SC.HEEL) { x.fillStyle = '#efe3c4'; x.fillRect(0, 0, 420, 720); const i = new Image(); i.onload = () => x.drawImage(i, 0, 0, 420, 720); i.src = SC.symPad(kaart, goud); return d; }
-    /* de tekst zetten we er zelf op: in een los beeld doet het lettertype van het spel niet mee */
-    const verf = () => {
-      x.globalCompositeOperation = 'source-over'; x.fillStyle = '#efe3c4'; x.fillRect(0, 0, 420, 720);
-      if (plaat) x.drawImage(plaat, -6 * k, -6 * k, 156 * k, 262 * k);
-      const naam = KAART[kaart][0]; x.textAlign = 'center'; x.fillStyle = SC.INK;
-      x.font = `700 ${(naam.length > 13 ? 18 : 22) * k}px Kopletter,Alegreya Sans,serif`; x.fillText(naam, 210, (82 + 124) * k);
-      x.font = `600 ${16 * k}px Kopletter,Alegreya Sans,serif`; x.fillText(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII'][NR[kaart]] || '', 210, (107 + 124) * k);
-      /* de kant met de upgrade is het negatief van de kaart (Q, 27-12) */
-      if (goud) { x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(0, 0, 420, 720); x.globalCompositeOperation = 'source-over'; }
-    };
-    let svg = SC.kaartSvg(kaart, {}).replace(/<text[^>]*>[^<]*<\/text>/g, '').replace('<svg ', '<svg width="156" height="262" ');
-    const m = /href="([^"]+)"/.exec(svg);
-    (m ? alsData(m[1]) : Promise.resolve('')).then(data => {
-      if (m) svg = svg.replace(m[1], data);
-      const i = new Image(); i.onload = () => { plaat = i; verf(); };
-      i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    });
-    verf();
-    return d;
+    const x = d.getContext('2d');
+    x.fillStyle = '#efe3c4'; x.fillRect(0, 0, 420, 720); const i = new Image(); i.onload = () => x.drawImage(i, 0, 0, 420, 720); i.src = SC.heelPad(kaart, goud); return d;
   };
   /* zet de kaart klaar die in de schets van het upgraden omdraait */
   /* de kaarten van De Herinnering: de stapel waaruit gekozen wordt, en de kaart zelf als lamp */
@@ -106,9 +87,9 @@ const SCHETSLAAG = (() => {
   /* ---------- de zegels zijn ronde tarotprenten (Q, 28-12 21:16 UTC) ----------
      Elk zegel heeft een eigen kleur, nooit die van een speler: van wie het is zie je aan de kaart waar het op ligt.
      De beelden maakt tools/zegel_prent.py. Heilige Grond heeft per provincie een eigen beeld, met het cijfer op de steen. */
-  const LEEN = { hs: 'kroon', heide: 'land', nest: 'arend' }; /* De Drie Nesten houdt voorlopig de prent van de adelaar */ /* zegels uit oude potjes lenen een beeld */
-  const zegelUrl = k => { const z = k.replace(/\d$/, ''), c = z === 'holy' && typeof S !== 'undefined' && S && S.z ? S.z.holy[k === 'holy2' ? 1 : 0] : -1;
-    return `assets/zegel/${LEEN[z] || z}${c >= 0 ? c + 1 : ''}.webp`; };
+  /* elke missie heeft een prent die erbij past; een grote missie leent hem van de kleine en krijgt op het scherm een gouden 2 */
+  const PRENT = { hs3: 'kroon', mijn2: 'berg', alles: 'mana', poort: 'ring', land9: 'land', boer7: 'graan', stad5: 'stad', soort3: 'holy', twee: 'kluis', roof3: 'arend', buur: 'thuis', Gmidden: 'ring', Ghs4: 'kroon', Gvulk2: 'mana', Gland: 'land', Gstad: 'stad', Groof: 'arend', Gbuur: 'thuis' };
+  const zegelUrl = k => `assets/zegel/${PRENT[k] || 'achter'}.webp`;
   /* hetzelfde beeld op het doek van een schets */
   const zegelBeeld = {}, haalZegel = u => { if (!zegelBeeld[u]) { zegelBeeld[u] = new Image(); zegelBeeld[u].src = u; } return zegelBeeld[u]; };
   SCHETS.zet({ zegel: (c, u, R) => { const i = haalZegel(u); if (i.complete && i.naturalWidth) c.drawImage(i, -R, -R, R * 2, R * 2); } });
@@ -117,14 +98,5 @@ const SCHETSLAAG = (() => {
   const INKT = '#18121e';
   const zwaardTouw = `<path d="M0-1500V9" stroke="${INKT}" stroke-width="9" fill="none"/><path d="M0-1500V9" stroke="#c39a5c" stroke-width="5.4" fill="none"/><path d="M0-1500V9" stroke="#7a5730" stroke-width="5.4" stroke-dasharray="2.2 5" fill="none"/>`;
   const zwaardSvg = () => `<g class="w-zwaard"><g class="tw">${zwaardTouw}</g><g class="kn"><rect x="-6.5" y="-15" width="13" height="13" rx="4" fill="#c39a5c" stroke="${INKT}" stroke-width="2.4"/><path d="M-6-11L6-8M-6-7L6-4" stroke="#7a5730" stroke-width="2"/></g><image href="assets/bord/zwaard.webp" x="-26" y="-10" width="52" height="208"/></g>`;
-  /* de strook: elk open zegel krijgt het getekende zegel, met een rand in de kleur van de eigenaar */
-  const kleedZegels = S => {
-    if (!S || !S.h) return;
-    document.querySelectorAll('#zegels button[data-k]').forEach(b => {
-      const k = b.dataset.k, svg = b.querySelector('svg'); if (!svg || !(k in S.h)) return;
-      const i = document.createElement('img'); i.className = 'zegel-b'; i.alt = ''; i.src = zegelUrl(k);
-      i.style.setProperty('--c', S.h[k] < 0 ? 'transparent' : PC[S.h[k]]); svg.replaceWith(i);
-    });
-  };
-  return { speel, opBord, stapelBeeld, wie, kaarten, kaartDoek, zegelUrl, haalZegel, kleedZegels, zwaardSvg, zwaardTouw, h, W, H };
+  return { speel, opBord, stapelBeeld, wie, kaarten, kaartDoek, zegelUrl, haalZegel, zwaardSvg, zwaardTouw, h, W, H };
 })();

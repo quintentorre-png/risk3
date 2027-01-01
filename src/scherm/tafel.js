@@ -58,7 +58,7 @@ const TAFEL = (() => {
     if (typeof BORD !== 'undefined' && BORD.thuis) BORD.thuis(m.vb.x, m.vb.y - top / e, innerWidth / e, innerHeight / e);
   };
 
-  const meet = el => el.querySelectorAll('.z-zegel').forEach(z => { const r = z.getBoundingClientRect(); if (r.width) plek[z.dataset.i] = r; });
+  const meet = el => (rand() ? document.querySelectorAll('#kr-tablet .z-zegel') : el.querySelectorAll('.z-zegel')).forEach(z => { const r = z.getBoundingClientRect(); if (r.width) plek[z.dataset.i] = r; });
   /* liggen de zegels naast het bord in plaats van erop? Zo is het hier, en ook als je alleen op een telefoon speelt (alleen.js) */
   const naast = () => actief() || B.classList.contains('half');
 

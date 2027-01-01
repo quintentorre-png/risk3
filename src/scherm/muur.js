@@ -33,16 +33,12 @@ const MUUR = (() => {
     return `<ellipse class="sch" rx="${R(b * .5)}" ry="${R(b * .075)}" cy="1" fill="${INKT}" opacity=".42"/><g class="op"><image href="assets/stuk/${n}.webp" x="${R(-b / 2)}" y="${R(4 - H)}" width="${R(b)}" height="${R(H)}"${nacht}/></g>`; };
   const dingen = (l, weg = () => false) => l.flatMap(m => plekken(m).map(q => [q.y, `<g class="w-muur" data-muur="${sleutel(m)}" transform="translate(${q.x} ${q.y})" ${weg(sleutel(m)) ? 'style="display:none"' : ''}>${stuk(m, q)}</g>`]));
   const voet = l => l.flatMap(m => lijnen(m).map(x => { const d = 'M' + x.map(p => p.map(R).join(' ')).join('L'); return `<path d="${d}" fill="none" stroke="${INKT}" stroke-width="15" stroke-linecap="round" opacity=".7"/><path d="${d}" fill="none" stroke="#ecc43e" stroke-width="8" stroke-linecap="round" stroke-dasharray="3 15"/>`; })).join('');
-  /* waar de speler nu mee bezig is: ui.f het gebied, ui.muren de gekozen buren, ui.vast de lijst van welke blijven */
-  const bezig = () => { const v = typeof S !== 'undefined' && S && S.vraag; return v && v.t === 'muur' && LEGERBLAD.mag() && ui.f !== undefined ? v : null; };
-  const nodig = v => Math.min(v.n, muurVrij(S, ui.f).length), gekozen = () => ui.muren || [], vast = () => ui.vast || [], blijven = v => Math.min(v.sterk || 0, gekozen().length);
-  const opBord = () => [...(S.muur || []), ...(bezig() ? gekozen().map(b => ({ a: ui.f, b, vast: vast().includes(b) })) : [])];
-  const open = () => { const v = bezig(); return v && gekozen().length < nodig(v) ? muurVrij(S, ui.f).filter(b => !gekozen().includes(b)).map(b => ({ a: ui.f, b })) : []; };
-  /* aantikken: eerst het gebied, dan de buren aan de andere kant; staan ze er alle drie, dan kies je welke blijven staan */
-  const kan = () => { const v = S.vraag; if (ui.f === undefined) return T.map((_, f) => f).filter(f => muurVrij(S, f).length); return gekozen().length >= nodig(v) ? gekozen() : muurVrij(S, ui.f); };
-  const tik = f => { const v = S.vraag; if (ui.f === undefined) { ui.f = f; const l = muurVrij(S, f); ui.muren = l.length <= v.n ? l.slice() : []; ui.vast = undefined; return; }
-    const l = gekozen(); if (l.length >= nodig(v) && v.sterk && l.includes(f)) { const w = vast(); ui.vast = w.includes(f) ? w.filter(x => x !== f) : [...w.slice(blijven(v) === 1 ? 1 : 0), f].slice(-blijven(v)); return; }
-    if (l.includes(f)) ui.muren = l.filter(x => x !== f); else if (l.length < nodig(v)) ui.muren = [...l, f]; };
-  const af = () => { const v = bezig(); return !!v && gekozen().length === nodig(v) && vast().length === blijven(v); };
-  return { dingen, plekken, stuk, blijven, vast, voet, sleutel, lijnen, opBord, open, kan, tik, af, nodig, gekozen };
+  /* De Vrouw met de upgrade: je kiest twee buren van v.f, daar komt de muur. ui.muren = de gekozen buren */
+  const bezig = () => { const v = typeof S !== 'undefined' && S && S.vraag; return v && v.t === 'muur' && LEGERBLAD.mag() ? v : null; };
+  const vrij = () => muurVrij(S, S.vraag.f), nodig = v => Math.min(v.n, muurVrij(S, v.f).length), gekozen = () => ui.muren || [];
+  const opBord = () => { const v = bezig(); return [...(S.muur || []), ...(v ? gekozen().map(b => ({ a: v.f, b, vast: 1 })) : [])]; };
+  const open = () => { const v = bezig(); return v && gekozen().length < nodig(v) ? vrij().filter(b => !gekozen().includes(b)).map(b => ({ a: v.f, b })) : []; };
+  const kan = () => gekozen().length >= nodig(S.vraag) ? gekozen() : vrij();
+  const tik = f => { const l = gekozen(); if (l.includes(f)) ui.muren = l.filter(x => x !== f); else if (l.length < nodig(S.vraag)) ui.muren = [...l, f]; };
+  return { dingen, plekken, stuk, voet, sleutel, lijnen, opBord, open, kan, tik, nodig, gekozen };
 })();

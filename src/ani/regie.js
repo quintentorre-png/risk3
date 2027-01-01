@@ -225,7 +225,6 @@ const REGIE = (() => {
   const polTerug = () => { if (pol.g) pol.g.querySelectorAll('[visibility]').forEach(x => x.removeAttribute('visibility')); };
   const sync = S => {
     if (typeof TERUGBLIK !== 'undefined') TERUGBLIK.bij(S);
-    if (typeof SCHETSLAAG !== 'undefined' && S) SCHETSLAAG.kleedZegels(S);
     if (typeof VOLGORDE !== 'undefined' && S) VOLGORDE.kleed(S);
     if (typeof MANAPOT !== 'undefined') MANAPOT.kleed(S);
     if (!ANI.inst.aan || typeof gsap === 'undefined' || !BORD.kaart() || !S || BORD.kaart().closest('[hidden]')) { ruimStrijd(); if (typeof gsap !== 'undefined') { if (BORD.ingezoomd()) BORD.camUit(0); BORD.spot(null, 0); } return; }

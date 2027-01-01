@@ -1,4 +1,4 @@
-/* SLAGVELD · zo zie en bedien je een gevecht (Q, 28-12 00:52 en 00:53 UTC: een paar worpen vanzelf (REGELS.reeks, sinds Q 30-12 twee), dan kiezen; simpel, wel met animatie).
+/* SLAGVELD · zo zie en bedien je een gevecht (Q, 28-12 00:52 en 00:53 UTC: sinds 1-1-2027 is er een keuze voor de eerste worp en na elke worp; simpel, wel met animatie).
    Het echte bord blijft altijd de achtergrond en wordt alleen donkerder (Q, 28-12 13:28 UTC). De twee legers springen van hun gebied naar voren:
    links jij, rechts de ander. Eronder rollen de stenen, of staan een paar grote knoppen. Een kaart kies je uit je hand, groot in beeld.
    Hier staan de namen, aantallen, knoppen en het lint; alles wat beweegt tekent TONEEL (slagtoneel.js).
@@ -6,7 +6,7 @@
 const SLAGVELD = (() => {
   const el = document.createElement('div'); el.id = 'slagveld'; el.className = 'grootblad'; el.hidden = true; document.body.appendChild(el);
   const $$ = s => el.querySelector(s), sein = n => SYM.deal(n), staand = () => innerHeight > innerWidth;
-  let links = 0, midden = '', kies = false, over = null, bezig = false, wie = '';   // links: welke kant (0 aanval, 1 verdediging) links staat
+  let links = 0, midden = '', kies = false, bezig = false, wie = '';   // links: welke kant (0 aanval, 1 verdediging) links staat
 
   /* wie kijkt er echt mee? Een mens aan dit scherm die meevecht, of de tv als er een mens meevecht */
   const kijkt = (p, v) => { const m = q => q >= 0 && (ONLINE.tv ? ONLINE.echt(q) : mens(q)), echt = q => q >= 0 && (ONLINE.aan ? ONLINE.echt(q) : S.mens.includes(q)), hoe = ANI.inst.gevecht; /* Opties, Gevecht: ook een gevecht van anderen volledig zien */
@@ -24,8 +24,8 @@ const SLAGVELD = (() => {
   };
   /* rechtop op een telefoon ligt de balk onder het bord, over je kaarten heen */
   const plaats = () => { const h = document.body.classList.contains('half'), v = h && staand() ? ALLEEN.vak() : null; el.style.setProperty('--boven', v ? v.y + 'px' : '0px'); el.classList.toggle('dicht', staand() && !h); return v ? v.y : 0; };
-  /* elke toren, vesting, woestijn, berg of de hoofdstad geeft een steen extra; het plaatje laat zien waar die vandaan komt */
-  const gebouwen = (g, w) => w ? Array(heeft(S, g.naar, 'vest') + (T[g.naar].t === 'M')).fill('vesting') : Array(heeft(S, g.van, 'toren') + (T[g.van].t === 'D')).fill('schutterstoren');
+  /* elke vesting en toren telt mee, ook die een hoofdstad, een woestijn of De Heer erbij geeft; het plaatje laat zien waar die vandaan komt */
+  const gebouwen = (g, w) => [...(w ? Array(heeft(S, g.naar, 'vest')).fill('vesting') : Array(heeft(S, g.van, 'toren')).fill('schutterstoren')), ...Array(g.tor ? g.tor[w] : 0).fill('schutterstoren')];
   const tel = (w, n, klap) => { const b = kant(w) && kant(w).querySelector('b'); if (!b || b.textContent === String(n)) return; b.textContent = n; TONEEL.stel(w, n, klap); if (klap && !ANI.RM) gsap.fromTo(b, { scale: 1.5 }, { scale: 1, duration: .4, ease: 'back.out(2)', clearProps: 'all' }); };
 
   const zet = h => { if (h === midden) return false; midden = h; $$('.sv-mid').innerHTML = h; return true; };
@@ -35,13 +35,13 @@ const SLAGVELD = (() => {
   /* e.g = het gevecht op het moment van gooien. De stenen rollen van hun eigen kant het bord op; wat raak is wordt goud */
   const worp = e => {
     const g = e.g, tl = gsap.timeline(), vanaf = g.vanaf || raakNu(S);
-    tl.call(() => { bouw(g); tel(0, e.nA); tel(1, e.nV); over = null; zet(''); midden = 'worp' + g.worp; nr((g.worp - 1) % REGELS.reeks + 1); });
+    tl.call(() => { bouw(g); tel(0, e.nA); tel(1, e.nV); zet(''); midden = 'worp' + g.worp; nr(g.worp); });
     /* de kanten moeten er zijn voor de stenen gemaakt worden */
     if (el.hidden) { bouw(g); tel(0, e.nA); tel(1, e.nV); }
-    return tl.add(TONEEL.worp([0, 1].map(w => g.st[w].map((n, i) => ({ n, raak: n >= vanaf[w], extra: i >= Math.min(5, w ? e.nV : e.nA) }))), TONEEL.stil()), .01);
+    return tl.add(TONEEL.worp([0, 1].map(w => g.st[w].map((n, i) => ({ n, raak: n >= vanaf[w], extra: i >= Math.min(REGELS.stenenMax, w ? e.nV : e.nA) }))), TONEEL.stil()), .01);
   };
-  /* de hoeveelste worp van de drie dit is */
-  const nr = n => { const q = $$('.sv-nr'); if (q) { q.setAttribute('aria-label', `Worp ${n} van ${REGELS.reeks}`); q.innerHTML = !n ? '' : Array.from({ length: REGELS.reeks }, (_, i) => i + 1).map(i => `<i class="${i <= n ? 'aan' : ''}"></i>`).join(''); } };
+  /* de hoeveelste worp dit is: een stip per worp */
+  const nr = n => { const q = $$('.sv-nr'); if (q) { q.setAttribute('aria-label', n ? `Worp ${n}` : ''); q.innerHTML = '<i class="aan"></i>'.repeat(Math.min(n, 12)); } };
   const maat = () => { const w = innerWidth, h = innerHeight; return staand() ? Math.min(w / 390, h / 780) : Math.min(w / 1600, h / 900); };
   /* hoe het afliep, op een lint in de kleur van wie won. Daarna landen de stukken weer op het bord en wordt het licht */
   const slot = (t, p, f) => {
@@ -55,35 +55,26 @@ const SLAGVELD = (() => {
 
   /* ---------- kiezen ---------- */
   const tegel = (k, beeld, t, sub = '', kl = '') => `<button type="button" class="sv-tegel ${kl}" data-k="${k}"><img src="${beeld}" alt="">${HUIS.woord(t)}${sub ? `<small>${sub}</small>` : ''}</button>`;
-  /* wat elke handkaart hier kan. Eén kaart kan bij de verdediger twee dingen: versterking halen en terugtrekken */
-  /* De Wending en De Magiër speel je in een gevecht om wat erop staat (Q, 30-12 12:36) */
-  const effectZin = (p, c) => soortKaart(c) === 2 ? '2 legers erbij en een kaart upgraden' : soortKaart(c) === 9 ? `3 legers erbij en ${gevechtLoop(S, p, c).over} beweging` : `${plus(S, p, c) ? 4 : 2} legers erbij in dit gevecht`;
-  const kaarten = () => { const v = S.vraag, g = S.g, p = v.p, l = [];
-    for (const c of S.hand[p]) { const heer = soortKaart(c) === 10, k = [];
-      if (v.t === 'vecht') { if (heer && !(g.heer & 1)) k.push(['heer', 'Raak op 4, 5 en 6']); if (!g.kaart[0] && kanHalen(S, 0, c)) k.push(['versterk', `Legers erbij halen, ${gevechtLoop(S, p, c).over} beweging`]); if (kanInGevecht(S, 0, c)) k.push(['effect', effectZin(p, c)]); }
-      else { if (v.t === 'weer' && weerKaart(S, p) === c) k.push(['weer', `Raak op 4, 5 en 6${kost(S, p, c, false) ? ` <img src="assets/mana/druppel.webp" alt="mana">${kost(S, p, c, false)}` : ''}`]); if (g.worp && kanHalen(S, 1, c)) k.push(['steun', `Legers erbij halen, ${gevechtLoop(S, p, c).over} beweging`]); if (kanWeg(S, c)) k.push(['weg', `Legers terugtrekken, ${gevechtLoop(S, p, c).over} beweging`]); if (v.t === 'steun' && !v.voor && kanInGevecht(S, 1, c)) k.push(['effect', effectZin(p, c)]); }
-      if (k.length) l.push([c, k]); }
-    return l; };
+  /* wat elke kaart hier kan: spelen om wat erop staat, 10 beweging, of na een worp je geraakte legers redden (GEVECHT zegt wat mag) */
+  const effectZin = (p, c) => { const s = plus(S, p, c); return { 14: `Deze aanval gaat niet door, en er komt ${s ? 'twee keer een muur' : 'een muur'}`, 10: '1 schutterstoren extra in dit gevecht', 5: `${s ? 5 : 3} legers erbij in dit gevecht`, 9: 'Verplaats je legers, zover je wilt' }[c]; };
+  const kaarten = () => { const { p, w } = S.vraag; return momentKaarten(S, w).map(c => [c, gevechtKan(S, w, c).map(k => [k, k === 'effect' ? effectZin(p, c) : k === 'loop' ? `${REGELS.loop} beweging: haal legers erbij of weg` : `Red ${S.g.wacht[w] === 1 ? 'je leger' : `je ${S.g.wacht[w]} legers`}`])]); };
   const antw = a => { if (bezig) return; kies = false; el.classList.remove('kies'); zeg(a); };
-  const doe = (k, c) => { const v = S.vraag;
-    if (k === 'kaart') { kies = true; keuze(); return; } if (k === 'dicht') { kies = false; keuze(); return; }
-    if (k === 'door') { if (v.t === 'weer') over = {}; antw(v.t === 'vecht' ? { k: 'gooi' } : {}); return; }
-    if (k === 'stop') { antw({ k: 'stop' }); return; }
-    if (k === 'heer' || k === 'versterk' || k === 'effect' && v.t === 'vecht') { antw({ k, c }); return; }
-    if (k === 'weer') { antw({ c }); return; }
-    const a = k === 'weg' ? { c, weg: 1 } : k === 'effect' ? { c, effect: 1 } : { c }; if (v.t === 'weer') { over = a; antw({}); } else antw(a); };
+  const doe = (k, c) => {
+    if (k === 'kaart' || k === 'dicht') { kies = k === 'kaart'; keuze(); return; }
+    if (k === 'door') antw({ k: 'niets' }); else if (k === 'rest') antw({ k: 'niets', rest: 1 }); else if (k === 'stop') antw({ k: 'stop' }); else antw({ k, c }); };
   /* de kans is alleen een hulpje, geen getal om op te studeren */
-  const kans100 = () => pct(kansNu(S, S.g)[links ? 1 : 0] ?? 0);
   const keuze = () => {
     TONEEL.leeg(); nr(0);
-    const v = S.vraag, l = kaarten(), aanval = v.t === 'vecht', k = Math.round(100 * kansNu(S, S.g)[0]), mijn = Math.min(99, Math.max(1, aanval ? k : 100 - k));
-    const nieuw = zet(kies ? `<div class="sv-keus een">${tegel('dicht', sein('kanniet'), 'Toch niet')}</div>` : `<div class="sv-keus">${tegel('door', sein('aanval'), aanval ? 'Vecht door' : 'Houd stand', `Je wint ${mijn} van de 100 keer`, 'goud')}${l.length ? tegel('kaart', sein('kaart'), 'Speel een kaart') : ''}${aanval ? tegel('stop', sein('ikdoe'), 'Stop', 'Legers terug') : ''}</div>`);
+    const v = S.vraag, l = kaarten(), g = S.g, aanval = !v.w, k = Math.round(100 * kansNu(S)[0]), mijn = Math.min(99, Math.max(1, aanval ? k : 100 - k)), dood = g.wacht[v.w];
+    /* wie geraakt is valt pas na deze keuze: dat staat er dus bij */
+    const nieuw = zet(kies ? `<div class="sv-keus een">${tegel('dicht', sein('kanniet'), 'Toch niet')}</div>` : `${dood ? `<p class="sv-dood">Je verliest ${leg1(dood)} door deze worp</p>` : ''}<div class="sv-keus">${tegel('door', sein('aanval'), aanval ? 'Vecht door' : 'Houd stand', `Je wint ${mijn} van de 100 keer`, 'goud')}${l.length ? tegel('kaart', sein('kaart'), 'Speel een kaart') : ''}${v.stop ? tegel('stop', sein('ikdoe'), 'Stop', 'Legers terug') : ''}${l.length && !aanval && g.worp ? tegel('rest', sein('kanniet'), 'Geen kaarten', 'Dit hele gevecht') : ''}</div>`);
     el.classList.toggle('kies', kies);
-    const h = kies ? l.map(([c, k]) => `<div>${KAARTLEEF.kaart(c, plus(S, v.p, c), KAART[c][0])}${k.map(([d, t]) => `<button type="button" class="g-knop" data-k="${d}" data-c="${c}">${t}</button>`).join('')}</div>`).join('') : '', q = $$('.sv-hand');
+    const beeld = c => isKlein(c) ? `<img class="sv-arcana" src="${KLEINHAND.pad(c)}" alt="${kaartNaam(c)}">` : KAARTLEEF.kaart(c, plus(S, v.p, c), kaartNaam(c));
+    const h = kies ? l.map(([c, k]) => `<div>${beeld(c)}${k.map(([d, t]) => `<button type="button" class="g-knop" data-k="${d}" data-c="${c}">${t}</button>`).join('')}</div>`).join('') : '', q = $$('.sv-hand');
     if (q.dataset.h !== h) { q.dataset.h = h; q.innerHTML = h; q.style.setProperty('--k', Math.max(3, l.length)); if (h && !ANI.RM) gsap.from(q.children, { y: 500 * maat(), rotation: i => (i - (l.length - 1) / 2) * 9, duration: .38, stagger: .05, ease: 'back.out(1.2)', clearProps: 'all' }); }
     if (nieuw && !ANI.RM) gsap.from(el.querySelectorAll('.sv-tegel'), { scale: 0, duration: .3, stagger: .06, ease: 'back.out(1.7)', clearProps: 'transform' });
   };
-  el.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { doe(b.dataset.k, b.dataset.c && +b.dataset.c); return; } const i = e.target.closest('.sv-hand>div'); if (i) { const k = i.querySelectorAll('button'); if (k.length === 1) k[0].click(); } });
+  el.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { doe(b.dataset.k, b.dataset.c && (ARCANA[b.dataset.c] ? b.dataset.c : +b.dataset.c)); return; } const i = e.target.closest('.sv-hand>div'); if (i) { const k = i.querySelectorAll('button'); if (k.length === 1) k[0].click(); } });
   addEventListener('keydown', e => { if (!el.hidden && kies && e.key === 'Escape') doe('dicht'); });
   addEventListener('resize', () => { if (!el.hidden) TONEEL.plaats(plaats()); });
 
@@ -94,15 +85,12 @@ const SLAGVELD = (() => {
     if (!g || !kijkt(g.p, g.v) || v && v.t === 'loop' && mens(v.p)) { weg(); return; }
     bouw(g); tel(0, g.n); tel(1, S.a[g.naar]); TONEEL.rood(g.heer & 1, g.heer & 2);
     const mijn = v && mens(v.p) && v.p === scherm && !ONLINE.tv && !(S.pol && S.pol.wacht);
-    if (mijn && ['vecht', 'steun', 'weer'].includes(v.t)) {
-      /* je koos al bij de vraag ervoor (De Heer of iets anders): dan niet nog eens vragen */
-      if (v.t === 'steun' && over) { const a = over; over = null; bezig = true; setTimeout(() => { bezig = false; if (S.vraag === v) zeg(a); }, 0); return; }
-      over = null; keuze();
-    } else if (v && v.t !== 'zien' && !/^worp/.test(midden)) zet(`<p class="sv-wacht">${naamVan(v.p)} kiest</p>`);
+    if (mijn && v.t === 'moment') keuze();
+    else if (v && v.t !== 'zien' && !/^worp/.test(midden)) zet(`<p class="sv-wacht">${naamVan(v.p)} kiest</p>`);
   };
   const begin = e => { bouw(e); tel(0, e.n0 || e.n); tel(1, e.nV0 ?? S.a[e.naar]); /* wie er staat vóór de eerste worp */ zet(''); TONEEL.op(e.van, e.naar, e.klaar && REGIE.opstelling(e.van, e.naar).leger); };
   /* De Heer: kant w wordt boos, en blijft rood tot het gevecht klaar is */
   const boos = w => { const tl = gsap.timeline(); return tl.call(() => { if (!el.hidden) TONEEL.boos(w); }).to({}, { duration: TONEEL.stil() ? .1 : 1.1 }); };
   return { teken, kijkt, worp, uit, tref: w => TONEEL.tref(w), tel, slot, begin, boos, weg, get open() { return !el.hidden; } };
 })();
-GROOT.push('vecht', 'steun', 'weer', 'zien');
+GROOT.push('moment', 'zien');

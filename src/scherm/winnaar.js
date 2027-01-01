@@ -3,8 +3,10 @@
 const WINNAAR = (() => {
   const blad = document.createElement('div'); blad.id = 'winnaar'; blad.className = 'grootblad'; blad.hidden = true; blad.setAttribute('role', 'dialog'); blad.setAttribute('aria-label', 'Het potje is klaar'); document.body.appendChild(blad);
   let gezien = null;
-  const TEL = ['geen', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven'];
-  const zin = () => { const p = S.einde.p, z = openZ(S).filter(k => S.h[k] === p); return `<b>${TEL[z.length][0].toUpperCase() + TEL[z.length].slice(1)} ${z.length === 1 ? 'zegel' : 'zegels'} na ronde ${TEL[S.rd] || S.rd}</b>${z.map(k => zegel(S, k)[0]).join(', ')}`; };
+  const TEL = ['nul', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven'];
+  /* waarom dit de winnaar is, in een zin */
+  const waarom = () => { const { p, hoe } = S.einde, n = puntTekst(punten(S, p)); return hoe === 'punten' ? `${n} na ronde ${S.rd}, en ${naam(S.thuis[p])} is nog van ${PN[p]}.` : hoe === 'alleen' ? `${PN[p]} heeft als enige nog land.` : `Na ronde ${S.rd} heeft ${PN[p]} de meeste punten: ${n}.`; };
+  const zin = () => { const z = S.gehaald[S.einde.p]; return `<b>${puntTekst(punten(S, S.einde.p))} na ronde ${TEL[S.rd] || S.rd}</b>${S.einde.hoe === 'alleen' ? waarom() + ' ' : ''}${z.map(k => MISSIE[k].naam).join(', ')}`; };
   /* een eigen naam kan letters hebben die de pen niet kent; dan staat hij er gewoon */
   const kop = p => /^[A-PR-XZË]+$/i.test(PN[p]) ? `${HUIS.woord(PN[p])}${HUIS.woord('WINT')}` : `<span>${PN[p]}</span>${HUIS.woord('WINT')}`;
   const weg = () => { blad.hidden = true; blad.innerHTML = ''; };
@@ -23,5 +25,5 @@ const WINNAAR = (() => {
       .from(blad.querySelectorAll('p,.w-cijfers tr,.plaat'), { opacity: 0, duration: .3, stagger: .09, clearProps: 'opacity' }, '-=.1');
   };
   blad.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; weg(); if (b.dataset.w === 'nieuw') naarBegin(); if (b.dataset.w === 'terug') TERUGBLIK.speel(() => { gezien = null; teken(); }); });
-  return { teken, weg };
+  return { teken, weg, waarom };
 })();

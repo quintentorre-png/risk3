@@ -3,20 +3,20 @@
    beurt    jij mag een kaart kiezen: een grote waaier in het midden. Gaat je muis naar het bord, dan zakt hij; ga je naar beneden, dan komt hij terug
    gekozen  de kaart die je koos staat groot in het midden met de drie keuzes ernaast (kaartrand.css), de rest ligt weer in rust
    Aanwijzen maakt een kaart alleen groter, vanaf de onderkant; de buren schuiven opzij. Een kaart is altijd echt groot en alleen verkleind te zien, dus nooit wazig.
-   Beeld of tekst: één knop kiest wat je op al je kaarten ziet (Q, 28-12 21:32). Op een telefoon op zijn kant blijft de hand zoals hij was (kaartrand.js), de knoppen gelden er wel. */
+   Op een telefoon op zijn kant blijft de hand zoals hij was (kaartrand.js). Je minor arcana liggen ernaast: kleinhand.js. */
 const HANDPLEK = (() => {
   const $$ = i => document.getElementById(i), BREED = 270; /* breedte van een kaart in tafelmaten voor hij verkleind wordt */
   let laag = null, stand = 'rust', op = 0, laagte = false, oud = new Map(), klok = 0, muis = null, stil = 0, bekend = new WeakSet(), straks = new Map(), wacht = false;
   const l = () => [...$$('hand').querySelectorAll('button[data-c]')], hier = () => KAARTRAND.aan() && !KAARTRAND.smal();
   /* breed = zichtbare breedte, stap = afstand tussen de kaarten, meer = hoeveel groter onder je muis */
   const maat = (n, s, ruim) => {
-    const b = laag.offsetWidth, h = laag.offsetHeight, w = s === 'beurt' ? { x: b / 2 - 125, y: h - 6 + (laagte ? 242 : 0), breed: 204, stap: 158, vak: 632, hoek: 2.6, boog: 5, meer: laagte ? 1 : 1.32 } : { x: 0, y: h - 18, breed: 108, stap: 88, vak: ruim || 352, hoek: 0, boog: 0, meer: 1.9 };
+    const b = laag.offsetWidth, h = laag.offsetHeight, w = s === 'beurt' ? { x: b / 2 - 190, y: h - 6 + (laagte ? 242 : 0), breed: 204, stap: 158, vak: 540, hoek: 2.6, boog: 5, meer: laagte ? 1 : 1.32 } : { x: 0, y: h - 18, breed: 108, stap: 88, vak: ruim || 352, hoek: 0, boog: 0, meer: 1.9 };
     w.stap = n > 1 ? Math.min(w.stap, w.vak / (n - 1)) : 0; if (s !== 'beurt') w.x = 226 + (n - 1) / 2 * w.stap; if (n > 5) w.hoek *= 5 / n; return w;
   };
   const zet = (k, p) => { for (const [n, v] of Object.entries(p)) k.style.setProperty('--h' + n, v); };
   const reken = k => {
     /* de gekozen kaart ligt apart; de andere schuiven in rust aaneen, links van hem */
-    const g = stand === 'gekozen' ? k.findIndex(b => b.getAttribute('aria-pressed') === 'true') : -1; if (g < 0) return vak(k);
+    const g = stand === 'gekozen' ? k.findIndex(b => b.getAttribute('aria-pressed') === 'true') : -1; if (g < 0) return vak(k, stand === 'gekozen' ? 220 : 0);
     const r = vak([...k.slice(0, g), ...k.slice(g + 1)], 220); r.splice(g, 0, { x: laag.offsetWidth / 2 - 150 + 'px', y: laag.offsetHeight - 24 + 'px', d: '0deg', s: 1, z: 8 }); return r;
   };
   const vak = (k, ruim) => {
@@ -32,8 +32,8 @@ const HANDPLEK = (() => {
 
   /* na elke tekening: de knoppen zijn dan nieuw, dus ze beginnen waar de kaart net lag en schuiven naar hun plek */
   const na = S => {
-    knoppen(); if (!hier()) return false;
-    const v = S.vraag, k = l(), mag = !!$$('hand').dataset.mag && !!v && v.t === 'beurt' && v.p === scherm && !S.einde && !ui.praat && !(S.pol && S.pol.wacht), nieuw = !mag ? 'rust' : k.some(b => b.getAttribute('aria-pressed') === 'true') ? 'gekozen' : 'beurt';
+    if (!hier()) return false;
+    const v = S.vraag, k = l(), mag = !!$$('hand').dataset.mag && !!v && v.t === 'beurt' && v.p === scherm && !S.einde && !ui.praat && !(S.pol && S.pol.wacht), nieuw = isKlein(ui.kaart) && v && v.t === 'beurt' ? 'gekozen' : !mag ? 'rust' : k.some(b => b.getAttribute('aria-pressed') === 'true') ? 'gekozen' : 'beurt';
     for (const c of [...oud.keys()]) if (!k.some(b => b.dataset.c === c)) { oud.delete(c); straks.delete(c); }
     if (!k.some(b => +b.dataset.c === op)) op = 0;
     /* een verse knop mag nog niet schuiven: rekende de browser zijn stijl al uit voor hij een plek had, dan kwam de hand uit de hoek linksboven aanvliegen */
@@ -44,18 +44,8 @@ const HANDPLEK = (() => {
     if (k.length) { reken(k).forEach((q, i) => { if (!oud.has(k[i].dataset.c)) zet(k[i], q); }); vers.forEach(b => { b.style.transition = 'none'; bekend.add(b); }); void k[0].offsetWidth; vers.forEach(b => { b.style.transition = ''; }); leg(); } return true;
   };
 
-  /* ---------- de knop boven Menu; geluid staat alleen in het menu (Q, 29-12 01:00) ---------- */
-  const tekst = () => !!ANI.inst.kaarttekst;
-  const zetTekst = aan => { ANI.inst.kaarttekst = !!aan; ANI.bewaar(); knoppen(); KIJKDOOS.wek(); };
-  const knoppen = () => {
-    const e = $$('kr-knoppen'); if (!e) return; const t = tekst(), c = +(l()[0] || { dataset: { c: 5 } }).dataset.c, s = [t, c].join(); document.body.classList.toggle('kaarttekst', t); if (e.dataset.s === s) return; e.dataset.s = s;
-    const vul = (id, beeld, woord, zegt, uit) => { const k = $$(id); k.innerHTML = `<span class="kr-beeld">${beeld}</span><em>${woord}</em>`; k.setAttribute('aria-label', zegt); k.classList.toggle('uit', !!uit); };
-    vul('kr-tekst', `<img class="${t ? '' : 'op'}" src="${SC.symPad(c, false)}" alt=""><img class="${t ? 'op' : ''}" src="${SC.heelPad(c, false)}" alt="">`, t ? 'Tekst.' : 'Beeld.', t ? 'Je kaarten tonen de tekst. Klik voor de plaatjes' : 'Je kaarten tonen de plaatjes. Klik voor de tekst');
-  };
-
   const bouw = la => {
-    laag = la; const e = document.createElement('div'); e.id = 'kr-knoppen'; e.innerHTML = '<button type="button" class="kr-knop" id="kr-tekst"></button>'; laag.append(e);
-    $$('kr-tekst').addEventListener('click', () => zetTekst(!tekst()));
+    laag = la; 
     const hand = $$('hand'), kies = c => { if (!hier() || op === c) return; op = c; leg(); }, van = e => { const b = e.target.closest('button[data-c]'); return b ? +b.dataset.c : 0; };
     /* schuiven de kaarten zelf onder een stille muis door, dan wijst niemand iets aan */
     for (const t of ['pointerover', 'pointermove']) hand.addEventListener(t, e => { if (e.pointerType === 'mouse' && performance.now() > stil) kies(van(e)); }, { passive: true }); hand.addEventListener('pointerleave', () => kies(0));
@@ -65,6 +55,5 @@ const HANDPLEK = (() => {
   };
   /* je speelt met toetsen (toetsen.js): de waaier komt omhoog, ook als je muis nog op het bord ligt */
   const omhoog = () => { if (laag && laagte) { laagte = false; leg(); } };
-  /* tekst en zetTekst: ook voor de schakelaars bij de knop Bord (Q, 28-12 22:20: alles voor een duidelijk scherm op één plek) */
-  return { bouw, na, omhoog, knoppen, tekst, zetTekst, get stand() { return stand; } };
+  return { bouw, na, omhoog, get stand() { return stand; } };
 })();

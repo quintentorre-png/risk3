@@ -19,7 +19,7 @@ const OPZETVAK = (() => {
     if (sl !== sleutel) { sleutel = sl; plek = zoek(t, B * s, H * s, mijn); }
     return `left:${plek[1]}px;top:${plek[2]}px;width:${B}px;transform-origin:0 0;transform:scale(${s})`;
   };
-  const STEDEN = [['boerderij', 'boer', 'Boerderij'], ['vesting', 'vest', 'Vesting'], ['schutterstoren', 'toren', 'Schutterstoren']];
+  const STEDEN = [['boerderij', 'boer', 'Barak'], ['vesting', 'vest', 'Vesting'], ['schutterstoren', 'toren', 'Schutterstoren']];
   const wat = {
     opzet: v => ({ kop: `Zet er ${v.groepen[0]} neer`, zin: `Daarna ${[...v.groepen.slice(1), 'een stad'].join(', ').replace(/, ([^,]+)$/, ' en $1')}` }),
     /* de stad is de vijfde keuze: kies hem en tik waar hij komt, of andersom */

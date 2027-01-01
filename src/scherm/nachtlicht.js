@@ -5,9 +5,11 @@
    Vuur geeft echt licht: rond elke vlam wordt de lichtkaart zelf licht geverfd, zodat je daar de echte kleuren van het land weer ziet. */
 const NACHTLICHT = (() => {
   if (!NACHT.kan) return { bij() {}, plaat: () => '', hoog: '' };
-  const M = 'assets/nacht/', [BB, BH] = WERELD_BORD.maat, vol = n => new URL(n, document.baseURI).href;
+  const EIGEN = WERELD_BORD.nacht, M = EIGEN ? EIGEN.map : 'assets/nacht/' /* het licht hoort bij de tekening van het bord */, [BB, BH] = WERELD_BORD.maat, vol = n => new URL(n, document.baseURI).href;
   /* per uur: de lichtkaart; dof = hoeveel donkerder verder van het vuur; vuur = hoe sterk het vuur is; land = hoe sterk de kleur van de eigenaar erbovenop komt; dim = hoeveel die kleur met de nacht mee donker wordt; ramen = welke branden; glim = maanlicht op water en sneeuw */
   const LICHT = { ochtend: { land: .15 }, avond: { dof: .22, vuur: .5, land: .12, dim: .8 }, schemer: { dof: .52, vuur: .8, land: .36, dim: .9, ramen: [0, 1], glim: .2 }, nacht: { dof: .62, vuur: .85, land: .62, dim: .85, ramen: [0, 1, 2], glim: .55 } };
+
+  if (EIGEN) for (const u in LICHT) { const L = LICHT[u]; if (L.ramen) L.ramen = L.ramen.filter(i => i < EIGEN.ramen); if (!EIGEN.glim) L.glim = 0; }
 
   /* ---------- het samenvoegen zelf. Deze functie draait ook in de Worker en mag dus niets van buiten gebruiken ---------- */
   const bak = async (b, o, doek) => {

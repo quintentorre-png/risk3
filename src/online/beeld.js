@@ -1,6 +1,6 @@
 /* BEELD · tekenhulpjes die de tv en de telefoon delen. Kleuren en namen komen altijd uit PC en PN, stukken uit WERELD. */
 const OBEELD = (() => {
-  const INKT = '#18121e', bord0 = () => typeof WERELD_BORD !== 'undefined' ? `<image href="${WERELD_BORD.kaal}" width="${WERELD_BORD.maat[0]}" height="${WERELD_BORD.maat[1]}"/>` : '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/>'; /* het bord als beeld, voor uitsneden: Kruisvuur of het bord uit WERELD_BORD */
+  const INKT = '#18121e', bord0 = () => typeof WERELD_BORD !== 'undefined' ? `<image href="${WERELD_BORD.kaal}" width="${WERELD_BORD.maat[0]}" height="${WERELD_BORD.maat[1]}" preserveAspectRatio="none"/>` : '<image href="assets/bord/zee.webp" x="-700" y="-205" width="2800" height="1500"/>'; /* het bord als beeld, voor uitsneden: Kruisvuur of het bord uit WERELD_BORD */
   /* tekst op een vlak in de spelerskleur, en het randje om die kleur: uit wereld.js als die ze geeft */
   const tekst = p => typeof PT === 'undefined' ? INKT : PT[p], rand = p => typeof PR === 'undefined' ? INKT : PR[p], kleur = p => p < 0 ? '#b9b3bf' : PC[p];
   const vak = p => `--c:${kleur(p)};--ct:${p < 0 ? INKT : tekst(p)};--cr:${p < 0 ? INKT : rand(p)}`;

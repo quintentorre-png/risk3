@@ -49,9 +49,11 @@ const KLEIN = {
   h3: ['Koningin van Pentakels', 1, 'Een aanval gaat niet door.'],
   h4: ['Koning van Zwaarden', 0, 'Speel nog een gewone kaart uit je hand.'],
 };
-const KLEINSTAPEL = Object.keys(KLEIN).flatMap(k => k[0] === 'h' ? [k] : [k, k]); /* 44 kaarten */
+/* de 56 blauwe kleine arcana (beeld/arcana): allemaal hetzelfde, alleen de prent verschilt */
+const ARCANA = {}; for (const [s, n] of [['z', 'Zwaarden'], ['s', 'Staven'], ['c', 'Kelken'], ['p', 'Pentakels']]) ['Aas van', 'Twee', 'Drie', 'Vier', 'Vijf', 'Zes', 'Zeven', 'Acht', 'Negen', 'Tien', 'Schildknaap van', 'Ridder van', 'Koningin van', 'Koning van'].forEach((w, i) => { ARCANA[s + (i + 1)] = w + ' ' + n; });
+const KLEINSTAPEL = REGELS.kleinZelfde ? Object.keys(ARCANA) : Object.keys(KLEIN).flatMap(k => k[0] === 'h' ? [k] : [k, k]); /* 56, of 44 met losse effecten */
 const isKlein = c => typeof c === 'string';
-const kaartNaam = c => isKlein(c) ? KLEIN[c][0] : KAART[c][0];
+const kaartNaam = c => isKlein(c) ? REGELS.kleinZelfde ? ARCANA[c] : KLEIN[c][0] : KAART[c][0];
 const kaartTekst = (c, up) => isKlein(c) ? REGELS.kleinZelfde ? `Plaats ${REGELS.kleinZelfde} legers.` : KLEIN[c][2] : KAART[c][up ? 3 : 2];
 const isSnel = c => !!(isKlein(c) ? REGELS.kleinZelfde || KLEIN[c][1] : KAART[c][1]);
 const STAD = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };

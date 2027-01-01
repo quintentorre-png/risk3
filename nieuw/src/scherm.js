@@ -2,7 +2,7 @@
 let S = null, ui = {}, zicht = -1, stoel = [0], tempo = 1, klok = 0, haast = false, alles = false, terug = [], uitslagTot = 0;
 const SLOT = 'tarot3-nieuwe-regels', TEMPO = [1.7, 1, .4];
 const bewaar = () => { try { S.einde ? localStorage.removeItem(SLOT) : localStorage.setItem(SLOT, JSON.stringify(S)); } catch (e) { /* mag niet overal */ } };
-const bewaard = () => { try { const s = JSON.parse(localStorage.getItem(SLOT)); return s && s.v === 1 && s.bord === BORDNAAM ? s : null; } catch (e) { return null; } };
+const bewaard = () => { try { const s = JSON.parse(localStorage.getItem(SLOT)); return s && s.v === 2 && s.bord === BORDNAAM ? s : null; } catch (e) { return null; } };
 const wisselTempo = () => { tempo = (tempo + 1) % 3; };
 const volScherm = () => { const e = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (e.requestFullscreen) e.requestFullscreen().catch(() => zeg('Volledig scherm mag hier niet van de browser.')); else zeg('Volledig scherm kan niet in deze browser.'); };
 const TONEEL = { w: 1600, h: 900, s: 1, om: false, l: 0, t: 0,

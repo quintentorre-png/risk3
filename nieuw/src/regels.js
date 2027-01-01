@@ -55,7 +55,7 @@ const breekLijst = (S, p) => { const mijn = f => S.o[f] === p, l = []; S.muur.fo
   T.forEach((t, f) => { if (!mijn(f) && BUREN[f].some(mijn)) for (const s in STAD) if (S.st[f][s]) l.push({ f, s }); }); return l; };
 
 const nieuwSpel = ({ mens = [0], zaad = Date.now() % 2147483647 } = {}) => {
-  const S = { v: 1, bord: BORDNAAM, zaad, toeval: 0, mens, rd: 0, o: Array(NV).fill(-1), a: Array(NV).fill(0), st: T.map(() => ({ boer: 0, vest: 0, toren: 0 })), muur: [], hand: [[], [], [], []], stapel: [], af: [[], [], [], []], up: [[], [], [], []],
+  const S = { v: 2, bord: BORDNAAM, zaad, toeval: 0, mens, rd: 0, o: Array(NV).fill(-1), a: Array(NV).fill(0), st: T.map(() => ({ boer: 0, vest: 0, toren: 0 })), muur: [], hand: [[], [], [], []], stapel: [], af: [[], [], [], []], up: [[], [], [], []],
     klein: [[], [], [], []], kstapel: [], kaf: [], pas: [0, 0, 0, 0], punten: [0, 0, 0, 0], half: -1, gehaald: [[], [], [], []], scoorde: [0, 0, 0, 0], open: [], missies: {}, thuis: [], buit: [], b: null, g: null, todo: [], vraag: null, log: [], einde: null };
   S.kstapel = schud(S, KLEINSTAPEL); S.buit = S.pas.map(() => ({ n: 0, wie: [] }));
   const plek = schud(S, [0, 1, 2, 3]); /* wie waar begint wordt geloot */

@@ -9,7 +9,7 @@ const KAART=[null,
 ["De Herinnering",0,null,"Speel een kaart uit je aflegstapel.","Speel een kaart uit je aflegstapel of je trekstapel."],
 ["De Magiër",0,null,"Plaats 2 legers in een gebied van jou. Upgrade 1 kaart uit je hand of je aflegstapel.","Plaats 2 legers in een gebied van jou. Upgrade 2 kaarten uit je hand of je aflegstapel.","Upgrade nog een kaart."],
 null, /* was De Volle Kelk */
-["Het Oordeel",0,null,"Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.","Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft. Trek 1 minor arcana."],
+["Het Oordeel",0,null,"Kies een gebied naast een gebied van jou, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.","Kies een gebied, waar je maar wilt op het bord, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft."],
 ["De Genade",0,null,"Stuur een vallend Oordeel naar een gebied ernaast. Of plaats 3 legers, ook bij een ander.","Stuur een vallend Oordeel tot 2 grenzen ver. Of plaats 5 legers, ook bij een ander."],
 ["De Bouwmeester",0,null,"Bouw 2 steden.","Bouw 3 steden.","Bouw nog een stad."],
 ["Het Beloofde Land",0,null,"Bouw een stad. Val daarna aan of verplaats 10.","Bouw 2 steden. Val daarna aan of verplaats 10."],

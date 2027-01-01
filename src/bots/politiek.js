@@ -62,7 +62,7 @@ const angst=(S,v,K)=>{const p=v.van,q=v.naar,f=v.straf,B=K.B;let k=0;if(kanNog(S
 const oordeel=(S,v,tegen=true)=>{const q=v.naar,p=v.van,K=kijk(S,q),r=[];
  for(const t of v.vraag)if(t.k==='legers')return {ja:false,x:-9,r:[{x:-9,w:'dat kan alleen in mijn eigen beurt'}]};
  let x=som(S,q,v,K,r);const op=o=>{x+=o.x;r.push(o)};let a=null;
- if(v.straf!==undefined){const bom=v.met==='oordeel';a=bom?{x:.6*knal(S,q,v.straf,K)*S.pol.ernst[p]*.8-.006*kar(S,q).wrok,zeg:[],k:1}:angst(S,v,K);op({x:a.x,w:a.x<=0?'van dat dreigement schrik ik niet':bom?`Het Oordeel op ${naam(v.straf)} wil ik niet`:`${naam(v.straf)} wil ik niet kwijt`+(a.zeg.length?` (de missie ${zegel(S,a.zeg[0])[0]})`:'')})}
+ if(v.straf!==undefined){const bom=v.met==='oordeel';a=bom?{x:(BUUR[v.straf].some(g=>S.o[g]===p)?.6:.2)*knal(S,q,v.straf,K)*S.pol.ernst[p]*.8-.006*kar(S,q).wrok,zeg:[],k:1}:angst(S,v,K);op({x:a.x,w:a.x<=0?'van dat dreigement schrik ik niet':bom?`Het Oordeel op ${naam(v.straf)} wil ik niet`:`${naam(v.straf)} wil ik niet kwijt`+(a.zeg.length?` (de missie ${zegel(S,a.zeg[0])[0]})`:'')})}
  const al=alarm(S).some(z=>z.q===p),helpt=v.vraag.some(t=>t.k==='vrede');
  if(al&&helpt)op({x:-.08,w:'jij staat op winst, jou help ik niet'});else if(helpt&&punten(S,p)>=4)op({x:-.005,w:'jij staat er al goed voor'});
  if(S.pol.wrok[q][p]>=.5)op({x:-.012*kar(S,q).wrok*S.pol.wrok[q][p],w:'jij hebt mij verraden'});
@@ -116,7 +116,7 @@ const politiek=(S,p)=>{const P=S.pol,uit=[],k=kar(S,p);if(P.klaar===S.beurt)retu
   if(!loopt){const t={k:'vrede',...(g?{f:g.f}:{})},u={k:'vrede',...(s?{f:s.f}:{})};if(g){wil({naar:q,geef:[t],vraag:[t]});if(s)wil({naar:q,geef:[u],vraag:[t]});wil({naar:q,geef:[{k:'vrede'}],vraag:[{k:'vrede'}]});if(leg5)wil({naar:q,geef:[{k:'legers',f:hier(q)}],vraag:[t]})}
    let top=-1;for(let r=0;r<4;r++)if(r!==p&&r!==q&&(top<0||punten(S,r)>punten(S,top)))top=r;if(top>=0&&punten(S,top)>=3){wil({naar:q,geef:[{k:'aanval',q:top}],vraag:[{k:'aanval',q:top}]});}}
   // dreigen met Het Oordeel: op het gebied waar het de ander het meest kost
-  if(S.hand[p].includes(4)&&g&&!P.dreig.some(d=>d.p===p)&&!P.praat.some(m=>m.t==='dreig'&&m.van===p&&m.rd>=S.rd-1)){let h=null;for(const f of van(S,q).sort((a,b)=>S.a[b]-S.a[a]).slice(0,3)){const x=knal(S,q,f,{B,nu:waarde(B,q)});if(!h||x>h.x)h={x,f}}if(h&&h.x>.02)wil({naar:q,vraag:[{k:'vrede',f:g.f}],straf:h.f,met:'oordeel'},.006*(k.dreig-1))}
+  if(S.hand[p].includes(4)&&g&&!P.dreig.some(d=>d.p===p)&&!P.praat.some(m=>m.t==='dreig'&&m.van===p&&m.rd>=S.rd-1)){let h=null;for(const f of van(S,q).filter(f=>bomVelden(S,{p,sterk:plus(S,p,4)}).includes(f)).sort((a,b)=>S.a[b]-S.a[a]).slice(0,3)){const x=knal(S,q,f,{B,nu:waarde(B,q)});if(!h||x>h.x)h={x,f}}if(h&&h.x>.02)wil({naar:q,vraag:[{k:'vrede',f:g.f}],straf:h.f,met:'oordeel'},.006*(k.dreig-1))}
   if(s&&s.m>.5&&!P.dreig.some(d=>d.p===p)&&!P.praat.some(m=>m.t==='dreig'&&m.van===p&&m.rd>=S.rd-(k.dreig>1?0:1))){const e=.006*(k.dreig-1);if(g)wil({naar:q,vraag:[{k:'vrede',f:g.f}],straf:s.f},e);if(al)wil({naar:q,vraag:[{k:'aanval',q:al.q}],straf:s.f,tot:S.rd},e+.01)}}
  // schat in of de ander ja zegt, zonder diens kaarten te kennen; niet twee keer hetzelfde vragen na een nee
  V.sort((a,b)=>b.x-a.x);let b=null;for(const c of V.slice(0,8)){const q=c.v.naar;if(P.praat.some(m=>m.van===p&&m.naar===q&&m.ja===false&&m.rd===S.rd&&(m.straf===undefined)===(c.v.straf===undefined)))continue;if(!S.mens.includes(q)&&!P.slim[q])continue;

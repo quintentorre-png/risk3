@@ -46,10 +46,10 @@ const LAB = (() => {
     'oordeel-valt': O => { const O2 = VOORBEELD['oordeel-leg'](O), N = kopie(O2), b = N.bom.pop(); O2.muur = T[b.f].n.slice(0, 2).map((x, i) => ({ a: b.f, b: x, vast: i, p: 0 })); N.knal = b.f; N.a[b.f] = Math.floor(O2.a[b.f] / 2); N.c[b.f] = []; return [O2, N]; },
     mana: O => { const N = kopie(O); for (const [p, n] of [[0, 2], [2, 1]]) { N.klein[p].push(...N.kstapel.splice(0, n)); N.mana[p] = N.klein[p].length; } return N; },
     upgrade: O => { const N = kopie(O), c = [5, 9, 7, 3].find(c => !O.up[0].includes(c)) || 6; N.up[0] = [...O.up[0], c]; return N; },
-    kaart: O => { const N = kopie(O), p = Math.random() * 4 | 0, c = [...NRS][Math.random() * NRS.length | 0]; N.speelt = { p, c, hoe: 'effect' }; return [O, N, { t: 'beurt', p }, { c, k: 'effect' }]; },
+    kaart: O => { const N = kopie(O), p = Math.random() * 4 | 0, c = DECK[Math.random() * DECK.length | 0]; N.speelt = { p, c, hoe: 'effect' }; return [O, N, { t: 'beurt', p }, { c, k: 'effect' }]; },
     zegel: O => { const N = kopie(O), k = openZ(O).find(k => !O.gehaald[0].includes(k)); N.gehaald[0].push(k); N.punten[0] += MISSIE[k].p; return N; },
     'zegel-open': O => { const N = kopie(O), O2 = kopie(O); O2.open = N.open - 1; return [O2, N]; },
-    hoofdstad: O => { const N = kopie(O), O2 = kopie(O), f = T.findIndex(t => t.t === 'K' && t.mid) < 0 ? T.findIndex((t, f) => hoofd(O, f)) : T.findIndex(t => t.mid); O2.o[f] = 1; O2.a[f] = 3; N.o[f] = 0; N.a[f] = 3; return [O2, N]; },
+    hoofdstad: O => { const N = kopie(O), O2 = kopie(O); O2.o[0] = 1; O2.a[0] = 3; N.o[0] = 0; N.a[0] = 3; return [O2, N]; },
     ronde: O => { const N = kopie(O), O2 = kopie(O); N.rd = O.rd + 1; O2.open = N.open - 1; return [O2, N]; },
     beurt: O => { const O2 = kopie(O); O2.vraag = { t: 'beurt', p: 3 }; return [O2, kopie(O), { t: 'beurt', p: 3 }, { k: 'pas' }]; },
     einde: O => { const N = kopie(O); N.einde = { p: 2, hoe: 'punten' }; return N; },
@@ -57,13 +57,13 @@ const LAB = (() => {
     opmars: O => { const N = kopie(O); N.speelt = { p: 0, c: 9, hoe: 'effect' }; return [O, N, { t: 'beurt', p: 0 }, { c: 9, k: 'effect' }]; },
     oogst: O => { const N = kopie(O), f = eigen(O, 0)[0], l = [f, ...T[f].n].filter(b => O.a[b] > 0); l.forEach(b => N.a[b]++); N.oogst = { p: 0, f, l }; return [O, N, { t: 'oogst', p: 0 }, { f }]; },
     pas: O => { const N = kopie(O); N.pas[2] = true; return N; },
-    bijna: O => { const O2 = kopie(O), N = kopie(O); O2.punten[1] = REGELS.winPunten - 3; N.punten[1] = REGELS.winPunten - 1; return [O2, N]; },
+    bijna: O => { const O2 = kopie(O), N = kopie(O); O2.punten[1] = REGELS.winPunten - 3; N.punten[1] = REGELS.winPunten; return [O2, N]; },
     deal: O => { const N = kopie(O), f = eigen(O, 1)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 1, naar: 0, ja: true, geef: [{ k: 'vrede', f }], vraag: [] }); N.pol.deals.push({ id: N.pol.nr, a: 1, b: 0, geef: [{ k: 'vrede', f }], vraag: [], tot: N.rd + 1, rd: N.rd, gedaan: [] }); return N; },
     'deal-nee': O => { const N = kopie(O); N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 0, naar: 2, ja: false, geef: [], vraag: [] }); return N; },
     dreig: O => { const N = kopie(O), f = eigen(O, 0)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'dreig', van: 3, naar: 0, ja: false, straf: f }); N.pol.dreig.push({ p: 3, q: 0, f, rd: N.rd, b: N.beurt }); return N; },
   };
   const LOS = {
-    verslagen: () => ({ p: 1, door: 0 }), herinnering: () => ({ p: 0, c: 6, stapel: [3, 5, 6, 8, 9] }),
+    verslagen: () => ({ p: 1, door: 0 }), herinnering: () => ({ p: 0, c: 6, stapel: [4, 5, 6, 7, 9] }),
     start: () => { S = nieuwePol(nieuwSpel({ mens: [0], zaad: 7 })); scherm = 0; teken(); return { S }; } /* een vers potje: daar hoort het begin bij */, 'opzet-val': () => ({ velden: S.o.flatMap((q, f) => q > 0 ? [[f, 0]] : []) }), laars: () => ({ p: 0, n: 10 }) };
   let basis = null;
   /* alles wat een vorige knop open liet gaat dicht, en het bord staat weer in de labstand */

@@ -6,7 +6,7 @@
 .gr.uit>.gr-w.boven{top:8%;font-size:calc(var(--w)*.062)}
 .gr-rij{position:absolute;left:0;right:0;bottom:-2%;height:56%;display:flex;justify-content:center;align-items:flex-end}.gr-rij .gr-sil{height:100%;margin:0 -1%}.gr-rij .held{height:112%}
 .gr .jager{position:absolute;left:0;bottom:3%;height:66%}
-.gr-burcht{position:absolute;left:50%;translate:-50% 0;bottom:23%;height:51%;aspect-ratio:1388/588;background:#18121e;-webkit-mask:url(../../assets/groot/burcht.webp) 0 0/100% 100%;mask:url(../../assets/groot/burcht.webp) 0 0/100% 100%}
+.gr-burcht{position:absolute;left:50%;translate:-50% 0;bottom:23%;height:51%;aspect-ratio:1388/621;background:#18121e;-webkit-mask:url(../../assets/groot/burcht.webp) 0 0/100% 100%;mask:url(../../assets/groot/burcht.webp) 0 0/100% 100%}
 .gr-stoet{position:absolute;left:0;right:0;bottom:18%;height:20%;display:flex;gap:1%}.gr-stoet .gr-sil{height:100%}
 /* de banier van een aankondiging */
 .gr-banier{position:absolute;left:-1%;right:-1%;top:38.5%;height:23%;background:#f4ead0;border:calc(var(--h)*.007) solid #18121e;outline:3px solid #f4ead0;box-shadow:0 7px 0 3px #0006;display:grid;place-items:center}.gr-banier .gr-w{font-size:min(calc(var(--h)*.16),calc(var(--w)*.085))}

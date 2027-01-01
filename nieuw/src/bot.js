@@ -18,9 +18,9 @@ const besteLoop = (S, p, v) => { const l = lopers(S, p, v); let b = null; for (c
 const besteOogst = (S, v) => { let b = null; for (let f = 0; f < NV; f++) { const u = oogstLanden(S, v, f).reduce((n, x) => n + (S.o[x] === v.p ? .6 + Math.min(.4, dreiging(S, v.p, x) * .08) : S.o[x] < 0 ? -.15 : -.35), 0); if (!b || u > b.u) b = { f, u }; } return b; };
 const WEG = { 3: 1, 2: 2, 1: 3, 7: 3, 8: 3, 4: 4, 10: 4.5, 9: 5, 6: 5, 5: 5 };
 const slechtste = (S, p) => [...S.hand[p]].sort((a, b) => (WEG[a] + (up(S, p, a) ? 1 : 0)) - (WEG[b] + (up(S, p, b) ? 1 : 0)))[0];
-const oordeelDoel = (S, p, alleen) => { let b = null; for (let f = 0; f < NV; f++) { if (isStad(f) || S.o[f] === p || S.o[f] < 0 || !S.a[f] || alleen && !alleen.includes(f)) continue; const n = S.a[f], dood = n - (S.st[f].vest ? Math.ceil(n / 2) : 1), u = dood * .6 + (S.st[f].boer + S.st[f].vest + S.st[f].toren) * .9 + (buren(S, f).some(x => S.o[x] === p) ? 1 : 0) + score(S, S.o[f]) * .2; if (!b || u > b.u) b = { f, u }; } return b; };
+const oordeelDoel = (S, p) => { let b = null; for (let f = 0; f < NV; f++) { if (isStad(f) || S.o[f] === p || S.o[f] < 0 || !S.a[f]) continue; const n = S.a[f], dood = n - (S.st[f].vest ? Math.ceil(n / 2) : 1), u = dood * .6 + (S.st[f].boer + S.st[f].vest + S.st[f].toren) * .9 + (buren(S, f).some(x => S.o[x] === p) ? 1 : 0) + score(S, S.o[f]) * .2; if (!b || u > b.u) b = { f, u }; } return b; };
 const kaartWaarde = (S, p, c) => { if (!kanEffect(S, p, c)) return -9; if (isKlein(c) && REGELS.kleinZelfde) return S.klein[p].length + kleinPlus(S, p) > REGELS.kleinMax ? 3 : 1.5; const u = up(S, p, c), A = h => Math.max(0, besteAanval(S, p, h)?.u || 0), B = s => Math.max(0, besteBouw(S, p, s)?.u || 0);
-  return ({ 1: () => S.rd < 5 ? 1.7 : .6, 2: () => Math.max(...keusLijst(S, { p, wat: 'speel', trek: u }).filter(x => x !== 2 && x !== 1).map(x => kaartWaarde(S, p, x)), 1) - .2, 4: () => A(1) * 1.5 + .2, 5: () => besteOogst(S, { p, u }).u, 6: () => B() * (u ? 2.5 : 1.8) + .5, 7: () => u ? 2.9 : 1.8, 8: () => (oordeelDoel(S, p)?.u || 0) * .9 - .5 + (u ? 1 : 0), 9: () => B() * .9 + A(0) * (u ? 1.2 : .8), 10: () => 1.4 + Math.max(1.5, A(0), B()) * (u ? 1.5 : 1),
+  return ({ 1: () => S.rd < 5 ? 1.7 : .6, 2: () => Math.max(...keusLijst(S, { p, wat: 'speel', trek: u }).filter(x => x !== 2 && x !== 1).map(x => kaartWaarde(S, p, x)), 1) - .2, 4: () => A(1) * 1.5 + .2, 5: () => besteOogst(S, { p, u }).u, 6: () => B() * (u ? 2.5 : 1.8) + .5, 7: () => u ? 2.9 : 1.8, 8: () => (oordeelDoel(S, p)?.u || 0) * .9 - .5 + (u ? .5 : 0), 9: () => B() * .9 + A(0) * (u ? 1.2 : .8), 10: () => 1.4 + Math.max(1.5, A(0), B()) * (u ? 1.5 : 1),
     s1: () => { const a = S.a.map((n, f) => S.o[f] === p && n > 3 && !dreiging(S, p, f) ? n : 0); return Math.max(...a) * .4; }, s4: () => besteAanval(S, p, 0, 1)?.u || 0, s5: () => .7, c1: () => 1.9, c2: () => 1, c3: () => 2, c5: () => 1.9, p1: () => B('boer') + .2, p2: () => 1.3, p3: () => .9, p4: () => .9, p5: () => 1.6, h1: () => 1.2, h2: () => A(1), h4: () => 4 })[c]?.() ?? 0; };
 const veiligMax = l => l.filter(x => x.u > -5).sort((a, b) => b.u - a.u)[0];
 const thuisNodig = (S, p) => S.o[S.thuis[p]] !== p;
@@ -29,6 +29,8 @@ const BOT = {
   opzet: (S, v) => ({ f: besteZet(S, v.p, landen(S, v.p)) }),
   beurt(S, v) { const p = v.p, l = []; const A = besteAanval(S, p), L = Object.keys(lopers(S, p, { over: REGELS.loop, nieuw: 0 })).length ? besteLoop(S, p, { over: REGELS.loop, nieuw: 0 }) : null;
     if (v.klein) for (const c of new Set(S.klein[p])) { const e = isSnel(c) ? .9 : 0, w = kaartWaarde(S, p, c); if (w > (REGELS.kleinZelfde ? 1 : 1.5)) l.push({ u: w - e - .4, a: { k: 'kaart', c, hoe: 'effect' } }); if (!REGELS.kleinZelfde && A && A.u > 2.2) l.push({ u: A.u - 1 - e - (w > 0 ? w * .4 : 0), a: { k: 'kaart', c, hoe: 'aanval' } }); }
+    /* een minor arcana afleggen: liefst voor een goede aanval, en eerder als de hand volloopt (dan is er genoeg over om te redden) */
+    if (v.klein && REGELS.kleinZelfde && REGELS.kleinGewoon) { const n = S.klein[p].length, c = S.klein[p][0], prijs = n + kleinPlus(S, p) > REGELS.kleinMax ? .5 : n > 1 ? 1.1 : 1.7; if (A && A.w > .5) l.push({ u: A.u - prijs, a: { k: 'kaart', c, hoe: 'aanval' } }); if (L) l.push({ u: Math.min(2, L.g * .6) - prijs, a: { k: 'kaart', c, hoe: 'loop' } }); }
     if (v.groot) { for (const c of new Set(S.hand[p])) l.push({ u: kaartWaarde(S, p, c) * ruis(S), a: { k: 'kaart', c, hoe: 'effect' } }); const c = slechtste(S, p); if (A) l.push({ u: A.u, a: { k: 'kaart', c, hoe: 'aanval' } }); if (L) l.push({ u: Math.min(2, L.g * .6), a: { k: 'kaart', c, hoe: 'loop' } }); }
     const b = veiligMax(l); if (b && (b.u > .3 || v.groot && S.hand[p].length > 2 && b.u > 0)) return b.a; return v.mag ? { k: 'klaar' } : { k: 'pas' }; },
   acties(S, v) { const p = v.p, w = { aanval: besteAanval(S, p)?.u || -1, bouw: (besteBouw(S, p)?.u || 0) + .1, drie: 1.5, loop: besteLoop(S, p, { vrij: 1, nieuw: 0 }) ? 5 : -1 }; const k = [...v.lijst].sort((a, b) => w[b] - w[a])[0]; return w[k] > 0 ? { k } : { klaar: 1 }; },
@@ -45,7 +47,7 @@ const BOT = {
   sleep(S, v) { const l = sleepPlek(S, v.p).sort((a, b) => buren(S, b.van).filter(n => S.o[n] === v.p).length * 3 - S.a[b.van] - (buren(S, a.van).filter(n => S.o[n] === v.p).length * 3 - S.a[a.van])); return l[0]; },
   muur(S, v) { const p = v.p, l = muurKeus(S, v).map(([a, b]) => { const e = S.o[a] === p ? b : a; return { a, b, u: S.o[e] >= 0 && S.o[e] !== p ? S.a[e] + 1 : S.o[e] === p ? -5 : 0 }; }); return l.sort((x, y) => y.u - x.u)[0]; },
   breek(S, v) { return breekLijst(S, v.p).find(x => x.f !== undefined && S.o[x.f] >= 0) || { klaar: 1 }; },
-  oordeel(S, v) { const b = oordeelDoel(S, v.p, v.strijd ? [S.g.van, S.g.naar] : null); if (b) return { f: b.f }; return { klaar: 1 }; },
+  oordeel(S, v) { const b = oordeelDoel(S, v.p); if (b) return { f: b.f }; return { klaar: 1 }; },
   kets(S, v) { const l = ketsDoel(S, v.p, v.f).filter(f => S.o[f] !== v.p), d = S.a[v.f]; if (d < 4 && !(S.st[v.f].vest + S.st[v.f].boer + S.st[v.f].toren)) return {}; const b = l.sort((a, b) => (S.o[b] >= 0 ? S.a[b] : 0) - (S.o[a] >= 0 ? S.a[a] : 0))[0]; return b === undefined ? {} : { naar: b }; },
   /* houden als het land te houden is en de steden nog iets opleveren, anders slopen voor legers */
   steden(S, v) { const { p, f, n } = v, s = S.st[f], vast = Math.max(.1, Math.min(.95, .9 - (dreiging(S, p, f) - S.a[f] * .5) * .12)), boer = REGELS.sloopBoer ? 0 : s.boer, nut = (s.boer - boer) * 1.9 * (REGELS.rondes - S.rd) / 6 + (s.vest + s.toren) * .9, met = doelWaarde(S, p); S.st[f] = { boer, vest: 0, toren: 0 }; const zonder = doelWaarde(S, p); S.st[f] = s;
@@ -55,8 +57,10 @@ const BOT = {
     if (w && !g.worp && winst < .5 && belang > 2) for (const c of ['h3', 3]) if (mag(c, 'effect')) return { k: 'effect', c };
     const eigen = w ? S.a[g.naar] : g.n;
     if (!REGELS.kleinZelfde && mag('z4', 'effect') && veel >= 2) return { k: 'effect', c: 'z4' };
-    /* een minor arcana heeft weinig ander nut dan redden, dus eerder dan een gewone kaart */
-    if (veel >= 1 && S.klein[p].length > (veel > 1 ? 0 : 2) && !kleinSpeel()) { const s = S.klein[p].find(c => mag(c, 'red')); if (s !== undefined) return { k: 'red', c: s }; }
+    /* legers erbij halen met 10 beweging, als dat het gevecht kan keren */
+    if (winst > .08 && winst < .6 && belang > 2 && !veel) { const s = S.klein[p].find(c => mag(c, 'loop')), x = s !== undefined && metGevecht(S, w, () => BOT.loop(S, { p, over: REGELS.loop, nieuw: 1, strijd: w ? g.naar : g.van })); if (x && x.n >= 3 && x.naar === (w ? g.naar : g.van)) return { k: 'loop', c: s }; }
+    /* redden met een minor arcana gaat voor redden met een gewone kaart */
+    if (veel >= 1 && S.klein[p].length > (veel > 1 ? 0 : 2) && REGELS.kleinZelfde && !REGELS.kleinLegers) { const s = S.klein[p].find(c => mag(c, 'red')); if (s !== undefined) return { k: 'red', c: s }; }
     if (veel >= 3 || veel >= 2 && veel >= eigen && belang > 2.5) { const s = S.klein[p].find(c => mag(c, 'red') && !isSnel(c)) ?? S.klein[p].find(c => mag(c, 'red')) ?? (S.hand[p].length > 1 || veel > 3 ? slechtste(S, p) : undefined); if (s !== undefined && mag(s, 'red')) return { k: 'red', c: s }; }
     if (!REGELS.kleinZelfde && g.worp && mag('z3', 'effect') && g.st[w].filter(x => x < g.vanaf[w]).length > 2) return { k: 'effect', c: 'z3' };
     if (!REGELS.kleinZelfde && mag('z5', 'effect') && g.st[w].filter(x => x === 6).length > 1) return { k: 'effect', c: 'z5' };

@@ -4,9 +4,8 @@ body.tv #w-rol,body.tv #w-tvzee~image:not(#w-bezit,.w-hoog){display:none}
 #tvlaag{position:fixed;left:var(--tx);top:var(--ty);width:1600px;height:900px;transform:scale(var(--ts));transform-origin:0 0;z-index:81;pointer-events:none;color:#18121e;font:700 20px/1.2 "Alegreya Sans",sans-serif}
 #tv-kelken{position:absolute;left:0;top:0;height:900px}#tv-perkament{position:absolute;top:4px;height:892px;right:-3px}#tv-perkament .z-lijst{bottom:calc(var(--rol) + 14px)}
 #tvlaag .z-speler{zoom:1.45}
-.o-kelk{position:relative;width:var(--g);height:var(--g);font-size:calc(var(--g)*.26);flex:none}.o-kelk>img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 0 #18121e66)}
-.o-raam{position:absolute;left:36%;top:12.8%;width:28%;height:28%;border-radius:50%;overflow:hidden;background:#132a48}.o-raam i{position:absolute;left:0;right:0;bottom:0;background:url(../../assets/mana/water.webp) center/170%;border-top:2px solid #d6fff4}
-.o-kelk b{position:absolute;left:30%;top:12.8%;width:40%;height:28%;display:grid;place-items:center;font:700 1em/1 Kopletter,"Alegreya Sans",serif;color:#fff;-webkit-text-stroke:.22em #18121e;paint-order:stroke fill}
+.o-klein{position:relative;width:var(--g);flex:none}.o-klein img{display:block;width:100%;height:auto;border-radius:6%;filter:drop-shadow(0 4px 0 #18121e66)}
+.o-klein b{position:absolute;right:-14%;bottom:-8%;font:700 calc(var(--g)*.52)/1 Kopletter,"Alegreya Sans",serif;color:#fff;-webkit-text-stroke:.2em #18121e;paint-order:stroke fill}
 .o-puls{animation:o-puls 1.1s ease-in-out infinite alternate}@keyframes o-puls{from{stroke-opacity:.35}to{stroke-opacity:1}}
 .tv-bel{position:absolute;top:510px;width:236px;translate:-50% -50%;background:#efe3c4;border:4px solid #18121e;border-radius:18px;box-shadow:0 6px 0 #0009;padding:12px 8px}
 .tv-kamp{display:flex;justify-content:center;gap:14px}.tv-kamp>div{display:grid;justify-items:center;gap:6px;align-content:start}.tv-kamp .o-stuk{height:54px}.tv-kamp b{font:700 46px/1 Kopletter,"Alegreya Sans",serif}

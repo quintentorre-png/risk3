@@ -1,12 +1,12 @@
 /* AANSCHUIVEN · later meedoen met een potje dat al loopt (Q, 28-12 22:20 UTC).
-   Je neemt de plek van een computerspeler over, met zijn gebieden, legers, kaarten en mana. Iemand die wegviel houdt zijn plek; die komt pas
+   Je neemt de plek van een computerspeler over, met zijn gebieden, legers, kaarten en minor arcana. Iemand die wegviel houdt zijn plek; die komt pas
    vrij als hij een minuut weg is (ONLINE.vrij in kamer.js).
    Hier staat wat je ziet als je kiest: per plek hoe die ervoor staat, zonder de kaarten zelf te laten zien. */
 const AANSCHUIF = (() => {
   const wat = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
   /* hoe staat deze plek ervoor? Alleen dingen die iedereen aan tafel ook ziet */
   const cijfers = p => { const N = ONLINE.stand; if (!N) return ''; const l = van(N, p);
-    return `<span class="as-stand"><i>${wat(l.length, 'gebied', 'gebieden')}</i><i>${wat(l.reduce((s, f) => s + N.a[f], 0), 'leger', 'legers')}</i><i>${wat(N.hand[p].length, 'kaart', 'kaarten')}</i><i>${wat(aantalZegels(N, p), 'zegel', 'zegels')}</i></span>`; };
+    return `<span class="as-stand"><i>${wat(l.length, 'gebied', 'gebieden')}</i><i>${wat(l.reduce((s, f) => s + N.a[f], 0), 'leger', 'legers')}</i><i>${wat(N.hand[p].length, 'kaart', 'kaarten')}</i><i>${puntTekst(punten(N, p))}</i></span>`; };
   const wie = p => { const s = ONLINE.stoel[p]; return p === ONLINE.plek() ? 'dat ben jij' : !s.id ? 'nu de computer' : ONLINE.erIs(p) ? 'speelt mee' : 'even weg'; };
   const kaart = p => { const s = ONLINE.stoel[p], kan = ONLINE.vrij(p) && !!ONLINE.naamIk();
     return `<button type="button" data-doe="zit" data-x="${p}" style="${OBEELD.vak(p)}" ${kan ? '' : 'disabled'}>${OBEELD.stuk(p, s.id ? 'ruiter' : 'leger')}<b>${s.id ? s.naam || ONLINE.kleur[p] : ONLINE.kleur[p]}</b><small>${wie(p)}</small>${cijfers(p)}${kan ? '<strong>Neem over</strong>' : ''}</button>`; };

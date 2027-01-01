@@ -1,7 +1,8 @@
 // node test/opzet.js: de opzet doet iedereen tegelijk (Q, 28-12 19:24). In welke volgorde de spelers ook antwoorden, het bord wordt hetzelfde,
 // en zolang de opzet loopt staat alleen de opzet van het spoor dat voor ligt op het bord.
-const fs = require('fs'), d = __dirname + '/';
-new Function('N', 'process', [process.env.BORD === 'kruisvuur' ? 'regels/kaart.js' : 'regels/kaart-slang.js', 'regels/engine.js', 'bots/brein.js', 'bots/ai.js', 'bots/stijl.js'].map(f => fs.readFileSync(d + '../src/' + f, 'utf8')).join('\n') + `
+const { spel } = require('./regels.js');
+new Function('N', 'process', spel + `
+Math.random=()=>.5; // de computerspelers gokken een beetje; hier moet twee keer hetzelfde uitkomen
 const moet=(x,t)=>{if(!x)throw Error('Mislukt: '+t)};
 let rs=7;const gok=()=>(rs=rs*16807%2147483647)/2147483647;
 for(let pot=0;pot<N;pot++){

@@ -13,7 +13,7 @@ const LANDDOEK = (schaduw, klein) => {
   let vellen = null;
   const maak = (b, h, f) => { const d = document.createElement('canvas'); d.width = Math.round(b); d.height = Math.round(h); f(d.getContext('2d'), d.width, d.height); return d; };
   const laad = n => new Promise((goed, fout) => { const i = new Image(); i.onload = () => i.decode().then(() => goed(i), fout); i.onerror = fout; i.src = n; });   // eerst binnen, dan pas uitpakken: in het animatielab krijgt een beeld zijn bron pas even later
-  const klaar = Promise.all(['assets/bord/rechtop.webp', 'assets/bord/verland.webp', LANDBORD.beeld, 'assets/titel/bank.webp', 'assets/titel/lucht.webp'].map(laad)).then(([vel]) => {
+  const klaar = Promise.all([LANDBORD.vast || 'assets/bord/rechtop.webp', LANDBORD.ver || 'assets/bord/verland.webp', LANDBORD.beeld, 'assets/titel/bank.webp', 'assets/titel/lucht.webp'].map(laad)).then(([vel]) => {
     /* hele, halve en kwart grootte: wat ver weg staat wordt uit een klein vel getekend, dan flikkert het niet */
     let vorig = vel; vellen = [1, .5, .25].map(f => { const d = maak(vel.width * f, vel.height * f, (k, b, h) => { k.imageSmoothingQuality = 'high'; k.drawImage(vorig, 0, 0, b, h); }); vorig = d; return { f, d }; });
     /* wat blijft staan werpt een lange schaduw op het land: in één keer getekend op een eigen doek dat plat op het bord ligt */

@@ -11,4 +11,4 @@ for (const a of MIJN) for (const b of MIJN) if (a !== b && !BUREN[a].includes(b)
 const POORT = BUREN[MIDDEN]; /* de landen tegen De Middenstad */
 const naam = f => T[f].naam;
 const isStad = f => T[f].t === 'S' || T[f].t === 'Z', isVulk = f => T[f].t === 'V';
-const magBouwen = f => T[f].t === 'L'; /* niet in hoofdsteden, woestijnen en vulkanen */
+const magBouwen = f => T[f].t === 'L' || T[f].t === 'V'; /* niet in hoofdsteden en woestijnen; op vulkanen wel (Q, 1-1-2027) */

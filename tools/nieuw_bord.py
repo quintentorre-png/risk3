@@ -96,7 +96,7 @@ for i in ids:
     s = soort[i]; t = s[0] if s[0] in 'SZDV' else 'L'
     L.append(dict(naam=noem(i, t), t=t, boer=s.count('F'), mijn=int('W' in s), d=svg(pad[i], True) + ''.join(svg(pad[j], True) for j in gat[i]), plek=leger(i), stad=steden(i) if t in 'LV' else [], ingang=next(([v['x'], v['y']] for v in d['voet'] if v['soort'] == 'mijn' and v['vak'] == i), None)))
 G = {}
-for a, b in paren: G[f'{min(nr[a], nr[b])},{max(nr[a], nr[b])}'] = [svg(q, q is pad[a] or q is pad[b]) for q in grens(a, b) or grens(b, a)]
+for a, b in paren: G[f'{min(nr[a], nr[b])},{max(nr[a], nr[b])}'] = [svg(q, q is pad[a] or q is pad[b]) for q in ([pad[b]] if b in gat[a] else [pad[a]] if a in gat[b] else grens(a, b) or grens(b, a))]
 start = {}
 for i, p in d['start'].items(): start.setdefault(p, []).append(nr[int(i)])
 start = [sorted(start[p], key=lambda k: L[k]['t'] != 'Z') for p in sorted(start)]

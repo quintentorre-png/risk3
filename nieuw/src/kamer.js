@@ -23,7 +23,7 @@ const KAMER = (() => {
     mensen: () => [0, 1, 2, 3].filter(p => K.stoel[p].id && !K.stoel[p].comp),
     /* een vrije plek, of een die de computer speelt omdat de speler weg is */
     vrij: p => p !== K.plek() && (!K.stoel[p].id || !K.erIs(p) && (!!K.stoel[p].comp || (!K.n || !S || !!S.einde) && Date.now() - K.sinds > WEG)),
-    link: () => `${location.origin}${location.pathname}#kamer=${K.code}`,
+    link: () => `${location.origin}${location.pathname}${BORDNAAM === "twee-poorten" ? "" : "?bord=" + BORDNAAM}#kamer=${K.code}`,
     bewaar() { const l = lees(localStorage, KAMERS) || {}; l[K.code] = { id: K.id, stoel: K.stoel, n: K.n, w: K.w, S: K.n ? S : null, t: Date.now() }; for (const c of Object.keys(l).sort((a, b) => l[b].t - l[a].t).slice(3)) delete l[c]; schrijf(localStorage, KAMERS, l); },
     /* de mensen en hun namen volgen uit de stoelen */
     namen() { K.stoel.forEach((s, p) => { PN[p] = s.id && !s.comp && s.naam || KLEUR[p]; }); if (S && K.n) S.mens = K.mensen(); zicht = K.plek(); },

@@ -4,10 +4,10 @@
 <script>if (/[?&#]lab\b/.test(location.search + location.hash)) location.replace('oud.html' + location.search + location.hash);</script>
 <meta name="claude:search" content="Speelbare versie van het bordspel TAROT III: geen facties, geen mana, wel minor arcana, missies en vier spelers. Je verovert gebieden op een getekende landkaart, tegen de computer of samen op een scherm. Lijkt op Risk in de stijl van tarotkaarten.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/mana/druppel.webp">
-<link rel="stylesheet" href="lib/letters/letters.css"><link rel="stylesheet" href="nieuw/stijl.css">
+<link rel="stylesheet" href="lib/letters/letters.css"><link rel="stylesheet" href="nieuw/stijl.css"><link rel="stylesheet" href="nieuw/slag.css">
 <link rel="stylesheet" href="src/ani/speelkaarten.css"><link rel="stylesheet" href="src/scherm/landschap.css"><link rel="stylesheet" href="src/scherm/titel.css"><link rel="stylesheet" href="src/scherm/wiebenje.css"><link rel="stylesheet" href="src/scherm/huis.css"><link rel="stylesheet" href="src/scherm/menublad.css"><link rel="stylesheet" href="nieuw/begin.css"></head><body>
 <div id="toneel">
-  <main id="veld"><svg id="bord" viewBox="0 0 2402 1186" role="group" aria-label="Het bord"></svg><div id="platen"></div><div id="nieuws" aria-live="polite"></div><div id="strijd" hidden></div><div id="speelt" aria-hidden="true"></div></main>
+  <main id="veld"><svg id="bord" viewBox="0 0 2402 1186" role="group" aria-label="Het bord"></svg><div id="platen"></div><div id="nieuws" aria-live="polite"></div><div id="slag" hidden></div><div id="speelt" aria-hidden="true"></div></main>
   <section id="hand" aria-label="Je kaarten"></section><section id="klein" aria-label="Je minor arcana"></section>
   <section id="missies" aria-label="Open missies"></section>
   <section id="doe" aria-label="Wat kun je doen"></section>
@@ -22,8 +22,9 @@
 <script src="nieuw/src/kaarten.js"></script><script src="nieuw/src/kaart.js"></script><script src="nieuw/src/missies.js"></script><script src="nieuw/src/regels.js"></script><script src="nieuw/src/gevecht.js"></script><script src="nieuw/src/bot.js"></script>
 <!-- Samen spelen werkt niet in een artefact: daar mag de pagina geen verbinding maken. Dan ontbreekt de kaart. -->
 <script>if (!/claude/.test(location.hostname)) for (const f of ['src/online/instelling.js', 'src/online/lijn.js', 'lib/qr/qrcode.js']) document.write('<script src="' + f + '"><\/script>')</script>
-<script src="nieuw/src/bordbeeld.js"></script><script src="nieuw/src/hand.js"></script><script src="nieuw/src/strijd.js"></script><script src="nieuw/src/doen.js"></script><script src="nieuw/src/vellen.js"></script><script src="nieuw/src/scherm.js"></script>
+<script src="nieuw/src/bordbeeld.js"></script><script src="nieuw/src/hand.js"></script><script src="nieuw/src/doen.js"></script><script src="nieuw/src/vellen.js"></script><script src="nieuw/src/scherm.js"></script>
 <script src="src/ani/kern.js"></script><script src="src/ani/geluid.js"></script><script src="src/scherm/huis.js"></script><script src="src/ani/kijkdoos.js"></script><script src="src/ani/kaartdraai.js"></script><script src="nieuw/src/brug.js"></script>
+<script src="nieuw/src/slagbrug.js"></script><script src="src/scherm/slagtoneel.js"></script><script src="nieuw/src/slag.js"></script><script src="nieuw/src/verloop.js"></script>
 <script src="src/scherm/landschap-doek.js"></script><script src="src/scherm/landschap-leven.js"></script><script src="src/scherm/landschap.js"></script><script src="src/scherm/titel.js"></script><script src="src/ani/vaan.js"></script><script src="src/ani/menu.js"></script>
-<script src="nieuw/src/kaartmenu.js"></script><script src="src/ani/hemel.js"></script><script src="nieuw/src/kamer.js"></script><script src="nieuw/src/begin.js"></script><script src="nieuw/src/lobby.js"></script><script src="src/scherm/vers.js"></script>
+<script src="nieuw/src/kaartmenu.js"></script><script src="src/ani/hemel.js"></script><script src="nieuw/src/kamer.js"></script><script src="nieuw/src/begin.js"></script><script src="nieuw/src/lobby.js"></script><script src="src/scherm/vers.js"></script><script>if (/[?&]proef=/.test(location.search)) document.write('<script src="nieuw/src/proef.js"><\/script>')</script>
 </body></html>

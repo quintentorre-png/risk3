@@ -15,7 +15,7 @@ const MENUBLAD = (() => {
   const teken = () => { const f = document.activeElement && document.activeElement.dataset.m; lijst = begin ? instel() : spel(); blad.innerHTML = `<div class="m-rooster gelegd">${lijst.map(kaart).join('')}</div><button type="button" class="plaat m-dicht" data-m="dicht" aria-label="Sluiten">${HUIS.woord('X')}</button>`; pas(); KIJKDOOS.wek(); const k = f && blad.querySelector(`[data-m="${f}"]`); if (k) k.focus({ preventScroll: true }); };
   /* de kaarten zo groot als kan en toch allemaal in beeld. Ligt het spel op een rechtop gehouden telefoon op zijn kant, dan het menu ook */
   const pas = () => {
-    const om = !begin && TONEEL.om; blad.classList.toggle('om', om); const r = blad.querySelector('.m-rooster'), n = r.children.length, b = r.clientWidth, h = r.clientHeight, g = Math.min(20, b / 36) * 1.4; let m = [0, 1];
+    const om = !begin && PODIUM.om; blad.classList.toggle('om', om); const r = blad.querySelector('.m-rooster'), n = r.children.length, b = r.clientWidth, h = r.clientHeight, g = Math.min(20, b / 36) * 1.4; let m = [0, 1];
     for (let k = 1; k <= n; k++) { const rij = Math.ceil(n / k), w = Math.min(290, (b - g * (k - 1)) / k, (h - g * (rij - 1)) / rij * 95 / 163); if (w > m[0] + 1) m = [w, k]; }
     r.style.cssText = `--m:${Math.floor(m[0])}px;padding:0 ${Math.floor(Math.max(0, (b - m[1] * (m[0] + g) + g) / 2))}px;gap:${g}px`;
   };

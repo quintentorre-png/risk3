@@ -85,8 +85,8 @@ const STAP = {
   rij(S, { i }) { if (S.pas.every(x => x)) { doe(S, { d: 'eindeRonde' }); return; } const p = S.volg[i]; doe(S, { d: 'rij', i: (i + 1) % NP }); if (S.pas[p]) return;
     if (uit(S, p) || !S.hand[p].length) { S.pas[p] = 1; meld(S, p, uit(S, p) ? 'heeft geen land meer' : 'heeft geen kaarten meer'); return; }
     S.b = { p, groot: 0, klein: 0, extra: 0, gedaan: [] }; doe(S, { d: 'beurt' }); },
-  /* een beurt: 1 gewone kaart en hooguit 1 kleine, in de volgorde die je wilt */
-  beurt(S) { const b = S.b, p = b.p; punt(S, p); const groot = b.groot < 1 + b.extra && S.hand[p].length, klein = kleinSpeel() && b.klein < REGELS.kleinPerBeurt && S.klein[p].length && landen(S, p).length;
+  /* een beurt: 1 gewone kaart en zoveel minor arcana als je wilt, in de volgorde die je wilt */
+  beurt(S) { const b = S.b, p = b.p; punt(S, p); const groot = b.groot < 1 + b.extra && S.hand[p].length, klein = kleinSpeel() && b.klein < REGELS.kleinPerBeurt && S.klein[p].length && (REGELS.kleinZelfde && !REGELS.kleinLegers ? aanvallers(S, p).length || Object.keys(lopers(S, p, { over: REGELS.loop, nieuw: 0 })).length : landen(S, p).length);
     if (uit(S, p) || !groot && !klein) { S.b = null; return; } S.vraag = { t: 'beurt', p, groot: groot ? 1 : 0, klein: klein ? 1 : 0, mag: b.groot ? 1 : 0 }; },
   eindeRonde(S) { for (let p = 0; p < NP; p++) while (S.hand[p].length) S.af[p].push(S.hand[p].pop()); if (!kijkWinst(S)) doe(S, { d: 'ronde' }); },
   acties(S, x) { const l = actieLijst(S, x); if (!l.length) return; if (l.length === 1 && !x.kies) { kiesActie(S, x, l[0]); return; } S.vraag = { t: 'acties', ...x, lijst: l }; },
@@ -147,16 +147,16 @@ const effect = (S, p, c) => { const u = up(S, p, c); S.b.gedaan.push(c); if (isK
   h1: () => doe(S, { d: 'speler', p, wat: 'knaap', kaart: c }), h2: () => doe(S, { d: 'aanval', p, heer: 1, kaart: c }), h4: () => { S.b.extra++; } })[c](); };
 
 const zetMuur = (S, p, a, b) => { S.muur.push([a, b]); meld(S, p, `zet een muur tussen ${naam(a)} en ${naam(b)}`, a); };
-/* Het Oordeel: steden en muren weg, er blijft 1 leger over, met een vesting de helft (er sterft de helft naar beneden afgerond) */
+/* Het Oordeel (niet snel, nooit in een gevecht; Q, 1-1-2027 18:49): steden en muren weg, er blijft 1 leger over, met een vesting de helft (er sterft de helft naar beneden afgerond) */
 const knal = (S, x) => { const f = x.f, g = S.g, aan = g && g.van === f; if (aan) { g.n = Math.max(0, g.n - g.wacht[0]); g.verlies[0] += g.wacht[0]; g.wacht[0] = 0; } else if (g && g.naar === f) { const y = Math.min(S.a[f], g.wacht[1]); S.a[f] -= y; g.verlies[1] += y; g.wacht[1] = 0; }
   const a = aan ? g.n : S.a[f], v = S.st[f].vest, blijft = a ? v ? Math.ceil(a / 2) : 1 : 0, c = S.st[f].boer + v + S.st[f].toren, m = S.muur.filter(([q, r]) => q === f || r === f).length; if (aan) g.n = blijft; else S.a[f] = blijft;
   S.st[f] = { boer: 0, vest: 0, toren: 0 }; S.muur = S.muur.filter(([q, r]) => q !== f && r !== f); S.knal = f; S.valt = undefined;
-  meld(S, x.p, `laat Het Oordeel vallen op ${naam(f)}: ${legers(a - blijft)} dood${c ? `, ${c} ${c === 1 ? 'stad' : 'steden'} kapot` : ''}${m ? `, ${m} ${m === 1 ? 'muur' : 'muren'} weg` : ''}`, f); if (x.u) trekKlein(S, x.p, 2); };
+  meld(S, x.p, `laat Het Oordeel vallen op ${naam(f)}: ${legers(a - blijft)} dood${c ? `, ${c} ${c === 1 ? 'stad' : 'steden'} kapot` : ''}${m ? `, ${m} ${m === 1 ? 'muur' : 'muren'} weg` : ''}`, f); if (x.u) trekKlein(S, x.p, 1); };
 
 const ANTW = {
   opzet(S, v, a) { eis(S.o[a.f] === v.p && v.groepen.length, 'neerzetten'); S.a[a.f] += v.groepen.shift(); if (v.groepen.length) S.vraag = v; else doe(S, { d: 'bouw', p: v.p, opzet: 1 }); },
   beurt(S, v, a) { const p = v.p, b = S.b; if (a.k === 'pas') { eis(!b.groot, 'passen'); S.pas[p] = 1; S.b = null; meld(S, p, 'past'); return; } if (a.k === 'klaar') { eis(v.mag, 'eerst een gewone kaart'); S.b = null; return; }
-    const c = a.c, kl = isKlein(c); eis((kl ? v.klein && S.klein[p] : v.groot && S.hand[p]).includes(c), 'deze kaart'); if (kl && REGELS.kleinZelfde) eis(a.hoe === 'effect', 'een minor arcana is niet voor een aanval of beweging'); if (a.hoe === 'effect') eis(kanEffect(S, p, c), 'dit effect');
+    const c = a.c, kl = isKlein(c); eis((kl ? v.klein && S.klein[p] : v.groot && S.hand[p]).includes(c), 'deze kaart'); if (kl && REGELS.kleinZelfde) eis(a.hoe === 'effect' || REGELS.kleinGewoon, 'een minor arcana is niet voor een aanval of beweging'); if (a.hoe === 'effect') eis(kanEffect(S, p, c), 'dit effect');
     if (a.hoe === 'aanval') eis(aanvallers(S, p).length, 'aanvallen'); legAf(S, p, c); b[kl ? 'klein' : 'groot']++; S.speelt = { p, c, hoe: a.hoe }; doe(S, { d: 'beurt' });
     if (a.hoe === 'aanval') { meld(S, p, `legt ${kaartNaam(c)} af om aan te vallen`); doe(S, { d: 'aanval', p }); } else if (a.hoe === 'loop') { meld(S, p, `legt ${kaartNaam(c)} af om te lopen`); doe(S, { d: 'loop', p, over: REGELS.loop }); }
     else { meld(S, p, `speelt ${kaartNaam(c)}${up(S, p, c) ? ' (upgrade)' : ''}`); effect(S, p, c); } },
@@ -183,7 +183,7 @@ const ANTW = {
   muur(S, v, a) { eis(muurKeus(S, v).some(([x, y]) => x === a.a && y === a.b || x === a.b && y === a.a), 'een muur zetten'); zetMuur(S, v.p, a.a, a.b); if (v.n > 1) doe(S, { d: 'muur', ...v, n: v.n - 1 }); },
   breek(S, v, a) { if (a.klaar) return; if (a.muur) { const i = S.muur.findIndex(([x, y]) => x === a.muur[0] && y === a.muur[1]); eis(i >= 0, 'deze muur'); S.muur.splice(i, 1); meld(S, v.p, `breekt de muur tussen ${naam(a.muur[0])} en ${naam(a.muur[1])} af`, a.muur[0]); return; }
     eis(breekLijst(S, v.p).some(x => x.f === a.f && x.s === a.s), 'deze stad'); S.st[a.f][a.s]--; meld(S, v.p, `breekt een ${STAD[a.s]} af in ${naam(a.f)}`, a.f); },
-  oordeel(S, v, a) { if (a.klaar) return; eis(!isStad(a.f), 'Het Oordeel valt niet op een hoofdstad'); if (v.strijd) eis(a.f === S.g.van || a.f === S.g.naar, 'alleen op dit gevecht'); doe(S, { d: 'valt', p: v.p, f: a.f, u: v.u }); },
+  oordeel(S, v, a) { if (a.klaar) return; eis(!isStad(a.f), 'Het Oordeel valt niet op een hoofdstad'); doe(S, { d: 'valt', p: v.p, f: a.f, u: v.u }); },
   kets(S, v, a) { if (!a.naar && a.naar !== 0) { knal(S, v.oor); return; } eis(ketsDoel(S, v.p, v.f).includes(a.naar), 'wegsturen'); legAf(S, v.p, 7); meld(S, v.p, `speelt De Genade en stuurt Het Oordeel naar ${naam(a.naar)}`, a.naar); doe(S, { d: 'valt', ...v.oor, f: a.naar }); },
   over(S, v, a) { eis(a.n >= 1 && a.n <= v.max, 'overgaan'); S.a[v.naar] = a.n; S.a[v.van] += v.max - a.n; verlaat(S, v.van); },
 };

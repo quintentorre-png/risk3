@@ -3,11 +3,13 @@
 const REGELS = {
   rondes: 7, winPunten: 7, grootVanaf: 4, missiesOpen: 3, missiePerRonde: 1, half: .5,
   hand: 5, loop: 10, leegPerLoop: 1, groepen: [4, 3, 2, 1], startLegers: 2, lossePerSpeler: 2,
-  kleinStart: 2, kleinMax: 5, kleinPerBeurt: 1, kleinHoofdstad: 1, kleinMidden: 2,
+  kleinStart: 2, kleinMax: 5, kleinPerBeurt: 99 /* zoveel als je wilt (Q, 1-1-2027 18:53) */, kleinHoofdstad: 1, kleinMidden: 2,
   muren: 4, stenen: 5, raak: 5, vulkaanDood: 5, maxVest: 2, maxToren: 2, barbStad: 4, barbMidden: 4, barbBoer: 2,
   kleinZelfde: 1, kleinLegers: 0, sloopLegers: 1, sloopBoer: 1, /* 1 = barakken tellen mee bij vernietigen, 0 = ze blijven staan. Een barak (sleutel 'boer') is een zelfgebouwde boerderij (naam van Q, 1-1-2027) */
   /* kleinZelfde: alle minor arcana zijn gelijk; 0 = elke soort doet wat bij KLEIN staat. kleinLegers: zoveel legers plaatst een minor arcana.
-     Q, 1-1-2027 18:29: GEEN legers meer, dat was te sterk. Je geeft ze nu alleen uit om te redden na een worp en voor de strook op een kaart. */
+     Q, 1-1-2027 18:29: GEEN legers meer, dat was te sterk. Redden na een worp en de strook op een kaart blijven.
+     kleinGewoon: je legt ze net als een gewone kaart af om aan te vallen (eigen beurt) of voor 10 beweging (snel, dus ook in een gevecht; Q, 1-1-2027 18:49) */
+  kleinGewoon: 1,
   redPerGevecht: 99, /* na elke worp mag je redden; 1 = maar een keer per gevecht */
 };
 /* nummer: [naam, snel, gewoon, upgrade] */
@@ -19,7 +21,7 @@ const KAART = [null,
   ['De Oogst', 0, 'Kies een gebied. Daar en in elk aangrenzend gebied komt 1 leger bij, ook bij je tegenstanders.', 'Kies een gebied. Daar en in elk aangrenzend gebied komt 1 leger bij, maar alleen in jouw gebieden.'],
   ['De Bouwmeester', 0, 'Bouw 2 steden.', 'Bouw 3 steden.'],
   ['De Genade', 1, 'Stuur een vallend Oordeel naar een gebied ernaast. Of plaats 3 legers, ook bij een ander.', 'Stuur een vallend Oordeel tot 2 grenzen ver. Of plaats 5 legers, ook bij een ander.'],
-  ['Het Oordeel', 1, 'Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.', 'Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft. Trek 2 minor arcana.'],
+  ['Het Oordeel', 0, 'Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.', 'Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft. Trek 1 minor arcana.'],
   ['Het Beloofde Land', 0, 'Bouw een stad. Val aan.', 'Bouw een stad. Val 2 keer aan.'],
   ['De Opmars', 1, 'Verplaats je legers vrij door je eigen land. Kies 1: val aan, bouw een stad of plaats 3 legers.', 'Verplaats je legers vrij door je eigen land. Kies 2: val aan, bouw een stad of plaats 3 legers.'],
 ];
@@ -57,9 +59,9 @@ const KLEIN = {
 const ARCANA = {}; for (const [s, n] of [['z', 'Zwaarden'], ['s', 'Staven'], ['c', 'Kelken'], ['p', 'Pentakels']]) ['Aas van', 'Twee', 'Drie', 'Vier', 'Vijf', 'Zes', 'Zeven', 'Acht', 'Negen', 'Tien', 'Schildknaap van', 'Ridder van', 'Koningin van', 'Koning van'].forEach((w, i) => { ARCANA[s + (i + 1)] = w + ' ' + n; });
 const KLEINSTAPEL = REGELS.kleinZelfde ? Object.keys(ARCANA) : Object.keys(KLEIN).flatMap(k => k[0] === 'h' ? [k] : [k, k]); /* 56, of 44 met losse effecten */
 const isKlein = c => typeof c === 'string';
-/* kun je een minor arcana in je beurt spelen om wat hij zelf doet? */
-const kleinSpeel = () => !REGELS.kleinZelfde || REGELS.kleinLegers > 0;
+/* kun je een minor arcana in je eigen beurt spelen? */
+const kleinSpeel = () => !REGELS.kleinZelfde || REGELS.kleinLegers > 0 || !!REGELS.kleinGewoon;
 const kaartNaam = c => isKlein(c) ? REGELS.kleinZelfde ? ARCANA[c] : KLEIN[c][0] : KAART[c][0];
-const kaartTekst = (c, up) => isKlein(c) ? REGELS.kleinZelfde ? (REGELS.kleinLegers ? `Plaats ${REGELS.kleinLegers} legers. ` : '') + 'Leg hem na een worp af: je geraakte legers blijven leven. Of leg hem af bij De Magiër, De Bouwmeester of Het Beloofde Land voor iets extra\'s.' : KLEIN[c][2] : KAART[c][up ? 3 : 2] + (STROOK[c] ? ` Leg 1 minor arcana af: ${STROOK[c][up ? 1 : 0]}.` : '');
+const kaartTekst = (c, up) => isKlein(c) ? REGELS.kleinZelfde ? (REGELS.kleinLegers ? `Plaats ${REGELS.kleinLegers} legers. ` : '') + (REGELS.kleinGewoon ? `Leg hem af om aan te vallen, of voor ${REGELS.loop} beweging (ook in een gevecht). ` : '') + 'Leg hem na een worp af: je geraakte legers blijven leven. Of leg hem af bij De Magiër, De Bouwmeester of Het Beloofde Land voor iets extra\'s.' : KLEIN[c][2] : KAART[c][up ? 3 : 2] + (STROOK[c] ? ` Leg 1 minor arcana af: ${STROOK[c][up ? 1 : 0]}.` : '');
 const isSnel = c => !!(isKlein(c) ? REGELS.kleinZelfde ? REGELS.kleinLegers : KLEIN[c][1] : KAART[c][1]);
 const STAD = { boer: 'barak', vest: 'vesting', toren: 'schutterstoren' };

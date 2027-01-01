@@ -7,7 +7,16 @@ const LABSCHERMEN = (() => {
   const wacht = ms => new Promise(k => setTimeout(k, ms));
   const toon = (N, extra) => { S = N; ui = {}; if (extra) extra(N); teken(); };
   const begin = () => { document.getElementById('spel').hidden = true; document.getElementById('begin').hidden = false; };
+  /* de animaties van het nieuwe spel (nieuw/src/verloop.js en slag.js) staan in een venster met dat spel erin: nieuw/src/proef.js speelt ze af */
+  const nieuw = (naam, ms = 12000) => async () => { const f = document.createElement('iframe'); f.src = `index.html?proef=${naam}`; f.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#17121f;z-index:90'; f.title = 'Het nieuwe spel'; document.body.append(f); await wacht(ms); f.remove(); };
   return {
+    ngevecht: ['Nieuw spel: het grote gevecht op het bord', nieuw('gevecht', 16000)],
+    nbots: ['Nieuw spel: een gevecht tussen computers', nieuw('bots', 12000)],
+    nloop: ['Nieuw spel: legers lopen naar een ander gebied', nieuw('loop')],
+    nerbij: ['Nieuw spel: nieuwe legers komen neer', nieuw('erbij')],
+    nbouw: ['Nieuw spel: een stad wordt gebouwd', nieuw('bouw')],
+    nmuur: ['Nieuw spel: een muur op de grens', nieuw('muur')],
+    noordeel: ['Nieuw spel: Het Oordeel valt', nieuw('oordeel')],
     gevecht: ['Een heel gevecht achter elkaar', async L => {
       const V = LAB.VOORBEELD, B = L.basis();
       await L.stap(B, V.aanval(B)); for (const n of ['worp', 'doden', 'verover']) { const [O, N] = V[n](L.basis()); await L.stap(O, N); }

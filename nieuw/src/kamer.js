@@ -28,7 +28,7 @@ const KAMER = (() => {
     /* de mensen en hun namen volgen uit de stoelen */
     namen() { K.stoel.forEach((s, p) => { PN[p] = s.id && !s.comp && s.naam || KLEUR[p]; }); if (S && K.n) S.mens = K.mensen(); zicht = K.plek(); },
 
-    open(code) { K.stop(); clearTimeout(klok); K.code = code || Array.from({ length: 4 }, () => TEKENS[Math.floor(Math.random() * TEKENS.length)]).join(''); K.aan = true; K.lobby = true; K.n = 0; K.w = ''; K.stoel = leeg(); K.er.clear(); S = null; ui = {}; terug = []; uitslagTot = 0; haast = false; tempo = 1;
+    open(code) { K.stop(); clearTimeout(klok); K.code = code || Array.from({ length: 4 }, () => TEKENS[Math.floor(Math.random() * TEKENS.length)]).join(''); K.aan = true; K.lobby = true; K.n = 0; K.w = ''; K.stoel = leeg(); K.er.clear(); S = null; ui = {}; terug = []; VERLOOP.vergeet(); haast = false; tempo = 1;
       const oud = (lees(localStorage, KAMERS) || {})[K.code], tab = lees(sessionStorage, 'tarot3-nieuw-wie'); K.id = tab || nummer(); schrijf(sessionStorage, 'tarot3-nieuw-wie', K.id);
       K.eerder = oud && oud.id !== K.id ? oud.id : ''; if (oud) { K.stoel = oud.stoel; if (oud.S && oud.S.v === 2 && oud.S.bord === BORDNAAM) { S = oud.S; K.n = oud.n; K.w = oud.w; K.lobby = K.plek() < 0; } }
       try { history.replaceState(null, '', '#kamer=' + K.code); } catch (e) { /* niet nodig */ }
@@ -59,7 +59,7 @@ const KAMER = (() => {
         if (anders) K.na(); else if (nieuw) LOBBY.ververs(); if (m.vraag) setTimeout(() => K.aan && K.hier(), Math.random() * 300);
         if (K.n > m.n || K.n === m.n && K.w < m.w) { clearTimeout(K.antwoord); K.antwoord = setTimeout(K.zend, Math.random() * 500); } return; }
       if (soort === 'stand') K.keten = K.keten.then(async () => { const beter = () => m.n > K.n || m.n === K.n && m.w < K.w; if (m.n === K.n && m.w === K.w) clearTimeout(K.antwoord); if (!beter() || typeof m.d !== 'string') return; const s = veilig(await pakUit(m.d)); if (!K.aan || !beter() || s.v !== 2 || s.bord !== BORDNAAM) return; K.ontvang(s, m.n, String(m.w)); }).catch(console.error); },
-    ontvang(s, n, w) { const eerste = !K.n, nieuwPotje = S && S.einde && !s.einde; S = s; K.n = n; K.w = w; K.laatst = Date.now(); K.namen(); K.bewaar(); terug = []; uitslagTot = 0; clearTimeout(klok); $('strijd').hidden = true;
+    ontvang(s, n, w) { const eerste = !K.n, nieuwPotje = S && S.einde && !s.einde; S = s; K.n = n; K.w = w; K.laatst = Date.now(); K.namen(); K.bewaar(); terug = []; VERLOOP.stop(); clearTimeout(klok);
       if (K.plek() < 0) { LOBBY.ververs(); return; } if (K.lobby && (eerste || !s.einde)) { K.lobby = false; VEL.weg(); } if (nieuwPotje || VEL.soort === 'kaarten') VEL.weg(); if (K.lobby) { LOBBY.ververs(); return; } na(1); },
 
     /* wie speelt voor de computers: schermen die aanstaan eerst, dan op volgorde */

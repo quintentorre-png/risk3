@@ -38,7 +38,7 @@ const oordeelDoel=(S,p)=>{let b=null;for(let f=0;f<NV;f++){if(hoofd(S,f)||S.o[f]
 /* welke kaart kun je het beste missen? laag = eerst weg */
 const WEG={14:1,1:2,2:3,5:3,4:3,10:4,9:4.5,7:5,6:5,11:5},slechtste=(S,p)=>[...S.hand[p]].sort((a,b)=>WEG[a]+plus(S,p,a)-WEG[b]-plus(S,p,b))[0];
 const kaartWaarde=(S,p,c)=>{if(!kanEffect(S,p,c))return -9;const u=plus(S,p,c),A=h=>Math.max(0,besteAanval(S,p,h)?.u||0),B=()=>Math.max(0,besteBouw(S,p)?.u||0);
- return {2:()=>S.rd<5?1.7:.6,1:()=>Math.max(...kaartKeus(S,{p,wat:'speel'}).filter(x=>x!==2).map(x=>kaartWaarde(S,p,x)),1)-.2,10:()=>A(1)*1.5+.2,11:()=>besteOogst(S,{p,sterk:u}).u,6:()=>B()*(u?2.5:1.8)+.5,5:()=>u?2.9:1.8,4:()=>(oordeelDoel(S,p)?.u||0)*.9-.5+(u?.5:0),7:()=>B()*.9+A(0)*(u?1.2:.8),9:()=>1.4+Math.max(1.5,A(0),B())*(u?1.5:1)}[c]()+stijlKaart(S,p,c)*PERKANS};
+ return {2:()=>1.2+(S.rd<5?1.5:.4)*(u?1.7:1),1:()=>Math.max(...kaartKeus(S,{p,wat:'speel'}).filter(x=>x!==2).map(x=>kaartWaarde(S,p,x)),1)-.2,10:()=>A(1)*1.5+.2,11:()=>besteOogst(S,{p,sterk:u}).u,6:()=>B()*(u?2.5:1.8)+.5,5:()=>u?2.9:1.8,4:()=>(oordeelDoel(S,p)?.u||0)*.9-.5+(u?.5:0),7:()=>B()*.9+A(0)*(u?1.2:.8),9:()=>1.4+Math.max(1.5,A(0),B())*(u?1.5:1)}[c]()+stijlKaart(S,p,c)*PERKANS};
 const volloop=(S,p)=>S.klein[p].length+manaPlus(S,p)>REGELS.kleinMax; // volgende ronde komt er meer dan je mag bewaren
 
 /* alles wat p nu in zijn beurt kan doen, de beste eerst: {u, a} */

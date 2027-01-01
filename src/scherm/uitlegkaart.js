@@ -40,7 +40,7 @@ const UITLEGKAART = (() => {
     if (t === 'W') r.push([IC.mijn, `Grenst aan de ${POORT.length - 1} andere mijnen`]);
     if (n('vest')) r.push([IC.vest, `Vesting${keer(n('vest'))}: de aanvaller gooit ${meer(n('vest'), 'steen', 'stenen')} minder, jij ${n('vest')} meer`]);
     if (n('toren')) r.push([IC.toren, `Schutterstoren${keer(n('toren'))}: je raakt ${n('toren')} lager als je vanuit hier aanvalt`]);
-    if (vrij > 0) r.push([IC.plek, `Nog ${meer(vrij, 'bouwplek', 'bouwplekken')} vrij`]);
+    if (vrij > 0) r.push([IC.plek, 'Hier mag je bouwen']);
     return r;
   };
   const veld = f => { const o = S.o[f], a = S.a[f], l = dingen(f);

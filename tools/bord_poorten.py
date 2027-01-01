@@ -1,12 +1,12 @@
 """Zet het bord De twee poorten (33 landen) klaar voor het spel, in dezelfde vorm als De slang.
-   In:  nieuw/borden/twee-poorten/bord.js, bord.webp, hoog.webp, land.js (gemaakt door tools/nieuw_bord.py en tools/nieuw_land.py)
+   In:  ontwerp/borden/twee-poorten/bord.js, bord.webp, hoog.webp, land.js (gemaakt door tools/nieuw_bord.py en tools/nieuw_land.py)
    Uit: src/regels/kaart-poorten.js (landen, buren, begin), src/scherm/wereld-data-poorten.js (omtrek, plekken, beelden),
         src/scherm/landschap-data-poorten.js (beginscherm) en assets/bord/poorten/ (beelden en het licht van elk uur)
    Gebruik: python3 tools/bord_poorten.py [map van het bord]"""
 import json, re, shutil, os, sys
 import numpy as np
 from PIL import Image, ImageFilter
-M = (sys.argv[1] if len(sys.argv) > 1 else 'nieuw/borden/twee-poorten').rstrip('/') + '/'; A = 'assets/bord/poorten/'; os.makedirs(A, exist_ok=True)
+M = (sys.argv[1] if len(sys.argv) > 1 else 'ontwerp/borden/twee-poorten').rstrip('/') + '/'; A = 'assets/bord/poorten/'; os.makedirs(A, exist_ok=True)
 t = open(M + 'bord.js').read(); b = json.JSONDecoder().raw_decode(t[t.index('{"naam"'):])[0]; L = b['land']; N = len(L); W, H = b['maat']
 SOORT = {'S': 'C', 'Z': 'C', 'D': 'D', 'V': 'V'}; NAAM = {'C': 'Hoofdstad', 'D': 'Woestijn', 'V': 'Vulkaan', 'F': 'Boerderij', 'W': 'Mijn'}
 soort = [SOORT.get(l['t']) or ('W' if l['mijn'] else 'F') for l in L]

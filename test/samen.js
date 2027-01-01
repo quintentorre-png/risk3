@@ -3,7 +3,7 @@
 // Aan het eind moet iedereen precies dezelfde stand hebben. Heeft playwright en ws nodig (geen onderdeel van de gewone test).
 const POORT = +process.env.POORT || 8123, http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
 const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(POORT + 1);
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(POORT + 1);
 const lijn = require('./lijn.js')(POORT, { verlies: 0 }), url = `http://localhost:${POORT + 1}/?lijn=ws://127.0.0.1:${POORT}/ws`;
 const wacht = ms => new Promise(r => setTimeout(r, ms)), eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goed:', t); };
 const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date.now() < e) { if (await f()) { console.log('  goed:', t); return; } await wacht(200); } throw Error('Duurde te lang: ' + t); };
@@ -35,7 +35,7 @@ const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date
   await Promise.all([A.evaluate(() => zeg(bedenk(S))), B.evaluate(() => zeg(bedenk(S)))]); await wacht(2500);
   const a1 = await zie(A), b1 = await zie(B); console.log('na 2 A', JSON.stringify(a1)); console.log('na 2 B', JSON.stringify(b1));
   eis(a1.n[0] === 2 && a1.n[1] === 2 && b1.n[0] === 2 && b1.n[1] === 2, 'beide antwoorden van allebei zijn aangekomen, ook al kwamen ze tegelijk');
-  eis(a1.ander[1] === 8 && b1.ander[0] === 8 && a1.ander[0] > 8 && b1.ander[1] > 8, 'je ziet je eigen legers en niet die van de ander');
+  eis(a1.ander[1] === 6 && b1.ander[0] === 6 && a1.ander[0] > 6 && b1.ander[1] > 6, 'je ziet je eigen legers en niet die van de ander');
   eis(a1.ander[2] === 8 && a1.klaar[2] === 1 && a1.klaar[3] === 1, 'de computers zijn al klaar en je ziet hun opzet niet');
   /* Bram maakt het af, Anna nog niet */
   for (let i = 0; i < 8; i++) { if (!(await zie(B)).vraag) break; await B.evaluate(() => S.vraag && ONLINE.mens(S.vraag.p) && zeg(bedenk(S))); await wacht(500); } await wacht(1500);

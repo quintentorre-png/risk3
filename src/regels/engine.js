@@ -65,11 +65,11 @@ const magKaart=(S,p,c)=>(isKlein(c)?S.klein[p]:S.hand[p]).includes(c);
 const leg=(S,p,c)=>{const h=isKlein(c)?S.klein[p]:S.hand[p],i=h.indexOf(c);eis(i>=0,'deze kaart');h.splice(i,1);(isKlein(c)?S.kaf:S.af[p]).push(c)};
 const trek=(S,p,n)=>{let k=0;while(n-->0){if(!S.stapel[p].length){if(!S.af[p].length)break;S.stapel[p]=schud(S,S.af[p]);S.af[p]=[]}S.hand[p].push(S.stapel[p].pop());k++}S.toeval=(S.toeval||0)+1;return k};
 const trekKlein=(S,p,n)=>{let k=0;while(k<n&&S.klein[p].length<REGELS.kleinMax){if(!S.kstapel.length){S.kstapel=schud(S,S.kaf);S.kaf=[]}if(!S.kstapel.length)break;S.klein[p].push(S.kstapel.pop());k++}S.toeval++;return k};
-/* De Magiër (sterk): je hand en je aflegstapel. De Herinnering (speel): je aflegstapel, met de upgrade ook je trekstapel; v.uit = alleen deze */
-const kaartKeus=(S,v)=>{const p=v.p,l=v.uit||(v.wat==='sterk'?[...S.hand[p],...S.af[p]]:[...S.af[p],...(plus(S,p,1)?S.stapel[p]:[])]);
+/* De Magiër (sterk): je hand en je aflegstapel. De Herinnering (speel): je aflegstapel, met de upgrade ook je trekstapel */
+const kaartKeus=(S,v)=>{const p=v.p,l=(v.wat==='sterk'?[...S.hand[p],...S.af[p]]:[...S.af[p],...(plus(S,p,1)?S.stapel[p]:[])]);
  return [...new Set(l)].filter(c=>v.wat==='sterk'?!plus(S,p,c):!(S.b&&S.b.gedaan.includes(c))&&c!==1&&kanEffect(S,p,c)).sort((a,b)=>NR[a]-NR[b])};
 /* kan het effect van deze kaart nu, in je eigen beurt? */
-const kanEffect=(S,p,c)=>{if(isKlein(c))return false;const n=van(S,p).length;return !!({1:()=>kaartKeus(S,{p,wat:'speel'}).length,2:()=>kaartKeus(S,{p,wat:'sterk'}).some(x=>x!==2||S.hand[p].includes(2)),4:()=>S.o.some((q,f)=>!hoofd(S,f)&&S.a[f]),5:()=>n,6:()=>bouwbaar(S,p).length,7:()=>bouwbaar(S,p).length||aanvallers(S,p).length,9:()=>n,10:()=>aanvallers(S,p).length,11:()=>n}[c]?.())};
+const kanEffect=(S,p,c)=>{if(isKlein(c))return false;const n=van(S,p).length;return !!({1:()=>kaartKeus(S,{p,wat:'speel'}).length,2:()=>n,4:()=>S.o.some((q,f)=>!hoofd(S,f)&&S.a[f]),5:()=>n,6:()=>bouwbaar(S,p).length,7:()=>bouwbaar(S,p).length||aanvallers(S,p).length,9:()=>n,10:()=>aanvallers(S,p).length,11:()=>n}[c]?.())};
 const oogstLanden=(S,v,f)=>[f,...T[f].n].filter(n=>v.sterk?S.o[n]===v.p:S.a[n]>0); // een leeg gebied krijgt niets; muren houden de oogst niet tegen
 const bomVelden=S=>T.flatMap((_,i)=>hoofd(S,i)?[]:[i]); // nooit op een hoofdstad
 /* De Genade: waar mag een vallend oordeel heen? ver: 1 grens, of 2 met de upgrade */
@@ -130,7 +130,7 @@ const STAP={
  opzetVerder(S,x){vraag(S,x.v)},
  loop(S,x){const v={t:'loop',nieuw:0,gedaan:0,...x};if(kanLopen(S,x.p,v))vraag(S,v)},
  plaats(S,x){if(x.n>0&&van(S,x.p).length)vraag(S,{t:'plaats',p:x.p,over:x.n,n:x.n,waarom:x.waarom,gezet:{}})}, // in je eigen land, verdelen mag
- plaats1(S,x){vraag(S,{t:'plaats1',...x})}, // allemaal in een gebied, ook bij een ander
+ plaats1(S,x){vraag(S,{t:'plaats1',...x})}, // allemaal in een gebied; zonder `eigen` ook bij een ander
  kiesKaart(S,x){if(kaartKeus(S,x).length)vraag(S,{t:'kiesKaart',...x})},
  oogst(S,x){vraag(S,{t:'oogst',...x})},
  bom(S,x){vraag(S,{t:'bom',...x})},
@@ -139,7 +139,6 @@ const STAP={
  extra(S,x){if(S.klein[x.p].length&&(x.wat==='sterk'?kaartKeus(S,{p:x.p,wat:'sterk'}):bouwbaar(S,x.p)).length)vraag(S,{t:'extra',...x})},
  /* x = {p, kaart, doen: {aanval, bouw, loop, drie}, kies: hoeveel keuzes uit `uit` je nog hebt}: jij kiest de volgorde */
  acties(S,x){const l=actieLijst(S,x);if(!l.length)return;if(l.length===1&&!x.kies)kiesActie(S,x,l[0]);else vraag(S,{t:'acties',...x,lijst:l})},
- naMagier(S,{p,l}){doe(S,{d:'kiesKaart',p,wat:'speel',uit:l,kaart:2})},
  /* Het Oordeel valt meteen. Wie daar zit mag nog De Genade spelen; zolang hangt het erboven (S.bom) */
  valt(S,x){const q=S.o[x.f];if(q>=0&&q!==x.p&&S.hand[q].includes(5)&&wendDoel(S,x.f).length){S.bom=[{id:S.beurt,f:x.f,p:x.p,t:S.beurt}];vraag(S,{t:'schuif',p:q,f:x.f,ver:plus(S,q,5)?2:1,oor:x})}else doe(S,{...x,d:'knal'})},
  knal(S,x){const f=S.knal=x.f,a=S.a[f],v=heeftGebouwd(S,f,'vest'),blijft=a?v?Math.ceil(a/2):1:0,c=S.c[f].length,m=S.muur.filter(m=>m.a===f||m.b===f).length;S.bom=[];S.a[f]=blijft;S.c[f]=[];S.muur=S.muur.filter(m=>m.a!==f&&m.b!==f);
@@ -156,7 +155,8 @@ const kiesActie=(S,x,k)=>{const {p,kaart}=x,n={...x,doen:{...x.doen}};if(n.doen[
 /* wat een kaart doet in je eigen beurt; s = met de upgrade */
 const effect=(S,p,c)=>{const s=plus(S,p,c)?1:0,kaart=c;S.b.gedaan.push(c);S.speelt={p,c,hoe:'effect'};({
  1:()=>doe(S,{d:'kiesKaart',p,wat:'speel',kaart}),
- 2:()=>doe(S,{d:'kiesKaart',p,wat:'sterk',speel:s,kaart},{d:'extra',p,wat:'sterk',kaart}),
+ /* Q, 1-1-2027 21:00 UTC: eerst 2 legers op een gebied, dan 1 of 2 upgrades */
+ 2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1,kaart},...Array.from({length:s?2:1},(_,i)=>({d:'kiesKaart',p,wat:'sterk',nr:i+1,kaart})),{d:'extra',p,wat:'sterk',kaart}),
  4:()=>doe(S,{d:'bom',p,sterk:s,kaart}),
  5:()=>doe(S,{d:'plaats1',p,n:s?5:3,kaart}),
  6:()=>doe(S,...Array.from({length:s?3:2},(_,i)=>({d:'bouw',p,kaart,nr:i+1,van:s?3:2})),{d:'extra',p,wat:'bouw',kaart}),
@@ -184,9 +184,9 @@ const ANTW={
  loop(S,v,a){if(a.klaar)return;const p=v.p,m=lopers(S,p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');if(!v.vrij)v.over-=loopKost(S,p,a.van,a.naar,a.n);S.a[a.van]-=a.n;v.gedaan+=a.n;const n=doorVuur(S,p,a.naar,a.n);
   if(S.o[a.naar]!==p){v.nieuw++;if(n)neem(S,p,a.naar,n);meld(S,p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=n;if(kanLopen(S,p,v))S.vraag=v},
  plaats(S,v,a){if(a.klaar){eis(!v.over,'nog legers over');return}eis(S.o[a.f]===v.p,'plaatsen');const n=Math.min(a.n||1,v.over);S.a[a.f]+=n;v.over-=n;v.gezet[a.f]=(v.gezet[a.f]||0)+n;S.vraag=v},
- plaats1(S,v,a){eis(S.o[a.f]>=0,'plaatsen');S.a[a.f]+=v.n;const q=S.o[a.f];meld(S,v.p,`zet ${legers(v.n)}${q!==v.p?' bij '+PN[q]:''} in ${naam(a.f)}`)},
+ plaats1(S,v,a){eis(v.eigen?S.o[a.f]===v.p:S.o[a.f]>=0,'plaatsen');S.a[a.f]+=v.n;const q=S.o[a.f];meld(S,v.p,`zet ${legers(v.n)}${q!==v.p?' bij '+PN[q]:''} in ${naam(a.f)}`)},
  kiesKaart(S,v,a){const p=v.p,c=a.c;if(a.klaar)return;eis(kaartKeus(S,v).includes(c),'deze kaart');
-  if(v.wat==='sterk'){S.up[p].push(c);meld(S,p,`upgradet ${kaartNaam(c)} voor de rest van het spel`);if(v.speel)doe(S,{d:'naMagier',p,l:[c]});return}
+  if(v.wat==='sterk'){S.up[p].push(c);meld(S,p,`upgradet ${kaartNaam(c)} voor de rest van het spel`);return}
   /* de kaart gaat (of blijft) op je aflegstapel en doet meteen wat erop staat */
   if(!S.af[p].includes(c)){const h=S.hand[p].includes(c)?S.hand[p]:S.stapel[p];h.splice(h.indexOf(c),1);S.af[p].push(c);if(h===S.stapel[p])S.stapel[p]=schud(S,h)}
   meld(S,p,`speelt ${kaartNaam(c)}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c);S.speelt.via=v.kaart},

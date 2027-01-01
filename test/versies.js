@@ -4,7 +4,7 @@
 const POORT = +process.env.POORT || 8290, http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
 let site = new Date('2026-01-01').toUTCString(), regels = '';
-http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream', 'last-modified': site }); r.end(f.endsWith('engine.js') ? d + regels : d); }); }).listen(POORT + 1);
+http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream', 'last-modified': site }); r.end(f.endsWith('engine.js') ? d + regels : d); }); }).listen(POORT + 1);
 const lijn = require('./lijn.js')(POORT, { verlies: .05 }), url = `http://127.0.0.1:${POORT + 1}/?vers&lijn=ws://127.0.0.1:${POORT}/ws`;
 const wacht = ms => new Promise(r => setTimeout(r, ms)), eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goed:', t); };
 const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date.now() < e) { if (await f()) { console.log('  goed:', t); return; } await wacht(200); } throw Error('Duurde te lang: ' + t); };

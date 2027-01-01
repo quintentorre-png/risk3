@@ -2,7 +2,7 @@
 // Heeft playwright nodig, net als test/uitleg.js. Met BEELD=map komen er schermbeelden in die map.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
 const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, poort = +process.env.POORT || 8141, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'text/plain' }); r.end(d); }); }).listen(poort);
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'text/plain' }); r.end(d); }); }).listen(poort);
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch(), fouten = [];
@@ -17,7 +17,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
     const past = () => q.evaluate(() => { const r = document.querySelector('.zo-vel').getBoundingClientRect(), k = document.getElementById('zo-ok').getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && k.bottom <= r.bottom && k.height >= 34; });
     await p.goto(`http://localhost:${poort}/`); await kijkIn(); await q.waitForSelector('#start', { state: 'attached' });
     /* na de opzet gaan er drie open, samen op een vel, en pas daarna begint ronde 1 */
-    await q.evaluate(() => { let z = 5; do S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: z++ })); while (!S.zs.slice(0, 3).includes('nest')); scherm = 0; for (;;) { const O = JSON.parse(JSON.stringify(S)), v = S.vraag, a = bedenk(S); if (S.open) throw Error('zegel open tijdens de opzet'); zet2(S, a); if (S.rd) { leeg(); bewaar(v, a); naAni(O, v, a); return; } } });
+    await q.evaluate(() => { let z = 5; do S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: z++ })); while (!S.zs.slice(0, 3).includes('mijn2')); scherm = 0; for (;;) { const O = JSON.parse(JSON.stringify(S)), v = S.vraag, a = bedenk(S); if (S.open) throw Error('zegel open tijdens de opzet'); zet2(S, a); if (S.rd) { leeg(); bewaar(v, a); naAni(O, v, a); return; } } });
     eis(await q.evaluate(() => S.open === 3 && ZEGELOPEN.nu().rij.length === 3 && !document.querySelector('.kr-ronde')), 'de zegels gaan open voordat ronde 1 begint');
     await wacht(1500); await foto('0 vlucht'); await wacht(2700); await foto('0 omdraaien'); await samen(); eis(await past(), 'het vel past in beeld'); await foto('1 vel');
     const voor = await q.evaluate(() => JSON.stringify(S)); await p.mouse.click(5, h - 5); await wacht(900); eis(await q.evaluate(v => !!ZEGELOPEN.nu() && JSON.stringify(S) === v, voor), 'het spel wacht en ernaast klikken sluit niet');

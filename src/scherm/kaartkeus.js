@@ -4,7 +4,7 @@
 const GROOT = ['kiesKaart']; // vragen met een eigen schermvullend blad: het gewone vel en de telefoon laten die over
 const KAARTKEUS = (() => {
   /* wat er verandert, in één korte zin; de hele tekst staat op de kaart zelf */
-  const NIEUW = { 1: ['Uit je aflegstapel', 'Ook uit je trekstapel'], 2: ['Je upgradet een kaart', 'Je speelt hem ook meteen'], 4: ['Het oordeel', 'Je trekt ook 1 minor arcana'], 5: ['3 legers, of een oordeel 1 grens ver', '5 legers, of een oordeel 2 grenzen ver'], 6: ['2 steden', '3 steden'], 7: ['1 stad en 1 aanval', '1 stad en 2 aanvallen'], 9: ['Kies 1 ding extra', 'Kies 2 dingen extra'], 10: ['1 aanval met een extra toren, 1 zonder', '2 aanvallen met een extra toren'], 11: ['Ook je tegenstanders krijgen legers', 'Alleen jij krijgt legers'], 14: ['1 muur op die grens', '2 muren om dat gebied'] };
+  const NIEUW = { 1: ['Uit je aflegstapel', 'Ook uit je trekstapel'], 2: ['2 legers en 1 upgrade', '2 legers en 2 upgrades'], 4: ['Het oordeel', 'Je trekt ook 1 minor arcana'], 5: ['3 legers, of een oordeel 1 grens ver', '5 legers, of een oordeel 2 grenzen ver'], 6: ['2 steden', '3 steden'], 7: ['1 stad en 1 aanval', '1 stad en 2 aanvallen'], 9: ['Kies 1 ding extra', 'Kies 2 dingen extra'], 10: ['1 aanval met een extra toren, 1 zonder', '2 aanvallen met een extra toren'], 11: ['Ook je tegenstanders krijgen legers', 'Alleen jij krijgt legers'], 14: ['1 muur op die grens', '2 muren om dat gebied'] };
   const blad = document.createElement('div'); blad.id = 'kaartkeus'; blad.className = 'grootblad'; blad.hidden = true; blad.setAttribute('role', 'dialog'); blad.setAttribute('aria-label', 'Kies een kaart'); document.body.appendChild(blad);
   const $$ = s => blad.querySelector(s), staand = () => innerHeight > innerWidth;
   let lijst = [], vast = 0, kijk = 0, sleutel = '', sleep = null, geveegd = 0, draai = null;
@@ -34,9 +34,9 @@ const KAARTKEUS = (() => {
   const teken = () => {
     if (!nodig() || typeof ANI !== 'undefined' && ANI.straks) { if (!blad.hidden) { blad.hidden = true; blad.innerHTML = ''; sleutel = ''; } return; }
     const v = S.vraag, l = kaartKeus(S, v).sort((a, b) => NR[a] - NR[b]), sl = [S.beurt, v.p, v.wat, v.kaart, S.toeval, l].join(); if (sl === sleutel) return;
-    sleutel = sl; lijst = l; vast = kijk = l[l.length - 1 >> 1]; const terug = v.wat === 'speel', nog = S.vraag.speel !== undefined || terug ? '' : 1, een = v.uit && v.uit.length === 1;
+    sleutel = sl; lijst = l; vast = kijk = l[l.length - 1 >> 1]; const terug = v.wat === 'speel', nog = !terug && v.nr !== 1;
     blad.hidden = false;
-    blad.innerHTML = `<i class="kk-maat"></i><h2>${HUIS.woord(een ? 'SPEEL JE HEM METEEN?' : terug ? 'WELKE KAART SPEEL JE?' : nog ? 'NOG EEN KAART STERKER' : 'WELKE KAART WORDT STERKER?')}</h2><div class="kk-paar"></div>
+    blad.innerHTML = `<i class="kk-maat"></i><h2>${HUIS.woord(terug ? 'WELKE KAART SPEEL JE?' : nog ? 'NOG EEN KAART STERKER' : 'WELKE KAART WORDT STERKER?')}</h2><div class="kk-paar"></div>
       <div class="kk-doe"><button type="button" class="g-knop plaat" data-k="ok">${HUIS.woord(terug ? 'SPEEL DEZE' : 'MAAK STERKER')}</button>${terug ? `<button type="button" class="g-knop plaat" data-k="klaar">${HUIS.woord('NIET SPELEN')}</button>` : ''}</div>
       <div class="kk-rij">${l.map(c => `<button type="button" data-c="${c}" aria-label="${KAART[c][0]}">${beeld(c, terug && plus(S, v.p, c))}</button>`).join('')}</div>`;
     if (!ANI.RM) KAARTVEL.laad(...new Set(l.flatMap(c => terug ? [SC.rugPad(v.p), SC.heelPad(c, plus(S, v.p, c))] : [SC.heelPad(c, false), SC.heelPad(c, true)])));

@@ -7,7 +7,7 @@ const REGELS={rondes:7,winPunten:7,grootVanaf:4,missiesOpen:3,missiePerRonde:1,h
 /* [naam, kost, extra kost, gewone kant, upgrade, strook]. Kosten bestaan niet meer: er is geen mana. De strook mag je erbij doen als je 1 minor arcana aflegt. */
 const KAART=[null,
 ["De Herinnering",0,null,"Speel een kaart uit je aflegstapel.","Speel een kaart uit je aflegstapel of je trekstapel."],
-["De Magiër",0,null,"Upgrade 1 kaart uit je hand of je aflegstapel.","Upgrade 1 kaart uit je hand of je aflegstapel. Speel hem meteen.","Upgrade nog een kaart."],
+["De Magiër",0,null,"Plaats 2 legers in een gebied van jou. Upgrade 1 kaart uit je hand of je aflegstapel.","Plaats 2 legers in een gebied van jou. Upgrade 2 kaarten uit je hand of je aflegstapel.","Upgrade nog een kaart."],
 null, /* was De Volle Kelk */
 ["Het Oordeel",0,null,"Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.","Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft. Trek 1 minor arcana."],
 ["De Genade",0,null,"Stuur een vallend Oordeel naar een gebied ernaast. Of plaats 3 legers, ook bij een ander.","Stuur een vallend Oordeel tot 2 grenzen ver. Of plaats 5 legers, ook bij een ander."],

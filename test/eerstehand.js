@@ -2,7 +2,7 @@
 // Heeft playwright nodig, net als test/uitleg.js. Met BEELD=map komen er schermbeelden in die map.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
 const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, poort = +process.env.POORT || 8143, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'text/plain' }); r.end(d); }); }).listen(poort);
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'text/plain' }); r.end(d); }); }).listen(poort);
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch(), fouten = [];
@@ -11,7 +11,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!tel, isMobile: !!tel }), p = await c.newPage(); p.setDefaultTimeout(40000); p.on('pageerror', e => fouten.push(wie + ': ' + e.message));
     const foto = async n => { if (beeld) await p.screenshot({ path: `${beeld}/${wie} ${n}.jpg`, type: 'jpeg', quality: 88 }); };
     await p.goto(`http://localhost:${poort}/`); const q = tel ? await (await p.waitForSelector('#draai')).contentFrame() : p; await q.waitForSelector('#start', { state: 'attached' });
-    await q.evaluate(() => { S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: 7 })); scherm = 0; document.getElementById('begin').hidden = true; document.getElementById('spel').hidden = false; for (;;) { const O = JSON.parse(JSON.stringify(S)), v = S.vraag, a = bedenk(S); zet2(S, a); if (S.rd) { for (let p = 0; p < 4; p++) S.up[p] = p === 1 ? [3, 5] : []; leeg(); bewaar(v, a); naAni(O, v, a); return; } } });
+    await q.evaluate(() => { S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: 7 })); scherm = 0; document.getElementById('begin').hidden = true; document.getElementById('spel').hidden = false; for (;;) { const O = JSON.parse(JSON.stringify(S)), v = S.vraag, a = bedenk(S); zet2(S, a); if (S.rd) { for (let p = 0; p < 4; p++) S.up[p] = p === 1 ? [6, 5] : []; leeg(); bewaar(v, a); naAni(O, v, a); return; } } });
     await wacht(800); await q.evaluate(() => document.getElementById('zegelopen').click()); await wacht(300); eis(await q.evaluate(() => !EERSTEHAND.nu()), 'eerst de zegels'); await q.click('#zo-ok');
     await q.waitForFunction(() => EERSTEHAND.nu()); await wacht(1200); await foto('hand 1'); await q.waitForFunction(() => document.activeElement && document.activeElement.id === 'eh-ok'); await wacht(300); await foto('hand 2');
     eis(await q.evaluate(() => [...document.querySelectorAll('.eh-k,#eh-ok,#eerstehand .naamband')].every(e => { const r = e.getBoundingClientRect(); return r.width > 40 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; })), 'alles past in beeld');

@@ -1,10 +1,10 @@
-"""Maakt van bord.webp en hoog.webp van een bord in nieuw/borden/ het avond- en nachtbord: avond.webp, nacht.webp, avond-hoog.webp en nacht-hoog.webp.
+"""Maakt van bord.webp en hoog.webp van een bord in ontwerp/borden/ het avond- en nachtbord: avond.webp, nacht.webp, avond-hoog.webp en nacht-hoog.webp.
    Vuur geeft echt licht: lava, gouden koepels, verlichte steden en boerderijen stralen hun eigen kleur terug. Draai dit opnieuw als het bord een nieuw beeld krijgt.
    Gebruik: python3 tools/nieuw_nacht.py twee-poorten"""
 import sys, json, re
 import numpy as np
 from PIL import Image, ImageFilter
-M = f'nieuw/borden/{sys.argv[1]}/'; im = Image.open(M + 'bord.webp').convert('RGB'); hoog = Image.open(M + 'hoog.webp').convert('RGBA'); W, H = im.size
+M = f'ontwerp/borden/{sys.argv[1]}/'; im = Image.open(M + 'bord.webp').convert('RGB'); hoog = Image.open(M + 'hoog.webp').convert('RGBA'); W, H = im.size
 t = open(M + 'bord.js').read(); bord = json.loads(re.search(r'\]=(\{.*\});?\s*(?:const|window|$)', t, re.S).group(1)) if 0 else json.JSONDecoder().raw_decode(t[t.index('={"naam"') + 1:])[0]
 s = W / bord['maat'][0]; a = np.asarray(im).astype(np.float32) / 255; r, g, b = a[..., 0], a[..., 1], a[..., 2]
 K = 6; w, h = W // K, H // K; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); punt = lambda p: (p[0] * s / K, p[1] * s / K)

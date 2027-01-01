@@ -3,7 +3,7 @@
 // node test/bod.js   Heeft 'ws' en 'playwright' nodig, net als test/online.js.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'), wortel = path.join(__dirname, '..');
 const POORT = +process.env.POORT || 8140, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(POORT + 1);
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(POORT + 1);
 const lijn = require('./lijn.js')(POORT, { verlies: .12 }), url = `http://localhost:${POORT + 1}/?lijn=ws://127.0.0.1:${POORT}/ws`;
 const wacht = ms => new Promise(r => setTimeout(r, ms)), eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goed: ' + t); };
 const tot = async (f, t, ms = 30000) => { const e = Date.now() + ms; while (Date.now() < e) { if (await f()) { console.log('  goed: ' + t); return; } await wacht(120); } throw Error('Duurt te lang: ' + t); };

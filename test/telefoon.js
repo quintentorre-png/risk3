@@ -2,7 +2,7 @@
 // Met --vlug zonder animaties, dan komt hij veel verder. Kijkt of er niets vastloopt, of niets buiten beeld valt en of een keuze op de tv oplicht. Heeft playwright en ws nodig, net als test/online.js.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
 const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, vlug = process.argv.includes('--vlug'), poort = +process.env.POORT || 8125, rondes = +process.argv[2] || 2, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(poort + 1);
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(poort + 1);
 const lijn = require('./lijn.js')(poort, {}), url = `http://localhost:${poort + 1}/?lijn=ws://127.0.0.1:${poort}/ws${vlug ? '&vlug' : ''}`, wacht = ms => new Promise(r => setTimeout(r, ms));
 const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goed:', t); }, tot = async (f, t, ms = 20000) => { const e = Date.now() + ms; while (Date.now() < e) { if (await f()) { console.log('  goed:', t); return; } await wacht(150); } throw Error('Duurde te lang: ' + t); };
 (async () => {

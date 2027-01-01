@@ -3,7 +3,7 @@
 // BEELD=map bewaart foto's. Eén maat: node test/kaartrand.js telefoon (of laptop, klein, hoog, rechtop); zo kunnen ze ook naast elkaar draaien.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const wortel = path.join(__dirname, '..'), beeld = process.env.BEELD, SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
 const eis = (x, t) => { if (!x) { console.log('  MIS:', t); process.exitCode = 1; } else console.log('  goed:', t); };
 const kijk = async (b, naam, w, h, tel) => {
   const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: tel, isMobile: tel }), pag = await c.newPage(), fout = []; pag.on('pageerror', e => fout.push(e.stack.slice(0, 300)));

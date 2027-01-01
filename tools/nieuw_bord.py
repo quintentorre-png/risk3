@@ -1,7 +1,7 @@
-"""Maakt van een getekend bord (data.json uit /mnt/project-files/bordspel-stijlen/<naam>/) een bordbestand voor de testversie in nieuw/.
-   python3 tools/nieuw_bord.py <map met data.json> <naam>      -> nieuw/borden/<naam>/bord.js
+"""Maakt van een getekend bord (data.json uit /mnt/project-files/bordspel-stijlen/<naam>/) een bordbestand voor het spel.
+   python3 tools/nieuw_bord.py <map met data.json> <naam>      -> ontwerp/borden/<naam>/bord.js
    Maakt ook bord.webp en hoog.webp uit kaal.png (of .jpg) en hoog.png. Zonder hoog.png ligt er niets over de bezitslijnen.
-   Ligt er een plek.json met {land: {nummer: {bordje: [x, y]}}}, dan blijven legers en gebouwen van die bordjes af. Zet daarna de naam in nieuw/index.html."""
+   Ligt er een plek.json met {land: {nummer: {bordje: [x, y]}}}, dan blijven legers en gebouwen van die bordjes af. Draai daarna tools/bord_poorten.py en tools/bouwplekken.py."""
 import json, math, os, sys
 from PIL import Image
 bron, naam = sys.argv[1], sys.argv[2]
@@ -101,11 +101,11 @@ start = {}
 for i, p in d['start'].items(): start.setdefault(p, []).append(nr[int(i)])
 start = [sorted(start[p], key=lambda k: L[k]['t'] != 'Z') for p in sorted(start)]
 B = dict(naam=d['naam'], maat=d['maat'], land=L, grens=G, buren=[[nr[a], nr[b]] for a, b in paren] , start=start, muurplek=[sorted(nr[x] for x in m['landen']) for m in d['muurplekken']])
-os.makedirs(f'nieuw/borden/{naam}', exist_ok=True)
+os.makedirs(f'ontwerp/borden/{naam}', exist_ok=True)
 for van, naar in (('kaal', 'bord'), ('hoog', 'hoog')):
     pad_ = next((q for q in (f'{bron}/{van}.png', f'{bron}/{van}.jpg') if os.path.exists(q)), None)
-    if not pad_: im = Image.new('RGBA', (8, 4)); im.save(f'nieuw/borden/{naam}/{naar}.webp'); continue
-    im = Image.open(pad_); im.resize((int(W * 1.5), int(H * 1.5)), Image.LANCZOS).save(f'nieuw/borden/{naam}/{naar}.webp', quality=82, method=6)
-open(f'nieuw/borden/{naam}/bord.js', 'w').write('/* gemaakt door tools/nieuw_bord.py, niet met de hand wijzigen */\n(window.BORDEN=window.BORDEN||{})' + f'[{json.dumps(naam)}]=' + json.dumps(B, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    if not pad_: im = Image.new('RGBA', (8, 4)); im.save(f'ontwerp/borden/{naam}/{naar}.webp'); continue
+    im = Image.open(pad_); im.resize((int(W * 1.5), int(H * 1.5)), Image.LANCZOS).save(f'ontwerp/borden/{naam}/{naar}.webp', quality=82, method=6)
+open(f'ontwerp/borden/{naam}/bord.js', 'w').write('/* gemaakt door tools/nieuw_bord.py, niet met de hand wijzigen */\n(window.BORDEN=window.BORDEN||{})' + f'[{json.dumps(naam)}]=' + json.dumps(B, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print(len(L), 'landen', len(G), 'grenzen; zonder lijn:', [k for k, v in G.items() if not v], 'start', start)
 for k, l in enumerate(L): print(k, l['naam'], l['t'], l['boer'], l['mijn'], l['stad'])

@@ -55,7 +55,7 @@ const LAB = (() => {
     einde: O => { const N = kopie(O); N.einde = { p: 2, hoe: 'punten' }; return N; },
     heer: O => { const N = VOORBEELD.aanval(O), O2 = kopie(N); N.g.heer = 1; N.g.tor[0] = 1; return [O2, N]; },
     opmars: O => { const N = kopie(O); N.speelt = { p: 0, c: 9, hoe: 'effect' }; return [O, N, { t: 'beurt', p: 0 }, { c: 9, k: 'effect' }]; },
-    oogst: O => { const N = kopie(O), f = eigen(O, 0)[0], l = [f, ...T[f].n].filter(b => O.a[b] > 0); l.forEach(b => N.a[b]++); N.oogst = { p: 0, f, l }; return [O, N, { t: 'oogst', p: 0 }, { f }]; },
+    oogst: O => { const N = kopie(O), f = eigen(O, 0)[0], l = [f, ...T[f].n].filter(b => O.a[b] > 0); l.forEach(b => N.a[b] += oogstBij(f, b)); N.oogst = { p: 0, f, l }; return [O, N, { t: 'oogst', p: 0 }, { f }]; },
     pas: O => { const N = kopie(O); N.pas[2] = true; return N; },
     bijna: O => { const O2 = kopie(O), N = kopie(O); O2.punten[1] = REGELS.winPunten - 3; N.punten[1] = REGELS.winPunten; return [O2, N]; },
     deal: O => { const N = kopie(O), f = eigen(O, 1)[0]; N.pol.praat.push({ nr: ++N.pol.nr, t: 'deal', van: 1, naar: 0, ja: true, geef: [{ k: 'vrede', f }], vraag: [] }); N.pol.deals.push({ id: N.pol.nr, a: 1, b: 0, geef: [{ k: 'vrede', f }], vraag: [], tot: N.rd + 1, rd: N.rd, gedaan: [] }); return N; },

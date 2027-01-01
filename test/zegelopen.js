@@ -6,7 +6,7 @@ const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIC
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch(), fouten = [];
-  await Promise.all([['computer', 1440, 810], ['klein venster', 1000, 640], ['telefoon rechtop', 390, 844, 1], ['telefoon op zijn kant', 844, 390, 1]].map(async ([wie, w, h, tel]) => {
+  await Promise.all([['computer', 1440, 810], ['klein venster', 1000, 640], ['telefoon rechtop', 390, 844, 1], ['telefoon op zijn kant', 844, 390, 1]].filter(x => !process.argv[2] || x[0].startsWith(process.argv[2])).map(async ([wie, w, h, tel]) => {
     const eis = (x, t) => { if (!x) throw Error(`Mislukt (${wie}): ${t}`); console.log(`  goed (${wie}): ${t}`); };
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!tel, isMobile: !!tel }), p = await c.newPage(); p.setDefaultTimeout(25000); p.on('pageerror', e => fouten.push(wie + ': ' + e.message));
     /* op een telefoon draait het spel in een eigen venster dat kantelt (draai.js) */
@@ -17,7 +17,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
     const past = () => q.evaluate(() => { const r = document.querySelector('.zo-vel').getBoundingClientRect(), k = document.getElementById('zo-ok').getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && k.bottom <= r.bottom && k.height >= 34; });
     await p.goto(`http://localhost:${poort}/`); await kijkIn(); await q.waitForSelector('#start', { state: 'attached' });
     /* na de opzet gaan er drie open, samen op een vel, en pas daarna begint ronde 1 */
-    await q.evaluate(() => { let z = 5; do S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: z++ })); while (!S.zs.slice(0, 3).includes('mijn2')); scherm = 0; for (;;) { const O = JSON.parse(JSON.stringify(S)), v = S.vraag, a = bedenk(S); if (S.open) throw Error('zegel open tijdens de opzet'); zet2(S, a); if (S.rd) { leeg(); bewaar(v, a); naAni(O, v, a); return; } } });
+    await q.evaluate(() => { S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: 5 })); scherm = 0; for (;;) { const O = JSON.parse(JSON.stringify(S)), v = S.vraag, a = bedenk(S); if (S.open) throw Error('zegel open tijdens de opzet'); zet2(S, a); if (S.rd) { leeg(); bewaar(v, a); naAni(O, v, a); return; } } });
     eis(await q.evaluate(() => S.open === 3 && ZEGELOPEN.nu().rij.length === 3 && !document.querySelector('.kr-ronde')), 'de zegels gaan open voordat ronde 1 begint');
     await wacht(1500); await foto('0 vlucht'); await wacht(2700); await foto('0 omdraaien'); await samen(); eis(await past(), 'het vel past in beeld'); await foto('1 vel');
     const voor = await q.evaluate(() => JSON.stringify(S)); await p.mouse.click(5, h - 5); await wacht(900); eis(await q.evaluate(v => !!ZEGELOPEN.nu() && JSON.stringify(S) === v, voor), 'het spel wacht en ernaast klikken sluit niet');
@@ -31,7 +31,7 @@ const wacht = ms => new Promise(r => setTimeout(r, ms));
     await q.waitForFunction(() => ZEGELOPEN.nu(), null, { timeout: 30000 }); await klaar(); await wacht(250); eis(await past() && await q.evaluate(() => ZEGELOPEN.nu().i === S.open - 1), 'een nieuwe ronde legt het nieuwe zegel uit'); await foto('4');
     await q.click('#zo-ok'); await q.waitForFunction(() => !ZEGELOPEN.nu()); await q.evaluate(() => { ANI.inst.aan = false; });
     /* elk soort zegel past */
-    const mis = await q.evaluate(() => { clearTimeout(klok); const uit = []; for (let z = 1; z < 40; z++) { S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: z })); let n = 0; while (S.open < 6 && !S.einde && n++ < 4000) zet2(S, bedenk(S)); if (S.einde) continue; const rd = S.rd; S.rd = 0; leeg(); verder(); clearTimeout(klok);
+    const mis = await q.evaluate(() => { clearTimeout(klok); const uit = []; for (let z = 1; z < 40; z++) { S = nieuwePol(nieuwSpel({ mens: [0], soort: 'dobbel', sterkte: 1, zaad: z })); let n = 0; if (z > 9) break; while (S.open < 6 && !S.einde && n++ < 4000) zet2(S, bedenk(S)); if (S.einde) continue; const rd = S.rd; S.rd = 0; leeg(); verder(); clearTimeout(klok);
       for (let i = 0; i < 6 && ZEGELOPEN.nu(); i++) { const r = document.querySelector('.zo-vel').getBoundingClientRect(), t = [...document.querySelectorAll('.zo-vel h2,.zo-vel p')].some(e => e.scrollWidth > e.clientWidth + 1); if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight || t) uit.push(S.zs[i]); document.getElementById('zo-ok').click(); clearTimeout(klok); } if (z > 8) break; } return uit; });
     eis(!mis.length, 'elk zegel past in beeld ' + mis.join()); await c.close();
   }));

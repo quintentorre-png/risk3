@@ -69,8 +69,9 @@ const trekKlein=(S,p,n)=>{let k=0;while(k<n&&S.klein[p].length<REGELS.kleinMax){
 const kaartKeus=(S,v)=>{const p=v.p,l=(v.wat==='sterk'?[...S.hand[p],...S.af[p]]:[...S.af[p],...(plus(S,p,1)?S.stapel[p]:[])]);
  return [...new Set(l)].filter(c=>v.wat==='sterk'?!plus(S,p,c):!(S.b&&S.b.gedaan.includes(c))&&c!==1&&kanEffect(S,p,c)).sort((a,b)=>NR[a]-NR[b])};
 /* kan het effect van deze kaart nu, in je eigen beurt? */
-const kanEffect=(S,p,c)=>{if(isKlein(c))return false;const n=van(S,p).length;return !!({1:()=>kaartKeus(S,{p,wat:'speel'}).length,2:()=>n,4:()=>S.o.some((q,f)=>!hoofd(S,f)&&S.a[f]),5:()=>n,6:()=>bouwbaar(S,p).length,7:()=>bouwbaar(S,p).length||aanvallers(S,p).length,9:()=>n,10:()=>aanvallers(S,p).length,11:()=>n}[c]?.())};
+const kanEffect=(S,p,c)=>{if(isKlein(c))return false;const n=van(S,p).length;return !!({1:()=>kaartKeus(S,{p,wat:'speel'}).length,2:()=>n,4:()=>S.o.some((q,f)=>!hoofd(S,f)&&S.a[f]),5:()=>n,6:()=>bouwbaar(S,p).length,7:()=>bouwbaar(S,p).length||aanvallers(S,p).length||kanLopen(S,p,{over:REGELS.loop}),9:()=>n,10:()=>aanvallers(S,p).length,11:()=>n}[c]?.())};
 const oogstLanden=(S,v,f)=>[f,...T[f].n].filter(n=>v.sterk?S.o[n]===v.p:S.a[n]>0); // een leeg gebied krijgt niets; muren houden de oogst niet tegen
+const oogstBij=(f,n)=>n===f?2:1; // in het gekozen gebied 2 legers, ernaast 1 (Q, 1-1 20:55)
 const bomVelden=S=>T.flatMap((_,i)=>hoofd(S,i)?[]:[i]); // nooit op een hoofdstad
 /* De Genade: waar mag een vallend oordeel heen? ver: 1 grens, of 2 met de upgrade */
 const wendDoel=(S,f,ver=1)=>(ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))]:T[f].n).filter(n=>n!==f&&!hoofd(S,n));
@@ -147,10 +148,10 @@ const STAP={
  steden(S,{p,f}){if(S.o[f]===p&&S.c[f].length)vraag(S,{t:'steden',p,f,n:S.c[f].length})},
  /* na de winst staan alle overlevenden in het veroverde gebied; hoeveel blijven daar? */
  over(S,{p,van,naar}){if(S.o[naar]===p&&S.o[van]===p&&S.a[naar]>1)vraag(S,{t:'over',p,van,naar,max:S.a[naar]});else verlaat(S,van)}};
-const actieLijst=(S,x)=>{const p=x.p,kan={aanval:()=>aanvallers(S,p).length,bouw:()=>bouwbaar(S,p).length,loop:()=>kanLopen(S,p,{vrij:1}),drie:()=>van(S,p).length};
+const actieLijst=(S,x)=>{const p=x.p,kan={aanval:()=>aanvallers(S,p).length,bouw:()=>bouwbaar(S,p).length,loop:()=>kanLopen(S,p,{vrij:1}),tien:()=>kanLopen(S,p,{over:REGELS.loop}),drie:()=>van(S,p).length};
  return [...new Set([...Object.keys(x.doen).filter(k=>x.doen[k]>0),...(x.kies?x.uit:[])])].filter(k=>kan[k]())};
 const kiesActie=(S,x,k)=>{const {p,kaart}=x,n={...x,doen:{...x.doen}};if(n.doen[k]>0)n.doen[k]--;else{n.kies--;n.uit=x.uit.filter(u=>u!==k)}
- doe(S,{aanval:{d:'aanval',p,kaart},bouw:{d:'bouw',p,kaart},loop:{d:'loop',p,vrij:1,over:999,kaart},drie:{d:'plaats',p,n:3,waarom:'opmars',kaart}}[k],...(k==='bouw'&&kaart===7?[{d:'extra',p,wat:'bouw',kaart}]:[]),n)};
+ doe(S,{aanval:{d:'aanval',p,kaart},bouw:{d:'bouw',p,kaart},loop:{d:'loop',p,vrij:1,over:999,kaart},tien:{d:'loop',p,over:REGELS.loop,kaart},drie:{d:'plaats',p,n:3,waarom:'opmars',kaart}}[k],n)};
 
 /* wat een kaart doet in je eigen beurt; s = met de upgrade */
 const effect=(S,p,c)=>{const s=plus(S,p,c)?1:0,kaart=c;S.b.gedaan.push(c);S.speelt={p,c,hoe:'effect'};({
@@ -160,7 +161,8 @@ const effect=(S,p,c)=>{const s=plus(S,p,c)?1:0,kaart=c;S.b.gedaan.push(c);S.spee
  4:()=>doe(S,{d:'bom',p,sterk:s,kaart}),
  5:()=>doe(S,{d:'plaats1',p,n:s?5:3,kaart}),
  6:()=>doe(S,...Array.from({length:s?3:2},(_,i)=>({d:'bouw',p,kaart,nr:i+1,van:s?3:2})),{d:'extra',p,wat:'bouw',kaart}),
- 7:()=>doe(S,{d:'acties',p,kaart,doen:{bouw:1,aanval:s?2:1},kies:0,uit:[]}),
+ /* Q, 1-1-2027 21:18 UTC: eerst 1 of 2 steden, daarna aanvallen of 10 verplaatsen, niet allebei. Geen strook meer (21:19) */
+ 7:()=>doe(S,...Array.from({length:s?2:1},(_,i)=>({d:'bouw',p,kaart,...(s?{nr:i+1,van:2}:{})})),{d:'acties',p,kaart,doen:{},kies:1,uit:['aanval','tien']}),
  9:()=>doe(S,{d:'acties',p,kaart,doen:{loop:1},kies:s?2:1,uit:['aanval','bouw','drie']}),
  10:()=>doe(S,{d:'aanval',p,heer:1,nr:1,kaart},{d:'aanval',p,heer:s,nr:2,kaart}),
  11:()=>doe(S,{d:'oogst',p,sterk:s,kaart})})[c]()};
@@ -178,7 +180,7 @@ const ANTW={
  extra(S,v,a){if(!a.ja)return;const {p,kaart}=v,c=magKaart(S,p,a.c)?a.c:S.klein[p][0];leg(S,p,c);S.speelt={p,c,hoe:'extra'};meld(S,p,`legt 1 minor arcana af bij ${kaartNaam(kaart)}`);doe(S,v.wat==='sterk'?{d:'kiesKaart',p,wat:'sterk',kaart}:{d:'bouw',p,kaart})},
  acties(S,v,a){if(a.klaar)return;const {t,lijst,...x}=v;eis(lijst.includes(a.k),'deze actie');kiesActie(S,{d:'acties',...x},a.k)},
  steden(S,v,a){eis(a.k==='houd'||a.k==='sloop','kiezen');const {p,f,n}=v;if(a.k==='houd'){meld(S,p,`neemt ${stedenT(n)} over in ${naam(f)}`);return}S.c[f]=[];S.a[f]+=n*REGELS.sloopLegers;meld(S,p,`vernietigt ${stedenT(n)} in ${naam(f)} en krijgt ${legers(n*REGELS.sloopLegers)}`)},
- oogst(S,v,a){eis(a.f>=0&&a.f<NV,'oogst');const l=oogstLanden(S,v,a.f),e=l.filter(f=>S.o[f]===v.p).length;l.forEach(f=>S.a[f]++);S.oogst={p:v.p,f:a.f,l};meld(S,v.p,`oogst rond ${naam(a.f)}: ${legers(e)} erbij${l.length>e?`, ${legers(l.length-e)} bij anderen`:''}`)},
+ oogst(S,v,a){eis(a.f>=0&&a.f<NV,'oogst');const l=oogstLanden(S,v,a.f),e=l.filter(f=>S.o[f]===v.p).reduce((n,f)=>n+oogstBij(a.f,f),0),alles=l.reduce((n,f)=>n+oogstBij(a.f,f),0);l.forEach(f=>S.a[f]+=oogstBij(a.f,f));S.oogst={p:v.p,f:a.f,l};meld(S,v.p,`oogst rond ${naam(a.f)}: ${legers(e)} erbij${alles>e?`, ${legers(alles-e)} bij anderen`:''}`)},
  aanval(S,v,a){if(!a.van&&a.van!==0){meld(S,v.p,v.nr===2?'valt niet nog een keer aan':'valt toch niet aan');return}beginAanval(S,v,a)},
  bouw(S,v,a){if(a.klaar){eis(!v.opzet,'je bouwt hier altijd een stad');return}eis(bouwVelden(S,v).includes(a.f)&&STAD[a.s]&&kanStad(S,a.f,a.s),'bouwen');S.c[a.f].push(a.s);if(!S.spoor)meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`)},
  loop(S,v,a){if(a.klaar)return;const p=v.p,m=lopers(S,p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');if(!v.vrij)v.over-=loopKost(S,p,a.van,a.naar,a.n);S.a[a.van]-=a.n;v.gedaan+=a.n;const n=doorVuur(S,p,a.naar,a.n);

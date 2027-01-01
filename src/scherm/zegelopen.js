@@ -107,7 +107,7 @@ const ZEGELOPEN = (() => {
 
   /* verder() vraagt: moet er nog iets gelezen worden? Alleen zonder kamer wacht het spel daarop */
   const bij = net => {
-    const p = [S.zs, S.stijl[0]].join();
+    const p = [S.zs.slice(0, 3), S.stijl[0]].join(); // er komt elke ronde een missie bij: de eerste drie zeggen welk potje het is
     /* een potje dat al liep toen je erbij kwam begint niet alsnog met uitleg */
     if (p !== potje) { stop(); potje = p; const l = lees(); gepland = l.potje === p ? l.n : S.rd && !net ? S.open : 0; if (l.potje !== p) onthoud(gepland); }
     while (gepland < S.open) rij.push(gepland++);

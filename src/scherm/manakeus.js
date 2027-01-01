@@ -1,6 +1,6 @@
 /* MANAKEUS · het extra onderaan je kaart (Q, 28-12 01:18 UTC koos de twee kaarten; sinds 1-1-2027 betaal je met 1 minor arcana in plaats van mana).
    De gespeelde kaart valt uiteen in twee kaarten, zonder en met het extra, en je pakt er één. De tekening van de kaart zelf vult ze allebei.
-   Het is de vraag 'extra': De Magiër (upgrade nog een kaart), De Bouwmeester en Het Beloofde Land (bouw nog een stad). Zonder minor arcana komt hij niet.
+   Het is de vraag 'extra': De Magiër (upgrade nog een kaart) en De Bouwmeester (bouw nog een stad). Zonder minor arcana komt hij niet.
    Het blad leest alleen de stand en antwoordt met zeg(). */
 const MANAKEUS = (() => {
   const blad = document.createElement('div'); blad.id = 'manakeus'; blad.className = 'grootblad'; blad.hidden = true; blad.setAttribute('role', 'dialog'); blad.setAttribute('aria-label', 'Leg je een minor arcana af?'); document.body.appendChild(blad);

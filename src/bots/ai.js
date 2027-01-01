@@ -33,12 +33,12 @@ const besteBouw=(S,p)=>{const v0=doelWaarde(S,p);let b=null;for(const f of bouwb
 const besteZet=(S,p,l)=>l.map(f=>[f,dreiging(S,p,f)*(1+landWaarde(S,f)*.12)+(f===S.thuis[p]?1.5:0)-S.a[f]*.18+Math.random()]).sort((a,b)=>b[1]-a[1])[0]?.[0];
 const besteLoop=(S,p,v)=>{const l=lopers(S,p,v),v0=doelWaarde(S,p);let b=null;for(const i in l){if((v.stil||[]).includes(+i))continue;const di=dreiging(S,p,+i);for(const j in l[i]){const nieuw=S.o[j]!==p,g=nieuw?landWaarde(S,+j)+als(S,+j,p,()=>doelWaarde(S,p))-v0-(isVulk(+j)?1:0):dreiging(S,p,+j)*.5-di-.5-(isVulk(+j)?4:0),m=l[i][j],n=nieuw?Math.min(m,isVulk(+j)?3:di>2?1:2):di>1?Math.floor(m/2):m;if(n>0&&g>.2&&(!b||g>b.g))b={g,van:+i,naar:+j,n}}}return b};
 /* De Oogst: veel bij mij, weinig bij een ander, liefst waar het dreigt */
-const besteOogst=(S,v)=>{let b=null;for(let f=0;f<NV;f++){const u=oogstLanden(S,v,f).reduce((n,x)=>n+(S.o[x]===v.p?.6+Math.min(.4,dreiging(S,v.p,x)*.08):S.o[x]<0?-.15:-.35),0);if(!b||u>b.u)b={f,u}}return b};
+const besteOogst=(S,v)=>{let b=null;for(let f=0;f<NV;f++){const u=oogstLanden(S,v,f).reduce((n,x)=>n+(S.o[x]===v.p?.6+Math.min(.4,dreiging(S,v.p,x)*.08):S.o[x]<0?-.15:-.35)*oogstBij(f,x),0);if(!b||u>b.u)b={f,u}}return b};
 const oordeelDoel=(S,p)=>{let b=null;for(let f=0;f<NV;f++){if(hoofd(S,f)||S.o[f]===p||S.o[f]<0||!S.a[f])continue;const n=S.a[f],dood=n-(heeftGebouwd(S,f,'vest')?Math.ceil(n/2):1),u=dood*.6+S.c[f].length*.9+(buren(S,f).some(x=>S.o[x]===p)?1:0)+punten(S,S.o[f])*.2+(S.pol?polZet(S,p,f)*PERKANS:0);if(!b||u>b.u)b={f,u}}return b};
 /* welke kaart kun je het beste missen? laag = eerst weg */
 const WEG={14:1,1:2,2:3,5:3,4:3,10:4,9:4.5,7:5,6:5,11:5},slechtste=(S,p)=>[...S.hand[p]].sort((a,b)=>WEG[a]+plus(S,p,a)-WEG[b]-plus(S,p,b))[0];
 const kaartWaarde=(S,p,c)=>{if(!kanEffect(S,p,c))return -9;const u=plus(S,p,c),A=h=>Math.max(0,besteAanval(S,p,h)?.u||0),B=()=>Math.max(0,besteBouw(S,p)?.u||0);
- return {2:()=>1.2+(S.rd<5?1.5:.4)*(u?1.7:1),1:()=>Math.max(...kaartKeus(S,{p,wat:'speel'}).filter(x=>x!==2).map(x=>kaartWaarde(S,p,x)),1)-.2,10:()=>A(1)*1.5+.2,11:()=>besteOogst(S,{p,sterk:u}).u,6:()=>B()*(u?2.5:1.8)+.5,5:()=>u?2.9:1.8,4:()=>(oordeelDoel(S,p)?.u||0)*.9-.5+(u?.5:0),7:()=>B()*.9+A(0)*(u?1.2:.8),9:()=>1.4+Math.max(1.5,A(0),B())*(u?1.5:1)}[c]()+stijlKaart(S,p,c)*PERKANS};
+ return {2:()=>1.2+(S.rd<5?1.5:.4)*(u?1.7:1),1:()=>Math.max(...kaartKeus(S,{p,wat:'speel'}).filter(x=>x!==2).map(x=>kaartWaarde(S,p,x)),1)-.2,10:()=>A(1)*1.5+.2,11:()=>besteOogst(S,{p,sterk:u}).u,6:()=>B()*(u?2.5:1.8)+.5,5:()=>u?2.9:1.8,4:()=>(oordeelDoel(S,p)?.u||0)*.9-.5+(u?.5:0),7:()=>B()*(u?1.75:.9)+A(0)*.8,9:()=>1.4+Math.max(1.5,A(0),B())*(u?1.5:1)}[c]()+stijlKaart(S,p,c)*PERKANS};
 const volloop=(S,p)=>S.klein[p].length+manaPlus(S,p)>REGELS.kleinMax; // volgende ronde komt er meer dan je mag bewaren
 
 /* alles wat p nu in zijn beurt kan doen, de beste eerst: {u, a} */
@@ -52,7 +52,7 @@ const beurtplan=(S,p)=>{const b=zetten(S,p,{groot:1,klein:1})[0];return {x:waard
 const SPEELT={
  opzet:(S,v)=>v.groepen.length?{f:besteZet(S,v.p,van(S,v.p))}:{klaar:1},
  beurt:(S,v)=>zetten(S,v.p,v)[0].a,
- acties(S,v){const p=v.p,w={aanval:besteAanval(S,p)?.u||-1,bouw:(besteBouw(S,p)?.u||0)+.1,drie:1.5,loop:besteLoop(S,p,{vrij:1,nieuw:0})?5:-1},k=[...v.lijst].sort((a,b)=>w[b]-w[a])[0];return w[k]>0?{k}:{klaar:1}},
+ acties(S,v){const p=v.p,w={aanval:besteAanval(S,p)?.u||-1,bouw:(besteBouw(S,p)?.u||0)+.1,drie:1.5,tien:besteLoop(S,p,{over:REGELS.loop,nieuw:0})?.05:-1,loop:besteLoop(S,p,{vrij:1,nieuw:0})?5:-1},k=[...v.lijst].sort((a,b)=>w[b]-w[a])[0];return w[k]>0?{k}:{klaar:1}},
  extra(S,v){const p=v.p,over=volloop(S,p)?1:0;return (v.wat==='sterk'?S.rd<5+over:(besteBouw(S,p)?.u||0)>1.3-over)?{ja:1}:{klaar:1}},
  aanval(S,v){const b=besteAanval(S,v.p,v.heer||0);return b&&b.u>-.5?{van:b.van,naar:b.naar}:{}},
  oogst:(S,v)=>({f:besteOogst(S,v).f}),

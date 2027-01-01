@@ -12,11 +12,11 @@ null, /* was De Volle Kelk */
 ["Het Oordeel",0,null,"Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.","Kies een gebied, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft. Trek 1 minor arcana."],
 ["De Genade",0,null,"Stuur een vallend Oordeel naar een gebied ernaast. Of plaats 3 legers, ook bij een ander.","Stuur een vallend Oordeel tot 2 grenzen ver. Of plaats 5 legers, ook bij een ander."],
 ["De Bouwmeester",0,null,"Bouw 2 steden.","Bouw 3 steden.","Bouw nog een stad."],
-["Het Beloofde Land",0,null,"Bouw een stad. Val aan.","Bouw een stad. Val 2 keer aan.","Bouw nog een stad."],
+["Het Beloofde Land",0,null,"Bouw een stad. Val daarna aan of verplaats 10.","Bouw 2 steden. Val daarna aan of verplaats 10."],
 null, /* was De Geliefden */
 ["De Opmars",0,null,"Verplaats je legers vrij door je eigen land. Kies 1: val aan, bouw een stad of plaats 3 legers.","Verplaats je legers vrij door je eigen land. Kies 2: val aan, bouw een stad of plaats 3 legers."],
 ["De Heer",0,null,"Val aan. Je hebt dit gevecht 1 schutterstoren extra. Val nog een keer aan.","Val 2 keer aan. Je hebt in allebei de gevechten 1 schutterstoren extra."],
-["De Oogst",0,null,"Kies een gebied. Daar en in elk aangrenzend gebied komt 1 leger bij, ook bij je tegenstanders.","Kies een gebied. Daar en in elk aangrenzend gebied komt 1 leger bij, maar alleen in jouw gebieden."],
+["De Oogst",0,null,"Kies een gebied. Daar komen 2 legers bij, en in elk aangrenzend gebied 1, ook bij je tegenstanders.","Kies een gebied. Daar komen 2 legers bij, en in elk aangrenzend gebied 1, maar alleen in jouw gebieden."],
 null,null, /* waren de tweede Heer en De Toren */
 ["De Vrouw",0,null,"Een aanval gaat niet door. Zet een blijvende muur op die grens.","Een aanval gaat niet door. Zet 2 blijvende muren om dat gebied."]];
 const NR=[0,2,1,0,8,7,6,9,0,10,4,5,0,0,3]; // nummer dat op de kaart staat, per plek in KAART

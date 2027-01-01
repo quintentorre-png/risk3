@@ -22,6 +22,9 @@ const KAARTDOOS = (() => {
   KIJKDOOS.dozen['kaart-7'] = [h('lucht', -4, -26, 428, 531 / 428, .12, { m: 1, soort: 'lucht' }), ver, h('berg', -4, -26, 428, 531 / 428, .38), mist(0, .3, .1, .74, .011), mist(1, .36, .5, .82, .008), mist(2, .28, .8, .7, .013), h('vaan', 6, 8, 424, 526 / 424, .6, { m: 1, d: 1.4 }), h('fig', 54, 64, 316, 392 / 316, .8, { m: 1, d: 1.2, s: 1 }), h('voor', -2, -8, 424, 526 / 424, 1.25, { m: 1, d: 1.3, h: 1.5 }), { licht: 'stof', kl: [.75, .5, .16], cel: 118, groot: 4.2, diep: 12 }, dichtbij];
   kaart(6, L(6, -14, -8, 402), op(6, 'soogst-fig', 26, 34, 356, 454 / 366, .85, { m: 1, d: 1.5, s: 1 }), l(6, 'voor', -28, 352, 430, 1.5, { m: 1, h: 3, s: 1 }), { licht: 'stof', kl: [.94, .77, .35], cel: 92, groot: 3.4, diep: 12 });
 
+  /* de kaarten van De Horde: een tekening die iets dieper ligt dan de lijst, met gloeiende vonken ervoor */
+  for (const nr of [3, 6, 8, 9]) KIJKDOOS.dozen['kaart-horde-' + nr] = [{ b: 'horde-' + nr, diep: .5, x: .5, b2: 1.07, o: 1.035 }, { licht: 'stof', kl: [.95, .3, .12], cel: 96, groot: 3.6, diep: 12 }, dichtbij];
+
   /* de rand van een sterke kaart: een paar sterren op het kader */
   KIJKDOOS.dozen.sterrand = [{ licht: 'sterren', maat: 420, rand: 1, cel: 38, groot: 11, zaad: 40, sterk: .85 }];
   return { hoog };
@@ -32,14 +35,14 @@ const KAARTLEEF = (() => {
      RAAM = zo hoog is het venster bij een breedte van 374; een tekening die hoger is schuift erachter. OOG = welk deel je dan ziet (0 = de bovenkant).
      svg: hij ligt over een kaart van SC.kaartSvg, die een rand om zich heen heeft */
   const RAAM = 361, OOG = { 3: 14, 4: 25, 5: 22, 8: 30, 9: 40, 10: 20 };
-  const laag = (c, up, svg) => {
-    const nr = NR[c], st = !!up, n = 'kaart-' + nr; if (!KIJKDOOS.dozen[n]) return '';
-    const H = Math.max(RAAM, KAARTDOOS.hoog[nr]), doek = KIJKDOOS.doek(n, nr * 3, st).replace('<canvas', `<canvas style="height:${(H / RAAM * 100).toFixed(2)}%;top:${(-(H - RAAM) * (OOG[nr] || 0) / RAAM).toFixed(2)}%"`);
-    return `<span class="lk ${st ? 'sterk' : ''} ${svg ? 'op-svg' : ''}" aria-hidden="true"><span class="raam">${doek}</span><img class="lijst" src="assets/kaart/lijst/${nr}-${st ? 1 : 0}.webp" alt="" draggable="false">${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}</span>`;
+  const laag = (c, up, svg, p) => {
+    const nr = NR[c], id = SC.kaartNr(c, p), st = !!up, n = 'kaart-' + id; if (!KIJKDOOS.dozen[n]) return '';
+    const eigen = id !== String(nr), H = eigen ? RAAM : Math.max(RAAM, KAARTDOOS.hoog[nr]), doek = KIJKDOOS.doek(n, nr * 3, st).replace('<canvas', `<canvas style="height:${(H / RAAM * 100).toFixed(2)}%;top:${(-(H - RAAM) * (OOG[nr] || 0) / RAAM).toFixed(2)}%"`);
+    return `<span class="lk ${st ? 'sterk' : ''} ${svg ? 'op-svg' : ''}" aria-hidden="true"><span class="raam">${doek}</span><img class="lijst" src="assets/kaart/lijst/${id}-${st ? 1 : 0}.webp" alt="" draggable="false">${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}</span>`;
   };
   /* een hele kaart als plaatje met het venster eroverheen */
-  const kaart = (c, up, alt = '') => `<span class="lk-kaart"><img src="${SC.heelPad(c, up)}" alt="${alt}" draggable="false">${laag(c, up)}</span>`, beide = kaart;
-  const laad = l => { if (typeof VOORAF !== 'undefined') VOORAF.kaarten(); /* alle kaartbeelden staan klaar voor er een gespeeld wordt */ return laadDoos(l); };
-  const laadDoos = l => KIJKDOOS.laad([...new Set(l.filter(c => c > 0).map(c => 'kaart-' + NR[c]).filter(n => KIJKDOOS.dozen[n]))]);
+  const kaart = (c, up, alt = '', p) => `<span class="lk-kaart"><img src="${SC.heelPad(c, up, typeof p === 'number' ? p : undefined)}" alt="${alt}" draggable="false">${laag(c, up, false, typeof p === 'number' ? p : undefined)}</span>`, beide = kaart;
+  const laad = (l, p) => { if (typeof VOORAF !== 'undefined') VOORAF.kaarten(); /* alle kaartbeelden staan klaar voor er een gespeeld wordt */ return laadDoos(l, p); };
+  const laadDoos = (l, p) => KIJKDOOS.laad([...new Set(l.filter(c => c > 0).map(c => 'kaart-' + SC.kaartNr(c, p)).filter(n => KIJKDOOS.dozen[n]))]);
   return { laag, kaart, beide, laad };
 })();

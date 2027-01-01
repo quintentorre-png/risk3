@@ -59,8 +59,8 @@ const UITLEGKAART = (() => {
   const speler = p => {
     const l = van(S, p), n = puntTekst(punten(S, p)), deals = document.body.classList.contains('half') && !$$('deals').hidden ? `<div class="deals">${$$('deals').innerHTML}</div>` : '';
     return vel(`<div class="beeld velours"><img class="stuk" src="assets/stuk/ruiter${p}.webp" alt=""></div>`, PN[p], S.pas[p] && S.rd ? 'Heeft gepast' : meer(l.reduce((x, f) => x + S.a[f], 0), 'leger', 'legers'), kleur(p), regels([
-      [IC.zegel, n], [IC.gebied, meer(l.length, 'gebied', 'gebieden')], [IC.arcana, `+${manaPlus(S, p)} minor arcana per ronde`], [IC.boer, `+${meer(legerPlus(S, p), 'leger', 'legers')} per ronde`],
-      ...(S.up[p].length ? [[IC.upgrade, S.up[p].map(c => KAART[c][0]).join(', ')]] : [])]) + deals);
+      ...(factieVan(S, p) ? [[IC.upgrade, factieVan(S, p).naam]] : []), [IC.zegel, n], [IC.gebied, meer(l.length, 'gebied', 'gebieden')], [IC.arcana, `+${manaPlus(S, p)} minor arcana per ronde`], [IC.boer, `+${meer(legerPlus(S, p), 'leger', 'legers')} per ronde`],
+      ...(S.up[p].length ? [[IC.upgrade, S.up[p].map(c => naamVan(S, p, c)).join(', ')]] : [])]) + deals);
   };
   const html = d => d.soort === 'veld' ? veld(d.wat) : d.soort === 'speler' ? (SPELERKAART.past() ? SPELERKAART.html(d.wat) : speler(d.wat)) : zegelVel(d.wat);
 

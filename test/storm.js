@@ -12,7 +12,7 @@ const SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 /* alles één keer lezen: dan mag er aan de bron gewerkt worden terwijl de storm loopt */
 const lees = f => { if (!bestand.has(f)) { let d = null; try { d = fs.readFileSync(f); } catch {} bestand.set(f, d); } return bestand.get(f); };
 for (const m of ['src', 'lib']) (function loop(d) { for (const x of fs.readdirSync(d, { withFileTypes: true })) x.isDirectory() ? loop(path.join(d, x.name)) : lees(path.join(d, x.name)); })(path.join(wortel, m)); lees(path.join(wortel, 'index.html'));
-http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')), d = lees(f); r.writeHead(d ? 200 : 404, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }).listen(POORT + 1);
+http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')), d = lees(f); r.writeHead(d ? 200 : 404, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }).listen(POORT + 1);
 const lijn = require('./lijn.js')(POORT, {}), url = `http://localhost:${POORT + 1}/?lijn=ws://127.0.0.1:${POORT}/ws`, wacht = ms => new Promise(r => setTimeout(r, ms));
 
 /* in elke pagina, ook na verversen: een lijn die stuk kan, en een speler die vanzelf speelt */

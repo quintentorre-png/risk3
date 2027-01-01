@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>TAROT III</title>
+<meta name="claude:search" content="Speelbare versie van het bordspel TAROT III: geen facties, geen mana, wel minor arcana, missies en vier spelers. Je verovert gebieden op een getekende landkaart, tegen de computer of samen op een scherm. Lijkt op Risk in de stijl van tarotkaarten.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="letters.css"><link rel="stylesheet" href="stijl.css"></head><body>
+<div id="toneel">
+  <main id="veld"><svg id="bord" viewBox="0 0 2402 1186" role="group" aria-label="Het bord"></svg><div id="platen"></div><div id="nieuws" aria-live="polite"></div><div id="strijd" hidden></div><div id="speelt" aria-hidden="true"></div></main>
+  <section id="hand" aria-label="Je kaarten"></section><section id="klein" aria-label="Je minor arcana"></section>
+  <section id="missies" aria-label="Open missies"></section>
+  <section id="doe" aria-label="Wat kun je doen"></section>
+  <div id="groot" hidden></div><div id="info" hidden></div><div id="vel" hidden></div>
+</div>
+<!-- Ander bord? Maak het met tools/nieuw_bord.py en verander de map in deze regel. -->
+<script>document.write('<script src="borden/' + ((/[?&]bord=([a-z0-9-]+)/.exec(location.search) || [])[1] || 'twee-poorten') + '/bord.js"><\/script>')</script>
+<script src="src/kaarten.js"></script><script src="src/kaart.js"></script><script src="src/missies.js"></script><script src="src/regels.js"></script><script src="src/gevecht.js"></script><script src="src/bot.js"></script>
+<!-- Samen spelen werkt alleen op de site: daar staat de lijn van het gewone spel ernaast. Elders ontbreekt de knop. -->
+<script>if (/\/nieuw\//.test(location.pathname)) for (const f of ['src/online/instelling.js', 'src/online/lijn.js', 'lib/qr/qrcode.js', 'src/scherm/vers.js']) document.write('<script src="../' + f + '"><\/script>')</script>
+<script src="src/bordbeeld.js"></script><script src="src/hand.js"></script><script src="src/strijd.js"></script><script src="src/doen.js"></script><script src="src/vellen.js"></script><script src="src/scherm.js"></script><script src="src/kamer.js"></script><script src="src/lobby.js"></script>
+</body></html>

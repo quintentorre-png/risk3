@@ -1,0 +1,13 @@
+/* Je kaarten onderaan, en een kaart groot als je hem aanwijst */
+const $ = i => document.getElementById(i);
+const beeldVan = (c, u, mini) => isKlein(c) ? REGELS.kleinZelfde ? `beeld/arcana/${c}${mini ? '-k' : ''}.webp` : `beeld/a-${c}.webp` : `beeld/k${c}-${u ? 'u' : 'g'}.webp`;
+const HAND = {
+  teken(S, p, kan) { const tel = document.body.classList.contains('tel'), hand = [...S.hand[p]].sort((a, b) => a - b), kl = [...S.klein[p]].sort(), rij = (l, stap, max) => { const s = Math.min(stap, l.length > 1 ? max / (l.length - 1) : stap); return l.map((c, i) => { const k = kan(c), u = up(S, p, c); return `<button type="button" class="krt ${k === null ? '' : k ? 'kan' : 'dof'}" style="left:${10 + i * s}px" data-c="${c}" data-i="${i}" aria-pressed="${ui.kaart === c && ui.i === i}" aria-label="${kaartNaam(c)}${u ? ', upgrade' : ''}. ${kaartTekst(c, u)}"><img src="${beeldVan(c, u, 1)}" alt="" draggable="false"></button>`; }).join(''); };
+    $('hand').innerHTML = rij(hand, tel ? 140 : 101, tel ? 610 : 404) || '<span class="sec">Je hebt deze ronde geen gewone kaarten meer.</span>';
+    $('klein').innerHTML = rij(kl, tel ? 140 : 101, tel ? 300 : 180) || '<span class="sec">Je hebt geen minor arcana.</span>'; },
+  groot(c, u, x) { const g = $('groot'); if (c === undefined) { g.hidden = true; return; } g.hidden = false; g.className = isKlein(c) ? 'kleinst' : ''; g.innerHTML = `<img src="${beeldVan(c, u)}" alt="">`; const tel = document.body.classList.contains('tel'), b = tel ? isKlein(c) ? 320 : 360 : isKlein(c) ? 300 : 330; g.style.left = Math.max(10, Math.min(TONEEL.w - b - 10, x - b / 2)) + 'px'; g.style.bottom = (tel ? 244 : 216) + 'px'; },
+};
+for (const id of ['hand', 'klein']) { const e = $(id), wijs = k => { const r = k.getBoundingClientRect(); const c = id === 'hand' ? +k.dataset.c : k.dataset.c; HAND.groot(c, up(S, zicht, c), TONEEL.punt(r.left + r.width / 2, r.top + r.height / 2)[0]); };
+  e.addEventListener('pointerover', x => { const k = x.target.closest('.krt'); if (k && x.pointerType === 'mouse') wijs(k); }); e.addEventListener('pointerout', x => { if (x.pointerType === 'mouse') HAND.groot(); });
+  e.addEventListener('focusin', x => { const k = x.target.closest('.krt'); if (k && k.matches(':focus-visible')) wijs(k); }); e.addEventListener('focusout', () => HAND.groot());
+  e.addEventListener('click', x => { const k = x.target.closest('.krt'); if (!k) return; const c = id === 'hand' ? +k.dataset.c : k.dataset.c; const open = $('groot').hidden; kiesKaart(c, +k.dataset.i); if (x.pointerType === 'mouse') return; /* met je vinger: een gekozen kaart staat al uitgelegd naast de knoppen, een andere komt even groot */ if (ui.kaart !== undefined || !open) HAND.groot(); else wijs(k); }); }

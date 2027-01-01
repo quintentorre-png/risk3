@@ -1,7 +1,7 @@
 // node test/geliefden.js: gaat het dealscherm vanzelf open als je De Geliefden speelt? Ook na Terug, in een nieuw potje, en op een telefoon. Heeft playwright nodig.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require(process.env.PW || 'playwright');
 const wortel = path.join(__dirname, '..'), SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png' };
-const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+const web = http.createServer((q, r) => { const f = path.join(wortel, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/oud.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': SOORT[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
 const potje = () => { if (!window.OUD) for (let z = 5; ; z++) { const t = nieuwePol(nieuwSpel({ mens: [2], zaad: z })); let n = 0;
   while (n++ < 900 && t.vraag && !(t.rd >= 2 && t.vraag.t === 'beurt' && t.vraag.p === 2 && t.hand[2].includes(8) && t.hand[2].length > 2)) antwoord(t, bedenk(t)); if (t.vraag) { t.mana[2] = 0; window.OUD = JSON.stringify(t); break; } }
   S = JSON.parse(window.OUD); stapelTerug = []; scherm = 2; leeg(); verder(); };

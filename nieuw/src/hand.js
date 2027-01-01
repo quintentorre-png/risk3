@@ -1,6 +1,6 @@
 /* Je kaarten onderaan, en een kaart groot als je hem aanwijst */
 const $ = i => document.getElementById(i);
-const beeldVan = (c, u) => isKlein(c) ? `beeld/a-${c}.webp` : `beeld/k${c}-${u ? 'u' : 'g'}.webp`;
+const beeldVan = (c, u) => isKlein(c) ? `beeld/${REGELS.kleinZelfde ? 'b' : 'a'}-${c}.webp` : `beeld/k${c}-${u ? 'u' : 'g'}.webp`;
 const HAND = {
   teken(S, p, kan) { const tel = document.body.classList.contains('tel'), hand = [...S.hand[p]].sort((a, b) => a - b), kl = [...S.klein[p]].sort(), rij = (l, stap, max) => { const s = Math.min(stap, l.length > 1 ? max / (l.length - 1) : stap); return l.map((c, i) => { const k = kan(c), u = up(S, p, c); return `<button type="button" class="krt ${k === null ? '' : k ? 'kan' : 'dof'}" style="left:${10 + i * s}px" data-c="${c}" data-i="${i}" aria-pressed="${ui.kaart === c && ui.i === i}" aria-label="${kaartNaam(c)}${u ? ', upgrade' : ''}. ${kaartTekst(c, u)}"><img src="${beeldVan(c, u)}" alt="" draggable="false"></button>`; }).join(''); };
     $('hand').innerHTML = rij(hand, tel ? 140 : 101, tel ? 610 : 404) || '<span class="sec">Je hebt deze ronde geen gewone kaarten meer.</span>';

@@ -7,3 +7,4 @@ Los van het gewone spel: niets uit deze map wordt door het spel geladen en ander
 - **Missies**: `src/missies.js`. **Regels**: `src/regels.js` en `src/gevecht.js`, zonder scherm. **Computers**: `src/bot.js`.
 - **Scherm**: `bordbeeld.js` (bord), `hand.js`, `strijd.js` (gevecht), `doen.js` (wat je kunt doen bij elke vraag), `vellen.js` (begin, menu, regels), `scherm.js` (verloop).
 - **Testen**: `node test/nieuw.js 10`.
+- **Kleine kaarten**: elke kleine kaart is snel en plaatst 2 legers (`REGELS.kleinZelfde`). Met 0 komen de losse effecten per soort terug. De beelden `b-<id>.webp` maakt `tools/kleine_kaarten.py`.

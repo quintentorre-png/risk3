@@ -44,7 +44,7 @@ const keusLijst = (S, v) => { const p = v.p, vers = l => [...new Set(l)];
   if (v.wat === 'sterk') return vers([...S.hand[p], ...(v.af ? S.af[p] : [])]).filter(c => !up(S, p, c)).sort((a, b) => a - b);
   return vers(v.uit || [...S.af[p], ...(v.trek ? S.stapel[p] : [])]).filter(c => !S.b.gedaan.includes(c) && kanEffect(S, p, c)).sort((a, b) => a - b); };
 /* kan het effect van deze kaart nu, in je eigen beurt? */
-function kanEffect(S, p, c) { const L = landen(S, p), ander = S.o.some(q => q >= 0 && q !== p);
+function kanEffect(S, p, c) { const L = landen(S, p), ander = S.o.some(q => q >= 0 && q !== p); if (isKlein(c) && REGELS.kleinZelfde) return L.length > 0;
   return !!({ 1: () => keusLijst(S, { p, wat: 'sterk', af: 1 }).some(x => x !== 1 || S.hand[p].filter(y => y === 1).length > 1) , 2: () => S.b.gedaan.includes(2) ? 0 : keusLijstZonder2(S, p), 3: () => 0, 4: () => aanvallers(S, p).length, 5: () => boerderijen(S, p), 6: () => bouwbaar(S, p).length, 7: () => L.length, 8: () => S.o.some((q, f) => !isStad(f) && S.a[f]), 9: () => bouwbaar(S, p).length || aanvallers(S, p).length, 10: () => L.length,
     z1: () => 0, z2: () => 0, z3: () => 0, z4: () => 0, z5: () => 0, s2: () => 0, s3: () => 0, c4: () => 0, h3: () => 0,
     s1: () => L.length > 1 && L.some(f => S.a[f] > 1), s4: () => aanvallers(S, p, 1).length, s5: () => sleepPlek(S, p).length, c1: () => L.length, c2: () => ander, c3: () => L.length, c5: () => ander,
@@ -123,7 +123,7 @@ const kijkWinst = S => { const veilig = [0, 1, 2, 3].filter(p => S.punten[p] >= 
   S.einde = { p, hoe: veilig.length ? 'punten' : over.length === 1 ? 'alleen' : 'rondes' }; S.todo = []; meld(S, p, `wint na ronde ${S.rd} met ${String(score(S, p)).replace('.', ',')} punten`); return true; };
 
 /* wat een kaart doet in je eigen beurt */
-const effect = (S, p, c) => { const u = up(S, p, c); S.b.gedaan.push(c); ({
+const effect = (S, p, c) => { const u = up(S, p, c); S.b.gedaan.push(c); if (isKlein(c) && REGELS.kleinZelfde) { doe(S, { d: 'plaats', p, n: REGELS.kleinZelfde, kaart: c }); return; } ({
   1: () => doe(S, { d: 'kies', p, wat: 'sterk', af: 1, n: 2, speel: u ? 1 : 0, kaart: c }),
   2: () => doe(S, { d: 'kies', p, wat: 'speel', trek: u ? 1 : 0, kaart: c }),
   4: () => doe(S, { d: 'aanval', p, heer: u ? 2 : 1, kaart: c }),
@@ -148,7 +148,7 @@ const knal = (S, x) => { const f = x.f, g = S.g, aan = g && g.van === f; if (aan
 const ANTW = {
   opzet(S, v, a) { eis(S.o[a.f] === v.p && v.groepen.length, 'neerzetten'); S.a[a.f] += v.groepen.shift(); if (v.groepen.length) S.vraag = v; else doe(S, { d: 'bouw', p: v.p, opzet: 1 }); },
   beurt(S, v, a) { const p = v.p, b = S.b; if (a.k === 'pas') { eis(!b.groot, 'passen'); S.pas[p] = 1; S.b = null; meld(S, p, 'past'); return; } if (a.k === 'klaar') { eis(v.mag, 'eerst een gewone kaart'); S.b = null; return; }
-    const c = a.c, kl = isKlein(c); eis((kl ? v.klein && S.klein[p] : v.groot && S.hand[p]).includes(c), 'deze kaart'); if (a.hoe === 'effect') eis(kanEffect(S, p, c), 'dit effect');
+    const c = a.c, kl = isKlein(c); eis((kl ? v.klein && S.klein[p] : v.groot && S.hand[p]).includes(c), 'deze kaart'); if (kl && REGELS.kleinZelfde) eis(a.hoe === 'effect', 'een kleine kaart plaatst alleen legers'); if (a.hoe === 'effect') eis(kanEffect(S, p, c), 'dit effect');
     if (a.hoe === 'aanval') eis(aanvallers(S, p).length, 'aanvallen'); legAf(S, p, c); b[kl ? 'klein' : 'groot']++; S.speelt = { p, c, hoe: a.hoe }; doe(S, { d: 'beurt' });
     if (a.hoe === 'aanval') { meld(S, p, `legt ${kaartNaam(c)} af om aan te vallen`); doe(S, { d: 'aanval', p }); } else if (a.hoe === 'loop') { meld(S, p, `legt ${kaartNaam(c)} af om te lopen`); doe(S, { d: 'loop', p, over: REGELS.loop }); }
     else { meld(S, p, `speelt ${kaartNaam(c)}${up(S, p, c) ? ' (upgrade)' : ''}`); effect(S, p, c); } },

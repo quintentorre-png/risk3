@@ -5,6 +5,7 @@ const REGELS = {
   hand: 5, loop: 10, leegPerLoop: 1, groepen: [4, 3, 2, 1], startLegers: 2, lossePerSpeler: 2,
   kleinStart: 2, kleinMax: 5, kleinPerBeurt: 1, kleinHoofdstad: 1, kleinMidden: 2,
   muren: 4, stenen: 5, raak: 5, vulkaanDood: 5, maxVest: 2, maxToren: 2, barbStad: 4, barbMidden: 4, barbBoer: 2,
+  kleinZelfde: 2, /* elke kleine kaart is snel: plaats zoveel legers (Q, 1-1-2027); 0 = elke soort doet wat bij KLEIN staat */
   redPerGevecht: 99, /* na elke worp mag je redden; 1 = maar een keer per gevecht */
 };
 /* nummer: [naam, snel, gewoon, upgrade] */
@@ -51,6 +52,6 @@ const KLEIN = {
 const KLEINSTAPEL = Object.keys(KLEIN).flatMap(k => k[0] === 'h' ? [k] : [k, k]); /* 44 kaarten */
 const isKlein = c => typeof c === 'string';
 const kaartNaam = c => isKlein(c) ? KLEIN[c][0] : KAART[c][0];
-const kaartTekst = (c, up) => isKlein(c) ? KLEIN[c][2] : KAART[c][up ? 3 : 2];
-const isSnel = c => !!(isKlein(c) ? KLEIN[c][1] : KAART[c][1]);
+const kaartTekst = (c, up) => isKlein(c) ? REGELS.kleinZelfde ? `Plaats ${REGELS.kleinZelfde} legers.` : KLEIN[c][2] : KAART[c][up ? 3 : 2];
+const isSnel = c => !!(isKlein(c) ? REGELS.kleinZelfde || KLEIN[c][1] : KAART[c][1]);
 const STAD = { boer: 'boerderij', vest: 'vesting', toren: 'schutterstoren' };

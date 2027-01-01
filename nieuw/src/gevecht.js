@@ -28,6 +28,7 @@ const beginAanval = (S, v, a) => { const p = v.p; eis(S.o[a.van] === p && S.a[a.
 /* wat kun je met deze kaart op dit moment? Geeft een lijst van 'red', 'loop' en 'effect'. */
 const gevechtKan = (S, w, c) => { const g = S.g, p = w ? g.v : g.p, l = [], eigen = w ? S.a[g.naar] : g.n, zes = g.st && g.st[w].filter(x => x === 6).length, mis = g.st && g.st[w].some(x => x < g.vanaf[w]);
   if (g.wacht[w] > 0 && g.red[w] < REGELS.redPerGevecht) l.push('red');
+  if (isKlein(c) && REGELS.kleinZelfde) return ['effect', ...l];
   const eff = { 3: () => w && !g.worp, 4: () => 1, 7: () => 1, 8: () => [g.van, g.naar].some(f => !isStad(f)), 10: () => gevechtLoopt(S, w, 1),
     z1: () => 1, z2: () => 1, z3: () => mis, z4: () => g.worp, z5: () => zes, s2: () => landen(S, p).some(f => f !== g.van && f !== g.naar && S.a[f] > 1), s3: () => landen(S, p).some(f => f !== g.van && f !== g.naar), c4: () => g.verlies[w] + g.wacht[w] > 0, h2: () => 1, h3: () => w && !g.worp }[c];
   if (isSnel(c) && eff && eff()) l.push('effect'); if (eigen - g.wacht[w] > 0 && gevechtLoopt(S, w, 0)) l.push('loop'); return l; };
@@ -61,6 +62,7 @@ ANTW.moment = (S, v, a) => { const g = S.g, w = v.w, p = v.p, c = a.c; if (a.res
   if (a.k === 'loop') { meld(S, p, `legt ${kaartNaam(c)} af om te lopen`); loop(0); return; }
   meld(S, p, `speelt ${kaartNaam(c)} in het gevecht`);
   const stopNu = t => { g.uit = 1; terugNaar(S, t); }, erbij = n => { if (w) S.a[g.naar] += n; else g.n += n; };
+  if (isKlein(c) && REGELS.kleinZelfde) { erbij(REGELS.kleinZelfde); return; }
   ({ 3: () => { const { van, naar, ver } = g; stopNu('wordt tegengehouden'); if (u) doe(S, { d: 'muur', p, rond: naar, n: 2, kaart: 3 }); else if (ver) doe(S, { d: 'muur', p, rond: naar, n: 1, kaart: 3 }); else zetMuur(S, p, naar, van); },
     4: () => { g.heer[w] += u ? 2 : 1; }, h2: () => { g.heer[w] += 1; }, 7: () => erbij(u ? 5 : 3), 8: () => doe(S, { d: 'oordeel', p, u: u ? 1 : 0, strijd: 1, kaart: 8 }), 10: () => loop(1),
     z1: () => { g.extra[w] += 2; }, z2: () => { g.min[1 - w] += 2; },

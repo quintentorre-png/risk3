@@ -17,7 +17,7 @@ const besteLoop = (S, p, v) => { const l = lopers(S, p, v); let b = null; for (c
 const WEG = { 3: 1, 2: 2, 1: 3, 7: 3, 8: 3, 4: 4, 10: 4.5, 9: 5, 6: 5, 5: 5 };
 const slechtste = (S, p) => [...S.hand[p]].sort((a, b) => (WEG[a] + (up(S, p, a) ? 1 : 0)) - (WEG[b] + (up(S, p, b) ? 1 : 0)))[0];
 const oordeelDoel = (S, p, alleen) => { let b = null; for (let f = 0; f < NV; f++) { if (isStad(f) || S.o[f] === p || S.o[f] < 0 || !S.a[f] || alleen && !alleen.includes(f)) continue; const n = S.a[f], dood = n - (S.st[f].vest ? Math.ceil(n / 2) : 1), u = dood * .6 + (S.st[f].boer + S.st[f].vest + S.st[f].toren) * .9 + (buren(S, f).some(x => S.o[x] === p) ? 1 : 0) + score(S, S.o[f]) * .2; if (!b || u > b.u) b = { f, u }; } return b; };
-const kaartWaarde = (S, p, c) => { if (!kanEffect(S, p, c)) return -9; const u = up(S, p, c), A = h => Math.max(0, besteAanval(S, p, h)?.u || 0), B = s => Math.max(0, besteBouw(S, p, s)?.u || 0);
+const kaartWaarde = (S, p, c) => { if (!kanEffect(S, p, c)) return -9; if (isKlein(c) && REGELS.kleinZelfde) return S.klein[p].length + kleinPlus(S, p) > REGELS.kleinMax ? 3 : 1.5; const u = up(S, p, c), A = h => Math.max(0, besteAanval(S, p, h)?.u || 0), B = s => Math.max(0, besteBouw(S, p, s)?.u || 0);
   return ({ 1: () => S.rd < 5 ? 2.2 : .8, 2: () => Math.max(...keusLijst(S, { p, wat: 'speel', trek: u }).filter(x => x !== 2 && x !== 1).map(x => kaartWaarde(S, p, x)), 1) - .2, 4: () => A(u ? 2 : 1) + .2, 5: () => boerderijen(S, p) * .62 + (u ? 1 : 0), 6: () => B() * (u ? 2.5 : 1.8) + .5, 7: () => u ? 2.9 : 1.8, 8: () => (oordeelDoel(S, p)?.u || 0) * .9 - .5 + (u ? 1 : 0), 9: () => B() * .9 + A(0) * (u ? 1.2 : .8), 10: () => 1.4 + Math.max(1.5, A(0), B()) * (u ? 1.5 : 1),
     s1: () => { const a = S.a.map((n, f) => S.o[f] === p && n > 3 && !dreiging(S, p, f) ? n : 0); return Math.max(...a) * .4; }, s4: () => besteAanval(S, p, 0, 1)?.u || 0, s5: () => .7, c1: () => 1.9, c2: () => 1, c3: () => 2, c5: () => 1.9, p1: () => B('boer') + .2, p2: () => 1.3, p3: () => .9, p4: () => .9, p5: () => 1.6, h1: () => 1.2, h2: () => A(1), h4: () => 4 })[c]?.() ?? 0; };
 const veiligMax = l => l.filter(x => x.u > -5).sort((a, b) => b.u - a.u)[0];
@@ -26,7 +26,7 @@ const thuisNodig = (S, p) => S.o[S.thuis[p]] !== p;
 const BOT = {
   opzet: (S, v) => ({ f: besteZet(S, v.p, landen(S, v.p)) }),
   beurt(S, v) { const p = v.p, l = []; const A = besteAanval(S, p), L = Object.keys(lopers(S, p, { over: REGELS.loop, nieuw: 0 })).length ? besteLoop(S, p, { over: REGELS.loop, nieuw: 0 }) : null;
-    if (v.klein) for (const c of new Set(S.klein[p])) { const e = isSnel(c) ? .9 : 0, w = kaartWaarde(S, p, c); if (w > 1.5) l.push({ u: w - e - .4, a: { k: 'kaart', c, hoe: 'effect' } }); if (A && A.u > 2.2) l.push({ u: A.u - 1 - e - (w > 0 ? w * .4 : 0), a: { k: 'kaart', c, hoe: 'aanval' } }); }
+    if (v.klein) for (const c of new Set(S.klein[p])) { const e = isSnel(c) ? .9 : 0, w = kaartWaarde(S, p, c); if (w > (REGELS.kleinZelfde ? 1 : 1.5)) l.push({ u: w - e - .4, a: { k: 'kaart', c, hoe: 'effect' } }); if (!REGELS.kleinZelfde && A && A.u > 2.2) l.push({ u: A.u - 1 - e - (w > 0 ? w * .4 : 0), a: { k: 'kaart', c, hoe: 'aanval' } }); }
     if (v.groot) { for (const c of new Set(S.hand[p])) l.push({ u: kaartWaarde(S, p, c) * ruis(S), a: { k: 'kaart', c, hoe: 'effect' } }); const c = slechtste(S, p); if (A) l.push({ u: A.u, a: { k: 'kaart', c, hoe: 'aanval' } }); if (L) l.push({ u: Math.min(2, L.g * .6), a: { k: 'kaart', c, hoe: 'loop' } }); }
     const b = veiligMax(l); if (b && (b.u > .3 || v.groot && S.hand[p].length > 2 && b.u > 0)) return b.a; return v.mag ? { k: 'klaar' } : { k: 'pas' }; },
   acties(S, v) { const p = v.p, w = { aanval: besteAanval(S, p)?.u || -1, bouw: (besteBouw(S, p)?.u || 0) + .1, boer: 9, oogst: 8, drie: 1.5, loop: besteLoop(S, p, { vrij: 1, nieuw: 0 }) ? 5 : -1 }; const k = [...v.lijst].sort((a, b) => w[b] - w[a])[0]; return w[k] > 0 ? { k } : { klaar: 1 }; },
@@ -47,11 +47,11 @@ const BOT = {
   moment(S, v) { const g = S.g, w = v.w, p = v.p, k = kansNu(S), winst = w ? 1 - k : k, veel = g.wacht[w], heb = momentKaarten(S, w), mag = (c, h) => heb.includes(c) && gevechtKan(S, w, c).includes(h), belang = landWaarde(S, g.naar) + (w && g.naar === S.thuis[p] ? 5 : 0);
     if (w && !g.worp && winst < .5 && belang > 2) for (const c of ['h3', 3]) if (mag(c, 'effect')) return { k: 'effect', c };
     const eigen = w ? S.a[g.naar] : g.n;
-    if (mag('z4', 'effect') && veel >= 2) return { k: 'effect', c: 'z4' };
+    if (!REGELS.kleinZelfde && mag('z4', 'effect') && veel >= 2) return { k: 'effect', c: 'z4' };
     if (veel >= 3 || veel >= 2 && veel >= eigen && belang > 2.5) { const s = S.klein[p].find(c => mag(c, 'red') && !isSnel(c)) ?? S.klein[p].find(c => mag(c, 'red')) ?? (S.hand[p].length > 1 || veel > 3 ? slechtste(S, p) : undefined); if (s !== undefined && mag(s, 'red')) return { k: 'red', c: s }; }
-    if (g.worp && mag('z3', 'effect') && g.st[w].filter(x => x < g.vanaf[w]).length > 2) return { k: 'effect', c: 'z3' };
-    if (mag('z5', 'effect') && g.st[w].filter(x => x === 6).length > 1) return { k: 'effect', c: 'z5' };
-    if (winst > .15 && winst < .65 && belang > 2) for (const c of ['h2', 's2', 'z1', 'z2', 'c4', 4, 7]) if (mag(c, 'effect')) return { k: 'effect', c };
+    if (!REGELS.kleinZelfde && g.worp && mag('z3', 'effect') && g.st[w].filter(x => x < g.vanaf[w]).length > 2) return { k: 'effect', c: 'z3' };
+    if (!REGELS.kleinZelfde && mag('z5', 'effect') && g.st[w].filter(x => x === 6).length > 1) return { k: 'effect', c: 'z5' };
+    if (winst > .15 && winst < .65 && belang > 2) for (const c of [...(REGELS.kleinZelfde ? S.klein[p] : ['h2', 's2', 'z1', 'z2', 'c4']), 4, 7]) if (mag(c, 'effect')) return { k: 'effect', c };
     if (v.stop && k < .3) return { k: 'stop' }; return { k: 'niets' }; },
   hulp: (S, v) => ({ f: [...v.op].sort((a, b) => S.a[b] - S.a[a])[0] }), vlucht: (S, v) => ({ f: besteZet(S, v.p, v.op) }),
 };

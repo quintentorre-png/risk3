@@ -1,0 +1,37 @@
+/* TAFEL · het speelscherm in de stijl van het oude spel (Q, 1-1-2027): een sterrenkleed als tafel, perkament met een inktrand, portretten van de
+   spelers in de hoeken en lakzegels bij de missies. Alleen het uiterlijk; de indeling staat in stijl.css, de portretten maakt src/platen.js. */
+#toneel{background:#141832 url(../assets/huis/doek.webp) 0 0/256px}
+#veld{border:3px solid var(--ink);box-shadow:0 0 0 3px var(--papier),0 0 0 5px var(--ink),0 8px 14px 4px #0009;margin:5px 5px 9px;border-radius:12px;overflow:hidden;background:#141832 url(../assets/huis/doek.webp) 0 0/256px;z-index:1}
+/* de spelers */
+.hoekplaat{width:112px;border:3px solid var(--ink);border-radius:9px;background:var(--k);padding:4px;overflow:visible;box-shadow:0 5px 8px #0009;display:block}
+.hoekplaat .por{display:block;width:100%;height:92px;object-fit:cover;object-position:50% 12%;border:2px solid var(--ink);border-radius:4px 4px 0 0;background:var(--papier)}
+.hoekplaat.p0 .por{object-position:40% 10%}.hoekplaat.p3 .por{object-position:60% 22%}
+.hoekplaat b{display:block;text-align:center;background:none;color:var(--t);font:400 23px/1 Kaartletter,Kopletter,serif;padding:5px 0 4px;white-space:nowrap;overflow:hidden}
+.hoekplaat span{display:flex;justify-content:center;gap:5px;background:var(--papier) url(../assets/huis/papier.webp) 50%/330px;border:2px solid var(--ink);border-radius:3px;padding:2px 3px;font-size:21px;line-height:1.1;font-weight:800;min-height:28px}
+.hoekplaat span+span{margin-top:-2px;min-height:0;font-size:16px;padding:1px}.hoekplaat .kl-k{display:inline-block;width:14px;height:21px;border:2px solid var(--ink);border-radius:3px;background:#f6ecd2;box-shadow:inset 0 0 0 2px #c79a3a}.hoekplaat .kl-k.m{background:#9cc9ea;box-shadow:inset 0 0 0 2px #2f6ca3;margin-left:5px}
+.hoekplaat i{position:absolute;top:-4px;width:50px;height:52px;display:grid;place-items:center;background:url(../assets/groot/lak1.webp) 50%/contain no-repeat;color:#fff;font:800 24px/1 "Alegreya Sans",sans-serif;text-shadow:0 2px 0 #4a0711;padding-bottom:3px;filter:drop-shadow(0 3px 2px #0008)}
+.hoekplaat.l i{right:-34px}.hoekplaat.r i{left:-34px}
+.hoekplaat.nu{box-shadow:0 0 0 4px var(--goud),0 0 22px 8px #ffd23faa}.hoekplaat.weg{opacity:1}.hoekplaat.weg .por,.hoekplaat.weg i{filter:grayscale(1) brightness(.75)}
+.tel .hoekplaat{width:134px;padding:4px}.tel .hoekplaat .por{height:84px}.tel .hoekplaat b{font-size:28px;padding:5px 0 3px}.tel .hoekplaat span{font-size:28px;padding:1px 3px}.tel .hoekplaat span+span{font-size:22px}.tel .hoekplaat .kl-k{width:17px;height:26px}.tel .hoekplaat i{width:62px;height:64px;font-size:31px}.tel .hoekplaat.l i{right:-44px}.tel .hoekplaat.r i{left:-44px}
+/* knoppen: perkament met inkt, goud voor wat je waarschijnlijk wilt */
+button{background-color:#e9d9b0;box-shadow:0 3px 0 var(--ink);border-radius:9px}button.go{background-color:#ffd23f}button:not(:disabled):active{translate:0 3px;box-shadow:none}
+.krt,.mis,.keus button{box-shadow:none}.krt img{box-shadow:0 4px 7px #000a}.krt.kan{box-shadow:0 0 0 3px var(--goud),0 0 13px 3px #ffd23f88}.krt:active,.mis:active,.keus button:active{translate:none!important}
+/* de missies */
+.mis{background:var(--papier) url(../assets/huis/papier.webp) 50%/520px;border:3px solid var(--ink);border-radius:5px;box-shadow:0 3px 5px #0008;padding:1px 9px 1px 3px;gap:7px}.mis .pt,.mis.twee .pt{width:54px;height:54px;margin:-4px 0;background:url(../assets/groot/lak2.webp) 50%/contain no-repeat;color:#fff;font-size:25px;text-shadow:0 2px 0 #0009;padding-bottom:3px}.mis.twee .pt{background-image:url(../assets/groot/lak1.webp)}
+.mis.klaar{background:#cfe0b4}.tel .mis .pt,.tel .mis.twee .pt{width:84px;height:86px;font-size:39px;margin:-6px 0}
+/* wat kun je doen: een vel perkament */
+#doe{background:var(--papier) url(../assets/huis/papier.webp) 50%/660px;color:var(--ink);border:3px solid var(--ink);border-radius:8px;box-shadow:0 3px 7px #0009,inset 0 0 24px #c9ae7a66;margin:5px 8px 6px 0;padding:5px 11px 7px;gap:5px}#doe p,.nws{font-size:17.5px;line-height:1.14}#doe h2{color:var(--ink);font:400 25px/1 Kopletter,"Alegreya Sans",serif}#doe .kop small{opacity:1;color:#5a4a30;font-weight:700}
+#doe .mn{background:#2a2140;color:var(--papier);border-color:var(--ink)}.nws b{color:color-mix(in srgb,var(--k) 82%,#000)}.tel #doe{margin:10px 8px 10px 0;padding:12px 16px 16px}.tel #doe h2{font-size:39px}.tel #missies{margin-right:8px;padding-top:8px}
+.sec{text-shadow:0 1px 3px #000}#nieuws{background:var(--papier);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 8px #0008}#nieuws b{color:color-mix(in srgb,var(--k) 82%,#000)}
+#info{background:var(--papier) url(../assets/huis/papier.webp) 50%/660px;color:var(--ink);border:3px solid var(--ink);box-shadow:0 6px 12px #000a}
+/* dag en nacht (dagdeel.js) */
+#l-uur image,#l-uurhoog image{transition:opacity 2.6s ease-in-out}
+/* het einde: de kaart De Wereld (einde.js) */
+.blad.e-blad{position:absolute;inset:0;max-width:none;max-height:none;width:auto;border:0;outline:0;border-radius:0;padding:0;background:#141d3c url(../assets/huis/doek.webp) 50%/256px;color:#ece2d7;display:flex;align-items:center;justify-content:center;gap:90px}
+.e-kaart{position:relative;flex:none;width:530px;aspect-ratio:2/3;border:14px solid #ece0c4;outline:4px solid var(--ink);box-shadow:10px 16px 0 4px #0008;overflow:hidden;background:#4a1a33}.e-beeld{position:absolute;inset:-2.4%}.e-beeld img{position:absolute}.e-beeld>img:first-child{inset:0;width:100%;height:100%}
+.e-d0{left:3%;top:1.667%;width:32%}.e-d1{left:67%;top:1.667%;width:30%}.e-d2{left:3%;top:72.667%;width:30%}.e-d3{left:69%;top:72.667%;width:28%}.e-ruiter{left:26%;top:30%;width:48%;height:38%;object-fit:contain}
+.e-zij{width:700px;display:grid;justify-items:center;gap:20px;text-align:center}.e-blad .e-zij h1{display:flex;gap:30px;align-items:center;justify-content:center;font:400 92px/1 Kaartletter,Kopletter,serif;margin:0;color:#ece2d7;text-shadow:0 4px 0 var(--ink)}.e-zij h1 span{color:color-mix(in srgb,var(--k) 62%,#fff)}.e-zij p{margin:0;font-size:25px}.e-zij p b{display:block;color:#ecc25e;font-size:38px;line-height:1.1}
+.e-tabel{border-collapse:collapse;background:#ece0c4;color:var(--ink);border:5px solid var(--ink);outline:5px solid #ece0c4;box-shadow:5px 7px 0 5px #0007;font-size:27px;line-height:1.15;text-align:left}.e-tabel :is(td,th){padding:6px 16px;text-align:center}.e-tabel thead th{font-size:21px}.e-tabel tbody th{text-align:left}.e-tabel tbody tr{border-top:1px solid #18121e55}.e-tabel .wint{background:#ecc25e8c}.e-tabel th i{display:inline-block;width:20px;height:20px;border:2px solid var(--ink);background:var(--k);margin-right:10px;vertical-align:-2px}
+.e-zij .plaat{width:540px;min-height:78px;font:400 38px/1 Kaartletter,Kopletter,serif}.e-twee{display:flex;gap:20px;width:540px}.e-twee .plaat{flex:1;width:auto;font-size:26px}.tel .e-tabel{font-size:33px}.tel .e-tabel thead th{font-size:27px}.tel .e-zij{gap:16px}.tel .e-zij p{font-size:31px}.tel .e-zij .plaat{min-height:84px}.tel .e-twee .plaat{font-size:30px}
+#doe .rij:last-child button{font-size:18px;padding:4px 8px}#doe .rij:last-child{gap:6px}#doe .kop>div{min-width:0}#doe .stap button{width:40px;padding:0}.tel #doe h2{font-size:33px}.tel #doe .rij:last-child button{font-size:32px;padding:6px 16px}.tel #doe .mn{font-size:26px;padding:6px 13px}.tel #doe .stap button{width:80px;padding:0}
+.e-zij{background:radial-gradient(closest-side,#141d3c 72%,#141d3c00);padding:20px 0}

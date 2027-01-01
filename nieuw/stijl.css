@@ -53,3 +53,7 @@ section{min-width:0;position:relative}#hand,#klein{z-index:3}#hand{grid-area:h;p
 /* kamer */
 .zaal{display:flex;justify-content:space-between;gap:24px}.zaal .qr{flex:none;width:170px}.zaal .qr svg{display:block;width:100%;height:auto;border-radius:8px}.code{letter-spacing:.14em}.blad input{font:700 1em "Alegreya Sans";padding:8px 12px;border:3px solid #18121e;border-radius:9px;background:#fffaf0;color:#18121e}.stoel button:disabled{opacity:.85}
 .tel .zaal .qr{width:200px}.tel .blad .stoel img{height:96px}
+
+/* een kaart die gespeeld wordt (kaartvlucht.js) */
+#vlucht{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden}.vl-kaart{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center}.vl-kaart img{width:100%;display:block;border-radius:20px;box-shadow:0 14px 30px #000b}
+.vl-kaart b{margin-top:10px;white-space:nowrap;background:var(--k);color:var(--t);border:3px solid var(--ink);outline:2px solid var(--papier);font:800 27px/1 "Alegreya Sans",sans-serif;padding:7px 16px 9px}.tel .vl-kaart b{font-size:36px}

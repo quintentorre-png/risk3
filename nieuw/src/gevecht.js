@@ -47,7 +47,7 @@ Object.assign(STAP, {
     doe(S, { d: 'moment', w: 0 }, { d: 'moment', w: 1 }, { d: 'doden' }); },
   doden(S) { const g = S.g; if (!g || g.uit) return; const a = sterf(S, 0), b = sterf(S, 1); g.dood = [a, b]; if (g.n <= 0 || S.a[g.naar] <= 0) { doe(S, { d: 'slot' }); return; } if (g.stop) { terugNaar(S, `stopt met vechten bij ${naam(g.naar)}`); return; } doe(S, { d: 'gooi' }); },
   slot(S) { const g = S.g; if (!g) return; const f = g.naar, w = g.v; S.g = null; S.uitslag = { p: g.p, v: w, f, n: g.n, over: S.a[f], verlies: g.verlies, van: g.van, st: g.st, vanaf: g.vanaf, n0: g.n0, v0: g.v0 };
-    if (g.n > 0 && S.a[f] <= 0) { neem(S, g.p, f, g.n); meld(S, g.p, `${w >= 0 || g.v0 ? 'verovert' : 'neemt'} ${naam(f)}${w >= 0 ? ' van ' + PN[w] : ''} met ${legers(g.n)}`, f); doe(S, { d: 'over', p: g.p, van: g.van, naar: f }); return; }
+    if (g.n > 0 && S.a[f] <= 0) { neem(S, g.p, f, g.n); meld(S, g.p, `${w >= 0 || g.v0 ? 'verovert' : 'neemt'} ${naam(f)}${w >= 0 ? ' van ' + PN[w] : ''} met ${legers(g.n)}`, f); doe(S, { d: 'steden', p: g.p, f }, { d: 'over', p: g.p, van: g.van, naar: f }); return; }
     if (S.a[f] <= 0) { S.a[f] = 0; S.o[f] = -1; } meld(S, g.p, `verliest het gevecht om ${naam(f)}`, f); verlaat(S, g.van); },
   naLoop(S, { w }) { const g = S.g; if (!g) return; if (!w) { g.n = S.a[g.van]; S.a[g.van] = 0; if (g.n <= 0) { S.g = null; verlaat(S, g.van); meld(S, g.p, `trekt alle legers weg uit het gevecht om ${naam(g.naar)}`, g.naar); } } },
 });

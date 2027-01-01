@@ -43,6 +43,9 @@ const BOT = {
   breek(S, v) { return breekLijst(S, v.p).find(x => x.f !== undefined && S.o[x.f] >= 0) || { klaar: 1 }; },
   oordeel(S, v) { const b = oordeelDoel(S, v.p, v.strijd ? [S.g.van, S.g.naar] : null); if (b) return { f: b.f }; return { klaar: 1 }; },
   kets(S, v) { const l = ketsDoel(S, v.p, v.f).filter(f => S.o[f] !== v.p), d = S.a[v.f]; if (d < 4 && !(S.st[v.f].vest + S.st[v.f].boer + S.st[v.f].toren)) return {}; const b = l.sort((a, b) => (S.o[b] >= 0 ? S.a[b] : 0) - (S.o[a] >= 0 ? S.a[a] : 0))[0]; return b === undefined ? {} : { naar: b }; },
+  /* houden als het land te houden is en de steden nog iets opleveren, anders slopen voor legers */
+  steden(S, v) { const { p, f, n } = v, s = S.st[f], vast = Math.max(.1, Math.min(.95, .9 - (dreiging(S, p, f) - S.a[f] * .5) * .12)), nut = s.boer * 1.9 * (REGELS.rondes - S.rd) / 6 + (s.vest + s.toren) * .9, met = doelWaarde(S, p); S.st[f] = { boer: 0, vest: 0, toren: 0 }; const zonder = doelWaarde(S, p); S.st[f] = s;
+    return { k: met - zonder + nut * (vast - (1 - vast) * .7) >= n * REGELS.sloopLegers * .8 ? 'houd' : 'sloop' }; },
   over(S, v) { const p = v.p, m = v.max, a = dreiging(S, p, v.van), b = dreiging(S, p, v.naar), wv = landWaarde(S, v.van) + (v.van === S.thuis[p] ? 4 : 0); let blijf = Math.round(m * a * wv / (a * wv + b * landWaarde(S, v.naar) * 1.5 + .01)); blijf = Math.max(1, Math.min(m - 1, blijf)); return { n: m - blijf }; },
   moment(S, v) { const g = S.g, w = v.w, p = v.p, k = kansNu(S), winst = w ? 1 - k : k, veel = g.wacht[w], heb = momentKaarten(S, w), mag = (c, h) => heb.includes(c) && gevechtKan(S, w, c).includes(h), belang = landWaarde(S, g.naar) + (w && g.naar === S.thuis[p] ? 5 : 0);
     if (w && !g.worp && winst < .5 && belang > 2) for (const c of ['h3', 3]) if (mag(c, 'effect')) return { k: 'effect', c };
@@ -56,5 +59,5 @@ const BOT = {
   hulp: (S, v) => ({ f: [...v.op].sort((a, b) => S.a[b] - S.a[a])[0] }), vlucht: (S, v) => ({ f: besteZet(S, v.p, v.op) }),
 };
 /* een antwoord dat altijd mag, voor als er iets misgaat */
-const nood = S => { const v = S.vraag; if (v.t === 'beurt') return v.mag ? { k: 'klaar' } : { k: 'pas' }; if (v.t === 'moment') return { k: 'niets' }; return { klaar: 1 }; };
+const nood = S => { const v = S.vraag; if (v.t === 'beurt') return v.mag ? { k: 'klaar' } : { k: 'pas' }; if (v.t === 'steden') return { k: 'houd' }; if (v.t === 'moment') return { k: 'niets' }; return { klaar: 1 }; };
 const bedenk = S => BOT[S.vraag.t](S, S.vraag);

@@ -5,7 +5,7 @@ const REGELS = {
   hand: 5, loop: 10, leegPerLoop: 1, groepen: [4, 3, 2, 1], startLegers: 2, lossePerSpeler: 2,
   kleinStart: 2, kleinMax: 5, kleinPerBeurt: 1, kleinHoofdstad: 1, kleinMidden: 2,
   muren: 4, stenen: 5, raak: 5, vulkaanDood: 5, maxVest: 2, maxToren: 2, barbStad: 4, barbMidden: 4, barbBoer: 2,
-  kleinZelfde: 2, /* elke kleine kaart is snel: plaats zoveel legers (Q, 1-1-2027); 0 = elke soort doet wat bij KLEIN staat */
+  kleinZelfde: 2, sloopLegers: 1, /* elke kleine kaart is snel: plaats zoveel legers (Q, 1-1-2027); 0 = elke soort doet wat bij KLEIN staat */
   redPerGevecht: 99, /* na elke worp mag je redden; 1 = maar een keer per gevecht */
 };
 /* nummer: [naam, snel, gewoon, upgrade] */

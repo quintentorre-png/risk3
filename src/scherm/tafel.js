@@ -6,7 +6,7 @@
    Het geldt niet op de tv en de telefoon; die hebben hun eigen scherm (src/online/). */
 const TAFEL = (() => {
   const B = document.body, $$ = i => document.getElementById(i);
-  const actief = () => B.classList.contains('tafel') && !B.classList.contains('tv') && !B.classList.contains('telefoon');
+  const actief = () => B.classList.contains('tafel') && !B.classList.contains('telefoon');
   const plek = {}, rand = () => KAARTRAND.aan(); // rand: het bord op een tarotkaart, zonder perkament (kaartrand.js)
   let laag = null, kelken, perk, ramen, knoppen, maat = '', schaal = 1, sleep = null, sleepKlaar = 0;
   const maak = (tag, id, ouder) => { const e = document.createElement(tag); e.id = id; ouder.appendChild(e); return e; };

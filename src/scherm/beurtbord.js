@@ -1,8 +1,8 @@
 /* BEURTBORD · wie is er aan de beurt, op het speelscherm (st-beurt-3c met st-beurt-3a, Q 28-12 19:16 UTC). Links van het rondebord hangt een bordje met
    het portret en de naam in de kleur van wie speelt, rechts een kleiner bordje met wie daarna komt. De portretten van de anderen zijn grijs (kaartrand.css).
-   Gaat de beurt verder, dan klappen de bordjes om. VAANDEL weet wie er aan de beurt is en roept zet() aan; op de tv en de telefoon hangt nog zijn doek. */
+   Gaat de beurt verder, dan klappen de bordjes om. VAANDEL weet wie er aan de beurt is en roept zet() aan; op de telefoon hangt nog zijn doek. */
 const BEURTBORD = (() => {
-  const $$ = i => document.getElementById(i), aan = () => typeof KAARTRAND !== 'undefined' && KAARTRAND.aan() && !!$$('kr-tablet') && !ONLINE.tv;
+  const $$ = i => document.getElementById(i), aan = () => typeof KAARTRAND !== 'undefined' && KAARTRAND.aan() && !!$$('kr-tablet');
   const veilig = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), KLEUREN = ['Blauw', 'Rood', 'Geel', 'Zwart'];
   const el = id => $$(id) || $$('kr-tablet').parentNode.appendChild(Object.assign(document.createElement('div'), { id, className: 'kr-beurt' }));
   const klap = (e, html, stijl, beweeg) => {

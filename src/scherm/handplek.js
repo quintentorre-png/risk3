@@ -1,5 +1,5 @@
 /* HANDPLEK · waar je kaarten liggen op een laptop, en de knoppen boven Menu (hand-plek-4 in het animatielab, goedgekeurd door Q 28-12 21:49 UTC)
-   rust     een ander is aan de beurt, of je doet iets op het bord: kleine hele kaarten linksonder, zodat elk gebied vrij is
+   rust     een ander is aan de beurt, of je doet iets op het bord: kleine kaarten linksonder, zo dicht op elkaar dat elk leger te zien blijft
    beurt    jij mag een kaart kiezen: een grote waaier in het midden. Gaat je muis naar het bord, dan zakt hij; ga je naar beneden, dan komt hij terug
    gekozen  de kaart die je koos staat groot in het midden met de drie keuzes ernaast (kaartrand.css), de rest ligt weer in rust
    Aanwijzen maakt een kaart alleen groter, vanaf de onderkant; de buren schuiven opzij. Een kaart is altijd echt groot en alleen verkleind te zien, dus nooit wazig.
@@ -10,7 +10,7 @@ const HANDPLEK = (() => {
   const l = () => [...$$('hand').querySelectorAll('button[data-c]')], hier = () => KAARTRAND.aan() && !KAARTRAND.smal();
   /* breed = zichtbare breedte, stap = afstand tussen de kaarten, meer = hoeveel groter onder je muis */
   const maat = (n, s, ruim) => {
-    const b = laag.offsetWidth, h = laag.offsetHeight, w = s === 'beurt' ? { x: b / 2 - 190, y: h - 6 + (laagte ? 242 : 0), breed: 204, stap: 158, vak: 540, hoek: 2.6, boog: 5, meer: laagte ? 1 : 1.32 } : { x: 0, y: h - 18, breed: 108, stap: 88, vak: ruim || 352, hoek: 0, boog: 0, meer: 1.9 };
+    const b = laag.offsetWidth, h = laag.offsetHeight, w = s === 'beurt' ? { x: b / 2 - 190, y: h - 6 + (laagte ? 242 : 0), breed: 204, stap: 158, vak: 540, hoek: 2.6, boog: 5, meer: laagte ? 1 : 1.32 } : { x: 0, y: h - 18, breed: 108, stap: 88, vak: ruim || 232 /* verder naar rechts staan de legers van de mijn en de hoofdstad in het zuiden */, hoek: 0, boog: 0, meer: 1.9 };
     w.stap = n > 1 ? Math.min(w.stap, w.vak / (n - 1)) : 0; if (s !== 'beurt') w.x = 226 + (n - 1) / 2 * w.stap; if (n > 5) w.hoek *= 5 / n; return w;
   };
   const zet = (k, p) => { for (const [n, v] of Object.entries(p)) k.style.setProperty('--h' + n, v); };

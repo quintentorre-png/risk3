@@ -18,12 +18,12 @@ const KLEINHAND = (() => {
   const leg = () => {
     if (!vak) return; const L = vak.parentNode, B = L.offsetWidth, H = L.offsetHeight, sm = L.classList.contains('smal'), n = lijst.length, k = isKlein(ui.kaart) ? ui.kaart : '', stand = HANDPLEK.stand, nu = mag(), h = S.hand[scherm] ? S.hand[scherm].length : 0;
     const alleen = nu && !S.vraag.groot && !k; // je gewone kaart is gespeeld: nu gaat het alleen nog om deze
-    const p = sm ? { x: alleen ? B / 2 - 150 : 800, b: alleen ? 190 : 128, stap: alleen ? 150 : Math.min(74, 400 / n), y: H - 20 }
+    const p = sm && !nu ? { x: 772, b: 76, stap: 5, y: H - 20 } /* een stapeltje: ernaast staan de legers van de mijn en de hoofdstad in het zuiden */ : sm ? { x: alleen ? B / 2 - 150 : 800, b: alleen ? 190 : 128, stap: alleen ? 150 : Math.min(74, 400 / n), y: H - 20 }
       : alleen ? { x: B / 2 - 130 - (n - 1) * 65, b: 168, stap: 130, y: H - 16 }
       : stand === 'beurt' ? { x: B / 2 + 246, b: 104, stap: Math.min(40, 76 / Math.max(1, n - 1)), y: H - 20 }
       : stand === 'gekozen' && !k ? { x: B / 2 + 330, b: 72, stap: Math.min(30, 56 / Math.max(1, n - 1)), y: H - 20 }
       : k ? { x: B / 2 + 330, b: 72, stap: 24, y: H - 20 }
-      : { x: h ? 226 + (h - 1) * 88 + 72 + 54 : 226, b: 72, stap: 40, y: H - 20 };
+      : { x: h ? 226 + Math.min((h - 1) * 88, 232) + 54 + 38 : 226, b: 64, stap: Math.min(40, 64 / Math.max(1, n - 1)), y: H - 20 };
     let i = 0; for (const c of lijst) { const e = knop[c], groot = c === k, wijs = !groot && c === kijk, b = groot ? sm ? 440 : 270 : p.b * (wijs ? sm ? 3 : alleen ? 1.35 : 2.6 : 1), s = b / 270, x = groot ? sm ? 966 : B / 2 - 150 : Math.min(p.x + i * p.stap, B - 300 - (wijs ? b / 2 : 0));
       e.style.cssText = `left:${Math.round(x)}px;top:${groot ? H - 24 : p.y}px;--s:${s.toFixed(4)};z-index:${groot ? 9 : wijs ? 10 : i + 1}`; e.setAttribute('aria-pressed', groot); e.classList.toggle('wijs', wijs); if (!groot) i++; }
     vak.classList.toggle('mag', nu); vak.classList.toggle('alleen', alleen);

@@ -17,7 +17,7 @@ const MANAKEUS = (() => {
   const open = v => {
     const m = MOM[v.wat], kant = (k, [naam, stukken], prijs) => `<button type="button" class="mk-keus ${k}" data-k="${k}" aria-label="${naam}${k === 'b' ? ', leg 1 minor arcana af' : ''}"><span class="mk-veld"><img class="mk-prent" src="assets/doos/k${NR[v.kaart]}.webp" alt="">${stukken()}</span><b>${woord(naam)}</b><span class="mk-prijs">${prijs}</span></button>`;
     blad.hidden = false;
-    blad.innerHTML = `<h2 class="naamband" aria-label="${m.vraag}">${woord(m.vraag.replace('?', ''))}</h2><div class="mk-paar">${kant('a', m.a, woord('gratis'))}${kant('b', m.b, `<i class="mk-munt">${stuk(munt())}</i>${woord('een minor arcana')}`)}</div>`;
+    blad.innerHTML = `<h2 class="naamband" aria-label="${m.vraag}">${woord(m.vraag.replace('?', ''))}</h2><div class="mk-paar">${kant('a', m.a, woord('gratis'))}${kant('b', m.b, `<i class="mk-munt">${stuk(munt())}</i>${woord('minor arcana')}`)}</div>`;
     if (ANI.RM) return;
     /* de kaart komt op en gaat als twee kaarten uit elkaar; daarna komen de stukken omhoog */
     const twee = [$$('.a'), $$('.b')], mid = innerWidth / 2, wijd = b => { const r = b.getBoundingClientRect(); return mid - r.left - r.width / 2; };

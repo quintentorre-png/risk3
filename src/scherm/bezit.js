@@ -19,7 +19,7 @@ const BEZIT = (() => {
     return x.getImageData(0, 0, B, H).data; };
 
   /* hoe ver elk punt binnen de rand ligt (twee keer over het beeld vegen) */
-  const diep = q => { const n = B * H, a = new Float32Array(n), R = Math.SQRT2; for (let i = 0; i < n; i++) a[i] = q[i * 4 + 3] > 127 ? 999 : 0;
+  const diep = q => { const n = B * H, a = new Float32Array(n), R = Math.SQRT2; for (let i = 0; i < n; i++) a[i] = q[i * 4 + 3] > 127 && i >= B && i < n - B && i % B && i % B < B - 1 ? 999 : 0; /* land tot de rand van het bord: daar loopt de lijn langs de rand, anders springt hij schuin terug naar zijn begin */
     for (let i = B + 1; i < n; i++) if (a[i]) a[i] = Math.min(a[i], a[i - 1] + 1, a[i - B] + 1, a[i - B - 1] + R, a[i - B + 1] + R);
     for (let i = n - B - 2; i >= 0; i--) if (a[i]) a[i] = Math.min(a[i], a[i + 1] + 1, a[i + B] + 1, a[i + B + 1] + R, a[i + B - 1] + R);
     return a; };

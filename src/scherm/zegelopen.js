@@ -30,7 +30,7 @@ const ZEGELOPEN = (() => {
       el.style.left = (B - el.offsetWidth) / 2 + 'px'; el.style.top = (H - el.offsetHeight) / 2 + 'px'; return;
     }
     const s = Math.min(H / 900, B / 1600); maat(Math.max(.72, s * 1.1));
-    const p = $$(ONLINE.tv ? 'tv-perkament' : 'z-perkament'), pr = p && p.getBoundingClientRect(), x0 = pr && pr.width ? pr.left : B, w = el.offsetWidth, h = el.offsetHeight, x = Math.max(8, x0 / 2 - w / 2);
+    const p = !ONLINE.tv && $$('z-perkament'), pr = p && p.getBoundingClientRect(), x0 = pr && pr.width ? pr.left : B, w = el.offsetWidth, h = el.offsetHeight, x = Math.max(8, x0 / 2 - w / 2);
     const vakken = zegel(S, k)[4].map(f => document.querySelector(`#kaart path[data-i="${f}"]`)).filter(Boolean).map(e => e.getBoundingClientRect());
     const last = y => vakken.reduce((n, r) => n + Math.max(0, Math.min(r.right, x + w) - Math.max(r.left, x)) * Math.max(0, Math.min(r.bottom, y + h) - Math.max(r.top, y)), 0);
     const y = [H - h - 14 * s, (H - h) / 2, 14 * s].map(y => [y, last(y)]).reduce((a, b) => b[1] < a[1] * .8 ? b : a)[0];

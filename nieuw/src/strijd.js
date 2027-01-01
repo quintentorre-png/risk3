@@ -5,7 +5,7 @@ const wieP = p => p < 0 ? 'Barbaren' : PN[p];
 const STRIJD = { vorig: '',
   teken(S, toon) { const e = $('strijd'), g = S.g; if (!g || !toon) { e.hidden = true; STRIJD.vorig = ''; return; } const nu = g.st ? g.worp + JSON.stringify(g.st) : '', vers = nu && nu !== STRIJD.vorig; STRIJD.vorig = nu; e.hidden = false; STRIJD.kant(g.van, g.naar);
     const n = aantal(S, g), r = raakNu(S, g), t = torens(S, g.van) + g.heer[0], V = vestingen(S, g.naar), k = Math.max(1, Math.min(99, Math.round(kansNu(S) * 100))), vs = g.vanaf || r, na = S.vraag && S.vraag.t === 'moment' && g.st;
-    const kant = (w, p, m, x) => `<div class="kant ${w ? 'v' : ''}"><img src="beeld/mantel-${p < 0 ? 4 : p}${m > 4 ? 1 : 0}.webp" alt=""><div><strong>${wieP(p)}</strong><u>${m}</u><small>${x}</small></div></div>`;
+    const kant = (w, p, m, x) => `<div class="kant ${w ? 'v' : ''}"><img src="nieuw/beeld/mantel-${p < 0 ? 4 : p}${m > 4 ? 1 : 0}.webp" alt=""><div><strong>${wieP(p)}</strong><u>${m}</u><small>${x}</small></div></div>`;
     e.innerHTML = kant(0, g.p, g.n, `Gooit ${n[0]} ${n[0] === 1 ? 'steen' : 'stenen'}, raak vanaf ${r[0]}.${t ? ` ${t} ${t === 1 ? 'schutterstoren' : 'schutterstorens'}.` : ''}`) + kant(1, g.v, S.a[g.naar], `Gooit ${n[1]} ${n[1] === 1 ? 'steen' : 'stenen'}, raak vanaf ${r[1]}.${V ? ` ${V} ${V === 1 ? 'vesting' : 'vestingen'}.` : ''}`)
       + [0, 1].map(w => `<div class="stn ${w ? 'v' : ''} ${vers ? 'nieuw' : ''}">${g.st ? g.st[w].map((x, i) => steen(x, x >= vs[w], i)).join('') : ''}</div>`).join('')
       + [0, 1].map(w => `<div class="verlies ${w ? 'v' : ''}">${na ? g.wacht[w] ? `${wieP(w ? g.v : g.p)} verliest ${legers(g.wacht[w])}` : g.raak[1 - w] ? 'Gered, niemand sterft' : 'Niemand geraakt' : ''}</div>`).join('')
@@ -13,6 +13,6 @@ const STRIJD = { vorig: '',
   /* het vel komt aan de kant waar niet wordt gevochten, zodat je beide gebieden blijft zien */
   kant(a, b) { const l = (T[a].plek[0] + T[b].plek[0]) / 2 > BORD.maat[0] / 2; $('strijd').style.left = l ? '25%' : '75%'; },
   uitslag(u) { const e = $('strijd'), wint = u.n > 0 && u.over <= 0; e.hidden = false; STRIJD.vorig = ''; STRIJD.kant(u.van, u.f);
-    e.innerHTML = [0, 1].map(w => { const p = w ? u.v : u.p, v = w ? u.v0 : u.n0; return `<div class="kant ${w ? 'v' : ''}"><img src="beeld/mantel-${p < 0 ? 4 : p}0.webp" alt=""><div><strong>${wieP(p)}</strong><u>${w ? u.over : u.n}</u><small>van ${legers(v)} over</small></div></div>`; }).join('')
+    e.innerHTML = [0, 1].map(w => { const p = w ? u.v : u.p, v = w ? u.v0 : u.n0; return `<div class="kant ${w ? 'v' : ''}"><img src="nieuw/beeld/mantel-${p < 0 ? 4 : p}0.webp" alt=""><div><strong>${wieP(p)}</strong><u>${w ? u.over : u.n}</u><small>van ${legers(v)} over</small></div></div>`; }).join('')
       + [0, 1].map(w => `<div class="stn nieuw ${w ? 'v' : ''}">${u.st[w].map((x, i) => steen(x, x >= u.vanaf[w], i)).join('')}</div>`).join('') + `<div class="ligt" style="font-size:1.5em;font-weight:800">${wint ? `${wieP(u.p)} verovert ${naam(u.f)}.` : `${wieP(u.v)} ${u.v < 0 ? 'houden' : 'houdt'} ${naam(u.f)}.`}</div>`; },
 };

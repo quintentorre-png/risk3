@@ -4,7 +4,7 @@
 
 Een fantasy-bordspel over gebieden, mana en zegels, voor 4 spelers op de kaart Kruisvuur. Dit is de online versie: alleen, samen op één scherm, of ieder op een eigen scherm (zie Online samen spelen). De rest speelt de computer.
 
-**Sinds 1-1-2027 staat op de site het nieuwe spel uit [`nieuw/`](nieuw/README.md)** (missies, minor arcana, bord De twee poorten). `index.html` stuurt iedereen daarheen, ook met een kamercode erachter. Alles hieronder gaat over het oude spel; dat opent met `oud.html` (en het lab nog steeds met `?lab`).
+**Sinds 1-1-2027 staat op de site het nieuwe spel uit [`nieuw/`](nieuw/README.md)** (missies, minor arcana, bord De twee poorten). `index.html` is dat spel, ook met een kamercode erachter. Alles hieronder gaat over het oude spel; dat opent met `oud.html` (en het lab nog steeds met `?lab`).
 
 Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:8000. Er is geen bouwstap.
 
@@ -29,7 +29,7 @@ Lokaal spelen: `python3 -m http.server` in deze map en open http://localhost:800
 
 | Map | Wat |
 |---|---|
-| `index.html` | Stuurt door naar `nieuw/`, of met `?lab` naar `oud.html`. |
+| `index.html` | Het spel (code in `nieuw/`). Met `?lab` stuurt hij door naar `oud.html`. |
 | `oud.html` | De pagina van het oude spel. Laadt `src/laad.js`, verder niets. |
 | `src/laad.js` | De volgorde waarin alles geladen wordt. Een nieuw bestand zet je hier in de lijst. |
 | `src/regels/` | `kaart.js` (de 33 gebieden) en `engine.js` (alle regels, zonder scherm). De stand is gewone JSON; elke keuze is een vraag met een antwoord. |

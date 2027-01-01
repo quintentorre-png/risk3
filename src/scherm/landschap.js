@@ -10,11 +10,11 @@ const LANDSCHAP = (() => {
   const stil = () => ANI.RM || !ANI.aan(), staand = () => innerWidth < innerHeight, [BW, BH] = LANDBORD.maat, deel = (v, d) => v / d * 100 + '%';
   const laag = document.createElement('div'); laag.id = 'land'; laag.setAttribute('aria-hidden', 'true');
   laag.innerHTML = `<div class="l-lucht"></div><div class="l-bank"><i></i></div><div class="l-vlak"><img src="${LANDBORD.beeld}" alt="" draggable="false" style="left:0;top:0;width:100%">
-    <img class="l-ver" src="assets/bord/verland.webp" alt="" draggable="false" style="left:${deel(-LANDBORD.zij, BW)};top:${deel(-LANDBORD.achter, BH)};width:${deel(BW + 2 * LANDBORD.zij, BW)}"><canvas class="l-schaduw"></canvas></div><div class="l-waas"></div>`;
+    <img class="l-ver" src="${LANDBORD.ver || 'assets/bord/verland.webp'}" alt="" draggable="false" style="left:${deel(-LANDBORD.zij, BW)};top:${deel(-LANDBORD.achter, BH)};width:${deel(BW + 2 * LANDBORD.zij, BW)}"><canvas class="l-schaduw"></canvas></div><div class="l-waas"></div>`;
   const $ = q => laag.querySelector(q), vlak = $('.l-vlak'), grond = $('.l-vlak img'), schaduw = $('.l-schaduw'), lucht = [$('.l-lucht'), $('.l-bank')], bank = $('.l-bank i'), waas = $('.l-waas');
-  const staan = LANDDOEK(schaduw, Math.min(innerWidth, innerHeight) < 600), leven = LANDLEVEN(staan), { alle, vlam } = staan, vast = alle.filter(s => s.soort === ''), los = alle.filter(s => s.soort !== '');
+  const staan = LANDDOEK(schaduw, Math.min(innerWidth, innerHeight) < 600), leven = LANDLEVEN(staan), { alle, vlam } = staan, vast = alle.filter(s => s.soort === ''), plat = alle.filter(s => s.soort === 'p'), los = alle.filter(s => s.soort !== '' && s.soort !== 'p'); /* plat: hoort bij de tekening van het bord en ligt daar op het beginscherm al op */
   /* een paar poppetjes en dieren staan al op het beginscherm (Q, 28-12 21:45: niet te veel). Ze liggen dan plat, zoals op het spelbord, en komen met het land overeind */
-  const VROEG = [ /* [tekening, x in LANDBORD.stuk, en zijn plek op het beginscherm: daar liggen geen tarotkaarten overheen] */
+  const VROEG = LANDBORD.vroeg || [ /* [tekening, x in LANDBORD.stuk, en zijn plek op het beginscherm: daar liggen geen tarotkaarten overheen] */
     ['ros0', 915, 1300, 362], ['man0', 879, 1258, 372], ['man0', 951, 1342, 372], ['ros1', 1437, 1445, 432], ['man1', 1401, 1487, 440],
     ['varken', 1377, 1377, 314], ['schaap', 1581, 1581, 277], ['geit', 1604, 1700, 745], ['graas', 653, 653, 496], ['hond', 752, 752, 625], ['gans', 857, 1060, 905]];
   const vroeg = VROEG.map(([n, x, tx, ty]) => { const s = los.find(s => s.n === n && Math.abs(s.x - x) < 2); return s && Object.assign(s, { plek: { boven: [tx, ty], over: [s.x, s.voet] } }); }).filter(Boolean), laat = los.filter(s => !s.plek);
@@ -56,10 +56,10 @@ const LANDSCHAP = (() => {
   const DOEL = { boven: { over: 0, duik: 0 }, over: { over: 1, duik: 0 } }, diep = l => [...l].sort((a, b) => a.voet0 - b.voet0);
   let tl = null;
   const schoon = () => { if (tl) tl.kill(); tl = null; gsap.killTweensOf(cam); leven.rust(); };
-  const zet = w => { start(); schoon(); const ja = w === 'over'; woon(w); Object.assign(cam, DOEL[w], { schok: 0 }); alle.forEach(s => Object.assign(s, { x: s.x0, voet: s.voet0, k: s.k0, r: 0, hoek: RECHTOP, z: 0, a: +ja })); [...vlam, ...vroeg].forEach(s => Object.assign(s, { hoek: ja ? RECHTOP : 0, a: 1 })); teken(0); };
+  const zet = w => { start(); schoon(); const ja = w === 'over'; woon(w); Object.assign(cam, DOEL[w], { schok: 0 }); alle.forEach(s => Object.assign(s, { x: s.x0, voet: s.voet0, k: s.k0, r: 0, hoek: RECHTOP, z: 0, a: +ja })); [...vlam, ...plat, ...vroeg].forEach(s => Object.assign(s, { hoek: ja ? RECHTOP : 0, a: 1 })); teken(0); };
   const naar = (w, duur = 1.5) => {
     if (stil()) return zet(w); start(); schoon(); woon(w); const ja = w === 'over';
-    tl = gsap.timeline().to(cam, { ...DOEL[w], schok: 0, duration: duur, ease: 'power2.inOut' }, 0).to([...vlam, ...vroeg], { hoek: ja ? RECHTOP : 0, duration: duur * .7, ease: 'power2.inOut' }, 0).to(vroeg, { x: i => vroeg[i].x0, voet: i => vroeg[i].voet0, duration: duur, ease: 'power2.inOut' }, 0);
+    tl = gsap.timeline().to(cam, { ...DOEL[w], schok: 0, duration: duur, ease: 'power2.inOut' }, 0).to([...vlam, ...plat, ...vroeg], { hoek: ja ? RECHTOP : 0, duration: duur * .7, ease: 'power2.inOut' }, 0).to(vroeg, { x: i => vroeg[i].x0, voet: i => vroeg[i].voet0, duration: duur, ease: 'power2.inOut' }, 0);
     if (ja) {
       /* het land klapt overeind als een uitklapboek, het verste het laatst. Daarna worden gebouwen en poppetjes er van bovenaf op gezet */
       vast.forEach(s => Object.assign(s, { hoek: 0, a: 0 })); laat.forEach(s => Object.assign(s, { x: s.x0, voet: s.voet0, hoek: RECHTOP, a: 0, z: 420 })); const v = diep(vast).reverse(), l = diep(laat);

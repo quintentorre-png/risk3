@@ -19,7 +19,6 @@ const kans = (a, v, t, V, tv = 0) => { if (v <= 0) return a > 0 ? [1, a] : [0, 0
 const kansNu = S => { const g = S.g; return kans(g.n - g.wacht[0], S.a[g.naar] - g.wacht[1], torens(S, g.van) + g.heer[0], vestingen(S, g.naar), g.heer[1])[0]; };
 
 const beginAanval = (S, v, a) => { const p = v.p; eis(S.o[a.van] === p && S.a[a.van] > 0 && doelen(S, p, a.van, v.ver).includes(a.naar), 'aanvallen');
-  if (a.plus) { eis(v.plus && S.klein[p].length, 'een schutterstoren extra'); legAf(S, p, S.klein[p][0]); meld(S, p, `legt 1 minor arcana af bij ${kaartNaam(4)}: nog 1 schutterstoren extra`); v = { ...v, heer: v.heer + 1 }; }
   const q = S.o[a.naar], n0 = S.a[a.van]; meld(S, p, `valt ${naam(a.naar)} aan${q >= 0 ? ' van ' + PN[q] : S.a[a.naar] ? ' van de barbaren' : ''} met ${legers(n0)}`, a.naar); S.loopt = { p, van: a.van, naar: a.naar, aanval: 1 };
   S.a[a.van] = 0; S.g = { p, v: q, van: a.van, naar: a.naar, ver: v.ver ? 1 : 0, n: n0, n0, v0: S.a[a.naar], worp: 0, heer: [v.heer || 0, 0], extra: [0, 0], min: [0, 0], wacht: [0, 0], verlies: [0, 0], red: [0, 0], niets: [0, 0], st: null, raak: null, liggen: [] };
   const door = doorVuur(S, p, a.naar, n0); S.g.n = door; if (door < n0) S.g.verlies[0] += n0 - door;
@@ -29,7 +28,7 @@ const beginAanval = (S, v, a) => { const p = v.p; eis(S.o[a.van] === p && S.a[a.
 /* wat kun je met deze kaart op dit moment? Geeft een lijst van 'red', 'loop' en 'effect'. */
 const gevechtKan = (S, w, c) => { const g = S.g, p = w ? g.v : g.p, l = [], eigen = w ? S.a[g.naar] : g.n, zes = g.st && g.st[w].filter(x => x === 6).length, mis = g.st && g.st[w].some(x => x < g.vanaf[w]);
   if (g.wacht[w] > 0 && g.red[w] < REGELS.redPerGevecht) l.push('red');
-  if (isKlein(c) && REGELS.kleinZelfde) return ['effect', ...l];
+  if (isKlein(c) && REGELS.kleinZelfde) return REGELS.kleinLegers ? ['effect', ...l] : l;
   const eff = { 3: () => w && !g.worp, 4: () => 1, 7: () => 1, 8: () => [g.van, g.naar].some(f => !isStad(f)), 10: () => gevechtLoopt(S, w, 1),
     z1: () => 1, z2: () => 1, z3: () => mis, z4: () => g.worp, z5: () => zes, s2: () => landen(S, p).some(f => f !== g.van && f !== g.naar && S.a[f] > 1), s3: () => landen(S, p).some(f => f !== g.van && f !== g.naar), c4: () => g.verlies[w] + g.wacht[w] > 0, h2: () => 1, h3: () => w && !g.worp }[c];
   if (isSnel(c) && eff && eff()) l.push('effect'); if (eigen - g.wacht[w] > 0 && gevechtLoopt(S, w, 0)) l.push('loop'); return l; };
@@ -63,9 +62,9 @@ ANTW.moment = (S, v, a) => { const g = S.g, w = v.w, p = v.p, c = a.c; if (a.res
   if (a.k === 'loop') { meld(S, p, `legt ${kaartNaam(c)} af om te lopen`); loop(0); return; }
   meld(S, p, `speelt ${kaartNaam(c)} in het gevecht`);
   const stopNu = t => { g.uit = 1; terugNaar(S, t); }, erbij = n => { if (w) S.a[g.naar] += n; else g.n += n; };
-  if (isKlein(c) && REGELS.kleinZelfde) { erbij(REGELS.kleinZelfde); return; }
+  if (isKlein(c) && REGELS.kleinZelfde) { erbij(REGELS.kleinLegers); return; }
   ({ 3: () => { const { van, naar, ver } = g; stopNu('wordt tegengehouden'); if (u) doe(S, { d: 'muur', p, rond: naar, n: 2, kaart: 3 }); else if (ver) doe(S, { d: 'muur', p, rond: naar, n: 1, kaart: 3 }); else zetMuur(S, p, naar, van); },
-    4: () => { g.heer[w] += u ? 2 : 1; if (!u) doe(S, { d: 'extra', p, w, wat: 'toren', kaart: 4 }); }, h2: () => { g.heer[w] += 1; }, 7: () => erbij(u ? 5 : 3), 8: () => doe(S, { d: 'oordeel', p, u: u ? 1 : 0, strijd: 1, kaart: 8 }), 10: () => loop(1),
+    4: () => { g.heer[w] += 1; }, h2: () => { g.heer[w] += 1; }, 7: () => erbij(u ? 5 : 3), 8: () => doe(S, { d: 'oordeel', p, u: u ? 1 : 0, strijd: 1, kaart: 8 }), 10: () => loop(1),
     z1: () => { g.extra[w] += 2; }, z2: () => { g.min[1 - w] += 2; },
     z3: () => { g.st[w] = g.st[w].map(x => x >= g.vanaf[w] ? x : d6(S)); telRaak(S); }, z5: () => { g.zes = g.zes || [0, 0]; g.zes[w] = g.worp; telRaak(S); },
     z4: () => { g.veilig = g.worp + ',' + w; g.wacht[w] = 0; g.wacht[1 - w] = Math.min(w ? g.n : S.a[g.naar], g.wacht[1 - w] + 1); },

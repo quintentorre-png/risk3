@@ -14,9 +14,9 @@ const tot = async (f, t, ms = 25000) => { const e = Date.now() + ms; while (Date
   const st = p => p.evaluate(() => ({ n: KAMER.n, w: KAMER.w, s: S && JSON.stringify(S), plek: KAMER.plek(), lobby: KAMER.lobby, vel: VEL.soort, rd: S && S.rd, einde: !!(S && S.einde), wie: S && S.vraag && S.vraag.p, mens: S && S.mens, namen: PN.join() }));
   /* laat een scherm vanzelf spelen, via dezelfde weg als een echte tik */
   const speel = p => p.evaluate(() => { TEMPO.fill(.02); clearInterval(window._auto); window._auto = setInterval(() => { if (uitslagTot) { naUitslag(); return; } if (VEL.soort === 'kaarten') VEL.weg(); if (aanZet()) zetMens(bedenk(S)); }, 25); });
-  const mA = await mens(), mB = await mens({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), mC = await mens({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  const mA = await mens(), mB = await mens({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), mC = await mens({ reducedMotion: 'reduce', viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
 
-  const A = await mA(url); await A.click('[data-k=samen]'); await foto(A, '1-samen'); await A.click('[data-k=open]'); await A.fill('#l-naam', 'Anna'); await A.click('[data-k=s0]');
+  const A = await mA(url); await wacht(2500); await A.click('[data-doe=samen]', { force: true }); await foto(A, '1-samen'); await A.click('[data-k=open]'); await A.fill('#l-naam', 'Anna'); await A.click('[data-k=s0]');
   const code = await A.evaluate(() => KAMER.code), kamer = `${url}#kamer=${code}`; console.log('kamer', code);
   let B = await mB(kamer), C = await mC(kamer); await tot(async () => (await st(B)).vel === 'lobby' && await B.evaluate(() => KAMER.lijn.binnen && KAMER.stoel[0].naam === 'Anna'), 'Bram ziet Anna zitten');
   await B.fill('#l-naam', 'Bram<b>'); await B.click('[data-k=s1]'); await C.fill('#l-naam', 'Cleo'); await C.click('[data-k=s3]');

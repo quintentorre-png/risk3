@@ -37,8 +37,8 @@ const momentKaarten=(S,w)=>{const p=w?S.g.v:S.g.p;return p<0?[]:[...new Set([...
 const sterf=(S,w)=>{const g=S.g,k=Math.min(g.wacht[w],w?S.a[g.naar]:g.n);g.wacht[w]=0;if(w)S.a[g.naar]-=k;else g.n-=k;g.verlies[w]+=k;return k};
 const terugNaar=(S,t)=>{const g=S.g;S.a[g.van]+=g.n;S.g=null;meld(S,g.p,t);verlaat(S,g.van)};
 
-/* De Horde kan groeien van elke verovering waar voor gevochten is (FACTIE.horde.winst), en met De Sloopmeester gaan de steden daar meteen kapot voor legers */
-const hordeWint=(S,g)=>{const p=g.p,f=g.naar,H=isHorde(S,p)&&FACTIE.horde;if(H&&H.winst&&g.v0){S.a[f]+=H.winst;meld(S,p,`krijgt er in ${naam(f)} ${legers(H.winst)} bij`)}
+/* De Horde groeit van elke verovering, ook van een leeg gebied (FACTIE.horde.winst), en met De Sloopmeester gaan de steden daar meteen kapot voor legers */
+const hordeWint=(S,g)=>{const p=g.p,f=g.naar,H=isHorde(S,p)&&FACTIE.horde;if(H&&H.winst){S.a[f]+=H.winst;meld(S,p,`krijgt er in ${naam(f)} ${legers(H.winst)} bij`)}
  const c=S.c[f].length;if(g.sloop&&c){S.c[f]=[];S.a[f]+=c*g.sloop;meld(S,p,`vernietigt ${stedenT(c)} in ${naam(f)} en krijgt ${legers(c*g.sloop)}`)}};
 
 Object.assign(STAP,{

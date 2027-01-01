@@ -41,7 +41,7 @@ const WV = (() => {
   /* ---------- het blad eronder ---------- */
   const knop = (doe, t, k = '', dis = false) => `<button type="button" class="dl-kn ${k}" data-doe="${doe}" ${dis ? 'disabled' : ''}>${HTML(t)}</button>`;
   const vol = () => D.straf !== undefined ? D.mij.length > 0 : D.mij.length + D.hem.length > 0;
-  const tegel = (x, kant) => { const aan = x.dreig ? D.straf !== undefined : DEALDING.ligt(D, kant, x) >= 0, wie = kant === 'hem' ? [WR.ik, q] : [q, WR.ik], v = x.id === 'vrede' && D[kant].find(t => t.k === 'vrede'); return `<button type="button" class="dl-tegel ${x.dreig ? 'dreig' : ''}" data-kant="${kant}" data-id="${x.id}" ${x.q === undefined ? '' : `data-q="${x.q}"`} ${x.f === undefined ? '' : `data-f="${x.f}"`} aria-label="${HTML(x.hoor || x.t)}" aria-pressed="${aan}" ${mag() ? '' : 'disabled'}><span>${DEALDING.beeld(x.id, { van: wie[0], naar: wie[1], q: x.q, f: v ? v.f : x.f })}</span><b>${x.t}</b></button>`; };
+  const tegel = (x, kant) => { const aan = x.dreig ? D.straf !== undefined : DEALDING.ligt(D, kant, x) >= 0, wie = kant === 'hem' ? [WR.ik, q] : [q, WR.ik], v = (x.id === 'vrede' || x.id === 'legers') && D[kant].find(t => t.k === x.id); return `<button type="button" class="dl-tegel ${x.dreig ? 'dreig' : ''}" data-kant="${kant}" data-id="${x.id}" ${x.q === undefined ? '' : `data-q="${x.q}"`} ${x.f === undefined ? '' : `data-f="${x.f}"`} aria-label="${HTML(x.hoor || x.t)}" aria-pressed="${aan}" ${mag() ? '' : 'disabled'}><span>${DEALDING.beeld(x.id, { van: wie[0], naar: wie[1], q: x.q, f: v ? v.f : x.f })}</span><b>${x.t}</b></button>`; };
   const anders_ = () => `Anders ${D.van !== undefined ? D.met === 'oordeel' ? `komt Het Oordeel op ${naam(D.straf)}` : `valt ${PN[q]} ${naam(D.straf)} aan` : D.met === 'oordeel' ? `komt Het Oordeel op ${naam(D.straf)}` : `val je ${naam(D.straf)} aan`}`;
   const kant = (p, kop, extra, inh) => `<div class="o1-kant" style="--k:${PC[p]};--t:${PT[p]}"><h3>${HTML(kop)}<span>${HTML(extra)}</span></h3>${inh}</div>`, regel = t => `<p class="o1-zin">${HTML(t)}</p>`;
   const voet = () => { const f = D.fase, z = zin ? `<b class="dl-kop dl-zin">${HTML(zin)}</b>` : '', n = PN[q];
@@ -52,15 +52,15 @@ const WV = (() => {
     if (kreeg()) return knop('neem', 'Goed', 'ga') + knop('anders', 'Iets anders') + knop('negeer', 'Nee');
     return z + knop('stuur' + q, D.straf !== undefined ? 'Dreig' : `Vraag het ${n}`, 'ga', !mag() || f === 'nee' || !vol() || !WR.past(D, q)) + knop(D.van !== undefined ? 'terug' : 'dicht', 'Toch niet', '', bezig); };
   const mening = () => { D.naar = q; if (D.fase !== 'maak' || kreeg()) return { st: 'leeg' }; try { return WR.mening(D, q); } catch (e) { console.warn(e); return { st: 'leeg' }; } };
-  /* een kaart geven kan alleen in je eigen beurt; gaat die voorbij terwijl je kiest, dan wordt het een kaart later */
-  const klopt = () => { if (D.van === undefined && D.fase === 'maak') D.hem.forEach(t => { if (t.k === 'kaart' && WR.magNiet(D, 'kaart', 'hem', bus.mijnBeurt())) t.k = 'later'; }); };
+  /* legers geven kan alleen in je eigen beurt; gaat die voorbij terwijl je kiest, dan vervalt dat deel */
+  const klopt = () => { if (D.van === undefined && D.fase === 'maak') D.hem = D.hem.filter(t => t.k !== 'legers' || t.erbij || !WR.magNiet(D, 'legers', 'hem', bus.mijnBeurt()) && S.o[t.f] === q); };
   /* veel dingen of een lang antwoord maken het vak hoger dan een korte telefoon. Dan wordt het hele vak kleiner, en dat blijft zo tot het sluit: niet heen en weer springen */
   const pas = () => { const z = +vel.style.zoom || 1; vel.style.zoom = 1; vel.style.zoom = Math.min(z, (innerHeight - 8) / vel.offsetHeight); };
   const teken = () => {
     if (!open || !vel) return; klopt(); const m = mening(), dr = D.straf !== undefined, l = k => DEALDING.tegels(D, k, q, bus.mijnBeurt()), mn = PN[q];
     const ond = vel.querySelector('.o1-onder'), st = m.st === 'vraag' && mens_(q) || m.st === 'wacht' ? 'leeg' : m.st;
     if (D.van !== undefined && !D.anders || D.fase === 'ja' || D.fase === 'mens' || D.fase === 'weg') ond.innerHTML = kant(WR.ik, dr && D.van === undefined ? 'Jij dreigt' : 'Jij geeft', '', regel(dr && D.van === undefined ? anders_() : DEALDING.woorden(D.hem) || 'Niets')) + kant(q, `${mn} ${dr && D.van !== undefined ? 'dreigt' : 'geeft'}`, '', regel([dr && D.van !== undefined ? anders_() : '', DEALDING.woorden(D.mij)].filter(Boolean).join('. ') || 'Niets'));
-    else { const a = l('hem'), b = l('mij'), dreig = D.van === undefined && !D.bond ? tegel({ id: 'dreigA', dreig: 1, t: 'Dreig' }, 'hem') : '', rij = (x, n) => `<div class="dl-tegels ${n > 4 ? 'vol' : ''}">${x}</div>`;
+    else { const a = l('hem'), b = l('mij'), dreig = D.van === undefined ? tegel({ id: 'dreigA', dreig: 1, t: 'Dreig' }, 'hem') : '', rij = (x, n) => `<div class="dl-tegels ${n > 4 ? 'vol' : ''}">${x}</div>`;
       ond.innerHTML = kant(WR.ik, dr ? 'Jij dreigt' : 'Jij geeft', '', rij(a.map(x => tegel(x, 'hem')).join('') + dreig, a.length + !!dreig) + regel(dr ? anders_() : DEALDING.woorden(D.hem))) + kant(q, `${mn} geeft`, woord || WOORD[st] || '', rij(b.map(x => tegel(x, 'mij')).join(''), b.length) + regel(DEALDING.woorden(D.mij))); }
     vel.querySelector('.o1-voet').innerHTML = voet(); pas(); toonDingen(); if (bezig) return;
     P[WR.ik].voelt(dr && D.van === undefined ? 'kwaad' : 'leeg');
@@ -72,13 +72,13 @@ const WV = (() => {
   const ruim = () => { if (los) { los.kill(); los = null; } for (const p in P) P[p].weg(); P = {}; dingen.forEach(e => gsap.killTweensOf(e)); dingen = []; kiezer = null; gelegd = ''; if (vel) gsap.killTweensOf(vel); vel = null; wortel.innerHTML = ''; wortel.classList.remove('weg'); };
   const bouw = () => { meet(); wortel.innerHTML = `<div class="dl-nacht"></div><div class="o1 dl-vel" role="dialog" aria-label="Een deal maken"><div class="o1-toneel"><em></em></div><div class="o1-onder"></div><div class="o1-voet"></div></div>`; vel = wortel.querySelector('.o1');
     for (const p of [0, 1, 2, 3]) P[p] = DEALPOP.maak(toneel(), p, u(p === WR.ik ? -M.uit : M.w + M.uit), u(M.grond), u(292)); grond(); };
-  /* e: van, mij, hem, straf, met, lang (het aanbod van een ander), of bond (De Geliefden), of kijk (met wie je begint) */
+  /* e: van, mij, hem, straf, met, lang (het aanbod van een ander), of kijk (met wie je begint) */
   const begin = async (e = {}) => {
     beurt++; ruim(); D = Object.assign(WR.NIEUW(), e); open = true; bezig = true; zin = woord = ''; WR.schoon(); wortel.classList.add('open');
-    if (D.van !== undefined) q = D.van; else { const l = AND(); q = e.kijk !== undefined ? e.kijk : l.map(r => [r, ['misschien', 'zeker'].indexOf(DEALDING.idee(r, D.bond).kans)]).sort((a, b) => b[1] - a[1])[0][0]; vul(); }
+    if (D.van !== undefined) q = D.van; else { const l = AND(); q = e.kijk !== undefined ? e.kijk : l.map(r => [r, ['misschien', 'zeker'].indexOf(DEALDING.idee(r).kans)]).sort((a, b) => b[1] - a[1])[0][0]; vul(); }
     const nog = leeft(); bouw(); donker(true); teken(); if (!stil()) gsap.from(vel, { y: innerHeight * .5, opacity: 0, duration: .45, ease: 'power2.out' });
     if (stil()) opstel(false); else await opstel(true); if (!nog()) return; bezig = false; teken(); if (kreeg() && D.straf === undefined) P[q].buig(-1); };
-  const vul = () => { const i = DEALDING.idee(q, D.bond); D.hem = i.hem; D.mij = i.mij; D.straf = undefined; D.naar = q; };
+  const vul = () => { const i = DEALDING.idee(q); D.hem = i.hem; D.mij = i.mij; D.straf = undefined; D.naar = q; };
   const sluit = klaar => { if (!open) return; open = false; beurt++; if (kiezer) kiezer(); wortel.classList.remove('open'); const eind = () => { los = null; if (!open) ruim(); };
     if (stil()) eind(); else { wortel.classList.add('weg'); donker(false); los = gsap.to(vel, { y: innerHeight * .6, opacity: 0, duration: .35, ease: 'power2.in', onComplete: eind }); }
     if (bus.dicht) bus.dicht(klaar, D); };
@@ -98,6 +98,7 @@ const WV = (() => {
     if (e.classList.contains('dreig')) { if (D.straf !== undefined) { D.straf = undefined; anders(); return teken(); } const l = van(S, q); if (!l.length) return; return kiesPlek('Welk gebied bedreig je?', l, false, f => WR.leg(D, WR.kan('dreigA', 'hem', q).includes(f) ? 'dreigA' : 'dreigO', 'hem', { f })); }
     const i = DEALDING.ligt(D, k, { id, ...n('q') }); if (i >= 0) { WR.haal(D, k, i); anders(); return teken(); }
     if (id === 'vrede') return kiesPlek('Waar is het vrede?', WR.kan('vrede', k, q), true, f => WR.leg(D, f === undefined ? 'vriend' : 'vrede', k, f === undefined ? {} : { f }));
+    if (id === 'legers') return kiesPlek(`Waar komen de legers voor ${HTML(PN[q])}?`, WR.kan('legers', k, q), false, f => WR.leg(D, 'legers', k, { f }));
     WR.leg(D, id, k, { ...n('q'), ...n('f') }); anders(); teken(); };
 
   /* ---------- vragen en antwoorden ---------- */

@@ -76,7 +76,7 @@ const SC = (() => {
   };
   /* ---------- de kaart zoals in de animatielijst: perkament, plaat, naam en Romeins nummer; de rug is donkerblauw met goud ---------- */
   /* de kaarten zijn hele beelden uit assets/kaart/heel/ (nummer-0 gewoon, nummer-1 de upgradekant), gemaakt met tools/kaart_tien.py. Een minor arcana heeft één kant */
-  const heelPad = (c, up) => isKlein(c) ? `assets/kaart/arcana/${c}.webp` : `assets/kaart/heel/${NR[c]}-${up ? 1 : 0}.webp`, symPad = heelPad;
+  const heelPad = (c, up) => c === 'rug' || isKlein(c) ? `assets/kaart/arcana/${c}.webp` : `assets/kaart/heel/${NR[c]}-${up ? 1 : 0}.webp`, symPad = heelPad;
   const rugPad = p => `assets/kaart/rug/${p ?? (typeof scherm === 'undefined' ? 0 : scherm)}.webp`;
   const kaartSvg = (c, o = {}) => {
     const kop = `<svg class="ani-k" viewBox="-78 -130 156 262" xmlns="http://www.w3.org/2000/svg"><rect x="-72" y="-121" width="144" height="246" rx="9" fill="${INK}" opacity=".55"/>`;

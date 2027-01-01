@@ -15,9 +15,9 @@
       const eigen = typeof mens === 'function' && mens(e.p), goud = typeof S !== 'undefined' && S && plus(S, e.p, e.c);
       /* net zelf losgelaten op een van de drie tarotkaarten: die liet al zien wat je speelt (loskaart.js) */
       if (eigen && LOSKAART.lag(e.c)) return tl.to({}, { duration: .3 });
-      const voor = SC.kaartSvg(e.c, { goud }) + (typeof KAARTLEEF === 'undefined' ? '' : KAARTLEEF.laag(e.c, goud, true));   // de gespeelde kaart leeft
+      const voor = SC.kaartSvg(e.c, { goud }) + (isKlein(e.c) ? '' : KAARTLEEF.laag(e.c, goud, true));   // de gespeelde kaart leeft
       if (typeof KAARTLEEF !== 'undefined') KAARTLEEF.laad([e.c]); if (!eigen) KAARTVEL.laad(SC.rugPad(e.p), SC.symPad(e.c, goud));
-      const doet = e.hoe === 'aanval' ? `legt een kaart af om aan te vallen` : e.hoe === 'loop' ? `legt een kaart af om te bewegen` : `speelt ${KAART[e.c][0]}${e.sterk ? ' met extra mana' : ''}`;
+      const wat = isKlein(e.c) ? 'een minor arcana' : 'een kaart', doet = { aanval: `legt ${wat} af om aan te vallen`, loop: `legt ${wat} af om te bewegen`, red: `legt ${wat} af en redt zijn legers`, extra: `legt ${wat} af voor iets extra's` }[e.hoe] || `speelt ${kaartNaam(e.c)}`;
       const d = SC.el(eigen ? voor : `<div class="kd-voor" data-rust>${voor}</div><div class="kd-rug">${SC.kaartSvg(e.c, { rug: true, p: e.p })}</div>`, 'ani-kaart2 ani-speelt'); // beide kanten liggen er vanaf het begin (kaartdraai.js)
       const bij = SC.el('<b></b><small></small>', 'ani-speelt-bij'); bij.firstChild.textContent = `${PN[e.p]} ${doet}`; bij.style.setProperty('--k', PC[e.p]); bij.style.setProperty('--t', PT[e.p]);
       gsap.set(bij, { left: m.x, top: m.y + d.offsetHeight / 2 + 6, xPercent: -50, opacity: 0, y: 12 });
@@ -61,10 +61,10 @@
       return tl;
     } } });
 
-  /* iemand wint bijna (z-bijna): rode rand en een hartslag als iemand drie zegels heeft. Kort: na een paar tellen is het weg (Q). */
-  ANI.scene('bijna', { titel: 'Iemand heeft drie zegels', code: 'z-bijna', versies: {
+  /* iemand wint bijna (z-bijna): rode rand en een hartslag als iemand genoeg punten heeft om na deze ronde te winnen. Kort: na een paar tellen is het weg (Q). */
+  ANI.scene('bijna', { titel: 'Iemand heeft genoeg punten om te winnen', code: 'z-bijna', versies: {
     A(e) {
-      const tl = gsap.timeline(), d = SC.el(`<span><b style="background:${PC[e.p]};color:${PT[e.p]};border-color:${PR[e.p]}">${PN[e.p]}</b> heeft drie zegels</span>`, 'ani-bijna'), f = SC.fiche(e.p);
+      const tl = gsap.timeline(), d = SC.el(`<span><b style="background:${PC[e.p]};color:${PT[e.p]};border-color:${PR[e.p]}">${PN[e.p]}</b> heeft ${puntTekst(e.punten || REGELS.winPunten)}</span>`, 'ani-bijna'), f = SC.fiche(e.p);
       tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .2 });
       [0, .22, .9, 1.12].forEach(t => tl.fromTo(d, { '--k': 1 }, { '--k': .35, duration: .2, ease: 'power1.out' }, .15 + t));
       if (f) tl.fromTo(f, { scale: 1.12 }, { scale: 1, duration: .4, ease: 'elastic.out(1,.4)', clearProps: 'scale' }, .15);

@@ -1,7 +1,7 @@
 // node test/oorlogslog.js [potjes]: speelt potjes met vier computerspelers, schrijft het oorlogslog mee en speelt dat na.
 // Na elke zet moeten legers, eigenaren en steden precies kloppen, en er kan niet meer verslagen zijn dan verloren.
-const fs = require('fs'), d = __dirname + '/../src/', N = +process.argv[2] || 12, lees = f => fs.readFileSync(d + f, 'utf8');
-new Function('N', ['regels/kaart-slang.js', 'regels/engine.js', 'bots/brein.js', 'bots/ai.js', 'bots/stijl.js', 'bots/politiek.js', 'bots/vooruit.js', 'ani/oorlogslog.js'].map(lees).join('\n') + `
+const { lees, spel } = require('./regels.js'), N = +process.argv[2] || 12;
+new Function('N', spel + '\n' + lees('ani/oorlogslog.js') + `
 let n=0,groot=0;
 for(let i=0;i<N;i++){const S=nieuwePol(nieuwSpel({mens:[],zaad:i*7919+13})),L=OORLOGSLOG.nieuw();let R=null,k=0;
  while(!S.einde){const v=S.vraag;zet2(S,bedenk(S));OORLOGSLOG.noteer(L,S);if(!L.begin)continue;R=R||OORLOGSLOG.begin(L);const m=k;while(k<L.e.length)OORLOGSLOG.stap(R,L.e[k++]);n++;

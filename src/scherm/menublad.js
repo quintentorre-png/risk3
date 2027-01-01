@@ -23,7 +23,7 @@ const MENUBLAD = (() => {
     if (vanBegin) { const alles = instel(); return [alles.geluid, alles.tempo, alles.gevecht, alles.regels, ...alles.vol ? [alles.vol] : []]; }
     const speelt = scherm >= 0 && mens(scherm), zelf = instel(), l = [
       ['deal', 'DEAL', () => { dicht(); DEALS.begin(); }, typeof DEALS !== 'undefined' && DEALS.kan() && !DEALS.open(), '', 'Deal of dreig'],
-      ['zegels', 'ZEGELS', zegels, S.zs && S.open > 0],
+      ['zegels', 'MISSIES', zegels, S.zs && S.open > 0],
       ['kaarten', 'KAARTEN', () => { dicht(); KAARTBLAD.open(); }, speelt && KAARTBLAD.mag(), '', 'Al je kaarten'],
       ['terugblik', 'TERUGBLIK', () => { dicht(); LOGBOEK.open(); }, true, '', 'Wat er gebeurde'],
       zelf.geluid,
@@ -43,10 +43,11 @@ const MENUBLAD = (() => {
   const zet = (h, soort = '') => { const f = blad.contains(document.activeElement) && document.activeElement.dataset.m; blad.innerHTML = `<div class="m-rooster ${soort}">${h}</div>${kruis}<button type="button" class="plaat m-toetsen" data-m="toetsen" aria-label="Toetsen">${HUIS.woord('?')}</button>`; pas(); const k = f && blad.querySelector(`[data-m="${f}"]:not(:disabled)`); if (k) k.focus({ preventScroll: true }); };
 
   const teken = () => { lijst = tegels(); zet(lijst.map(gelegd).join(''), 'gelegd'); };
-  /* de zes zegels groot, met wie ze heeft; tikken laat op het bord zien wat je ervoor nodig hebt */
+  /* de open missies groot, met wie ze haalde, en daarna wat er al weg is maar wel gehaald; tikken laat op het bord zien waar het om gaat */
   const zegels = () => {
-    lijst = S.zs.map((k, i) => [0, 0, () => { dicht(); UITLEG.tik('zegel', i < S.open ? k : 'dicht' + i); }]);
-    zet(S.zs.map((k, i) => { const e = i < S.open ? S.h[k] : -1; return vak(i < S.open ? SCHETSLAAG.zegelUrl(k) : 'assets/zegel/achter.webp', i < S.open ? `${ZK[k]}<small>${e < 0 ? 'van niemand' : `<i style="background:${PC[e]}"></i>${PN[e]}`}</small>` : `Dicht<small>open in ronde ${zegelRonde(i)}</small>`, i); }).join(''));
+    const l = S.zs.slice(0, S.open).filter((k, i) => i >= S.weg || S.gehaald.some(g => g.includes(k))).reverse();
+    lijst = l.map(k => [0, 0, () => { dicht(); UITLEG.tik('zegel', k); }]);
+    zet(l.map((k, i) => { const wie = [0, 1, 2, 3].filter(p => S.gehaald[p].includes(k)); return vak(SCHETSLAAG.zegelUrl(k), `${ZK[k]}<small>${puntTekst(MISSIE[k].p)}${wie.map(p => `<i style="background:${PC[p]}" title="${PN[p]}"></i>`).join('')}</small>`, i); }).join(''));
     gsap.fromTo(blad.querySelectorAll('.m-rooster>*'), { opacity: 0 }, { opacity: 1, duration: .2, clearProps: 'opacity' });
   };
 

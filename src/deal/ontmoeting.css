@@ -40,7 +40,7 @@
 /* de dingen die je geeft (dingen.js): een kaart, of poppetjes die het voordoen */
 .dl-ding{position:absolute;pointer-events:none;z-index:4;filter:drop-shadow(2px 3px 0 #18121e55)}
 .d2{display:block;position:relative;width:100%}.d2 img{display:block;width:100%;height:auto;border-radius:6%/3.5%;box-shadow:0 0 0 calc(var(--d)*2) #18121e}
-.d2 u{position:absolute;right:-20%;bottom:-8%;width:58%;aspect-ratio:1;border-radius:50%;background:#2b2433;border:calc(var(--d)*3) solid #18121e;box-shadow:inset 0 0 0 calc(var(--d)*2) #b9a67c;color:#f4ead0;display:grid;place-items:center;text-decoration:none;font:400 calc(var(--d)*21)/1 Kopletter,"Alegreya Sans",serif}
+.d3 u.erbij{z-index:2;position:absolute;right:0;bottom:-2%;width:46%;aspect-ratio:1;border-radius:50%;background:#2b2433;border:calc(var(--d)*3) solid #18121e;box-shadow:inset 0 0 0 calc(var(--d)*2) #b9a67c;color:#f4ead0;display:grid;place-items:center;text-decoration:none;font:400 calc(var(--d)*21)/1 Kopletter,"Alegreya Sans",serif}
 .d3{display:block;position:relative;width:100%;aspect-ratio:.94}.d3 img{position:absolute;bottom:0;height:96%;width:auto;max-width:none;transform-origin:50% 96%;filter:drop-shadow(0 calc(var(--d)*2) 0 #18121e55)}
 .d3 .a{left:-16%}.d3 .b{right:-16%}.d3 .a.buigt{transform:rotate(17deg) translateX(-9%)}.d3 .b.buigt{transform:rotate(-17deg) translateX(9%)}
 .d3 .land{position:absolute;left:-4%;bottom:-3%;width:108%;height:56%;filter:drop-shadow(0 calc(var(--d)*4) 0 #18121e99)}.d3.op img{height:80%;bottom:18%}.d3.op .a{left:-3%}.d3.op .b{right:-3%}

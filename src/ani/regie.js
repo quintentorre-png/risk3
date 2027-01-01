@@ -6,90 +6,103 @@
    Wat blijft staan zolang de stand zo is (het aanvalsleger en de stenen tijdens een gevecht) wordt
    niet onthouden maar steeds uit de stand zelf afgeleid (sync). Een bewaard potje ziet er dus goed uit. */
 const REGIE = (() => {
-  const ids = l => new Set(l.map(b => b.id));
   const veldKleur = (S, f) => S.o[f] >= 0 ? PC[S.o[f]] : T[f].t === 'C' ? '#f4d98c' : '#d3dedb';
 
   /* het begin van een ronde gaat in stukken na elkaar: 0 de laatste zet, 1 de klok, 2 het zegel, 3 de mana, 4 de legers, 5 de rest */
-  const RANG = { ronde: 1, 'zegel-open': 2, arend: 2, plaats: 4, zegel: 5, bijna: 5, beurt: 5, einde: 5 }, rang = e => e.t === 'mana' && e.d > 0 ? 3 : RANG[e.t] || 0;
+  const RANG = { ronde: 1, 'zegel-open': 2, plaats: 4, zegel: 5, bijna: 5, beurt: 5, einde: 5 }, rang = e => e.t === 'mana' && e.d > 0 ? 3 : RANG[e.t] || 0;
   /* zo veel sneller speelt een stuk dan, zodat het samen kort blijft; en zo ver na elkaar beginnen de scènes binnen een stuk */
   const VLOT = { mana: 1.3 }, TRAP = { 3: .05, 4: .04 };
   /* deze beginnen pas als alles ervoor klaar is. Alleen '>' is niet genoeg: dat telt vanaf het geluid, en dat hoort bij het begin van de vorige scène */
-  const NA = new Set(['beurt', 'hoofdstad', 'verslagen', 'worp', 'doden', 'verover', 'afgeslagen', 'terug']);
+  const NA = new Set(['beurt', 'hoofdstad', 'verslagen', 'worp', 'doden', 'verover', 'afgeslagen', 'terug', 'vuur', 'versterk', 'hervat', 'oordeel-valt', 'oordeel-schuift']);
 
-  /* loopt dit leger met De Opmars? Dat zegt de laatste kaart die deze speler speelde of aflegde */
-  const metOpmars = (S, p) => { for (let i = S.log.length - 1; i >= 0; i--) { const l = S.log[i]; if (l[1] === p && /^(speelt|legt) /.test(l[2])) return l[2].startsWith('speelt De Opmars'); } return false; };
-
-  /* ---------- verschil: wat is er gebeurd tussen O (oud) en N (nu)? v = de vraag, a = het antwoord ---------- */
+  /* ---------- verschil: wat is er gebeurd tussen O (oud) en N (nu)? v = de vraag, a = het antwoord.
+     N.speelt, N.vuur, N.oogst en N.knal zeggen wat de regels net deden: een kaart, de stenen van een vulkaan, een oogst, een oordeel ---------- */
   const verschil = (O, N, v, a) => {
-    const ev = [], klaar = new Set(), zeg = (t, o) => ev.push(Object.assign({ t }, o));
+    const ev = [], klaar = new Set(), zeg = (t, o) => ev.push(Object.assign({ t }, o)), sp = N.speelt, vuur = N.vuur;
     a = a || {};
-    if (v.t === 'beurt' && a.c && a.k !== 'pas') zeg('kaart', { p: v.p, c: a.c, hoe: a.k, sterk: !!a.sterk });
-    if (v.t === 'beurt' && a.c && a.k === 'loop' && N.vraag && N.vraag.t === 'loop') zeg('laars', { p: v.p, n: N.vraag.over });
-    if (v.t === 'beurt' && a.k === 'effect' && soortKaart(a.c) === 9) zeg('opmars', { p: v.p });
-    /* De Oogst: de legers die erbij komen horen bij één scène over alle boerderijen, niet bij losse plaatsingen */
-    if (v.t === 'beurt' && a.c && a.k === 'effect' && soortKaart(a.c) === 11) {
-      const velden = []; for (let f = 0; f < NV; f++) if (N.o[f] === v.p && O.o[f] === v.p && N.a[f] > O.a[f]) velden.push(f);
-      if (velden.length) { zeg('oogst', { p: v.p, velden, n0: velden.map(f => O.a[f]), n: velden.map(f => N.a[f]) }); velden.forEach(f => klaar.add(f)); }
-    }
+    /* De Herinnering laat zelf al groot zien welke kaart er terugkomt, dus die wordt daarna niet nog eens getoond */
+    const terugkaart = v.t === 'kiesKaart' && v.wat === 'speel' && v.kaart === 1 && a.c;
+    if (terugkaart) zeg('herinnering', { p: v.p, c: a.c, stapel: kaartKeus(O, v) });
+    /* het extra van een minor arcana betaal je zelf al op het vel (manakeus.js); van een ander zie je het hier */
+    else if (sp && !(sp.hoe === 'extra' && mens(sp.p) && sp.p === scherm)) zeg('kaart', { p: sp.p, c: sp.c, hoe: sp.hoe, strijd: !!sp.strijd });
+    if (sp && sp.hoe === 'loop' && N.vraag && N.vraag.t === 'loop') zeg('laars', { p: sp.p, n: N.vraag.over });
+    if (sp && sp.hoe === 'effect' && sp.c === 9) zeg('opmars', { p: sp.p });
+    /* De Oogst: overal waar een leger bij komt hoort bij één scène, ook bij een ander */
+    if (N.oogst) { const velden = N.oogst.l; if (velden.length) { zeg('oogst', { p: N.oogst.p, velden, n0: velden.map(f => O.a[f]), n: velden.map(f => N.a[f]) }); velden.forEach(f => klaar.add(f)); } }
     for (let p = 0; p < 4; p++) if (N.pas && O.pas && N.pas[p] && !O.pas[p]) zeg('pas', { p });
-    if (v.t === 'weer' && a.c) zeg('kaart', { p: v.p, c: a.c, hoe: 'effect' });
-    /* De Geliefden: wie er een kaart krijgt, en of je er zelf ook een trekt. De Herinnering: uit welke kaarten er gekozen is */
-    if (v.t === 'bond' && a.q != null) zeg('geliefden', { p: v.p, q: a.q, beide: false /* de gever trekt pas als de ander betaalt */ });
-    if (v.t === 'kiesKaart' && v.wat === 'terug' && a.c) zeg('herinnering', { p: v.p, c: a.c, stapel: kaartKeus(O, v) });
 
-    /* gevecht */
     const og = O.g, ng = N.g, zelfde = og && ng && og.van === ng.van && og.naar === ng.naar && og.p === ng.p;
-    if (ng && !zelfde) { zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n, van0: O.a[ng.van], n0: v.t === 'aanval' && a.naar === ng.naar ? O.a[a.van] : ng.n, nV0: O.a[ng.naar], heer: ng.heer & 1 }); klaar.add(ng.van); }
-    /* De Heer doet mee (bij de aanval, of later als antwoord van de verdediger): dat leger wordt boos. Zit hij al bij het begin, dan hoort het bij de aanval */
-    if (ng && ng.heer && zelfde && (og.heer || 0) !== ng.heer) zeg('heer', { p: (ng.heer & ~(og.heer || 0)) & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
-    if (ng && ng.st && !(zelfde && og.st && og.worp === ng.worp)) { /* ook de tweede en derde worp van een reeks */
-      const bonus = [[], []];
-      if (T[ng.van].t === 'D') bonus[0].push({ f: ng.van, wat: 'woestijn' });
-      if (heeft(N, ng.van, 'toren')) bonus[0].push({ f: ng.van, wat: 'schutterstoren' });
-      if (T[ng.naar].t === 'M') bonus[1].push({ f: ng.naar, wat: 'berg' });
-      if (heeft(N, ng.naar, 'vest') || ng.naar === 0) bonus[1].push({ f: ng.naar, wat: 'vesting' });
-      zeg('worp', { g: JSON.parse(JSON.stringify(ng)), soort: N.gevechtsoort, bonus, nA: zelfde ? og.n : ng.n, nV: O.a[ng.naar] });
-    }
-    if (zelfde && !(v.t === 'vecht' && (a.k === 'weg' || a.k === 'stop'))) {
-      const dA = og.n - ng.n, dV = O.a[ng.naar] - N.a[ng.naar];
-      if (dA > 0 || dV > 0) { zeg('doden', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, dA, dV, nA: ng.n, nV: N.a[ng.naar], nA0: og.n, nV0: O.a[ng.naar] }); klaar.add(ng.naar); }
-    }
-    if (zelfde && v.t === 'vecht' && a.k === 'weg') { zeg('terug', { p: og.p, van: og.van, naar: og.naar, n: og.n - ng.n, blijft: ng.n, n0: O.a[og.van] }); klaar.add(og.van); }
-    if (og && !ng) {
-      const f = og.naar; klaar.add(f); klaar.add(og.van);
-      if (N.o[f] !== O.o[f]) zeg('verover', { f, uit: og.van, van: O.o[f], naar: N.o[f], n: N.a[f], strijd: true });
-      else if (N.a[og.van] > O.a[og.van]) zeg('terug', { p: og.p, van: og.van, naar: f, n: N.a[og.van] - O.a[og.van], blijft: 0, n0: O.a[og.van] });
-      else zeg('afgeslagen', { f, uit: og.van, p: og.p, v: og.v, n: N.a[f] });
-    }
-
-    /* lopen */
-    /* ook: een leeg gebied 'aanvallen' is er gewoon in lopen, zonder gevecht */
-    if ((v.t === 'loop' || v.t === 'aanval' && !og && !ng) && a.van != null && a.naar != null && N.a[a.naar] !== O.a[a.naar]) {
-      const n = O.a[a.van] - N.a[a.van];
+    /* lopen. Ook: een leeg gebied 'aanvallen' is er gewoon in lopen, zonder gevecht, en na een winst teruglopen naar waar je vandaan kwam.
+       Gaan ze een vulkaan in, dan lopen ze eerst allemaal naar binnen en vallen daarna de stenen */
+    const lopen = () => {
+      const over = v.t === 'over', van = over ? v.naar : a.van, naar = over ? v.van : a.naar; if (van == null || naar == null) return;
+      const n = v.t === 'loop' ? a.n : O.a[van] - N.a[van], dood = vuur && vuur.f === naar ? vuur.dood : 0; if (!(n > 0)) return;
       /* liep je met een afgelegde kaart, dan telt de laars af: over0 en over1 zijn de beweging ervoor en erna */
-      const telt = v.t === 'loop' && !v.strijd && v.over != null;
-      zeg('loop', { p: v.p, opmars: v.t === 'loop' && !v.strijd && metOpmars(O, v.p), van: a.van, naar: a.naar, n, van0: O.a[a.van], naar0: O.a[a.naar], leeg: O.o[a.naar] !== N.o[a.naar], over0: telt ? v.over : null, over1: telt && N.vraag && N.vraag.t === 'loop' && N.vraag.p === v.p ? N.vraag.over : 0 });
-      klaar.add(a.van); klaar.add(a.naar);
-      if (O.o[a.naar] !== N.o[a.naar]) zeg('verover', { f: a.naar, uit: a.van, van: O.o[a.naar], naar: N.o[a.naar], n: N.a[a.naar], strijd: false, samen: true });
-    }
+      const telt = v.t === 'loop' && !v.vrij && v.over != null, er = O.a[naar] + n;
+      zeg('loop', { p: v.p, opmars: v.t === 'loop' && !!v.vrij, van, naar, n, van0: O.a[van], naar0: O.a[naar], eind: er, leeg: O.o[naar] !== N.o[naar], over0: telt ? v.over : null, over1: telt && N.vraag && N.vraag.t === 'loop' && N.vraag.p === v.p ? N.vraag.over : 0 });
+      klaar.add(van); klaar.add(naar);
+      if (dood || vuur && vuur.f === naar) zeg('vuur', { ...vuur, n: er - dood });
+      if (O.o[naar] !== N.o[naar] && N.o[naar] >= 0) zeg('verover', { f: naar, uit: van, van: O.o[naar], naar: N.o[naar], n: N.a[naar], strijd: false, samen: true });
+    };
+    if (v.strijd != null) lopen(); // in een gevecht loop je voor de volgende worp
 
-    /* het oordeel: gelegd, verschoven, gevallen */
-    const ob = ids(O.bom), nb = ids(N.bom);
-    for (const b of N.bom) {
-      if (!ob.has(b.id)) zeg('oordeel-leg', { f: b.f, p: b.p });
-      else { const o = O.bom.find(x => x.id === b.id); if (o.f !== b.f) zeg('oordeel-schuift', { van: o.f, naar: b.f }); }
+    /* ---------- gevecht ---------- */
+    const af = [0, 1].map(w => ng ? ng.verlies[w] - (zelfde ? og.verlies[w] : 0) : 0), heer = ng ? ng.heer & ~(zelfde ? og.heer : 0) : 0;
+    /* iedereen verbrandt al bij het begin van de aanval */
+    if (v.t === 'aanval' && !og && !ng && vuur && O.a[a.naar] > 0 && N.a[a.naar] === O.a[a.naar] && N.o[a.naar] === O.o[a.naar]) {
+      const f = a.naar; zeg('aanval', { p: v.p, v: O.o[f], van: a.van, naar: f, n: vuur.st.length, van0: O.a[a.van], n0: vuur.st.length, nV0: O.a[f], heer: 0 });
+      zeg('vuur', { ...vuur, n: 0, strijd: true, v: O.o[f] }); zeg('afgeslagen', { f, uit: a.van, p: v.p, v: O.o[f], n: N.a[f] }); klaar.add(f); klaar.add(a.van);
     }
-    for (const b of O.bom) if (!nb.has(b.id)) {
-      const f = N.knal != null && !klaar.has(N.knal) ? N.knal : b.f;
-      zeg('oordeel-valt', { f, doden: Math.max(0, O.a[f] - N.a[f]), n0: O.a[f], n: N.a[f], steden: O.c[f].length - N.c[f].length, leegNu: O.o[f] !== N.o[f], eigenaar: O.o[f] });
-      klaar.add(f); klaar.add('c' + f);
+    if (ng && !zelfde) {
+      zeg('aanval', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n0, van0: O.a[ng.van], n0: ng.n0, nV0: O.a[ng.naar], heer: ng.heer & 1 }); klaar.add(ng.van);
+      if (vuur && vuur.f === ng.naar) { zeg('vuur', { ...vuur, n: vuur.st.length - vuur.dood, strijd: true, v: ng.v }); af[0] -= vuur.dood; }
     }
+    if (ng && zelfde) {
+      klaar.add(ng.van); klaar.add(ng.naar);
+      /* De Genade: er komen legers bij, aan een van de twee kanten */
+      const bijA = og.n > 0 ? ng.n + af[0] - og.n : 0, bijV = N.a[ng.naar] + af[1] - O.a[ng.naar];
+      if (og.n > 0 && ng.n > 0 && bijA > 0) zeg('versterk', { w: 0, p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: bijA, n0: og.n });
+      if (bijV > 0 && v.strijd == null) zeg('versterk', { w: 1, p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: bijV, n0: O.a[ng.naar] });
+      /* na het lopen komt het aanvalsleger terug bij de grens */
+      if (!og.n && ng.n + af[0] > 0) zeg('hervat', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, n: ng.n + af[0], n0: O.a[ng.van] });
+      /* De Heer doet mee, als antwoord in het gevecht: dat leger wordt boos. Zit hij al bij het begin, dan hoort het bij de aanval */
+      if (heer) zeg('heer', { p: heer & 2 ? ng.v : ng.p, van: ng.van, naar: ng.naar });
+    }
+    if (ng && ng.st && !(zelfde && og.worp === ng.worp)) {
+      /* waarom raakt iemand makkelijker, en waarom zijn er stenen bij of af */
+      const bonus = [[], []], V = heeft(N, ng.naar, 'vest');
+      if (T[ng.van].t === 'D') bonus[0].push({ f: ng.van, wat: 'Woestijn' });
+      if (heeftGebouwd(N, ng.van, 'toren')) bonus[0].push({ f: ng.van, wat: heeftGebouwd(N, ng.van, 'toren') > 1 ? '2 schutterstorens' : 'Schutterstoren' });
+      if (ng.tor[0]) bonus[0].push({ f: ng.van, wat: 'De Heer' });
+      if (V) bonus[1].push({ f: ng.naar, wat: hoofd(N, ng.naar) ? 'Hoofdstad' : V > 1 ? V + ' vestingen' : 'Vesting' });
+      if (ng.tor[1]) bonus[1].push({ f: ng.naar, wat: 'De Heer' });
+      zeg('worp', { g: JSON.parse(JSON.stringify(ng)), bonus, nA: ng.n + af[0], nV: N.a[ng.naar] + af[1] });
+    }
+    if (ng && (af[0] > 0 || af[1] > 0)) {
+      const weg = zelfde && og.n > 0 && !ng.n && N.a[ng.van] > O.a[ng.van] ? N.a[ng.van] - O.a[ng.van] : 0; // hoeveel er na de doden weglopen uit het gevecht
+      zeg('doden', { p: ng.p, v: ng.v, van: ng.van, naar: ng.naar, dA: af[0], dV: af[1], nA: ng.n + weg, nV: N.a[ng.naar], nA0: ng.n + weg + af[0], nV0: N.a[ng.naar] + af[1] }); klaar.add(ng.naar);
+    }
+    /* iemand legt een kaart af om te lopen: het aanvalsleger staat even weer in zijn eigen gebied */
+    if (zelfde && og.n > 0 && !ng.n && N.a[ng.van] > O.a[ng.van]) zeg('terug', { p: og.p, van: og.van, naar: og.naar, n: N.a[og.van] - O.a[og.van], blijft: 0, n0: O.a[og.van] });
+    if (og && !ng) {
+      const f = og.naar; klaar.add(f); if (v.strijd == null) klaar.add(og.van);
+      if (N.o[f] !== O.o[f] && N.o[f] === og.p) { const er = N.a[f]; if (!og.n) zeg('hervat', { p: og.p, v: og.v, van: og.van, naar: f, n: er, n0: O.a[og.van] }); zeg('verover', { f, uit: og.van, van: O.o[f], naar: N.o[f], n: er, strijd: true }); }
+      else if (og.n && N.a[og.van] > O.a[og.van]) zeg('terug', { p: og.p, van: og.van, naar: f, n: N.a[og.van] - O.a[og.van], blijft: 0, n0: O.a[og.van] });
+      else if (og.n || v.strijd == null) zeg('afgeslagen', { f, uit: og.van, p: og.p, v: og.v, n: N.a[f] });
+    }
+    if (v.strijd == null && (v.t === 'loop' || v.t === 'over' || v.t === 'aanval' && !og && !ng && !klaar.has(a.van))) lopen();
 
-    /* De Vrouw: muren die erbij komen, en die aan het einde van de ronde weggaan */
-    const om = O.muur || [], nm = N.muur || [], zelfdeMuur = (l, m) => l.some(x => x.a === m.a && x.b === m.b), bij = nm.filter(m => !zelfdeMuur(om, m)), af = om.filter(m => !zelfdeMuur(nm, m));
+    /* ---------- het oordeel: het komt erboven hangen, wordt misschien weggestuurd met De Genade, en valt ---------- */
+    const ob = O.bom[0], nb = N.bom[0], valt = N.knal != null;
+    if (!ob && (nb || valt)) zeg('oordeel-leg', { f: nb ? nb.f : N.knal, p: v.p, valt });
+    if (ob && (nb ? nb.f : N.knal) !== ob.f) zeg('oordeel-schuift', { van: ob.f, naar: nb ? nb.f : N.knal, valt });
+    if (valt) { const f = N.knal; zeg('oordeel-valt', { f, doden: Math.max(0, O.a[f] - N.a[f]), n0: O.a[f], n: N.a[f], steden: O.c[f].length - N.c[f].length, leegNu: O.o[f] !== N.o[f], eigenaar: O.o[f] }); klaar.add(f); klaar.add('c' + f); }
+
+    /* De Vrouw: muren die erbij komen. Een muur gaat alleen weg door een oordeel, dat hem van het bord schopt */
+    const om = O.muur || [], nm = N.muur || [], zelfdeMuur = (l, m) => l.some(x => x.a === m.a && x.b === m.b), bij = nm.filter(m => !zelfdeMuur(om, m)), weg = om.filter(m => !zelfdeMuur(nm, m));
     if (bij.length) zeg('muur-zet', { f: bij[0].a, muren: bij });
     /* wat om een gevallen oordeel staat wordt door de klap van het bord geschopt, de rest klapt plat */
-    const klap = ev.filter(e => e.t === 'oordeel-valt'), plat = af.filter(m => { const k = klap.find(e => e.f === m.a || e.f === m.b); if (k) (k.muren ||= []).push(m); return !k; }); if (plat.length) zeg('muur-weg', { muren: plat });
+    const klap = ev.filter(e => e.t === 'oordeel-valt'), plat = weg.filter(m => { const k = klap.find(e => e.f === m.a || e.f === m.b); if (k) (k.muren ||= []).push(m); return !k; }); if (plat.length) zeg('muur-weg', { muren: plat });
 
     /* steden */
     for (let f = 0; f < NV; f++) {
@@ -108,26 +121,25 @@ const REGIE = (() => {
       if (d > 0) zeg('plaats', { f, n: d, n0: O.a[f], p: N.o[f], samen: k++ > 0 });
       else zeg('sterf', { f, n: -d, n0: O.a[f], samen: k++ > 0 });
     }
-    for (let f = 0; f < NV; f++) if (O.o[f] !== N.o[f] && !ev.some(e => e.t === 'verover' && e.f === f) && !klaar.has(f)) zeg('verover', { f, van: O.o[f], naar: N.o[f], n: N.a[f], strijd: false, samen: true });
+    for (let f = 0; f < NV; f++) if (O.o[f] !== N.o[f] && N.o[f] >= 0 && !ev.some(e => e.t === 'verover' && e.f === f) && !klaar.has(f)) zeg('verover', { f, van: O.o[f], naar: N.o[f], n: N.a[f], strijd: false, samen: true });
 
     /* grote aankondigingen: de middelste hoofdstad wisselt van eigenaar, of iemand verliest zijn laatste gebied */
     if (N.o[0] !== O.o[0] && N.o[0] >= 0 && N.rd > 0) zeg('hoofdstad', { van: O.o[0], naar: N.o[0] });
     if (N.rd > 0) for (let p = 0; p < 4; p++) if (O.o.includes(p) && !N.o.includes(p)) { const f = O.o.lastIndexOf(p), door = N.o[f]; zeg('verslagen', { p, door: door >= 0 ? door : -1 }); }
 
-    /* pijlen, mana, zegels, upgrades */
+    /* minor arcana, missies, upgrades */
     k = 0;
-    for (let p = 0; p < 4; p++) { const d = N.mana[p] - O.mana[p]; if (d) zeg('mana', { p, d, bron: d > 0 && typeof KELK !== 'undefined' ? KELK.filter(f => N.o[f] === p) : [], samen: k++ > 0 }); }
+    for (let p = 0; p < 4; p++) { const d = N.mana[p] - O.mana[p]; if (d) zeg('mana', { p, d, bron: d > 0 && N.rd !== O.rd ? T.flatMap((_, f) => hoofd(N, f) && N.o[f] === p ? [f] : []) : [], samen: k++ > 0 }); }
     for (let p = 0; p < 4; p++) for (const c of N.up[p]) if (!O.up[p].includes(c)) zeg('upgrade', { p, c });
     if (N.open > O.open) for (let i = O.open; i < N.open; i++) zeg('zegel-open', { k: N.zs[i], i });
-    if (N.z && N.z.arend != null && N.z.arend !== O.z.arend) zeg('arend', { van: O.z.arend == null ? null : O.z.arend, naar: N.z.arend });
-    for (const z of N.zs || []) if (O.h && N.h[z] !== O.h[z]) zeg('zegel', { k: z, i: N.zs.indexOf(z), van: O.h[z], naar: N.h[z] });
-    /* iemand heeft nu drie zegels en wint dus na deze ronde als niemand iets doet */
-    if (O.h && N.h && !N.einde) for (let p = 0; p < 4; p++) if (aantalZegels(N, p) >= REGELS.winZegels && aantalZegels(O, p) < REGELS.winZegels) zeg('bijna', { p });
+    for (let p = 0; p < 4; p++) for (const z of N.gehaald[p]) if (!O.gehaald[p].includes(z)) zeg('zegel', { k: z, i: N.zs.indexOf(z), p, punten: MISSIE[z].p });
+    /* iemand heeft nu genoeg punten en wint dus na deze ronde als niemand iets doet */
+    if (!N.einde && N.rd) for (let p = 0; p < 4; p++) if (punten(N, p) >= REGELS.winPunten && punten(O, p) < REGELS.winPunten) zeg('bijna', { p, punten: punten(N, p) });
 
     /* ronde, beurt, einde */
     if (N.rd !== O.rd && N.rd > 0) zeg('ronde', { rd: N.rd, laatste: N.rd >= REGELS.rondes, i: N.rd > 1 && N.open > O.open ? N.open - 1 : -1, k: N.rd > 1 && N.open > O.open ? N.zs[N.open - 1] : null });
-    const nv = N.vraag, ov = O.vraag;
-    if (!N.einde && nv && nv.t === 'beurt' && !(ov && ov.t === 'beurt' && ov.p === nv.p) && N.rd > 0 && !(v.p === nv.p && v.t !== 'beurt')) zeg('beurt', { p: nv.p, mijn: N.o.flatMap((q, f) => q === nv.p ? [f] : []) });
+    const nv = N.vraag;
+    if (!N.einde && nv && nv.t === 'beurt' && N.rd > 0 && N.beurt !== O.beurt) zeg('beurt', { p: nv.p, mijn: N.o.flatMap((q, f) => q === nv.p ? [f] : []) });
     if (N.einde && !O.einde) zeg('einde', { p: N.einde.p, hoe: N.einde.hoe });
     /* deals, dreigementen en verraad: alles wat er sinds de oude stand gezegd is */
     if (N.pol && N.pol.praat) {
@@ -185,21 +197,21 @@ const REGIE = (() => {
   const SC_STER = Array.from({ length: 20 }, (_, k) => { const a = k * Math.PI / 10 - Math.PI / 2, r = k % 2 ? 20 : 29; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ');
   const steenHtml = (d, kleur, raak, uit) => `<g opacity="${uit ? .35 : 1}">${raak ? `<polygon class="st-ster" points="${SC_STER}" fill="#ffd84a" stroke="#18121e" stroke-width="2.5" stroke-linejoin="round"/>` : ''}<rect x="-17" y="-17" width="34" height="34" rx="8" fill="${raak ? '#f4bd3a' : '#fff'}" stroke="${kleur}" stroke-width="4"/><text y="8" font-size="23" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-weight="800" fill="#10282c">${d}</text></g>`;
   /* de stenen van deze worp: twee rijen, boven de aanvaller en onder de verdediger */
-  const legStenen = (g, soort) => {
+  const legStenen = g => {
     const o = opstelling(g.van, g.naar), groep = BORD.maak('', o.stenen[0], o.stenen[1]), lijst = [];
     if (!groep) return null;
     [0, 1].forEach(w => {
       const l = g.st[w], kl = BORD.kleur(w ? g.v : g.p), m = Math.min(1, 5 / Math.max(5, l.length)), stap = 39 * m;
       l.forEach((d, i) => {
-        const raak = soort === 'klap' ? !!(g.raak && g.keus && g.keus[w] === i) : d >= (g.vanaf ? g.vanaf[w] : REGELS.raak - (g.heer & (w ? 2 : 1) ? 1 : 0)), uit = !!(g.genegeerd && g.genegeerd[w]);
-        const s = document.createElementNS('http://www.w3.org/2000/svg', 'g'); s.innerHTML = steenHtml(soort === 'klap' && !g.raak ? '?' : d, kl, raak && !uit, uit);
+        const raak = d >= g.vanaf[w];
+        const s = document.createElementNS('http://www.w3.org/2000/svg', 'g'); s.innerHTML = steenHtml(d, kl, raak);
         groep.appendChild(s); gsap.set(s, { x: (i - (l.length - 1) / 2) * stap, y: w ? 22 : -22, scale: m, transformOrigin: '50% 50%' });
-        lijst.push({ el: s, w, raak: raak && !uit, d });
+        lijst.push({ el: s, w, raak, d });
       });
     });
     return { groep, lijst, o };
   };
-  const worpSleutel = g => g && g.st ? JSON.stringify([g.van, g.naar, g.st, g.raak, g.genegeerd, g.keus]) : '';
+  const worpSleutel = g => g && g.st ? JSON.stringify([g.van, g.naar, g.worp, g.st]) : '';
   /* wat van de politiek op het bord blijft liggen: het schildje van een vrede (d-vrede) en het zwaard van een dreigement. Alleen van deals waar je zelf in zit; zonder rand om het land (Q, 28-12 19:36) */
   const pol = { g: null, sl: '' };
   const zwaardHtml = p => `<path d="M0-300V0" stroke="#f0e4c4" stroke-width="2" stroke-dasharray="5 4"/><g transform="rotate(180)"><path d="M-5-46H5L7 4H-7Z" fill="#f4ead0" stroke="#18121e" stroke-width="3.5" stroke-linejoin="round"/><path d="M-17 4H17" stroke="${BORD.kleur(p)}" stroke-width="8" stroke-linecap="round"/><path d="M-17 4H17" fill="none" stroke="#18121e" stroke-width="2"/><path d="M0 8V22" stroke="#18121e" stroke-width="7" stroke-linecap="round"/></g>`;
@@ -242,7 +254,7 @@ const REGIE = (() => {
     const ws = balk || g && alleenKijken(g) ? '' : worpSleutel(g); /* kijk je alleen mee, dan zie je de legers vechten en geen stenen (Q, 28-12 21:10) */
     if (ws !== strijd.worp && !bezig) {
       if (strijd.stenen) strijd.stenen.groep.remove(); strijd.stenen = null; strijd.worp = ws;
-      if (ws) strijd.stenen = legStenen(g, S.gevechtsoort);
+      if (ws) strijd.stenen = legStenen(g);
     }
   };
   /* scènes zetten het aanvalsleger en de stenen zelf neer; de sleutel zorgt dat sync ze daarna met rust laat */
@@ -253,7 +265,7 @@ const REGIE = (() => {
   };
   /* slaLeger(n): het aanvalsleger gaat naar n, en wie wegvalt wordt van het bord geschopt (of vertrekt). Geeft terug wie dat waren */
   const slaLeger = (n, hoe = 'val', vanaf) => { if (!strijd.l) return []; strijd.sleutel = strijd.sleutel.replace(/:.*/, ':' + n); return strijd.l.haal(strijd.l.doel - n, hoe, vanaf); };
-  const zetStenen = (g, soort) => { if (strijd.stenen) strijd.stenen.groep.remove(); strijd.stenen = legStenen(g, soort); strijd.worp = worpSleutel(g); return strijd.stenen; };
+  const zetStenen = g => { if (strijd.stenen) strijd.stenen.groep.remove(); strijd.stenen = legStenen(g); strijd.worp = worpSleutel(g); return strijd.stenen; };
   const ruimStrijd = () => { if (strijd.l) strijd.l.weg(); if (strijd.stenen) strijd.stenen.groep.remove(); strijd.l = strijd.stenen = null; strijd.sleutel = strijd.worp = ''; };
 
   /* ---------- speel: alle gebeurtenissen achter elkaar, en dan verder ---------- */
@@ -277,7 +289,7 @@ const REGIE = (() => {
     if (!ANI.aan() || (opties && opties.vlug)) { sync(N); return Promise.resolve(0); }
     let ev; try { ev = verschil(O, N, v, a); } catch (e) { console.error(e); ev = []; }
     /* kijkt er iemand mee, dan draait het zegel straks om in zijn eigen kaartje (ZEGELOPEN), niet ook nog hier */
-    if (ZEGELOPEN.kijkt()) ev = ev.filter(e => e.t !== 'zegel-open' && !(e.t === 'arend' && e.van == null));
+    if (ZEGELOPEN.kijkt()) ev = ev.filter(e => e.t !== 'zegel-open');
     if (!ev.length) { sync(N); return Promise.resolve(0); }
     if (typeof POPPEN !== 'undefined') POPPEN.gebeurt(ev, N); /* de poppetjes reageren op de achtergrond, hier wacht niets op */
     BORD.laag(); stap = null;
@@ -288,19 +300,20 @@ const REGIE = (() => {
     for (const e of ev) {
       if (e.t === 'plaats' || e.t === 'sterf') dek(e.f, e.n0, O, N);
       if (e.t === 'oogst') e.velden.forEach((f, i) => dek(f, e.n0[i], O, N));
-      if (e.t === 'loop') { dek(e.van, e.van0, O, N); dek(e.naar, e.naar0, O, N); }
+      if (e.t === 'loop') { dek(e.van, e.van0, O, N); const d = dek(e.naar, e.naar0, O, N); if (d && N.o[e.naar] < 0) d.nu = e.p; }
+      if (e.t === 'versterk' && e.w) dek(e.naar, e.n0, O, N);
+      if (e.t === 'hervat') dek(e.van, e.n0, O, N);
       if (e.t === 'aanval') dek(e.van, e.van0, O, N);
       if (e.t === 'doden') dek(e.naar, e.nV0, O, N);
       if (e.t === 'oordeel-valt') dek(e.f, e.n0, O, N);
       if (e.t === 'muur-weg' || e.t === 'oordeel-valt' && e.muren) e.stukken = e.muren.flatMap(m => MUURSPEL.maak(ctx, m)); /* ze blijven staan tot ze aan de beurt zijn */
       if (e.t === 'muur-zet') e.muren.forEach(m => WERELD.verberg('muur', MUUR.sleutel(m), true));
-      if (e.t === 'oordeel-leg') { WERELD.verberg('zwaard', e.f, true); if (N.a[e.f] > 0) dek(e.f, N.a[e.f], N, N); }
-      if (e.t === 'oordeel-schuift') { WERELD.verberg('zwaard', e.naar, true); for (const f of [e.van, e.naar]) if (N.a[f] > 0) dek(f, N.a[f], N, N); }
+      if (e.t === 'oordeel-leg') { WERELD.verberg('zwaard', e.f, true); if (O.a[e.f] > 0) dek(e.f, O.a[e.f], O, N); }
+      if (e.t === 'oordeel-schuift') { WERELD.verberg('zwaard', e.naar, true); for (const f of [e.van, e.naar]) if (O.a[f] > 0) dek(f, O.a[f], O, N); }
       if (e.t === 'verover' && e.strijd) dek(e.f, O.a[e.f], O, N);
-      if (e.t === 'mana' && typeof MANAPOT !== 'undefined') MANAPOT.houd(e.p, N.mana[e.p] - e.d);
+      if (e.t === 'mana') MANAPOT.houd({ ...e, ctx });
       if (e.t === 'ronde' && e.i >= 0) WERELD.verberg('zegel', e.i, true);
-      if (e.t === 'arend') WERELD.verberg('arend', e.naar, true);
-      if (e.t === 'zegel' && e.naar >= 0) WERELD.verberg('zstuk', e.i, true);
+      if (e.t === 'zegel') WERELD.verberg('zegel', e.i + '-' + e.p, true);
       if (e.t === 'dreig' && e.f != null) polWeg(e.t, e.f);
       /* wat er stond blijft staan tot de scène het weghaalt */
       if (e.t === 'bouw' || e.t === 'sloop') WERELD.stadPas(e.f, e.plek, { soort: e.t === 'bouw' ? e.was : e.soort });
@@ -318,7 +331,7 @@ const REGIE = (() => {
       else tl.add(s, NA.has(e.t) && !e.samen ? tl.duration() : e.samen ? '<0.08' : '>');
       if (e.t === 'ronde') extra = s.duration(); // Q koos het tempo van de rondemarkering zelf
       if (e.t === 'kaart') extra = s.duration() / 2;   // de kaart kreeg twee keer zoveel tijd; de rest van de rij gaat daar niet sneller door
-      if (e.t === 'geliefden') extra += s.duration() / 2;
+      if (e.t === 'oordeel-leg' && e.valt) extra += s.duration();   // het valt meteen: allebei krijgen ze hun tijd
       if (s.houd && !(opties && opties.door)) wacht = { van: s.startTime(), tot: s.startTime() + s.houd, hint: s.hint, zelf: s.zelf };
       if (kijk && kijkVanaf === null && meekijk.SOORT.has(e.t)) kijkVanaf = s.startTime();
       if (typeof GELUID !== 'undefined') tl.call(GELUID.speel, [e.t, e], s.startTime());

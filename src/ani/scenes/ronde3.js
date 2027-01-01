@@ -1,10 +1,6 @@
-/* RONDE 3 · wat Q op 27-12 om 17:14 UTC koos: wie er aan de beurt is en een zegel dat wisselt (wcD). Bouwen staat in bouw.js, De Geliefden in geliefden.js.
+/* RONDE 3 · wat Q op 27-12 om 17:14 UTC koos: wie er aan de beurt is. Bouwen staat in bouw.js, een missie in missie.js.
    De tekeningen komen uit SCHETS; hier staat alleen wanneer ze spelen en met welke gebieden, spelers en kaarten. */
 (() => {
-  const opTafel = () => typeof TAFEL !== 'undefined' && TAFEL.naast();
-  /* op het speelscherm liggen de zegels op de papieren zijkanten: zeg de schetsen waar zegel i daar ligt, in bordmaten */
-  const zegelNaarBord = i => { const q = ONLINE.tv ? TV.zegelPlek(i) : opTafel() && TAFEL.zegelPlek(i); if (!q || !SCHETS.ZR) return; const m = BORD.kaart().getScreenCTM().inverse(), b = new DOMPoint(q.x, q.y).matrixTransform(m); SCHETS.ZR[i][0] = b.x; SCHETS.ZR[i][1] = b.y; };
-
   /* wie is er aan de beurt (Q, 28-12 01:42 UTC): het vaandel valt groot voor het bord en vliegt naar zijn plek, en daarna springen de legers
      van die speler op, licht hun land op en komt het strookje met de naam even groot uit de hoek. Dit vervangt het lint van licht (jiC). */
   const HOEK = [[0, 1090], [0, 0], [1400, 0], [1400, 1090]], NA = 1.12;
@@ -25,28 +21,4 @@
   };
   ANI.scene('beurt', { titel: 'Wie is er aan de beurt', code: 'b-jij', versies: {
     A(e) { const tl = gsap.timeline().call(() => SLAGVELD.weg(), null, 0).add(VAANDEL.val(e.p), 0); return ANI.RM ? tl : tl.add(legersOp(e), BEURTBORD.aan() ? .25 : NA); } } });
-
-  /* een zegel wisselt: het nieuwe stuk schopt het oude van zijn plek en de plek loopt vol met de nieuwe kleur */
-  ANI.scene('zegel', { titel: 'Een zegel wisselt van eigenaar', code: 'z-wissel', versies: {
-    A(e) {
-      const tl = gsap.timeline(); if (e.i == null || e.i < 0) return tl;
-      if (opTafel()) {
-        /* op het speelscherm komt het zegel even omhoog en landt met een stempel bij de nieuwe eigenaar */
-        const z = document.getElementById('w-zegel-' + e.i), st = document.querySelector(`.z-eig[data-i="${e.i}"]`); if (!z) return tl;
-        const f = SC.fiche(e.naar);
-        tl.call(() => WERELD.verberg('zstuk', e.i, false))
-          .fromTo(z, { scale: 1 }, { scale: 1.25, rotation: -8, duration: .22, ease: 'power2.out' })
-          /* de tv en een telefoon rechtop hebben naast het zegel nog een plek met de kleur van de eigenaar: die valt tegelijk op zijn plek */
-          .add(st ? gsap.fromTo(st, { y: -70, scale: 2.1, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .34, ease: 'power3.in' }) : gsap.to({}, { duration: .34 }), '<')
-          .call(() => { ANI.schud(z.closest('.z-rij') || z, 5, 260); if (typeof GELUID !== 'undefined') GELUID.speel('stempel'); })
-          .to(z, { scale: 1, rotation: 0, duration: .3, ease: 'back.out(3)' })
-          .set(st ? [z, st] : z, { clearProps: 'transform,opacity' }) /* niet 'all': de breedte en hoogte van het zegel staan ook in zijn stijl */;
-        if (f && e.naar >= 0) tl.fromTo(f, { scale: 1.12 }, { scale: 1, duration: .4, ease: 'back.out(3)', clearProps: 'scale' }, '-=.05');
-        tl.call(() => WERELD.verberg('zstuk', e.i, false));
-        return tl;
-      }
-      if (e.naar < 0) return tl;
-      return tl.add(SCHETSLAAG.speel('wcD', null, { p: e.naar, p2: e.van >= 0 ? e.van : null, zet: { zi: e.i, oudp: e.van >= 0 ? e.van : null, nwp: e.naar } }))
-        .call(() => WERELD.verberg('zstuk', e.i, false));
-    } } });
 })();

@@ -18,7 +18,7 @@ const TV = (() => {
     if (w) return w.geef ? '' /* wat er in een deal staat, zien alleen de twee zelf (Q, 28-12 19:36) */ : bel(`<div class="tv-sein">${zinnen(w)}</div>`);
     if (S.g && !SLAGVELD.open) { const g = S.g, x = OBEELD.worp(g); return bel(`<div class="tv-kamp">${[[g.p, g.n], [g.v, S.a[g.naar]]].map(([p, n], i) => `<div>${OBEELD.stuk(p)}<b>${n}</b>${x ? OBEELD.stenen(x.st[i], p, x.vanaf[i]) : ''}</div>`).join('')}</div>`); }
     return ''; };
-  const eind = () => { const p = S.einde.p; return `<div class="tv-einde" style="${OBEELD.vak(p)}">${OBEELD.stuk(p, 'ruiter')}<h1>${PN[p]} wint!</h1><p>${aantalZegels(S, p)} zegels na ronde ${S.rd}</p></div>`; };
+  const eind = () => { const p = S.einde.p; return `<div class="tv-einde" style="${OBEELD.vak(p)}">${OBEELD.stuk(p, 'ruiter')}<h1>${PN[p]} wint!</h1><p>${WINNAAR.waarom()}</p></div>`; };
   const teken = () => {
     if (!vel.isConnected) document.body.appendChild(vel); maat(); vel.hidden = !S || ONLINE.lobby; if (vel.hidden) return; bord();
     if (REGIE.bezig) return;   // eerst laten zien wat er gebeurt, dan pas de nieuwe getallen

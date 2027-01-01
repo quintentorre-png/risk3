@@ -77,3 +77,8 @@ body.begint :is([id^=w-leger-],[id^=w-getal-],[id^=w-arend]),body.begint:not(.be
 .ani-winst>div{top:19%;width:max-content;font-size:calc(var(--h)*.16);gap:.4em}.ani-winst em{display:flex;flex:none;align-items:center;font-style:normal}.ani-winst .naam{color:var(--v)}.ani-winst .los{font:700 1.2em/1 Kopletter,"Alegreya Sans",serif;color:var(--v);white-space:pre;-webkit-text-stroke:.14em #f4ead0;paint-order:stroke}
 body.winst :is(#hand,#kr-daden,#let,.kr-beurt){opacity:0!important;pointer-events:none;transition:opacity .3s}
 body.uitslag-komt #paneel{visibility:hidden}
+/* een gehaalde missie die naar de hoek vliegt (scenes/missie.js), een minor arcana op weg naar wie hem krijgt (manapot.js), en de stenen van de vulkaan op het slagveld (scenes/vuur.js) */
+.ani-missie{position:fixed;left:0;top:0;text-align:center;perspective:900px}.ani-missie img{display:block;width:100%;filter:drop-shadow(0 10px 14px #0009)}
+.ani-missie b{display:inline-block;margin-top:8px;font:700 24px/1.15 Kopletter,"Alegreya Sans",serif;background:var(--k);color:var(--t);border:2.5px solid #18121e;border-radius:8px;box-shadow:0 0 0 1.5px #efe3c4,0 4px 0 #18121eaa;padding:4px 14px 6px;white-space:nowrap}
+.ani-arcana{position:fixed;left:0;top:0;line-height:0}.ani-arcana img{height:100%;width:auto;filter:drop-shadow(0 6px 8px #0008)}
+.ani-vuur{position:fixed;left:50%;top:30%;width:min(60vw,720px);translate:-50% -50%}.ani-vuur svg{width:100%;overflow:visible}

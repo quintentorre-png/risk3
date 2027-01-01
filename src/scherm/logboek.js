@@ -5,21 +5,21 @@ const LOGBOEK = (() => {
   const log = document.getElementById('log'), blad = document.createElement('dialog'); blad.id = 'logblad'; blad.setAttribute('aria-label', 'Terugblik');
   blad.innerHTML = '<div class="lb-vel"><h2></h2><ol></ol><div class="lb-knoppen"></div></div>'; log.hidden = true; blad.appendChild(log); document.body.appendChild(blad);
   const $$ = s => blad.querySelector(s), ROMEINS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
-  /* hoe ver je van boven in de kaart kijkt voor het mooiste stuk, per kaartnummer, in procenten */
-  const HOOG = { 1: 22, 2: 14, 3: 15, 4: 19, 5: 28, 6: 14, 7: 22, 8: 14, 9: 36, 10: 14, 11: 13, 12: 14 };
+  /* hoe ver je van boven in de kaart kijkt voor het mooiste stuk, per kaart, in procenten */
+  const HOOG = { 1: 15, 2: 14, 4: 14, 5: 14, 6: 13, 7: 19, 9: 28, 10: 22, 11: 14, 14: 16 };
   const kaartIn = t => { const m = /^(?:speelt|legt) (De [A-Z][a-z]+(?: Kelk)?|Het [A-Z][a-zé]+(?: Land)?)/.exec(t); return m ? KAART.findIndex(k => k && k[0] === m[1]) : -1; };
   const beeld = rij => {
     const c = kaartIn(rij.t[0]), t = rij.t.join(' '), img = p => `<i class="lb-los" style="background-image:url(${p})"></i>`;
-    if (c > 0) return `<i style="background-image:url(${SC.heelPad(c, false)});background-position:50% ${HOOG[NR[c]]}%"></i>`;
-    if (/oordeel/i.test(t)) return `<i style="background-image:url(${SC.heelPad(KAART.findIndex(k => k && k[0] === 'Het Oordeel'), false)});background-position:50% ${HOOG[8]}%"></i>`;
-    if (/adelaar/.test(t)) return img(SCHETSLAAG.zegelUrl('arend'));
-    if (/zegel/.test(t)) { const k = S.zs.find(k => t.includes(zegel(S, k)[0])); return img(k === undefined ? 'assets/zegel/achter.webp' : SCHETSLAAG.zegelUrl(k)); }
+    if (c > 0) return `<i style="background-image:url(${SC.heelPad(c, false)});background-position:50% ${HOOG[c] || 16}%"></i>`;
+    if (/oordeel/i.test(t)) return `<i style="background-image:url(${SC.heelPad(KAART.findIndex(k => k && k[0] === 'Het Oordeel'), false)});background-position:50% ${HOOG[4]}%"></i>`;
+    if (/missie/.test(t)) { const k = S.zs.find(k => t.includes(MISSIE[k].naam)); return img(k === undefined ? 'assets/zegel/achter.webp' : SCHETSLAAG.zegelUrl(k)); }
+    if (/minor arcana/.test(t)) return img(SC.heelPad('rug'));
     if (/deal|belofte|kaart/.test(t)) return img(SYM.pad(/kaart/.test(t) ? 'kaart' : 'handdruk'));
     if (/vrede|niet aan/.test(t)) return img(SYM.pad('duif'));
     return img(SYM.pad(/bouwt/.test(t) ? 'stad' : /plaatst/.test(t) ? 'helm' : /loopt|beweegt/.test(t) ? 'laars' : 'zwaarden'));
   };
   /* van losse regels naar één zin per beurt */
-  const SAAI = /^(krijgt \d|past|heeft geen kaarten|begint|trekt een kaart)/;
+  const SAAI = /^(krijgt \d|past|heeft geen kaarten|begint|trekt een kaart|trekt \d)/;
   const rijen = () => {
     const r = [];
     for (const [rd, p, t] of S.log) {
@@ -31,7 +31,7 @@ const LOGBOEK = (() => {
     }
     return r;
   };
-  const zin = r => { const t = r.t.length > 3 ? [r.t[0], ...r.t.slice(-2)] : r.t, z = t.length > 1 ? t.slice(0, -1).join(', ') + ' en ' + t[t.length - 1] : t[0]; return r.p < 0 && /zegel/.test(z) ? z + '.' : mv((r.p < 0 ? z : `<b>${PN[r.p]}</b> ${z}`) + '.'); };
+  const zin = r => { const t = r.t.length > 3 ? [r.t[0], ...r.t.slice(-2)] : r.t, z = t.length > 1 ? t.slice(0, -1).join(', ') + ' en ' + t[t.length - 1] : t[0]; return r.p < 0 && /missie/.test(z) ? z + '.' : mv((r.p < 0 ? z : `<b>${PN[r.p]}</b> ${z}`) + '.'); };
   let vellen = [], nu = 0;
   const maak = () => {
     const n = innerHeight > innerWidth ? 6 : 5; vellen = [];

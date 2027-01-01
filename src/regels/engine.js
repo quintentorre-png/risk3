@@ -69,10 +69,11 @@ const trekKlein=(S,p,n)=>{let k=0;while(k<n&&S.klein[p].length<REGELS.kleinMax){
 const kaartKeus=(S,v)=>{const p=v.p,l=(v.wat==='sterk'?[...S.hand[p],...S.af[p]]:[...S.af[p],...(plus(S,p,1)?S.stapel[p]:[])]);
  return [...new Set(l)].filter(c=>v.wat==='sterk'?!plus(S,p,c):!(S.b&&S.b.gedaan.includes(c))&&c!==1&&kanEffect(S,p,c)).sort((a,b)=>NR[a]-NR[b])};
 /* kan het effect van deze kaart nu, in je eigen beurt? */
-const kanEffect=(S,p,c)=>{if(isKlein(c))return false;const n=van(S,p).length;return !!({1:()=>kaartKeus(S,{p,wat:'speel'}).length,2:()=>n,4:()=>S.o.some((q,f)=>!hoofd(S,f)&&S.a[f]),5:()=>n,6:()=>bouwbaar(S,p).length,7:()=>bouwbaar(S,p).length||aanvallers(S,p).length||kanLopen(S,p,{over:REGELS.loop}),9:()=>n,10:()=>aanvallers(S,p).length,11:()=>n}[c]?.())};
+const kanEffect=(S,p,c)=>{if(isKlein(c))return false;const n=van(S,p).length;return !!({1:()=>kaartKeus(S,{p,wat:'speel'}).length,2:()=>n,4:()=>bomVelden(S,{p,sterk:plus(S,p,c)}).some(f=>S.a[f]),5:()=>n,6:()=>bouwbaar(S,p).length,7:()=>bouwbaar(S,p).length||aanvallers(S,p).length||kanLopen(S,p,{over:REGELS.loop}),9:()=>n,10:()=>aanvallers(S,p).length,11:()=>n}[c]?.())};
 const oogstLanden=(S,v,f)=>[f,...T[f].n].filter(n=>v.sterk?S.o[n]===v.p:S.a[n]>0); // een leeg gebied krijgt niets; muren houden de oogst niet tegen
 const oogstBij=(f,n)=>n===f?2:1; // in het gekozen gebied 2 legers, ernaast 1 (Q, 1-1 20:55)
-const bomVelden=S=>T.flatMap((_,i)=>hoofd(S,i)?[]:[i]); // nooit op een hoofdstad
+/* nooit op een hoofdstad. Gewoon: alleen een gebied dat aan een gebied van jou grenst; met de upgrade overal (Q, 1-1-2027 23:05). Muren houden het niet tegen */
+const bomVelden=(S,{p,sterk})=>T.flatMap((t,i)=>!hoofd(S,i)&&(sterk||t.n.some(n=>S.o[n]===p))?[i]:[]);
 /* De Genade: waar mag een vallend oordeel heen? ver: 1 grens, of 2 met de upgrade */
 const wendDoel=(S,f,ver=1)=>(ver>1?[...new Set(T[f].n.flatMap(n=>[n,...T[n].n]))]:T[f].n).filter(n=>n!==f&&!hoofd(S,n));
 
@@ -143,7 +144,7 @@ const STAP={
  /* Het Oordeel valt meteen. Wie daar zit mag nog De Genade spelen; zolang hangt het erboven (S.bom) */
  valt(S,x){const q=S.o[x.f];if(q>=0&&q!==x.p&&S.hand[q].includes(5)&&wendDoel(S,x.f).length){S.bom=[{id:S.beurt,f:x.f,p:x.p,t:S.beurt}];vraag(S,{t:'schuif',p:q,f:x.f,ver:plus(S,q,5)?2:1,oor:x})}else doe(S,{...x,d:'knal'})},
  knal(S,x){const f=S.knal=x.f,a=S.a[f],v=heeftGebouwd(S,f,'vest'),blijft=a?v?Math.ceil(a/2):1:0,c=S.c[f].length,m=S.muur.filter(m=>m.a===f||m.b===f).length;S.bom=[];S.a[f]=blijft;S.c[f]=[];S.muur=S.muur.filter(m=>m.a!==f&&m.b!==f);
-  meld(S,x.p,`laat Het Oordeel vallen op ${naam(f)}: ${legers(a-blijft)} dood${c?`, ${stedenT(c)} kapot`:''}${m?`, ${m} ${m===1?'muur':'muren'} weg`:''}`);if(x.sterk&&trekKlein(S,x.p,1))meld(S,x.p,'trekt 1 minor arcana')},
+  meld(S,x.p,`laat Het Oordeel vallen op ${naam(f)}: ${legers(a-blijft)} dood${c?`, ${stedenT(c)} kapot`:''}${m?`, ${m} ${m===1?'muur':'muren'} weg`:''}`)},
  /* na een verovering: alle gebouwde steden overnemen, of ze allemaal vernietigen voor 1 leger per stad (Q, 1-1-2027 16:50) */
  steden(S,{p,f}){if(S.o[f]===p&&S.c[f].length)vraag(S,{t:'steden',p,f,n:S.c[f].length})},
  /* na de winst staan alle overlevenden in het veroverde gebied; hoeveel blijven daar? */
@@ -192,7 +193,7 @@ const ANTW={
   /* de kaart gaat (of blijft) op je aflegstapel en doet meteen wat erop staat */
   if(!S.af[p].includes(c)){const h=S.hand[p].includes(c)?S.hand[p]:S.stapel[p];h.splice(h.indexOf(c),1);S.af[p].push(c);if(h===S.stapel[p])S.stapel[p]=schud(S,h)}
   meld(S,p,`speelt ${kaartNaam(c)}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c);S.speelt.via=v.kaart},
- bom(S,v,a){eis(a.f>=0&&a.f<NV&&!hoofd(S,a.f),'een oordeel op een hoofdstad');doe(S,{d:'valt',p:v.p,f:a.f,sterk:v.sterk})},
+ bom(S,v,a){eis(bomVelden(S,v).includes(a.f),'hier kan het oordeel niet vallen');doe(S,{d:'valt',p:v.p,f:a.f,sterk:v.sterk})},
  schuif(S,v,a){if(a.naar===undefined){doe(S,{...v.oor,d:'knal'});return}eis(wendDoel(S,v.f,v.ver).includes(a.naar),'wegsturen');leg(S,v.p,5);S.speelt={p:v.p,c:5,hoe:'effect'};S.bom[0].f=a.naar;meld(S,v.p,`speelt De Genade en stuurt Het Oordeel naar ${naam(a.naar)}`);doe(S,{...v.oor,d:'valt',f:a.naar})},
  /* {n: [buren aan de andere kant van de muur]}: blijvende muren om gebied v.f (De Vrouw met de upgrade) */
  muur(S,v,a){const vrij=muurVrij(S,v.f),n=[...new Set(a.n)];eis(n.length===Math.min(v.n,vrij.length)&&n.every(x=>vrij.includes(x)),'muren zetten');zetMuren(S,v.p,v.f,n)},

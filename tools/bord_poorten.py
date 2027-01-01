@@ -17,7 +17,7 @@ for x in mijn:                                                   # alle mijnen g
     for y in mijn:
         if x != y: buur[x].add(y)
 # legers die anders onder het bordje met de ronde of onder een speler staan
-PLEK = {2: [2080, 84], 20: [716, 112], 29: [1216, 158]}
+PLEK = {2: [2080, 84]}
 plek = [PLEK.get(i, l['plek']) for i, l in enumerate(L)]
 ver = lambda p: (0 if p[1] < H / 2 else 2) if abs(p[0] - W / 2) < abs(p[1] - H / 2) * W / H else (1 if p[0] > W / 2 else 3)
 con = [[i for i in range(1, N) if ver(plek[i]) == k] for k in range(4)]

@@ -4,8 +4,8 @@
    De scènes zelf zijn ANI-scènes die met n- beginnen; ze krijgen e en geven een tijdlijn terug. */
 const VERLOOP = (() => {
   const STOP = {}, NS = 'http://www.w3.org/2000/svg', D = s => LEGER.D(s), over = () => $('l-over'), stuk = (a, n) => document.querySelector(`#l-stuk [data-${a}="${n}"]`);
-  let beurt = 0, toen = null, zichtbaar = null, sloeg = false;
-  const foto = () => JSON.parse(JSON.stringify({ o: S.o, a: S.a, st: S.st, muur: S.muur, g: S.g, rd: S.rd }));
+  let beurt = 0, kaartVan = null, toen = null, zichtbaar = null, sloeg = false;
+  const foto = () => JSON.parse(JSON.stringify({ o: S.o, a: S.a, st: S.st, muur: S.muur, g: S.g, rd: S.rd, up: S.up, klein: S.klein }));
   const groep = (h, x = 0, y = 0) => { const g = document.createElementNS(NS, 'g'); g.innerHTML = h; over().append(g); gsap.set(g, { x, y }); return g; };
   /* laat een stand op het bord zien die tussen toen en nu in ligt */
   const beeld = V => { zichtbaar = { ...S, loopt: null, knal: null, valt: null, g: null, ...V }; BEELD.teken(zichtbaar); };
@@ -60,7 +60,9 @@ const VERLOOP = (() => {
   const tooi = (O, los) => { let n = 0; S.o.forEach((p, f) => { if (p !== O.o[f] && p >= 0) speel('n-bezit', { f }); const d = S.a[f] - O.a[f]; if (d > 0 && !los.includes(f) && p === O.o[f]) { speel('n-erbij', { f, n: d }); n = .35; } for (const s in STAD) if (S.st[f][s] > O.st[f][s]) { speel('n-bouw', { f, s }); n = .4; } });
     S.muur.forEach(([a, b]) => { if (!O.muur.some(([x, y]) => x === a && y === b)) { speel('n-muur', { k: Math.min(a, b) + ',' + Math.max(a, b) }); n = .4; } }); return n; };
 
-  const verhaal = async (O, slaap) => { const L = S.loopt, u = S.uitslag, g = O.g, los = [], x = S.g || u && u.st && u || null;
+  /* eerst de kaart die gespeeld werd, dan wat er opengedraaid werd */
+  const kaarten = async (O, slaap) => { const k = S.speelt, kan = !ANI.RM; if (k && kan) await slaap(speel('n-kaart', { ...k, u: O.up[k.p].includes(k.c) ? 1 : 0, van: kaartVan })); if (kan) for (let p = 0; p < NP; p++) for (const c of S.up[p]) if (!O.up[p].includes(c)) await slaap(speel('n-upgrade', { p, c })); };
+  const verhaal = async (O, slaap) => { if (kaartVan) await kaarten(O, slaap); const L = S.loopt, u = S.uitslag, g = O.g, los = [], x = S.g || u && u.st && u || null;
     /* een gevecht met een mens erin, groot in beeld */
     if (x && !g ? SLAG.groot(x) : g && SLAG.groot(g)) { if (S.knal >= 0 && S.knal !== null) { SLAG.weg(); beeld({ ...O }); await slaap(speel('n-oordeel', { f: S.knal, raak: () => beeld({ ...foto() }) })); if (S.g) return [S.knal]; }
       const w = x || g; if (L && L.aanval) los.push(L.van); if (!SLAG.open) beeld({ ...O, g: null, a: min(min(O.a, w.van, 999), w.naar ?? w.f, 999) }); await SLAG.speel(O, slaap); SLAG.weg(); return [w.van, w.naar ?? w.f, ...los]; }
@@ -73,8 +75,11 @@ const VERLOOP = (() => {
       beeld({ ...O, a: min(O.a, L.van, n) }); GELUID.speel('loop'); await slaap(speel('n-loop', { p: L.p, n, punten: S.g ? [T[L.van].plek, BEELD.front(S.g)] : weg(O.o, L.p, L.van, L.naar) })); if (S.g) return los; if (S.o[L.naar] !== O.o[L.naar]) GELUID.speel('verover', { naar: L.p }); }
     return los; };
 
+  /* nieuwe ronde: je hand wordt gedeeld; anders alleen de minor arcana die erbij kwamen */
+  const nieuweHand = O => { if (zicht < 0 || ANI.RM || VEL.soort) return; const ronde = S.rd !== O.rd, k = [...(ronde ? document.querySelectorAll('#hand .krt img') : []), ...[...document.querySelectorAll('#klein .krt')].filter(e => !O.klein[zicht].includes(e.dataset.c)).map(e => e.firstChild)]; if (k.length) speel('n-hand', { kaarten: k }); if (ronde) GELUID.speel('ronde'); };
+
   const mag = () => toen && toen.a.length === S.a.length && ANI.aan() && !VEL.soort && !BEGIN.open && !(haast && !S.mens.includes(S.vraag && S.vraag.p));
-  const opruimen = () => { if (!$('l-over')) return; gsap.killTweensOf('#l-over *, #l-stuk *, #l-muur *, #l-bezit *'); over().innerHTML = ''; zichtbaar = null; uitslagTot = 0; };
+  const opruimen = () => { if (!$('l-over')) return; gsap.killTweensOf('#l-over *, #l-stuk *, #l-muur *, #l-bezit *'); over().innerHTML = ''; KAARTVLUCHT.leeg(); zichtbaar = null; uitslagTot = 0; };
   return {
     /* wat BEELD nu moet tekenen */
     get beeld() { return zichtbaar || S; }, get sloeg() { return sloeg; },
@@ -85,7 +90,7 @@ const VERLOOP = (() => {
     stop() { beurt++; opruimen(); },
     na(klaar) { const O = toen, mijn = ++beurt; opruimen(); sloeg = false; if (!O || !mag()) { klaar(); return; }
       const slaap = async s => { if (mijn !== beurt) throw STOP; await new Promise(k => setTimeout(k, s * 1000)); if (mijn !== beurt) throw STOP; };
-      uitslagTot = 1; zichtbaar = { ...S, ...O, loopt: null, knal: null, valt: null }; teken();
-      verhaal(O, slaap).catch(e => { if (e === STOP) throw e; console.error(e); return []; }).then(los => { opruimen(); sloeg = los.length > 0; if (VEL.soort) { klaar(); return; } klaar(); if (!S || S.einde) return; tooi(O, los); }).catch(e => { if (e !== STOP) console.error(e); }); },
+      kaartVan = S.speelt ? KAARTVLUCHT.vanaf(S.speelt.p, S.speelt.c) : { plek: [0, 0] }; uitslagTot = 1; zichtbaar = { ...S, ...O, loopt: null, knal: null, valt: null }; teken();
+      verhaal(O, slaap).catch(e => { if (e === STOP) throw e; console.error(e); return []; }).then(los => { opruimen(); sloeg = los.length > 0 || !!S.speelt && !ANI.RM; if (VEL.soort) { klaar(); return; } klaar(); if (!S || S.einde) return; tooi(O, los); nieuweHand(O); }).catch(e => { if (e !== STOP) console.error(e); }); },
   };
 })();

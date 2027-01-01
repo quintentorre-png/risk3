@@ -17,6 +17,11 @@ const LABSCHERMEN = (() => {
     nbouw: ['Nieuw spel: een stad wordt gebouwd', nieuw('bouw')],
     nmuur: ['Nieuw spel: een muur op de grens', nieuw('muur')],
     noordeel: ['Nieuw spel: Het Oordeel valt', nieuw('oordeel')],
+    nkaart: ['Nieuw spel: een kaart spelen', nieuw('kaart')],
+    nupgrade: ['Nieuw spel: een kaart upgraden', nieuw('upgrade')],
+    nhand: ['Nieuw spel: je nieuwe kaarten', nieuw('hand')],
+    neinde: ['Nieuw spel: iemand wint', nieuw('einde')],
+    nnacht: ['Nieuw spel: van dag naar nacht', nieuw('nacht', 14000)],
     gevecht: ['Een heel gevecht achter elkaar', async L => {
       const V = LAB.VOORBEELD, B = L.basis();
       await L.stap(B, V.aanval(B)); for (const n of ['worp', 'doden', 'verover']) { const [O, N] = V[n](L.basis()); await L.stap(O, N); }

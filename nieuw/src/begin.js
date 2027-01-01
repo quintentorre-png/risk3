@@ -8,7 +8,7 @@ const BEGIN = (() => {
     KLEURNAAM.forEach((n, p) => { const k = w.children[p], m = stoel.includes(p); k.setAttribute('aria-pressed', m); k.setAttribute('aria-label', `${n}: ${m ? 'mens' : 'computer'}`); }); $('start').disabled = !stoel.length;
     let d = $('b-naam'); if (!d) { d = document.createElement('div'); d.id = 'b-naam'; $('b-rij').append(d); d.addEventListener('input', e => { namen[+e.target.dataset.p] = e.target.value; }); }
     d.innerHTML = stoel.map(p => `<label style="--p:${p + 1};--r:${p >> 1};--kol:${p % 2};--d:${[-2.6, -.8, 1, 2.4][p]}deg">Naam van ${KLEURNAAM[p]}<input data-p="${p}" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Jouw naam" value="${nette(namen[p])}"></label>`).join(''); MENU.kleed(); };
-  const open = () => { const was = b.hidden; clearTimeout(klok); uitslagTot = 0; $('strijd').hidden = true; VEL.weg(); b.hidden = false; return was; };
+  const open = () => { const was = b.hidden; clearTimeout(klok); VERLOOP.vergeet(); VEL.weg(); b.hidden = false; return was; };
   const toon = () => { onthoud(0); open(); S = null; ui = {}; stoel = []; zetNamen(); kleed(); TITEL.toon(); };
   /* het land zonder kaarten: hier staat het blad van een kamer op */
   const land = () => { const was = open(); MENU.weg(); if (was || !$('titel').hidden) { TITEL.weg(); LANDSCHAP.naar('over', 1.4); } };

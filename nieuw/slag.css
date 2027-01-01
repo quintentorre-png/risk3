@@ -1,0 +1,19 @@
+/* Het grote gevecht boven het bord (nieuw/src/slag.js). Maten in --u, dezelfde maat als op het doek van slagtoneel.js: het midden van het veld is 0,0 en het veld is ongeveer 1600 bij 900 */
+#slag{position:absolute;inset:0;z-index:5;overflow:hidden;color:#f4ead0;cursor:pointer}#slag.opzij{display:none}
+.sl-sluier{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#1b1634b0,#0a0712e6 82%);transition:opacity .35s}.sv-doek{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#slag.uit>:not(.sv-doek){opacity:0;transition:opacity .3s}
+/* links en rechts: het aantal, de naam op een lint, de steden die meehelpen en hoe hij gooit */
+.sl-kant{position:absolute;z-index:2;left:calc(var(--u)*34);top:calc(50% - var(--u)*400);width:calc(var(--u)*250);display:grid;justify-items:center}.sl-kant.rechts{left:auto;right:calc(var(--u)*34)}
+.sl-kant b{font:700 calc(var(--u)*190)/.86 Kopletter,"Alegreya Sans",serif;-webkit-text-stroke:calc(var(--u)*20) #18121e;paint-order:stroke fill}
+.sl-kant small{justify-self:stretch;text-align:center;font:400 calc(var(--u)*46)/1.1 Kaartletter,Kopletter,serif;padding:calc(var(--u)*6) 0;background:var(--k);color:var(--t);border:calc(var(--u)*5) solid #18121e;outline:calc(var(--u)*3) solid #f4ead0;margin-top:calc(var(--u)*8);white-space:nowrap;overflow:hidden}
+.sl-kant span{display:flex;justify-content:center;align-items:flex-end;height:calc(var(--u)*120);margin-top:calc(var(--u)*12)}.sl-kant span:empty{display:none}.sl-kant span img{height:100%;max-width:calc(var(--u)*84);object-fit:contain;object-position:50% 100%}
+.sl-kant em{font:800 calc(var(--u)*36)/1.12 "Alegreya Sans",sans-serif;text-align:center;margin-top:calc(var(--u)*14);-webkit-text-stroke:calc(var(--u)*9) #18121e;paint-order:stroke fill;white-space:nowrap}
+.sl-kans{position:absolute;z-index:2;left:50%;top:calc(50% - var(--u)*410);width:calc(var(--u)*640);margin-left:calc(var(--u)*-320);height:calc(var(--u)*50);display:flex;border:calc(var(--u)*5) solid #18121e;outline:calc(var(--u)*3) solid #f4ead0;font:800 calc(var(--u)*34)/calc(var(--u)*41) "Alegreya Sans",sans-serif;overflow:hidden}
+.sl-kans i{font-style:normal;background:var(--k);color:var(--t);padding:0 calc(var(--u)*12);transition:width .4s}.sl-kans i+i{flex:1;text-align:right}
+.sl-mid{position:absolute;z-index:3;left:0;right:0;top:calc(50% - var(--u)*345);display:grid;justify-items:center}.sl-mid p{margin:0;display:flex;gap:calc(var(--u)*22)}
+.sl-mid span{font:800 calc(var(--u)*40)/1.1 "Alegreya Sans",sans-serif;background:var(--k,#18121e);color:var(--t,#fff);border:calc(var(--u)*4) solid #18121e;border-radius:calc(var(--u)*8);padding:calc(var(--u)*5) calc(var(--u)*18)}
+.sl-ligt{position:absolute;z-index:2;left:0;right:0;bottom:calc(var(--u)*14);text-align:center;font:700 calc(var(--u)*32)/1.1 "Alegreya Sans",sans-serif;-webkit-text-stroke:calc(var(--u)*8) #18121e;paint-order:stroke fill}
+/* hoe het afliep: een lint in de kleur van wie won */
+.sl-lint{position:relative;width:calc(var(--u)*960);filter:drop-shadow(0 calc(var(--u)*8) 0 #0007)}.sl-lint svg{display:block;width:100%;overflow:visible}.sl-lint path{stroke:#18121e;stroke-width:8;stroke-linejoin:round}.sl-lint .doek{fill:var(--k)}.sl-lint .punt{fill:color-mix(in srgb,var(--k) 72%,#18121e)}.sl-lint .vouw{fill:#18121e}.sl-lint .stik{fill:none;stroke:var(--t);stroke-width:3}
+.sl-lint b{position:absolute;left:0;right:0;top:0;height:84%;display:grid;place-items:center;font:400 min(calc(var(--u)*78),calc(var(--u)*1180/var(--l)))/1 Kaartletter,Kopletter,serif;color:var(--t);white-space:nowrap}
+.plus{font:800 46px "Alegreya Sans",sans-serif!important;fill:#fff;stroke:#18121e;stroke-width:9px;paint-order:stroke fill}

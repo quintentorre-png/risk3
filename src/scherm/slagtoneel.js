@@ -2,7 +2,7 @@
    een groot scherm). Eén doorzichtig doek over het echte bord. Alles behalve de stukken is lijnwerk dat hier getekend wordt, dus het is op elk
    scherm scherp; de stukken komen uit assets/gevecht/ (tools/mantels.py) en zijn groot genoeg voor een 4K-tv.
    Maten in u (zie groot.css), met (0,0) midden op het scherm, of op een staand scherm midden boven het vak onder het bord.
-   Dit bestand weet niets van de regels: slagveld.js zegt wat er moet gebeuren. */
+   Dit bestand weet niets van de regels: slagveld.js zegt wat er moet gebeuren (in het nieuwe spel nieuw/src/slag.js). */
 const TONEEL = (() => {
   const INK = '#18121e', BOT = '#f4ead0', GOUD = '#f3c23a', KL = ['#2f86f0', '#e0304a', '#f4c20d', '#8a80a6'], BARB = '#5fae52';
   const kleur = p => p < 0 ? BARB : KL[p], stil = () => ANI.RM || !ANI.aan(), D = s => LEGER.D(s), rnd = ANI.rnd;
@@ -12,8 +12,10 @@ const TONEEL = (() => {
   /* ---------- waar alles staat ---------- */
   const LIG = { grond: 40, voor: 190, stap: 134, breed: 236, diep: 64, stuk: 1.16, steen: 90, ruimte: 110, rij: () => 222, mid: k => k * 400 };
   const STA = { grond: 122, voor: 40, stap: 34, breed: 62, diep: 20, stuk: .4, steen: 44, ruimte: 53, rij: k => k < 0 ? 192 : 274, mid: () => 0 };
-  const maat = () => { const w = innerWidth, h = innerHeight, sta = h > w; L = sta ? STA : LIG; U = sta ? Math.min(w / 390, h / 780) : Math.min(w / 1600, h / 900); OX = w / 2; OY = sta ? boven : h / 2;
-    const d = Math.min(2, devicePixelRatio || 1), W = Math.round(w * d), H = Math.round(h * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } vuil = true; };
+  /* het hele scherm, of alleen het vak dat het bord opgeeft: [breed, hoog, scherpte] */
+  const vlak = () => BORD.vlak ? BORD.vlak() : [innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1)];
+  const maat = () => { const [w, h, d] = vlak(), sta = h > w; L = sta ? STA : LIG; U = sta ? Math.min(w / 390, h / 780) : Math.min(w / 1600, h / 900); OX = w / 2; OY = sta ? boven : h / 2;
+    const W = Math.round(w * d), H = Math.round(h * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } vuil = true; };
   const opBord = p => { const P = BORD.scherm(p); return [(P.x - OX) / U, (P.y - OY) / U]; }, naarU = f => opBord(BORD.plek(f));
 
   /* ---------- de stukken ---------- */
@@ -51,7 +53,7 @@ const TONEEL = (() => {
     tw(a, { x: doel.x - K * 62 * m, y: doel.y + 3, duration: D(.24), ease: 'power1.in', onComplete: () => { tw(a, { r: 0, duration: D(.2), delay: D(.06) }); tw(a, { x: P.x, y: P.y, duration: D(.32), delay: D(.1), ease: 'power2.inOut' }); tw(a, { z: 34 * m, duration: D(.16), delay: D(.1), yoyo: true, repeat: 1, ease: 'power1.out' }); } }); };
   /* van het bord geschopt (Q, 28-12 19:34 UTC): een trap, en dan tolt hij met een boog naar zijn eigen kant het beeld uit */
   const val = (s, k) => {
-    dood.push(s); gsap.killTweensOf(s); const m = L.stuk, x0 = s.x, y0 = s.y, ver = Math.max(200, innerWidth / 2 / U - k * s.x) + 120 * m, hoog = rnd(120, 190) * m, rond = rnd(560, 800), o = { u: 0 }; s.wit = 1; s.om = 1; s.sx = 1; tw(s, { wit: 0, duration: D(.16) }); stofje(s.x, s.y, 1.1);
+    dood.push(s); gsap.killTweensOf(s); const m = L.stuk, x0 = s.x, y0 = s.y, ver = Math.max(200, vlak()[0] / 2 / U - k * s.x) + 120 * m, hoog = rnd(120, 190) * m, rond = rnd(560, 800), o = { u: 0 }; s.wit = 1; s.om = 1; s.sx = 1; tw(s, { wit: 0, duration: D(.16) }); stofje(s.x, s.y, 1.1);
     tw(o, { u: 1, duration: D(.95), ease: 'none', onUpdate: () => { const u = o.u; s.x = x0 + k * ver * u; s.y = y0 + 60 * m * u; s.z = 4 * hoog * u * (1 - u * .8); s.r = k * rond * u; }, onComplete: () => { dood = dood.filter(q => q !== s); vuil = true; } });
   };
   /* de twee legers springen van hun eigen plek op het bord naar voren */
@@ -140,7 +142,7 @@ const TONEEL = (() => {
 
   /* ---------- tekenen, alleen als er iets veranderd is ---------- */
   const teken = () => {
-    if (!vuil || !cv || !cv.isConnected) return; vuil = false; const d = Math.min(2, devicePixelRatio || 1);
+    if (!vuil || !cv || !cv.isConnected) return; vuil = false; const d = vlak()[2];
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(U * d, 0, 0, U * d, OX * d, OY * d);
     stenen.forEach(tekenSteen); x.globalAlpha = 1;
     [...kant.flatMap(q => q ? q.st : []), ...dood].sort((a, b) => a.y - b.y).forEach(tekenStuk); stof.forEach(tekenStof);

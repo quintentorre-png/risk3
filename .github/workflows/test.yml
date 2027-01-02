@@ -9,3 +9,7 @@ jobs:
         with: { node-version: 22 }
       - run: node test/potjes.js 12
       - run: node test/regie.js 6
+      - run: node test/horde.js
+      - run: node test/pact.js
+      - run: FACTIE=alle node test/potjes.js 12
+      - run: FACTIE=alle node test/regie.js 6

@@ -1,15 +1,18 @@
 /* FACTIEBLAD · de prent, de regel en de vier eigen kaarten, alles in beeld zonder scrollen; en de plaatjes op Wie ben jij */
 #factieblad{width:min(1100px,96vw);max-height:96dvh;max-width:none;box-sizing:border-box;padding:min(20px,2.4dvh) min(24px,3vw);background:#f2e7cd url(../../assets/huis/papier.webp) 50% 50%/330px;color:#18121e;border:4px solid #18121e;border-radius:6px;overflow:hidden}
-#factieblad[open]{display:flex;flex-direction:column;gap:min(16px,2dvh)}
-.fb-kop{display:grid;grid-template-columns:auto 1fr;gap:min(24px,3vw);align-items:center}.fb-kop>img{height:min(210px,26dvh);border:4px solid #18121e;display:block}
-#factieblad h2{margin:0 0 .3em;font-size:min(46px,7vw,7dvh);line-height:1;color:#18121e}#factieblad p{margin:0 0 .35em;font:600 min(20px,4.1vw,3dvh)/1.28 "Alegreya Sans",sans-serif}
-.fb-kaarten{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:min(14px,1.6vw)}.fb-kaarten img{display:block;height:min(calc((96vw - 90px)/4*1.714),50dvh,410px)}
+#factieblad[open]{display:flex;flex-direction:column;gap:min(14px,1.7dvh)}
+.fb-rij{display:grid;grid-template-columns:repeat(3,1fr);gap:min(12px,2vw)}.fb-rij button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:4px 10px;border:3px solid #18121e;border-radius:4px;background:#e2d3ac;color:#18121e;font:800 min(20px,3.5vw)/1.05 "Alegreya Sans",sans-serif;cursor:pointer}.fb-rij img{height:34px;border:2px solid #18121e}.fb-rij button:hover{background:#efe2c0}.fb-rij button[aria-selected=true]{background:#8a1833;color:#fff3da}
+.fb-kop{display:grid;grid-template-columns:auto 1fr;gap:min(24px,3vw);align-items:center}.fb-kop>img{height:min(190px,22dvh);border:4px solid #18121e;display:block}
+#factieblad h2{margin:0 0 .3em;font-size:min(46px,7vw,7dvh);line-height:1;color:#18121e}#factieblad p{margin:0 0 .35em;font:600 min(20px,4vw,2.55dvh)/1.24 "Alegreya Sans",sans-serif}
+.fb-kaarten{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:min(14px,1.6vw)}.fb-kaarten img{display:block;height:min(calc((96vw - 90px)/4*1.714),44dvh,410px)}
 .fb-knoppen{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}.fb-knoppen [data-f=kant]{margin-right:auto}
 .fb-knoppen button{min-height:46px;padding:6px 18px;border:3px solid #18121e;border-radius:4px;background:#fff6e0;color:#18121e;font:800 18px/1.1 "Alegreya Sans",sans-serif;box-shadow:3px 4px 0 #18121e;cursor:pointer}.fb-knoppen .go{background:#8a1833;color:#fff3da}
 /* een plaatje op elke kaart van Wie ben jij, net boven de naamband; het draait niet mee als de kaart omgaat */
 #b-factie{display:contents}#b-factie button{grid-row:1;grid-column:var(--p);align-self:end;justify-self:center;z-index:3;rotate:var(--d);transform:translateZ(5px);margin:0 0 calc(var(--k)*.33);min-height:max(34px,calc(var(--k)*.15));padding:.25em .7em;border:max(2px,.3dvh) solid #18121e;border-radius:0;background:#f2e7cd;color:#18121e;font:800 max(13px,calc(var(--k)*.074))/1 "Alegreya Sans",sans-serif;box-shadow:3px 4px 0 #18121e8c;cursor:pointer;white-space:nowrap}
 #b-factie button.aan{background:#8a1833;color:#fff3da}#b-vel[data-rust] #b-factie button{visibility:hidden}
 @media(max-aspect-ratio:1/1){#b-factie button{grid-row:calc(1 + var(--r));grid-column:calc(1 + var(--kol))}
- .fb-kop>img{height:min(34vw,20dvh)}.fb-kaarten{grid-template-columns:repeat(2,auto)}.fb-kaarten img{height:min(25dvh,calc((96vw - 70px)/2*1.714))}.fb-knoppen [data-f=kant]{margin-right:0}.fb-knoppen{justify-content:center}.fb-knoppen button{font-size:16px;padding:5px 12px}}
+ .fb-kop>img{height:min(34vw,20dvh)}.fb-kaarten{grid-template-columns:repeat(2,auto)}.fb-kaarten img{height:min(25dvh,calc((96vw - 70px)/2*1.714))}.fb-knoppen [data-f=kant]{margin-right:0}.fb-rij img{display:none}.fb-knoppen{justify-content:center}.fb-knoppen button{font-size:16px;padding:5px 12px}}
 /* in de kaart van een speler */
-.xs .factie{position:absolute;left:-3.5px;top:16px;padding:7px 14px 8px;background:#8a1833;color:#fff3da;border:3.5px solid #18121e;font:800 24px/1 "Alegreya Sans",sans-serif}
+.xs .factie{position:absolute;left:-3.5px;top:16px;padding:7px 14px 8px;background:#8a1833;color:#fff3da;border:3.5px solid #18121e;font:800 24px/1 "Alegreya Sans",sans-serif}.xs .factie small{display:block;margin-top:5px;font-size:17px;max-width:300px}
+/* een telefoon op zijn kant: de regels links, de kaarten rechts */
+@media(max-height:500px) and (min-aspect-ratio:1/1){#factieblad{padding:10px 16px}#factieblad[open]{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center}.fb-rij,.fb-knoppen{grid-column:1/-1}.fb-rij button,.fb-knoppen button{min-height:38px;font-size:16px}.fb-kop{display:block}.fb-kop>img{display:none}#factieblad h2{font-size:25px}#factieblad p{font-size:14.5px;line-height:1.16}.fb-kaarten{gap:7px}.fb-kaarten img{height:min(54dvh,calc(15vw*1.714))}}

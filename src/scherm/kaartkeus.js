@@ -5,7 +5,9 @@ const GROOT = ['kiesKaart']; // vragen met een eigen schermvullend blad: het gew
 const KAARTKEUS = (() => {
   /* wat er verandert, in één korte zin; de hele tekst staat op de kaart zelf */
   const NIEUW = { 1: ['Uit je aflegstapel', 'Ook uit je trekstapel'], 2: ['2 legers en 1 upgrade', '2 legers en 2 upgrades'], 4: ['Een gebied naast jouw land', 'Elk gebied op het bord'], 5: ['3 legers, of een oordeel 1 grens ver', '5 legers, of een oordeel 2 grenzen ver'], 6: ['2 steden', '3 steden'], 7: ['1 stad, dan aanvallen of 10 verplaatsen', '2 steden, dan aanvallen of 10 verplaatsen'], 9: ['Kies 1 ding extra', 'Kies 2 dingen extra'], 10: ['1 aanval met een extra toren, 1 zonder', '2 aanvallen met een extra toren'], 11: ['Ook je tegenstanders krijgen legers', 'Alleen jij krijgt legers'], 14: ['1 muur op die grens', '2 muren om dat gebied'] };
-  const HORDE = { 4: ['Naast jouw land, en val het aan', 'Overal, en val het aan als het aan je grenst'], 6: ['2 legers per stad', '3 legers per stad'], 7: FACTIE.horde.legers.map(n => `${n} legers, dan aanvallen of 10 verplaatsen`), 14: ['Val meteen terug aan', 'Val terug aan met een extra toren'] };
+  const EIGEN = { horde: { 4: ['Naast jouw land, en val het aan', 'Overal, en val het aan als het aan je grenst'], 6: ['2 legers per stad', '3 legers per stad'], 7: FACTIE.horde.legers.map(n => `${n} legers, dan aanvallen of 10 verplaatsen`), 14: ['Val meteen terug aan', 'Val terug aan met een extra toren'] },
+    pact: { 2: ['1 contract en 1 upgrade', '1 contract en 2 upgrades'], 11: ['Zoveel legers als je stapel zegt', 'Je stapel gaat 2 omhoog, dan zoveel legers'], 6: ['1 stad, en je stapel Steden gaat omhoog', '2 steden, en je stapel Steden gaat omhoog'], 4: ['Een gebied naast jouw land', 'Elk gebied op het bord'] },
+    spuwer: { 10: ['1 muur en 2 aanvallen', '2 muren en 2 aanvallen'], 14: ['Die grens en nog 1 dicht', '3 muren om dat gebied'], 6: ['2 steden en 1 muur', '3 steden en 1 muur'], 7: ['1 muur, dan aanvallen of 10 verplaatsen', '1 muur, aanvallen en 10 verplaatsen'] } };
   const blad = document.createElement('div'); blad.id = 'kaartkeus'; blad.className = 'grootblad'; blad.hidden = true; blad.setAttribute('role', 'dialog'); blad.setAttribute('aria-label', 'Kies een kaart'); document.body.appendChild(blad);
   const $$ = s => blad.querySelector(s), staand = () => innerHeight > innerWidth;
   let lijst = [], vast = 0, kijk = 0, sleutel = '', sleep = null, geveegd = 0, draai = null;
@@ -25,7 +27,7 @@ const KAARTKEUS = (() => {
     if (!lijst.includes(c) || c === kijk) return; kijk = c; groot(true); leg();
   };
   const groot = beweeg => {
-    const v = S.vraag, sterk = v.wat === 'sterk', t = eigenKaart(S, v.p, kijk) ? HORDE[kijk] : NIEUW[soortKaart(kijk)];
+    const v = S.vraag, sterk = v.wat === 'sterk', t = eigenKaart(S, v.p, kijk) ? EIGEN[S.factie[v.p]][kijk] : NIEUW[soortKaart(kijk)];
     $$('.kk-paar').innerHTML = sterk ? `<figure>${beeld(kijk, false)}<figcaption>${t[0]}</figcaption></figure><i aria-hidden="true"></i><figure class="na">${beeld(kijk, true)}<figcaption>${t[1]}</figcaption></figure>` : `<figure class="na">${beeld(kijk, plus(S, v.p, kijk))}</figure>`;
     /* de kaart draait van zijn gewone naar zijn sterke kant; pak je er een terug, dan van zijn rug */
     if (draai) draai.kill(); draai = null; if (beweeg && !ANI.RM) KAARTDRAAI.om(draai = gsap.timeline(), $$('.na .lk-kaart'), 0, null, { van: sterk ? SC.heelPad(kijk, false) : SC.rugPad(v.p), duur: .5 });

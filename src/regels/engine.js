@@ -166,12 +166,13 @@ const effect=(S,p,c)=>{const s=plus(S,p,c)?1:0,kaart=c,H=isHorde(S,p),P=isPact(S
  2:()=>doe(S,P?{d:'voltooi',p,kaart}:{d:'plaats1',p,n:2,eigen:1,kaart},...Array.from({length:s?2:1},(_,i)=>({d:'kiesKaart',p,wat:'sterk',nr:i+1,kaart})),{d:'extra',p,wat:'sterk',kaart}),
  4:()=>doe(S,{d:'bom',p,sterk:s,kaart,...(H?{dan:1}:{})}),
  5:()=>doe(S,{d:'plaats1',p,n:s?5:3,kaart}),
- 6:()=>H?doe(S,{d:'aanval',p,kaart,sloop:FACTIE.horde.sloop[s]}):doe(S,...(P?[{d:'verhoog',p,k:2}]:[]),...Array.from({length:s+(P?1:2)},(_,i)=>({d:'bouw',p,kaart,nr:i+1,van:s+(P?1:2)})),{d:'extra',p,wat:'bouw',kaart},{d:'stadleger',p},...(W?[{d:'zetmuur',p,kaart}]:[])),
+ /* 1 leger bij elke stad die je nu met deze kaart bouwt, hooguit REGELS.bouwleger per keer (Q, 2-1-2027 09:01) */
+ 6:()=>{S.b.stadleger=0;return H?doe(S,{d:'aanval',p,kaart,sloop:FACTIE.horde.sloop[s]}):doe(S,...(P?[{d:'verhoog',p,k:2}]:[]),...Array.from({length:s+(P?1:2)},(_,i)=>({d:'bouw',p,kaart,nr:i+1,van:s+(P?1:2)})),{d:'extra',p,wat:'bouw',kaart},...(W?[{d:'zetmuur',p,kaart}]:[]))},
  /* Q, 1-1-2027 21:18 UTC: eerst 1 of 2 steden, daarna aanvallen of 10 verplaatsen, niet allebei. Geen strook meer (21:19) */
  7:()=>doe(S,...(H?[{d:'plaats',p,n:FACTIE.horde.legers[s],waarom:'horde',kaart}]:W?[{d:'zetmuur',p,kaart}]:Array.from({length:s?2:1},(_,i)=>({d:'bouw',p,kaart,...(s?{nr:i+1,van:2}:{})}))),W&&s?{d:'acties',p,kaart,doen:{aanval:1,tien:1},kies:0,uit:[]}:{d:'acties',p,kaart,doen:{},kies:1,uit:['aanval','tien']}),
  9:()=>doe(S,{d:'acties',p,kaart,doen:{loop:1},kies:s?2:1,uit:['aanval','bouw','drie']}),
  10:()=>W?doe(S,{d:'zetmuur',p,kaart},{d:'aanval',p,nr:1,kaart},...(s?[{d:'zetmuur',p,kaart}]:[]),{d:'aanval',p,nr:2,kaart}):doe(S,{d:'aanval',p,heer:1,nr:1,kaart},{d:'aanval',p,heer:s,nr:2,kaart}),
- 11:()=>P?doe(S,{d:'verhoog',p,k:0,keer:s?2:1}):doe(S,{d:'oogst',p,sterk:s,kaart})})[c]()};
+ 11:()=>P?doe(S,{d:'verhoog',p,k:0,hoog:s?2:1,plaats:1}):doe(S,{d:'oogst',p,sterk:s,kaart})})[c]()};
 
 // ---------- antwoorden ----------
 const ANTW={
@@ -189,7 +190,7 @@ const ANTW={
  steden(S,v,a){eis(a.k==='houd'||a.k==='sloop','kiezen');const {p,f,n}=v;if(a.k==='houd'){meld(S,p,`neemt ${stedenT(n)} over in ${naam(f)}`);return}S.c[f]=[];S.a[f]+=n*REGELS.sloopLegers;meld(S,p,`vernietigt ${stedenT(n)} in ${naam(f)} en krijgt ${legers(n*REGELS.sloopLegers)}`)},
  oogst(S,v,a){eis(a.f>=0&&a.f<NV,'oogst');const l=oogstLanden(S,v,a.f),e=l.filter(f=>S.o[f]===v.p).reduce((n,f)=>n+oogstBij(a.f,f),0),alles=l.reduce((n,f)=>n+oogstBij(a.f,f),0);l.forEach(f=>S.a[f]+=oogstBij(a.f,f));S.oogst={p:v.p,f:a.f,l};meld(S,v.p,`oogst rond ${naam(a.f)}: ${legers(e)} erbij${alles>e?`, ${legers(alles-e)} bij anderen`:''}`)},
  aanval(S,v,a){if(!a.van&&a.van!==0){meld(S,v.p,v.nr===2?'valt niet nog een keer aan':'valt toch niet aan');return}beginAanval(S,v,a)},
- bouw(S,v,a){if(a.klaar){eis(!v.opzet,'je bouwt hier altijd een stad');return}eis(bouwVelden(S,v).includes(a.f)&&STAD[a.s]&&kanStad(S,a.f,a.s),'bouwen');S.c[a.f].push(a.s);if(!S.spoor)meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`)},
+ bouw(S,v,a){if(a.klaar){eis(!v.opzet,'je bouwt hier altijd een stad');return}eis(bouwVelden(S,v).includes(a.f)&&STAD[a.s]&&kanStad(S,a.f,a.s),'bouwen');S.c[a.f].push(a.s);if(v.kaart===6&&S.b&&S.b.stadleger<REGELS.bouwleger){S.b.stadleger++;S.a[a.f]++}if(!S.spoor)meld(S,v.p,`bouwt een ${STAD[a.s][0].toLowerCase()} in ${naam(a.f)}`)},
  loop(S,v,a){if(a.klaar)return;const p=v.p,m=lopers(S,p,v)[a.van]?.[a.naar];eis(m&&a.n>0&&a.n<=m,'lopen');if(!v.vrij)v.over-=loopKost(S,p,a.van,a.naar,a.n);S.a[a.van]-=a.n;v.gedaan+=a.n;const n=doorVuur(S,p,a.naar,a.n);
   if(S.o[a.naar]!==p){v.nieuw++;if(n)neem(S,p,a.naar,n);meld(S,p,`loopt ${naam(a.naar)} binnen`)}else S.a[a.naar]+=n;if(kanLopen(S,p,v))S.vraag=v},
  plaats(S,v,a){if(a.klaar){eis(!v.over,'nog legers over');return}eis(S.o[a.f]===v.p,'plaatsen');const n=Math.min(a.n||1,v.over);S.a[a.f]+=n;v.over-=n;v.gezet[a.f]=(v.gezet[a.f]||0)+n;S.vraag=v},

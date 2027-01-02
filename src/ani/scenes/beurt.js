@@ -17,7 +17,7 @@
       if (eigen && LOSKAART.lag(e.c)) return tl.to({}, { duration: .3 });
       const voor = SC.kaartSvg(e.c, { goud, p: e.p }) + (isKlein(e.c) ? '' : KAARTLEEF.laag(e.c, goud, true, e.p));   // de gespeelde kaart leeft
       if (typeof KAARTLEEF !== 'undefined') KAARTLEEF.laad([e.c], e.p); if (!eigen) KAARTVEL.laad(SC.rugPad(e.p), SC.symPad(e.c, goud, e.p));
-      const wat = isKlein(e.c) ? 'een minor arcana' : 'een kaart', doet = { aanval: `legt ${wat} af om aan te vallen`, loop: `legt ${wat} af om te bewegen`, red: `legt ${wat} af en redt zijn legers`, extra: `legt ${wat} af voor iets extra's` }[e.hoe] || `speelt ${naamVan(S, e.p, e.c)}`;
+      const wat = isKlein(e.c) ? 'een minor arcana' : 'een kaart', doet = { aanval: `legt ${wat} af om aan te vallen`, loop: `legt ${wat} af om te bewegen`, muur: `legt ${wat} af en zet een muur`, red: `legt ${wat} af en redt zijn legers`, extra: `legt ${wat} af voor iets extra's` }[e.hoe] || `speelt ${naamVan(S, e.p, e.c)}`;
       const d = SC.el(eigen ? voor : `<div class="kd-voor" data-rust>${voor}</div><div class="kd-rug">${SC.kaartSvg(e.c, { rug: true, p: e.p })}</div>`, 'ani-kaart2 ani-speelt'); // beide kanten liggen er vanaf het begin (kaartdraai.js)
       const bij = SC.el('<b></b><small></small>', 'ani-speelt-bij'); bij.firstChild.textContent = `${PN[e.p]} ${doet}`; bij.style.setProperty('--k', PC[e.p]); bij.style.setProperty('--t', PT[e.p]);
       gsap.set(bij, { left: m.x, top: m.y + d.offsetHeight / 2 + 6, xPercent: -50, opacity: 0, y: 12 });

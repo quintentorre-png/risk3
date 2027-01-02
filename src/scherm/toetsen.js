@@ -57,7 +57,7 @@ const TOETSEN = (() => {
       if (wijs !== null) l.push(['Enter', null, kiesVeld]); else l.push(['Enter', $q('#legerblad .lb-verder,#legerblad .lb-knop.goud')]);
       l.push(...nummers($a('#legerblad .lb-bouw button,#legerblad .oz-steden button')), ['Backspace', k('terug')], ['Escape', k('anders')], ['N', k('niet') || k('klaar', ':not(.goud,.lb-verder)')], ['R', k('rest')]); return l; }
     if ($$('hand').dataset.mag || $q('#kleinhand.mag')) l.push(...nummers([...($$('hand').dataset.mag ? $a('#hand button[data-c]') : []), ...$a('#kleinhand.mag button')]), ['P', $$('kr-pas')], ['Escape', $q('#hand button[aria-pressed=true],#kleinhand button[aria-pressed=true]') || null, ui.pas ? () => { leeg(); TEKEN(); } : null]);
-    const p = $$('paneel'); if (kan(p)) { const k = i => p.querySelector('#k-' + i); l.push(['A', k('aanval')], ['S', k('speel')], ['B', k('loop')], ['N', k('nee')], ['Backspace', k('terug')]); if (!ui.kaart) l.push(['Enter', p.querySelector('.go')], ...nummers([...p.querySelectorAll('.st4 button')])); }
+    const p = $$('paneel'); if (kan(p)) { const k = i => p.querySelector('#k-' + i); l.push(['A', k('aanval')], ['S', k('speel')], ['B', k('loop')], ['M', k('zetmuur')], ['N', k('nee')], ['Backspace', k('terug')]); if (!ui.kaart) l.push(['Enter', p.querySelector('.go')], ...nummers([...p.querySelectorAll('.st4 button')])); }
     return l;
   };
 

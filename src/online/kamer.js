@@ -153,11 +153,13 @@ const ONLINE = (() => {
   /* ---------- plekken ---------- */
   const zetStoel = (p, x) => { stoel[p] = { ...stoel[p], ...x, v: stoel[p].v + 1 }; namen(); bewaarKamer(); hier(); if (S && !lobby && !bezig) verder(); teken_(); };
   const zit = p => {
-    const o = plek(); if (o === p || !vrij(p) || !bekend) return; if (o >= 0) stoel[o] = { id: '', naam: '', door: 0, v: stoel[o].v + 1, f: '' };
+    const o = plek(); if (o === p || !vrij(p) || !bekend) return; if (o >= 0) stoel[o] = { ...stoel[o], id: '', naam: '', door: 0, v: stoel[o].v + 1 }; /* de factie hoort bij de plek */
     zetStoel(p, { id, naam: naamIk(), door: 0 }); if (nu && !nu.e) { lobby = false; rij = []; toon({ ...nu, volgt: false }); }
   };
-  /* f = de factie van die plek; alleen te kiezen voor het potje begint */
-  const zetFactie = (p, f) => { if (lobby && !(nu && !nu.e)) zetStoel(p, { f: FACTIE[f] ? f : '' }); };
+  /* f = de factie van die plek; alleen te ruilen voor het potje begint. Wie hem had krijgt wat jij had */
+  const zetFactie = (p, f) => { if (!lobby || nu && !nu.e) return; f = FACTIE[f] ? f : ''; const was = stoel[p].f, q = stoel.findIndex(s => (s.f || '') === f); if (q >= 0 && q !== p) stoel[q] = { ...stoel[q], f: was, v: stoel[q].v + 1 }; zetStoel(p, { f }); };
+  /* bij een nieuwe kamer wordt er geloot met de code, zodat elk scherm zonder overleg hetzelfde ziet */
+  const loot = () => { if (stoel.some(s => s.f)) return; let z = [...code].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); const l = lootFacties(() => (z = z * 1664525 + 1013904223 >>> 0) / 4294967296); stoel.forEach((s, p) => { s.f = l[p]; }); };
   const opstaan = p => zetStoel(p, { id: '', naam: '', door: 0 });
   const laatComputer = p => zetStoel(p, { door: 1 });
   const naamIk = () => schoon(opslag('thuis', 'risk3-naam'));
@@ -171,6 +173,7 @@ const ONLINE = (() => {
     const was = (opslag('thuis', 'risk3-kamers') || {})[c]; aan = true; tv = !!alsTv; code = c; bekend = !!nieuw; lobby = true; geladen = false;
     id = opslag('tab', 'risk3-wie') || nummer(); mijnIds = was && !was.tv && !tv ? was.mijn || [was.id] : [];
     if (was && !nieuw) { stoel = was.stoel; nu = was.nu && JSON.parse(was.nu.j).v === 3 ? was.nu : null; /* een potje van de vorige regels kan niet verder */ }
+    loot();
     history.replaceState(null, '', `${location.pathname}${location.search}#${tv ? 'tv' : 'kamer'}=${c}`); DRAAI.adres();
     document.body.classList.add('online'); document.body.classList.toggle('tv', tv); namen();
     lijn = new Lijn(c, { bericht, staat: ok => { if (ok) { klop = Date.now(); hier(1); if (nu && nu.w.startsWith(klant)) stuurStand(); } na(); } });
@@ -182,7 +185,7 @@ const ONLINE = (() => {
     const begin0 = Date.now(); setTimeout(klaar, nieuw ? 0 : 1300);
   };
   const maak = alsTv => { const u = crypto.getRandomValues(new Uint32Array(5)); open([...u].map(x => TEKENS[x % TEKENS.length]).join(''), alsTv, true); };
-  const start = sterkte => { if (!bekend) return; rij = []; lobby = false; S = nieuwSpel({ mens: [0, 1, 2, 3].filter(p => stoel[p].id), soort: 'dobbel', sterkte, factie: stoel.map(s => s.f) }); if (POL) nieuwePol(S); scherm = plek(); logVan = 0; stapelTerug = []; ui = {}; stuur(); verder(); scrollTo(0, 0); };
+  const start = sterkte => { if (!bekend) return; rij = []; lobby = false; S = nieuwSpel({ mens: [0, 1, 2, 3].filter(p => stoel[p].id), soort: 'dobbel', sterkte, factie: vasteFacties(stoel.map(s => s.f)) }); if (POL) nieuwePol(S); scherm = plek(); logVan = 0; stapelTerug = []; ui = {}; stuur(); verder(); scrollTo(0, 0); };
   /* een potje dat je alleen op dit scherm speelt wordt een kamer: jij houdt je plek, en vrienden kunnen een computerspeler overnemen */
   const vanHier = naam => {
     if (aan || !S || S.einde || S.mens.length !== 1) return false; const p = S.mens[0], N = S; if (naam) opslag('thuis', 'risk3-naam', schoon(naam)); clearTimeout(klok); aniNr++; if (typeof REGIE !== 'undefined') REGIE.stop();

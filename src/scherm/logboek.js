@@ -7,7 +7,7 @@ const LOGBOEK = (() => {
   const $$ = s => blad.querySelector(s), ROMEINS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   /* hoe ver je van boven in de kaart kijkt voor het mooiste stuk, per kaart, in procenten */
   const HOOG = { 1: 15, 2: 14, 4: 14, 5: 14, 6: 13, 7: 19, 9: 28, 10: 22, 11: 14, 14: 16 };
-  const kaartIn = (t, p) => { const m = /^(?:speelt|legt) (De (?:Wilde )?[A-Z][a-z]+|Het (?:Zwarte |Kale |Beloofde )?[A-Z][a-zé]+)/.exec(t); return m ? KAART.findIndex((k, c) => k && (k[0] === m[1] || naamVan(S, p, c) === m[1])) : -1; };
+  const kaartIn = (t, p) => { const m = /^(?:speelt|legt) ((?:De|Het) .*)/.exec(t); return m ? KAART.findIndex((k, c) => k && [k[0], naamVan(S, p, c)].some(n => m[1].startsWith(n))) : -1; };
   const beeld = rij => {
     const c = kaartIn(rij.t[0], rij.p), t = rij.t.join(' '), img = p => `<i class="lb-los" style="background-image:url(${p})"></i>`;
     if (c > 0) return `<i style="background-image:url(${SC.heelPad(c, false, rij.p)});background-position:50% ${HOOG[c] || 16}%"></i>`;

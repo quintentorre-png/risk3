@@ -9,11 +9,11 @@ const REGIE = (() => {
   const veldKleur = (S, f) => S.o[f] >= 0 ? PC[S.o[f]] : T[f].t === 'C' ? '#f4d98c' : '#d3dedb';
 
   /* het begin van een ronde gaat in stukken na elkaar: 0 de laatste zet, 1 de klok, 2 het zegel, 3 de mana, 4 de legers, 5 de rest */
-  const RANG = { ronde: 1, 'zegel-open': 2, plaats: 4, zegel: 5, bijna: 5, beurt: 5, einde: 5 }, rang = e => e.t === 'mana' && e.d > 0 ? 3 : RANG[e.t] || 0;
+  const RANG = { ronde: 1, 'zegel-open': 2, plaats: 4, 'contract-nieuw': 5, zegel: 5, bijna: 5, beurt: 5, einde: 5 }, rang = e => e.t === 'mana' && e.d > 0 ? 3 : RANG[e.t] || 0;
   /* zo veel sneller speelt een stuk dan, zodat het samen kort blijft; en zo ver na elkaar beginnen de scènes binnen een stuk */
   const VLOT = { mana: 1.3 }, TRAP = { 3: .05, 4: .04 };
   /* deze beginnen pas als alles ervoor klaar is. Alleen '>' is niet genoeg: dat telt vanaf het geluid, en dat hoort bij het begin van de vorige scène */
-  const NA = new Set(['beurt', 'hoofdstad', 'verslagen', 'worp', 'doden', 'verover', 'afgeslagen', 'terug', 'vuur', 'versterk', 'hervat', 'oordeel-valt', 'oordeel-schuift']);
+  const NA = new Set(['beurt', 'hoofdstad', 'verslagen', 'worp', 'doden', 'verover', 'afgeslagen', 'terug', 'vuur', 'versterk', 'hervat', 'contract', 'oordeel-valt', 'oordeel-schuift']);
 
   /* ---------- verschil: wat is er gebeurd tussen O (oud) en N (nu)? v = de vraag, a = het antwoord.
      N.speelt, N.vuur, N.oogst en N.knal zeggen wat de regels net deden: een kaart, de stenen van een vulkaan, een oogst, een oordeel ---------- */
@@ -127,6 +127,10 @@ const REGIE = (() => {
     if (N.o[0] !== O.o[0] && N.o[0] >= 0 && N.rd > 0) zeg('hoofdstad', { van: O.o[0], naar: N.o[0] });
     if (N.rd > 0) for (let p = 0; p < 4; p++) if (O.o.includes(p) && !N.o.includes(p)) { const f = O.o.lastIndexOf(p), door = N.o[f]; zeg('verslagen', { p, door: door >= 0 ? door : -1 }); }
 
+    /* Het Duivelspact: gehaalde contracten, en nieuwe rollen op het bord */
+    if (N.pact) { for (const b of N.beloond || []) zeg('contract', { ...b });
+      const al = CONTRACT.alle(O), nu = CONTRACT.alle(N), zelf = (a, b) => a.p === b.p && a.f === b.f && a.k === b.k, nieuw = nu.filter(c => !al.some(x => zelf(x, c))), oud = al.filter(c => !nu.some(x => zelf(x, c)) && !(N.beloond || []).some(b => zelf(b, c)));
+      if (nieuw.length || oud.length) zeg('contract-nieuw', { nieuw, oud }); }
     /* minor arcana, missies, upgrades */
     k = 0;
     for (let p = 0; p < 4; p++) { const d = N.mana[p] - O.mana[p]; if (d) zeg('mana', { p, d, bron: d > 0 && N.rd !== O.rd ? T.flatMap((_, f) => hoofd(N, f) && N.o[f] === p ? [f] : []) : [], samen: k++ > 0 }); }
@@ -308,6 +312,9 @@ const REGIE = (() => {
       if (e.t === 'oordeel-valt') dek(e.f, e.n0, O, N);
       if (e.t === 'muur-weg' || e.t === 'oordeel-valt' && e.muren) e.stukken = e.muren.flatMap(m => MUURSPEL.maak(ctx, m)); /* ze blijven staan tot ze aan de beurt zijn */
       if (e.t === 'muur-zet') e.muren.forEach(m => WERELD.verberg('muur', MUUR.sleutel(m), true));
+      if (e.t === 'contract') e.stuk = CONTRACTSPEL.maak(ctx, e); /* de rol blijft liggen tot hij aan de beurt is */
+      if (e.t === 'contract-nieuw') e.stukken = e.oud.map(c => CONTRACTSPEL.maak(ctx, c)).filter(Boolean);
+      if (e.t === 'contract-nieuw') e.nieuw.forEach(c => WERELD.verberg('contract', c.p + '-' + c.f, true));
       if (e.t === 'oordeel-leg') { WERELD.verberg('zwaard', e.f, true); if (O.a[e.f] > 0) dek(e.f, O.a[e.f], O, N); }
       if (e.t === 'oordeel-schuift') { WERELD.verberg('zwaard', e.naar, true); for (const f of [e.van, e.naar]) if (O.a[f] > 0) dek(f, O.a[f], O, N); }
       if (e.t === 'verover' && e.strijd) dek(e.f, O.a[e.f], O, N);

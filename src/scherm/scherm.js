@@ -47,7 +47,7 @@ const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
 
 // Welke velden kun je nu aantikken?
 const opties=()=>{const v=S.vraag;if(POL&&S.pol.wacht)return [];if(ui.praat)return ui.praat.kies?ui.praat.kies():[];if(!v||S.einde||!mens(v.p)||v.p!==scherm)return [];const p=v.p;
- switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return v.eigen?van(S,p):S.o.flatMap((q,f)=>q>=0?[f]:[]);case 'bouw':return bouwVelden(S,v);case 'bom':return bomVelden(S,v);case 'muur':return MUUR.kan();
+ switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return v.eigen?van(S,p):S.o.flatMap((q,f)=>q>=0?[f]:[]);case 'bouw':return bouwVelden(S,v);case 'bom':return bomVelden(S,v);case 'muur':return MUUR.kan();case 'zetmuur':return MUUR.kanZelf();case 'voltooi':return S.pact[p].c.map(c=>c.f);
  case 'opzet':return v.groepen.length?v.vrij:[];case 'oogst':return T.map((_,f)=>f);
  case 'schuif':return wendDoel(S,v.f,v.ver);
  case 'aanval':return LEGERBLAD.kanAanval();
@@ -57,7 +57,8 @@ const tik=f=>{const v=S.vraag;if(ui.praat){ui.praat.gekozen(f);teken();return}
  if(v.t==='plaats'){zeg({f,n:1});return}
  if(v.t==='opzet'){zeg({f});return}
  if(['oogst','plaats1'].includes(v.t)){zeg({f});return}
- if(v.t==='muur')MUUR.tik(f);
+ if(v.t==='voltooi'){zeg({f});return}
+ if(v.t==='muur')MUUR.tik(f);else if(v.t==='zetmuur')MUUR.tikZelf(f);
  else if(v.t==='aanval')LEGERBLAD.tikAanval(f);
  else if(v.t==='loop'){const l=lopers(S,v.p,v);if(ui.van!==undefined&&ui.van!==f&&l[ui.van]?.[f]){const m=l[ui.van][f];if(ui.n>m){ui.n=m;ui.ver=f;teken();return} /* zo ver kunnen er minder mee: eerst laten zien hoeveel, dan pas lopen */zeg({van:ui.van,naar:f,n:Math.min(ui.n||99,l[ui.van][f])});return}if(l[f]){ui.van=ui.van===f?undefined:f;ui.n=ui.ver=undefined}}
  else if(v.t==='schuif'){zeg({naar:f});return}
@@ -103,8 +104,8 @@ const paneel=()=>{const v=S.vraag,W=$('paneel');let h='',f={};
  const ter=kanTerug()?B('terug','Terug'):'';f.terug=terug;const meth=c=>()=>zeg(c);
  switch(v.t){
  case 'beurt':{const c=ui.kaart;
-  if(c){const klein=isKlein(c),kan=klein?v.klein:v.groot,reden=!klein&&!kanEffect(S,p,c);h=kaartVak(c)+(klein?'':`<div class="rij">${B('speel','Speel','go',reden||!kan)}</div>${reden?'<p style="font-size:15px;color:var(--soft)">Het effect kan nu niet.</p>':''}<p>Of leg hem af:</p>`)+`<div class="rij">${B('aanval','Val 1 keer aan','',!kan||!aanvallers(S,p).length)}${B('loop',`${REGELS.loop} beweging`,'',!kan||!kanLopen(S,p,{over:REGELS.loop}))}</div>`;
-   f.speel=meth({k:'effect',c});f.aanval=meth({k:'aanval',c});f.loop=meth({k:'loop',c});break}
+  if(c){const klein=isKlein(c),kan=klein?v.klein:v.groot,reden=!klein&&!kanEffect(S,p,c);h=kaartVak(c)+(klein?'':`<div class="rij">${B('speel','Speel','go',reden||!kan)}</div>${reden?'<p style="font-size:15px;color:var(--soft)">Het effect kan nu niet.</p>':''}<p>Of leg hem af:</p>`)+`<div class="rij">${B('aanval','Val 1 keer aan','',!kan||!aanvallers(S,p).length)}${B('loop',`${REGELS.loop} beweging`,'',!kan||!kanLopen(S,p,{over:REGELS.loop}))}${klein&&isSpuwer(S,p)?B('zetmuur','Zet een muur','',!kan||!muurKan(S,p)):''}</div>`;
+   f.speel=meth({k:'effect',c});f.aanval=meth({k:'aanval',c});f.loop=meth({k:'loop',c});f.zetmuur=meth({k:'muur',c});break}
   h=`<h3>Jij bent aan de beurt</h3><p>${v.mag?'Je kaart is gespeeld. Je mag nog minor arcana afleggen.':`Tik op een kaart om hem te spelen. Je hebt er nog ${S.hand[p].length}.`}</p><div class="rij">${ter}${POL?B('praat','Sluit een deal of dreig'):''}${v.mag?B('klaar','Klaar','go'):B('pas',ui.pas?'Ja, ik pas deze ronde':'Pas',ui.pas?'go':'')}</div>${ui.pas?'<p style="font-size:15px">Daarna gebruik je je kaarten deze ronde alleen nog in gevechten.</p>':''}`;f.klaar=meth({k:'klaar'});
   f.praat=()=>{leeg();if(typeof DEALS!=='undefined'&&DEALS.begin())return;ui.praat={soort:'deal',geef:[],vraag:[]};teken()};f.pas=()=>{if(ui.pas)zeg({k:'pas'});else{ui.pas=1;teken()}};break}
  }
@@ -152,7 +153,7 @@ for(const e of ['fullscreenchange','webkitfullscreenchange'])DRAAI.blad.addEvent
 let keuze={mens:[],soort:'dobbel',sterkte:2};
 /* alles wat nog open ligt gaat dicht voor je het potje verlaat; anders ligt zo'n vel straks over het beginscherm */
 const ruimOp=()=>{if(!S)return;ZEGELOPEN.stop();EERSTEHAND.stop();for(const d of document.querySelectorAll('dialog[open]'))d.close();ANI.straks=true;try{teken()}catch(e){console.warn('opruimen',e)}finally{ANI.straks=false}SLAGVELD.weg()};
-const naarBegin=()=>{WINNAAR.weg();if(ONLINE.aan){ONLINE.naarLobby();return}clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}if(S&&!document.getElementById('lab')){if(S.einde)BEWAARD.wis();else bewaar()}BEWAARD.bezig=false;ruimOp();S=null;keuze={...keuze,mens:[],sterkte:2};$('spel').hidden=true;$('begin').hidden=false;toonBegin();TITEL.toon();scrollTo(0,0)};
+const naarBegin=()=>{WINNAAR.weg();if(ONLINE.aan){ONLINE.naarLobby();return}clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}if(S&&!document.getElementById('lab')){if(S.einde)BEWAARD.wis();else bewaar()}BEWAARD.bezig=false;ruimOp();S=null;keuze={...keuze,mens:[],sterkte:2,factie:lootFacties()};$('spel').hidden=true;$('begin').hidden=false;toonBegin();TITEL.toon();scrollTo(0,0)};
 /* eigen naam bij het starten (Q 27-12 19:19 UTC): hooguit 10 tekens, alleen voor mensen. Online regelt de kamer de namen. */
 const KLEURNAAM=[...PN],nette=n=>String(n||'').replace(/[^\p{L}\p{N} .-]/gu,'').trim().slice(0,10);
 const zetNamen=l=>{if(typeof ONLINE!=='undefined'&&ONLINE.aan)return;KLEURNAAM.forEach((k,p)=>{PN[p]=l&&nette(l[p])||k})};

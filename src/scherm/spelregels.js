@@ -25,7 +25,7 @@ const spelregels = () => {
     'Voor de eerste worp en na elke worp mag je 1 kaart spelen, eerst de aanvaller en dan de verdediger.',
     'Dat kan een kaart zijn waar SNEL op staat.',
     `Elke kaart, ook een minor arcana, mag je afleggen voor ${R.loop} beweging: haal versterking of trek legers weg.`,
-    'Leg je na een worp een kaart af om te redden, dan sterft er door die worp niemand van jou.')}
+    'Leg je na een worp een kaart af om te redden, gewoon of minor arcana, dan sterft er door die worp niemand van jou.')}
 ${POL ? `<h3>Deals en dreigen</h3>${l('In je eigen beurt kun je hooguit 3 keer een deal voorstellen of dreigen.', 'Legers geef je met De Genade. Die geef je echt weg.', 'Vrede en een aanval zijn beloften. Die mag je breken, maar dan vertrouwen de anderen je minder.')}` : ''}
 <div class="rij" style="margin-top:16px">${B('dicht', 'Sluit', 'go')}</div>`);
 };

@@ -56,7 +56,7 @@ const SLAGVELD = (() => {
   /* ---------- kiezen ---------- */
   const tegel = (k, beeld, t, sub = '', kl = '') => `<button type="button" class="sv-tegel ${kl}" data-k="${k}"><img src="${beeld}" alt="">${HUIS.woord(t)}${sub ? `<small>${sub}</small>` : ''}</button>`;
   /* wat elke kaart hier kan: spelen om wat erop staat, 10 beweging, of na een worp je geraakte legers redden (GEVECHT zegt wat mag) */
-  const effectZin = (p, c) => { const s = plus(S, p, c); return { 14: `Deze aanval gaat niet door, en er komt ${s ? 'twee keer een muur' : 'een muur'}`, 10: '1 schutterstoren extra in dit gevecht', 5: `${s ? 5 : 3} legers erbij in dit gevecht`, 9: 'Verplaats je legers, zover je wilt' }[c]; };
+  const effectZin = (p, c) => { const s = plus(S, p, c); return { 14: `Deze aanval gaat niet door, en er komt ${s ? 'twee keer een muur' : 'een muur'}`, 10: '1 toren extra in dit gevecht', 5: `${s ? 5 : 3} legers erbij in dit gevecht`, 9: 'Verplaats je legers, zover je wilt' }[c]; };
   const kaarten = () => { const { p, w } = S.vraag; return momentKaarten(S, w).map(c => [c, gevechtKan(S, w, c).map(k => [k, k === 'effect' ? effectZin(p, c) : k === 'loop' ? `${REGELS.loop} beweging: haal legers erbij of weg` : `Red ${S.g.wacht[w] === 1 ? 'je leger' : `je ${S.g.wacht[w]} legers`}`])]); };
   const antw = a => { if (bezig) return; kies = false; el.classList.remove('kies'); zeg(a); };
   const doe = (k, c) => {

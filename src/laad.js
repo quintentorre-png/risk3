@@ -6,7 +6,7 @@ if (document.fonts) document.fonts.forEach(f => f.load().catch(() => {}));
   const basis = document.currentScript.src.replace(/laad\.js.*$/, ''), v = '';
   const lijst = [
     '../lib/gsap/gsap.min.js', '../lib/gsap/MotionPathPlugin.min.js', '../lib/gsap/DrawSVGPlugin.min.js', '../lib/gsap/CustomEase.min.js',
-    'regels/kaart-poorten.js', 'regels/kaarten.js', 'regels/facties.js', 'regels/engine.js', 'regels/missies.js', 'regels/gevecht.js', /* het bord en de regels; ander bord: tools/bord_poorten.py */
+    'regels/kaart-poorten.js', 'regels/kaarten.js', 'regels/facties.js', 'regels/engine.js', 'regels/missies.js', 'regels/gevecht.js', 'regels/pact.js', 'regels/muren.js', /* het bord en de regels; ander bord: tools/bord_poorten.py */
     'scherm/wereld-data-poorten.js', 'scherm/bordmaat.js', 'scherm/bordkeus.js', 'scherm/bezit.js', 'scherm/wereld-leven.js', 'scherm/huis.js', 'scherm/symbool.js', 'scherm/nacht.js', 'scherm/nachtlicht.js', 'scherm/nachtleven.js', 'scherm/uren.js', 'scherm/arend.js', 'scherm/staan.js', 'scherm/omweg.js', 'scherm/wereld.js', 'scherm/grens.js', 'scherm/inkt.js', 'scherm/til.js', 'scherm/kies.js', 'scherm/dieren.js', 'scherm/vogels.js',
     'bots/ai.js', 'bots/stijl.js', 'bots/politiek.js', 'bots/vooruit.js', 'bots/dealidee.js',
     'ani/kern.js', 'ani/bord.js', 'ani/diepte.js', 'ani/scenes/hulp.js', 'ani/leger.js', 'ani/boos.js', 'ani/geluid.js', 'ani/regie.js', 'ani/melding.js', 'ani/scenes/deals.js',

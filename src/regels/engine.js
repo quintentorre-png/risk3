@@ -37,18 +37,21 @@ const leegVeld=(S,f)=>S.o[f]<0&&!S.a[f];
 const muurOp=(S,a,b)=>S.muur.find(m=>m.a===a&&m.b===b||m.a===b&&m.b===a);
 const buren=(S,f)=>S.muur.length?T[f].n.filter(n=>!muurOp(S,f,n)):T[f].n,muurVrij=buren;
 /* alleen: er mag maar een gebied aangevallen worden (Het Zwarte Oordeel van De Horde) */
-const doelen=(S,p,f,alleen)=>buren(S,f).filter(n=>S.o[n]!==p&&(alleen===undefined||n===alleen));
+/* waar speler p vanuit f heen kan: De Waterspuwers gaan dwars door muren */
+const gang=(S,p,f)=>isSpuwer(S,p)?T[f].n:buren(S,f);
+const doelen=(S,p,f,alleen)=>gang(S,p,f).filter(n=>S.o[n]!==p&&(alleen===undefined||n===alleen));
 const aanvallers=(S,p,alleen)=>van(S,p).filter(f=>S.a[f]>0&&doelen(S,p,f,alleen).length);
 /* je valt aan met al je legers en kiest pas na de winst hoeveel er overgaan. Ging iedereen mee, dan blijft het oude gebied leeg achter; wat er gebouwd is blijft staan */
 const verlaat=(S,f)=>{if(S.o[f]>=0&&S.a[f]<=0){meld(S,S.o[f],`laat ${naam(f)} leeg achter`);S.a[f]=0;S.o[f]=-1}};
 const neem=(S,p,f,n)=>{const q=S.o[f];S.o[f]=p;S.a[f]=n;if(q>=0&&q!==p){S.buit[p].n++;if(!S.buit[p].wie.includes(q))S.buit[p].wie.push(q)}
- if(f===0&&S.half<0){S.half=p;meld(S,p,'is als eerste in De Middenstad en krijgt een half punt')}};
+ if(f===0&&S.half<0){S.half=p;meld(S,p,'is als eerste in De Middenstad en krijgt een half punt')}
+ if(q!==p)contractRaak(S,p,f)}; // pact.js
 /* een steen voor elk leger dat een vulkaan in gaat: bij 5 of 6 sterft het. S.vuur is er voor het scherm */
 const doorVuur=(S,p,f,n)=>{if(!isVulk(f)||!n)return n;const st=Array.from({length:n},()=>d6(S)),dood=st.filter(x=>x>=REGELS.vulkaanDood).length;S.vuur={f,st,p,dood};meld(S,p,`gaat ${naam(f)} in met ${legers(n)}: ${dood?legers(dood)+' verbrand':'iedereen komt erdoor'}`);return n-dood};
 
 // ---------- bewegen ----------
 /* Elk leger dat een grens over gaat kost 1 beweging, door aaneengesloten eigen gebied. Niet door een vulkaan heen, er wel in. Per beweging hooguit 1 leeg gebied erbij. */
-const bereik=(S,p,f)=>{const d={[f]:0},q=[f];for(const x of q){if(x!==f&&(S.o[x]!==p||isVulk(x)))continue;for(const n of buren(S,x))if(!(n in d)&&(S.o[n]===p||leegVeld(S,n))){d[n]=d[x]+1;q.push(n)}}delete d[f];return d};
+const bereik=(S,p,f)=>{const d={[f]:0},q=[f];for(const x of q){if(x!==f&&(S.o[x]!==p||isVulk(x)))continue;for(const n of gang(S,p,x))if(!(n in d)&&(S.o[n]===p||leegVeld(S,n))){d[n]=d[x]+1;q.push(n)}}delete d[f];return d};
 const loopKost=(S,p,van,naar,n)=>n*bereik(S,p,van)[naar];
 const lopers=(S,p,v)=>{ // zetten die nu mogen: {van:{naar:max}}. v.strijd = het gebied waar gevochten wordt: daar mag iedereen weg, en dan neem je geen leeg gebied in
  const u={};for(const f of van(S,p)){const blijf=v.strijd===f?0:1;if(S.a[f]<=blijf)continue;const d=bereik(S,p,f);
@@ -70,7 +73,7 @@ const trekKlein=(S,p,n)=>{let k=0;while(k<n&&S.klein[p].length<REGELS.kleinMax){
 const kaartKeus=(S,v)=>{const p=v.p,l=(v.wat==='sterk'?[...S.hand[p],...S.af[p]]:[...S.af[p],...(plus(S,p,1)?S.stapel[p]:[])]);
  return [...new Set(l)].filter(c=>v.wat==='sterk'?!plus(S,p,c):!(S.b&&S.b.gedaan.includes(c))&&c!==1&&kanEffect(S,p,c)).sort((a,b)=>NR[a]-NR[b])};
 /* kan het effect van deze kaart nu, in je eigen beurt? */
-const kanEffect=(S,p,c)=>{if(isKlein(c))return false;const n=van(S,p).length;return !!({1:()=>kaartKeus(S,{p,wat:'speel'}).length,2:()=>n,4:()=>bomVelden(S,{p,sterk:plus(S,p,c)}).some(f=>S.a[f]),5:()=>n,6:()=>isHorde(S,p)?aanvallers(S,p).length:bouwbaar(S,p).length,7:()=>isHorde(S,p)||bouwbaar(S,p).length||aanvallers(S,p).length||kanLopen(S,p,{over:REGELS.loop}),9:()=>n,10:()=>aanvallers(S,p).length,11:()=>n}[c]?.())};
+const kanEffect=(S,p,c)=>{if(isKlein(c))return false;const n=van(S,p).length;return !!({1:()=>kaartKeus(S,{p,wat:'speel'}).length,2:()=>n,4:()=>bomVelden(S,{p,sterk:plus(S,p,c)}).some(f=>S.a[f]),5:()=>n,6:()=>isHorde(S,p)?aanvallers(S,p).length:n,7:()=>isHorde(S,p)||isSpuwer(S,p)&&muurKan(S,p)||bouwbaar(S,p).length||aanvallers(S,p).length||kanLopen(S,p,{over:REGELS.loop}),9:()=>n,10:()=>aanvallers(S,p).length,11:()=>n}[c]?.())};
 const oogstLanden=(S,v,f)=>[f,...T[f].n].filter(n=>v.sterk?S.o[n]===v.p:S.a[n]>0); // een leeg gebied krijgt niets; muren houden de oogst niet tegen
 const oogstBij=(f,n)=>n===f?2:1; // in het gekozen gebied 2 legers, ernaast 1 (Q, 1-1 20:55)
 /* nooit op een hoofdstad. Gewoon: alleen een gebied dat aan een gebied van jou grenst; met de upgrade overal (Q, 1-1-2027 23:05). Muren houden het niet tegen */
@@ -83,7 +86,7 @@ const nieuwSpel=({mens=[0],zaad=Date.now()%2147483647,sterkte=1,factie=[]}={})=>
  const S={v:3,bord:BORDDATA.naam,zaad,toeval:0,sterkte,mens,factie:STOELEN.map(p=>FACTIE[factie[p]]?factie[p]:''),fase:'start',rd:0,beurt:0,start:0,orde:[],o:Array(NV).fill(-1),a:Array(NV).fill(0),c:Array.from({length:NV},()=>[]),muur:[],
   mana:[0,0,0,0] /* hoeveel minor arcana iemand heeft; volgt uit S.klein (hertel) */,klein:[[],[],[],[]],kstapel:[],kaf:[],hand:[[],[],[],[]],stapel:[[],[],[],[]],af:[[],[],[],[]],up:[[],[],[],[]],pas:[false,false,false,false],gekeken:[false,false,false,false],
   bom:[],todo:[],vraag:null,b:null,g:null,log:[],worpen:0,einde:null,stijl:[],z:{hs:[]}};
- kiesMissies(S);S.kstapel=schud(S,Object.keys(ARCANA));
+ S.pact=STOELEN.map(p=>isPact(S,p)?{c:[],st:[0,0,0]}:null);kiesMissies(S);S.kstapel=schud(S,Object.keys(ARCANA));
  /* wie op welke startplek begint wordt geloot: S.plek[p]. Je begint met je eigen hoofdstad en een vast tweede land, en een paar losse boerderijen die het spel loot (S.los) */
  S.plek=schud(S,STOELEN);S.thuis=S.plek.map(k=>THUIS[k][0]);S.plek.forEach((k,p)=>THUIS[k].forEach(f=>{S.o[f]=p;S.a[f]=REGELS.startMin}));
  /* barbaren in de vrije hoofdsteden en op de dubbele boerderijen; woestijnen, vulkanen en mijnen beginnen leeg. Losse boerderijen die overblijven zijn ook voor de barbaren */
@@ -114,7 +117,7 @@ const STAP={
  zegelsKlaar(S){for(let i=0;i<REGELS.missiesOpen;i++)openMissie(S,1)},
  ronde(S){S.fase='ronde';S.rd++;S.orde=volgorde((S.start+S.rd-1)%SPELERS);S.pas=S.pas.map((_,p)=>ligtUit(S,p));S.gekeken.fill(false);S.scoorde.fill(0);S.buit=S.pas.map(()=>({n:0,wie:[]}));
   if(S.rd>1){S.weg++;openMissie(S)}
-  doe(S,...(S.rd>1?S.orde.map(p=>({d:'inkomen',p})):[]),{d:'trekken'},{d:'zet',i:0,k:1})},
+  pactRonde(S);doe(S,...(S.rd>1?S.orde.map(p=>({d:'inkomen',p})):[]),{d:'trekken'},{d:'zet',i:0,k:1})},
  inkomen(S,{p}){if(ligtUit(S,p))return;let l=0;for(const f of van(S,p)){const n=boerenOp(S,f);S.a[f]+=n;l+=n}const k=trekKlein(S,p,manaPlus(S,p));
   if(k||l)meld(S,p,`krijgt ${k?k+' minor arcana':''}${k&&l?' en ':''}${l?`${legers(l)} op boerderijen en barakken`:''}`)},
  trekken(S){for(const p of S.orde)if(!ligtUit(S,p))trek(S,p,REGELS.kaarten)},
@@ -125,7 +128,7 @@ const STAP={
   if(!S.pas[p]&&!S.hand[p].length){S.pas[p]=true;meld(S,p,'heeft geen kaarten meer')}
   if(S.pas[p])return;S.beurt++;S.b={p,groot:0,klein:0,gedaan:[]};doe(S,{d:'beurt',p})},
  /* een beurt is 1 gewone kaart en zoveel minor arcana als je wilt, in de volgorde die je wilt (Q, 1-1-2027 18:53). Deze stap komt na elke kaart terug */
- beurt(S,{p}){punt(S,p);const b=S.b,groot=!b.groot&&S.hand[p].length>0,klein=S.klein[p].length>0&&(aanvallers(S,p).length>0||kanLopen(S,p,{over:REGELS.loop}));
+ beurt(S,{p}){punt(S,p);const b=S.b,groot=!b.groot&&S.hand[p].length>0,klein=S.klein[p].length>0&&(isSpuwer(S,p)&&muurKan(S,p)||aanvallers(S,p).length>0||kanLopen(S,p,{over:REGELS.loop}));
   if(ligtUit(S,p)||!groot&&!klein){S.b=null;return}vraag(S,{t:'beurt',p,groot:+groot,klein:+klein,mag:b.groot})},
  eindeRonde(S){for(const p of STOELEN)while(S.hand[p].length)leg(S,p,S.hand[p][0]);if(!kijkWinst(S))doe(S,{d:'ronde'})},
  aanval(S,x){if(aanvallers(S,x.p,x.doel).length)vraag(S,{t:'aanval',...x})},
@@ -145,7 +148,7 @@ const STAP={
  /* Het Oordeel valt meteen. Wie daar zit mag nog De Genade spelen; zolang hangt het erboven (S.bom) */
  valt(S,x){const q=S.o[x.f];if(q>=0&&q!==x.p&&S.hand[q].includes(5)&&wendDoel(S,x.f).length){S.bom=[{id:S.beurt,f:x.f,p:x.p,t:S.beurt}];vraag(S,{t:'schuif',p:q,f:x.f,ver:plus(S,q,5)?2:1,oor:x})}else doe(S,{...x,d:'knal'})},
  knal(S,x){const f=S.knal=x.f,a=S.a[f],v=heeftGebouwd(S,f,'vest'),blijft=a?v?Math.ceil(a/2):1:0,c=S.c[f].length,m=S.muur.filter(m=>m.a===f||m.b===f).length;S.bom=[];S.a[f]=blijft;S.c[f]=[];S.muur=S.muur.filter(m=>m.a!==f&&m.b!==f);
-  meld(S,x.p,`laat Het Oordeel vallen op ${naam(f)}: ${legers(a-blijft)} dood${c?`, ${stedenT(c)} kapot`:''}${m?`, ${m} ${m===1?'muur':'muren'} weg`:''}`);
+  contractRaak(S,x.p,f,1);meld(S,x.p,`laat Het Oordeel vallen op ${naam(f)}: ${legers(a-blijft)} dood${c?`, ${stedenT(c)} kapot`:''}${m?`, ${m} ${m===1?'muur':'muren'} weg`:''}`);
   if(x.dan&&S.o[f]!==x.p)doe(S,{d:'aanval',p:x.p,doel:f,kaart:4})}, // De Horde valt precies het gebied aan waar het oordeel viel, als het aan zijn land grenst
  /* na een verovering: alle gebouwde steden overnemen, of ze allemaal vernietigen voor 1 leger per stad (Q, 1-1-2027 16:50) */
  steden(S,{p,f}){if(S.o[f]===p&&S.c[f].length)vraag(S,{t:'steden',p,f,n:S.c[f].length})},
@@ -157,18 +160,18 @@ const kiesActie=(S,x,k)=>{const {p,kaart}=x,n={...x,doen:{...x.doen}};if(n.doen[
  doe(S,{aanval:{d:'aanval',p,kaart},bouw:{d:'bouw',p,kaart},loop:{d:'loop',p,vrij:1,over:999,kaart},tien:{d:'loop',p,over:REGELS.loop,kaart},drie:{d:'plaats',p,n:3,waarom:'opmars',kaart}}[k],n)};
 
 /* wat een kaart doet in je eigen beurt; s = met de upgrade */
-const effect=(S,p,c)=>{const s=plus(S,p,c)?1:0,kaart=c,H=isHorde(S,p);S.b.gedaan.push(c);S.speelt={p,c,hoe:'effect'};({
+const effect=(S,p,c)=>{const s=plus(S,p,c)?1:0,kaart=c,H=isHorde(S,p),P=isPact(S,p),W=isSpuwer(S,p);S.b.gedaan.push(c);S.speelt={p,c,hoe:'effect'};({
  1:()=>doe(S,{d:'kiesKaart',p,wat:'speel',kaart}),
  /* Q, 1-1-2027 21:00 UTC: eerst 2 legers op een gebied, dan 1 of 2 upgrades */
- 2:()=>doe(S,{d:'plaats1',p,n:2,eigen:1,kaart},...Array.from({length:s?2:1},(_,i)=>({d:'kiesKaart',p,wat:'sterk',nr:i+1,kaart})),{d:'extra',p,wat:'sterk',kaart}),
+ 2:()=>doe(S,P?{d:'voltooi',p,kaart}:{d:'plaats1',p,n:2,eigen:1,kaart},...Array.from({length:s?2:1},(_,i)=>({d:'kiesKaart',p,wat:'sterk',nr:i+1,kaart})),{d:'extra',p,wat:'sterk',kaart}),
  4:()=>doe(S,{d:'bom',p,sterk:s,kaart,...(H?{dan:1}:{})}),
  5:()=>doe(S,{d:'plaats1',p,n:s?5:3,kaart}),
- 6:()=>H?doe(S,{d:'aanval',p,kaart,sloop:FACTIE.horde.sloop[s]}):doe(S,...Array.from({length:s?3:2},(_,i)=>({d:'bouw',p,kaart,nr:i+1,van:s?3:2})),{d:'extra',p,wat:'bouw',kaart}),
+ 6:()=>H?doe(S,{d:'aanval',p,kaart,sloop:FACTIE.horde.sloop[s]}):doe(S,...(P?[{d:'verhoog',p,k:2}]:[]),...Array.from({length:s+(P?1:2)},(_,i)=>({d:'bouw',p,kaart,nr:i+1,van:s+(P?1:2)})),{d:'extra',p,wat:'bouw',kaart},{d:'stadleger',p},...(W?[{d:'zetmuur',p,kaart}]:[])),
  /* Q, 1-1-2027 21:18 UTC: eerst 1 of 2 steden, daarna aanvallen of 10 verplaatsen, niet allebei. Geen strook meer (21:19) */
- 7:()=>doe(S,...(H?[{d:'plaats',p,n:FACTIE.horde.legers[s],waarom:'horde',kaart}]:Array.from({length:s?2:1},(_,i)=>({d:'bouw',p,kaart,...(s?{nr:i+1,van:2}:{})}))),{d:'acties',p,kaart,doen:{},kies:1,uit:['aanval','tien']}),
+ 7:()=>doe(S,...(H?[{d:'plaats',p,n:FACTIE.horde.legers[s],waarom:'horde',kaart}]:W?[{d:'zetmuur',p,kaart}]:Array.from({length:s?2:1},(_,i)=>({d:'bouw',p,kaart,...(s?{nr:i+1,van:2}:{})}))),W&&s?{d:'acties',p,kaart,doen:{aanval:1,tien:1},kies:0,uit:[]}:{d:'acties',p,kaart,doen:{},kies:1,uit:['aanval','tien']}),
  9:()=>doe(S,{d:'acties',p,kaart,doen:{loop:1},kies:s?2:1,uit:['aanval','bouw','drie']}),
- 10:()=>doe(S,{d:'aanval',p,heer:1,nr:1,kaart},{d:'aanval',p,heer:s,nr:2,kaart}),
- 11:()=>doe(S,{d:'oogst',p,sterk:s,kaart})})[c]()};
+ 10:()=>W?doe(S,{d:'zetmuur',p,kaart},{d:'aanval',p,nr:1,kaart},...(s?[{d:'zetmuur',p,kaart}]:[]),{d:'aanval',p,nr:2,kaart}):doe(S,{d:'aanval',p,heer:1,nr:1,kaart},{d:'aanval',p,heer:s,nr:2,kaart}),
+ 11:()=>P?doe(S,{d:'verhoog',p,k:0,keer:s?2:1}):doe(S,{d:'oogst',p,sterk:s,kaart})})[c]()};
 
 // ---------- antwoorden ----------
 const ANTW={
@@ -176,9 +179,10 @@ const ANTW={
   /* elke groep mag op elk eigen gebied; na de vier groepen kies en plaats je als vijfde een stad, waar je wilt */
   if(!v.groepen.length)doe(S,{d:'bouw',p:v.p,opzet:1},{d:'opzetVerder',v});else S.vraag=v},
  beurt(S,v,a){const p=v.p,b=S.b,c=a.c;if(a.k==='pas'){eis(!b.groot,'passen');S.pas[p]=true;S.b=null;meld(S,p,'past');return}if(a.k==='klaar'){eis(v.mag,'eerst een gewone kaart');S.b=null;return}
-  eis(magKaart(S,p,c)&&(isKlein(c)?v.klein:v.groot)&&['effect','aanval','loop'].includes(a.k),'kaart');if(a.k==='effect')eis(kanEffect(S,p,c),'effect');
+  eis(magKaart(S,p,c)&&(isKlein(c)?v.klein:v.groot)&&(['effect','aanval','loop'].includes(a.k)||a.k==='muur'&&isKlein(c)&&isSpuwer(S,p)&&muurKan(S,p)),'kaart');if(a.k==='effect')eis(kanEffect(S,p,c),'effect');
   leg(S,p,c);b[isKlein(c)?'klein':'groot']++;doe(S,{d:'beurt',p});
   if(a.k==='aanval'){meld(S,p,`legt ${naamVan(S,p,c)} af om aan te vallen`);S.speelt={p,c,hoe:a.k};doe(S,{d:'aanval',p})}else if(a.k==='loop'){meld(S,p,`legt ${naamVan(S,p,c)} af om te bewegen`);S.speelt={p,c,hoe:a.k};doe(S,{d:'loop',p,over:REGELS.loop})}
+  else if(a.k==='muur'){meld(S,p,`legt ${naamVan(S,p,c)} af voor een muur`);S.speelt={p,c,hoe:a.k};doe(S,{d:'zetmuur',p,vast:1})}
   else{meld(S,p,`speelt ${naamVan(S,p,c)}${plus(S,p,c)?' (upgrade)':''}`);effect(S,p,c)}},
  extra(S,v,a){if(!a.ja)return;const {p,kaart}=v,c=magKaart(S,p,a.c)?a.c:S.klein[p][0];leg(S,p,c);S.speelt={p,c,hoe:'extra'};meld(S,p,`legt 1 minor arcana af bij ${naamVan(S,p,kaart)}`);doe(S,v.wat==='sterk'?{d:'kiesKaart',p,wat:'sterk',kaart}:{d:'bouw',p,kaart})},
  acties(S,v,a){if(a.klaar)return;const {t,lijst,...x}=v;eis(lijst.includes(a.k),'deze actie');kiesActie(S,{d:'acties',...x},a.k)},
@@ -204,6 +208,6 @@ const zetMuren=(S,p,f,n)=>{S.muur.push(...n.map(b=>({a:f,b,vast:1,p})));meld(S,p
 
 const hertel=S=>{S.mana=S.klein.map(l=>l.length)};
 function loop(S){let n=0;hertel(S);for(;;){while(!S.vraag&&S.todo.length&&!S.einde){if(n++>5000)throw Error('lus');const x=S.todo.pop();STAP[x.d](S,x);hertel(S)}if(!S.spoor||S.vraag||S.einde||!spoorKlaar(S))return}}
-/* speelt, knal, vuur en oogst zeggen alleen tegen het scherm wat er net gebeurde */
-const antwoord=(S,a)=>{const v=S.vraag;if(!v)throw Error('geen vraag');const t0=JSON.stringify(S);S.vraag=null;S.knal=S.speelt=S.vuur=S.oogst=null;
+/* speelt, knal, vuur, oogst en beloond zeggen alleen tegen het scherm wat er net gebeurde */
+const antwoord=(S,a)=>{const v=S.vraag;if(!v)throw Error('geen vraag');const t0=JSON.stringify(S);S.vraag=null;S.knal=S.speelt=S.vuur=S.oogst=S.beloond=null;
  try{if(S.spoor)S.spoor.w[S.spoor.p].n++;ANTW[v.t](S,v,a);loop(S)}catch(e){const o=JSON.parse(t0);for(const k in S)delete S[k];Object.assign(S,o);throw e}return S};

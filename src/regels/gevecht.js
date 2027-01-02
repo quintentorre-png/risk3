@@ -16,12 +16,12 @@ const kans=(a,v,t=0,V=0,tv=0,mx=REGELS.stenenMax)=>{if(v<=0)return a>0?[1,a]:[0,
  x.forEach((q,i)=>y.forEach((w,j)=>{if(!i&&!j)return;const [e,o]=kans(a-j,v-i,t,V,tv,mx),z=q*w/nul;p+=z*e;r+=z*e*o}));return memo[s]=[p,p?r/p:0]};
 const kansNu=S=>{const g=S.g;return kans(g.n-g.wacht[0],S.a[g.naar]-g.wacht[1],torensA(S,g),heeft(S,g.naar,'vest'),g.tor[1],maxStenen(S,g.p))};
 /* en als je nog moet kiezen: van gebied i naar gebied j, heer = De Heer erbij. In een vulkaan verbrandt eerst een derde */
-const kansOp=(S,i,j,heer=0)=>kans(isVulk(j)?Math.round(S.a[i]*2/3):S.a[i],S.a[j],heeft(S,i,'toren')+heer,heeft(S,j,'vest'),0,maxStenen(S,S.o[i]));
+const kansOp=(S,i,j,heer=0)=>kans(isVulk(j)?Math.round(S.a[i]*2/3):S.a[i],S.a[j],heeft(S,i,'toren')+heer+doorMuur(S,S.o[i],i,j),heeft(S,j,'vest'),0,maxStenen(S,S.o[i]));
 
 const beginAanval=(S,v,a)=>{const p=v.p,f=a.naar,n=S.a[a.van],q=S.o[f];eis(S.o[a.van]===p&&n>0&&doelen(S,p,a.van,v.doel).includes(f),'aanvallen');
  if(S.a[f])meld(S,p,`valt ${naam(f)} aan van ${q>=0?PN[q]:'de barbaren'} met ${legers(n)}`);
- S.a[a.van]=0;const door=doorVuur(S,p,f,n),tor=[v.heer?1:0,0];
- S.g={p,v:q,van:a.van,naar:f,n:door,n0:n,v0:S.a[f],worp:0,tor,heer:tor[0],wacht:[0,0],...(v.sloop?{sloop:v.sloop}:{}),verlies:[n-door,0],red:[0,0],niets:[0,0],tel:[0,0],st:null,raak:null,dood:null};
+ S.a[a.van]=0;const door=doorVuur(S,p,f,n),muurtor=doorMuur(S,p,a.van,f),tor=[(v.heer?1:0)+muurtor,0];
+ S.g={p,v:q,van:a.van,naar:f,n:door,n0:n,v0:S.a[f],worp:0,tor,heer:v.heer?1:0,...(muurtor?{door:1}:{}),wacht:[0,0],...(v.sloop?{sloop:v.sloop}:{}),verlies:[n-door,0],red:[0,0],niets:[0,0],tel:[0,0],st:null,raak:null,dood:null};
  if(!door||!S.a[f]){doe(S,{d:'slot'});return}
  doe(S,{d:'moment',w:0},{d:'moment',w:1},{d:'gooi'})};
 
@@ -31,7 +31,7 @@ const gevechtVraag=(S,w,vrij)=>({p:w?S.g.v:S.g.p,over:vrij?999:REGELS.loop,vrij:
 const gevechtLoopt=(S,w,vrij)=>metGevecht(S,w,()=>{const v=gevechtVraag(S,w,vrij);return kanLopen(S,v.p,v)});
 /* wat kun je met deze kaart op dit moment? Een lijst van 'red', 'loop' en 'effect' */
 const gevechtKan=(S,w,c)=>{const g=S.g,l=[],staat=(w?S.a[g.naar]:g.n)-g.wacht[w],los=staat>0&&gevechtLoopt(S,w,0);
- if(!isKlein(c)&&({14:()=>w&&!g.worp,10:()=>1,5:()=>1,9:()=>staat>0&&gevechtLoopt(S,w,1)}[c]?.()))l.push('effect');
+ if(!isKlein(c)&&({14:()=>w&&!g.worp&&!isSpuwer(S,g.p),10:()=>!isSpuwer(S,w?g.v:g.p),5:()=>1,9:()=>staat>0&&gevechtLoopt(S,w,1)}[c]?.()))l.push('effect');
  if(g.wacht[w]>0)l.push('red');if(los)l.push('loop');return l};
 const momentKaarten=(S,w)=>{const p=w?S.g.v:S.g.p;return p<0?[]:[...new Set([...S.hand[p],...S.klein[p]])].filter(c=>gevechtKan(S,w,c).length)};
 const sterf=(S,w)=>{const g=S.g,k=Math.min(g.wacht[w],w?S.a[g.naar]:g.n);g.wacht[w]=0;if(w)S.a[g.naar]-=k;else g.n-=k;g.verlies[w]+=k;return k};
@@ -62,5 +62,5 @@ Object.assign(ANTW,{
   if(a.k==='red'){g.red[w]=g.wacht[w];meld(S,p,`legt ${naamVan(S,p,c)} af en redt ${legers(g.wacht[w])}`);g.wacht[w]=0;return}
   if(a.k==='loop'){meld(S,p,`legt ${naamVan(S,p,c)} af om te bewegen`);loop(0);return}
   meld(S,p,`speelt ${naamVan(S,p,c)} in het gevecht om ${naam(g.naar)}`);({
-   14:()=>{const {van,naar}=g;terugNaar(S,`wordt tegengehouden bij ${naam(naar)}`);if(isHorde(S,p)){doe(S,{d:'aanval',p,kaart:14,...(s?{heer:1}:{})});return}if(s)doe(S,{d:'muur',p,f:naar,n:2,kaart:14});else zetMuren(S,p,naar,[van])}, // de aanval is op (Q, 1-1-2027 18:49)
+   14:()=>{const {van,naar}=g;terugNaar(S,`wordt tegengehouden bij ${naam(naar)}`);if(isHorde(S,p)){doe(S,{d:'aanval',p,kaart:14,...(s?{heer:1}:{})});return}const W=isSpuwer(S,p);if(s)doe(S,{d:'muur',p,f:naar,n:W?3:2,kaart:14});else{if(!muurOp(S,naar,van))zetMuren(S,p,naar,[van]);if(W)doe(S,{d:'muur',p,f:naar,n:1,kaart:14})}}, // de aanval is op (Q, 1-1-2027 18:49)
    10:()=>{g.tor[w]++;g.heer|=w?2:1},5:()=>{const n=s?5:3;if(w)S.a[g.naar]+=n;else g.n+=n},9:()=>loop(1)})[c]()}});

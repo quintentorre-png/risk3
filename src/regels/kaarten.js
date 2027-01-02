@@ -11,7 +11,7 @@ const KAART=[null,
 null, /* was De Volle Kelk */
 ["Het Oordeel",0,null,"Kies een gebied naast een gebied van jou, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.","Kies een gebied, waar je maar wilt op het bord, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft."],
 ["De Genade",0,null,"Stuur een vallend Oordeel naar een gebied ernaast. Of plaats 3 legers, ook bij een ander.","Stuur een vallend Oordeel tot 2 grenzen ver. Of plaats 5 legers, ook bij een ander."],
-["De Bouwmeester",0,null,"Bouw 2 steden.","Bouw 3 steden.","Bouw nog een stad."],
+["De Bouwmeester",0,null,"Bouw 2 steden. Zet daarna 1 leger bij elke stad die je hebt gebouwd.","Bouw 3 steden. Zet daarna 1 leger bij elke stad die je hebt gebouwd.","Bouw nog een stad."],
 ["Het Beloofde Land",0,null,"Bouw een stad. Val daarna aan of verplaats 10.","Bouw 2 steden. Val daarna aan of verplaats 10."],
 null, /* was De Geliefden */
 ["De Opmars",0,null,"Verplaats je legers vrij door je eigen land. Kies 1: val aan, bouw een stad of plaats 3 legers.","Verplaats je legers vrij door je eigen land. Kies 2: val aan, bouw een stad of plaats 3 legers."],

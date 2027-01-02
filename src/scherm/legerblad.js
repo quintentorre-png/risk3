@@ -46,19 +46,19 @@ const LEGERBLAD = (() => {
     /* na een gewonnen aanval: hoeveel legers gaan er over? Allemaal mag, dan blijft het oude gebied leeg achter (Q, 28-12 22:18) */
     over: v => { ui.max = v.max; ui.n = Math.max(1, Math.min(v.max, ui.n || v.max - 1)); const blijft = v.max - ui.n;
       return { kop: 'Gewonnen! Wie gaan er over?', zin: blijft ? `Tik aan hoeveel er naar ${naam(v.naar)} gaan.` : `Gaat iedereen, dan blijft ${naam(v.van)} leeg achter en is het van niemand meer.`, html: rij(v.p, v.max, ui.n, v.max) + tel(ui.n, ui.n === 1 ? 'gaat over' : 'gaan over', blijft, blijft === 1 ? 'blijft' : 'blijven'), knop: [knop('over', blijft ? 'Ga over' : 'Iedereen gaat over', 'goud')] }; },
-    aanval: v => { const niet = v.nr === 2 || !kanTerug() ? [knop('niet', 'Niet aanvallen')] : [], extra = v.heer ? 'Met De Heer heb je 1 schutterstoren extra.' : v.nr === 2 ? 'Deze aanval is zonder De Heer.' : '';
+    aanval: v => { const niet = v.nr === 2 || v.doel !== undefined || v.kaart === 14 || !kanTerug() ? [knop('niet', 'Niet aanvallen')] : [], extra = v.heer ? `Met ${naamVan(S, v.p, v.kaart)} heb je 1 schutterstoren extra.` : v.sloop ? `Steden daar gaan kapot. Je krijgt ${v.sloop} legers per stad.` : v.doel !== undefined ? 'Je valt aan waar het oordeel viel.' : v.nr === 2 ? 'Deze aanval is zonder De Heer.' : '';
       const op = rand() ? 'omhoog staat' : 'oplicht', zwaard = prent('sym/zwaarden-r'), eigen = v.nr === 2 ? 'Je tweede aanval' : '';
       if (vanAanval() === undefined) return { kop: eigen || 'Met welk leger val je aan?', zin: `${eigen ? 'Met welk leger val je aan? ' : ''}Tik op een gebied van jou dat ${op}. ${extra}`, html: zwaard, knop: [...niet, ...terugKnop()] };
       if (ui.naar === undefined) return { kop: ui.van === undefined && eigen || 'Wie val je aan?', zin: `Tik op een gebied dat ${op}. ${extra}`, html: zwaard, knop: [...(vanaf().length > 1 ? [knop('anders', 'Ander leger')] : []), ...niet, ...terugKnop()] };
       ui.max = ui.n = S.a[ui.van]; /* al je legers vechten mee; hoeveel er overgaan kies je na de winst (Q, 28-12 22:18) */ const vrij = leegVeld(S, ui.naar), q = S.o[ui.naar], w = vrij ? 0 : pct(kansOp(S, ui.van, ui.naar, v.heer || 0)[0]), vuur = isVulk(ui.naar) ? ' Gooi voor elk leger: bij 5 of 6 verbrandt het in de vulkaan.' : '';
-      return { kop: vrij ? 'Daar is niemand' : `Tegen ${q < 0 ? 'de barbaren' : PN[q]}`, zin: extra + vuur, html: `<div class="lb-tegen">${OBEELD.stuk(v.p)}<b>${ui.n}</b>${vrij ? '' : `<span>tegen</span><b>${S.a[ui.naar]}</b>${OBEELD.stuk(q)}`}</div>`, knop: [knop('aanval', vrij ? 'Neem het over' : `Val aan!<small>Je wint ${w} van de 100 keer</small>`, 'goud'), ...(doelen(S, v.p, ui.van).length > 1 ? [knop('anders', 'Ander doel')] : vanaf().length > 1 ? [knop('anders', 'Ander leger')] : [])] }; },
+      return { kop: vrij ? 'Daar is niemand' : `Tegen ${q < 0 ? 'de barbaren' : PN[q]}`, zin: extra + vuur, html: `<div class="lb-tegen">${OBEELD.stuk(v.p)}<b>${ui.n}</b>${vrij ? '' : `<span>tegen</span><b>${S.a[ui.naar]}</b>${OBEELD.stuk(q)}`}</div>`, knop: [knop('aanval', vrij ? 'Neem het over' : `Val aan!<small>Je wint ${w} van de 100 keer</small>`, 'goud'), ...(doelen(S, v.p, ui.van, v.doel).length > 1 ? [knop('anders', 'Ander doel')] : vanaf().length > 1 ? [knop('anders', 'Ander leger')] : [])] }; },
   };
 
   /* ---------- aanvallen: eerst met welk leger, dan wie (Q, 28-12 22:29 UTC). Kan maar één gebied aanvallen, dan is dat meteen gekozen ---------- */
-  const vanaf = () => { return aanvallers(S, S.vraag.p); };
+  const vanaf = () => { return aanvallers(S, S.vraag.p, S.vraag.doel); };
   const vanAanval = () => { if (ui.van !== undefined) return ui.van; const l = vanaf(); return l.length === 1 ? l[0] : undefined; };
   /* waar het nu om gaat: je eigen legers, of wie je vanaf het gekozen gebied kunt aanvallen */
-  const nuAanval = () => vanAanval() === undefined ? vanaf() : doelen(S, S.vraag.p, vanAanval());
+  const nuAanval = () => vanAanval() === undefined ? vanaf() : doelen(S, S.vraag.p, vanAanval(), S.vraag.doel);
   /* aantikken mag meer: een ander eigen leger wisselt meteen, en het gekozen leger nog eens gaat terug naar de eerste vraag */
   const kanAanval = () => [...new Set([...nuAanval(), ...(vanaf().length > 1 ? vanaf() : [])])];
   const tikAanval = f => { const van = vanAanval(); if (vanaf().includes(f)) { leeg(); if (f !== van) ui.van = f; } else { ui.van = van; ui.naar = f; ui.max = ui.n = S.a[van]; } };
@@ -67,7 +67,7 @@ const LEGERBLAD = (() => {
   let blad = ''; const past = () => mag() && S.vraag.t === blad;
   const doe = b => { if (!past()) return; const v = S.vraag, k = b.dataset.k;
     if (k === 'terug') terug(); else if (k === 'klaar') zeg({ klaar: 1 }); else if (k === 'niet') zeg({}); else if (k === 'rest') zeg({ f: ui.laatst, n: v.over });
-    else if (k === 'bom') zeg({ f: ui.f }); else if (k === 'muur') zeg({ n: MUUR.gekozen() }); else if (k === 'anders') { const van = v.t === 'aanval' && ui.naar !== undefined && doelen(S, v.p, ui.van).length > 1 ? ui.van : undefined; leeg(); if (van !== undefined) ui.van = van; scherm_(); } else if (k === 'aanval') zeg({ van: ui.van, naar: ui.naar }); else if (k === 'over') zeg({ n: ui.n });
+    else if (k === 'bom') zeg({ f: ui.f }); else if (k === 'muur') zeg({ n: MUUR.gekozen() }); else if (k === 'anders') { const van = v.t === 'aanval' && ui.naar !== undefined && doelen(S, v.p, ui.van, v.doel).length > 1 ? ui.van : undefined; leeg(); if (van !== undefined) ui.van = van; scherm_(); } else if (k === 'aanval') zeg({ van: ui.van, naar: ui.naar }); else if (k === 'over') zeg({ n: ui.n });
     else if (k === 'actie' || k === 'stedenkeus') zeg({ k: b.dataset.s }); else if (k === 'kiesstad') { if (ui.f !== undefined) zeg({ f: ui.f, s: b.dataset.s }); else { ui.stad = b.dataset.s; scherm_(); } } else if (k === 'stad') zeg({ f: ui.f, s: b.dataset.s });
     else if (k === 'kijk') { const l = [...kiesbaar()].sort((a, c) => T[a].c[0][0] - T[c].c[0][0]); veld = l[(l.indexOf(veld) + +b.dataset.d + l.length) % l.length]; teken(); } };
   /* wat de telefoon en de tv laten oplichten */

@@ -73,16 +73,16 @@ const SCHETSLAAG = (() => {
     i.src = pad;
   });
   const KD = {};
-  const kaartDoek = (kaart, goud) => {
-    const sl = kaart + (goud ? 'g' : ''); if (KD[sl]) return KD[sl];
+  const kaartDoek = (kaart, goud, p) => {
+    const sl = SC.kaartNr(kaart, p) + (goud ? 'g' : ''); if (KD[sl]) return KD[sl];
     const d = KD[sl] = document.createElement('canvas'); d.width = 420; d.height = 720;
     const x = d.getContext('2d');
-    x.fillStyle = '#efe3c4'; x.fillRect(0, 0, 420, 720); const i = new Image(); i.onload = () => x.drawImage(i, 0, 0, 420, 720); i.src = SC.heelPad(kaart, goud); return d;
+    x.fillStyle = '#efe3c4'; x.fillRect(0, 0, 420, 720); const i = new Image(); i.onload = () => x.drawImage(i, 0, 0, 420, 720); i.src = SC.heelPad(kaart, goud, p); return d;
   };
   /* zet de kaart klaar die in de schets van het upgraden omdraait */
   /* de kaarten van De Herinnering: de stapel waaruit gekozen wordt, en de kaart zelf als lamp */
-  const stapelBeeld = (lijst, opw) => { B['k11-1'] = kaartDoek(1, false); return lijst.map((c, i) => { B['hr' + i] = kaartDoek(c, opw(c)); return 'hr' + i; }); };
-  const kaarten = kaart => { B['opm-v'] = B['k7-1'] = kaartDoek(kaart, false); B['opm-a'] = kaartDoek(kaart, true); };
+  const stapelBeeld = (lijst, opw, p) => { B['k11-1'] = kaartDoek(1, false); return lijst.map((c, i) => { B['hr' + i] = kaartDoek(c, opw(c), p); return 'hr' + i; }); };
+  const kaarten = (kaart, p) => { B['opm-v'] = B['k7-1'] = kaartDoek(kaart, false, p); B['opm-a'] = kaartDoek(kaart, true, p); };
 
   /* ---------- de zegels zijn ronde tarotprenten (Q, 28-12 21:16 UTC) ----------
      Elk zegel heeft een eigen kleur, nooit die van een speler: van wie het is zie je aan de kaart waar het op ligt.

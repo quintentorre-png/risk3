@@ -26,6 +26,7 @@ const spelregels = () => {
     'Dat kan een kaart zijn waar SNEL op staat.',
     `Elke kaart, ook een minor arcana, mag je afleggen voor ${R.loop} beweging: haal versterking of trek legers weg.`,
     'Leg je na een worp een kaart af om te redden, gewoon of minor arcana, dan sterft er door die worp niemand van jou.')}
+<h3>Facties</h3>${l('Bij het begin mag elke speler een factie kiezen. Die heeft eigen regels en een paar eigen kaarten.', ...Object.values(FACTIE).map(f => `${f.naam}: ${f.regels.join(' ')} Eigen kaarten: ${Object.values(f.kaart).map(k => k[0]).join(', ')}.`))}
 ${POL ? `<h3>Deals en dreigen</h3>${l('In je eigen beurt kun je hooguit 3 keer een deal voorstellen of dreigen.', 'Legers geef je met De Genade. Die geef je echt weg.', 'Vrede en een aanval zijn beloften. Die mag je breken, maar dan vertrouwen de anderen je minder.')}` : ''}
 <div class="rij" style="margin-top:16px">${B('dicht', 'Sluit', 'go')}</div>`);
 };

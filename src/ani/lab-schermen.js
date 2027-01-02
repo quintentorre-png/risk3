@@ -29,6 +29,8 @@ const LABSCHERMEN = (() => {
     titel: ['Het beginscherm', () => { begin(); TITEL.toon(); }],
     verder: ['De kaart Verder: van het beginscherm terug in je potje', async L => { const N = L.basis(); begin(); TITEL.toon(); await wacht(1500); await TITEL.verder({ S: N, scherm: 0 }); while (!document.getElementById('begin').hidden) await wacht(200); await wacht(2500); }],
     wie: ['Van het beginscherm naar Wie ben jij: het land kantelt, de kaarten worden gedeeld', () => { begin(); keuze.mens = []; toonBegin(); TITEL.toon(); setTimeout(TITEL.kies, 900); }],
+    factie: ['Het blad van een factie: De Horde', () => { FACTIEBLAD.open('', () => {}); }],
+    hordehand: ['De eigen kaarten van De Horde in je hand', async L => { toon(L.basis(), N => { N.factie = ['horde', '', '', '']; N.hand[0] = []; }); await wacht(300); toon(L.basis(), N => { N.factie = ['horde', '', '', '']; N.hand[0] = [14, 6, 4, 7]; N.stapel[0] = [1, 2, 5]; N.af[0] = [9, 10, 11]; }); await wacht(1800); }],
     wieterug: ['Van Wie ben jij terug naar het beginscherm', () => { begin(); keuze.mens = []; toonBegin(); TITEL.weg(); LANDSCHAP.zet('over'); MENU.toon(); setTimeout(MENU.terug, 700); }],
     tenstrijde: ['Ten strijde: van Wie ben jij door de wolken naar het bord', async () => {
       begin(); keuze.mens = [0]; toonBegin(); TITEL.weg(); LANDSCHAP.zet('over'); MENU.toon(); await wacht(700);

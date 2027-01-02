@@ -38,7 +38,7 @@ const SLAGVELD = (() => {
     tl.call(() => { bouw(g); tel(0, e.nA); tel(1, e.nV); zet(''); midden = 'worp' + g.worp; nr(g.worp); });
     /* de kanten moeten er zijn voor de stenen gemaakt worden */
     if (el.hidden) { bouw(g); tel(0, e.nA); tel(1, e.nV); }
-    return tl.add(TONEEL.worp([0, 1].map(w => g.st[w].map((n, i) => ({ n, raak: n >= vanaf[w], extra: i >= Math.min(REGELS.stenenMax, w ? e.nV : e.nA) }))), TONEEL.stil()), .01);
+    return tl.add(TONEEL.worp([0, 1].map(w => g.st[w].map((n, i) => ({ n, raak: n >= vanaf[w], extra: i >= w ? Math.min(REGELS.stenenMax, e.nV) : Math.min(maxStenen(S, g.p), e.nA) }))), TONEEL.stil()), .01);
   };
   /* de hoeveelste worp dit is: een stip per worp */
   const nr = n => { const q = $$('.sv-nr'); if (q) { q.setAttribute('aria-label', n ? `Worp ${n}` : ''); q.innerHTML = '<i class="aan"></i>'.repeat(Math.min(n, 12)); } };
@@ -56,12 +56,14 @@ const SLAGVELD = (() => {
   /* ---------- kiezen ---------- */
   const tegel = (k, beeld, t, sub = '', kl = '') => `<button type="button" class="sv-tegel ${kl}" data-k="${k}"><img src="${beeld}" alt="">${HUIS.woord(t)}${sub ? `<small>${sub}</small>` : ''}</button>`;
   /* wat elke kaart hier kan: spelen om wat erop staat, 10 beweging, of na een worp je geraakte legers redden (GEVECHT zegt wat mag) */
-  const effectZin = (p, c) => { const s = plus(S, p, c); return { 14: `Deze aanval gaat niet door, en er komt ${s ? 'twee keer een muur' : 'een muur'}`, 10: '1 toren extra in dit gevecht', 5: `${s ? 5 : 3} legers erbij in dit gevecht`, 9: 'Verplaats je legers, zover je wilt' }[c]; };
+  const effectZin = (p, c) => { const s = plus(S, p, c); return { 14: isHorde(S, p) ? `Deze aanval gaat niet door, en je valt zelf aan${s ? ' met 1 schutterstoren extra' : ''}` : `Deze aanval gaat niet door, en er komt ${s ? 'twee keer een muur' : 'een muur'}`, 10: '1 toren extra in dit gevecht', 5: `${s ? 5 : 3} legers erbij in dit gevecht`, 9: 'Verplaats je legers, zover je wilt' }[c]; };
   const kaarten = () => { const { p, w } = S.vraag; return momentKaarten(S, w).map(c => [c, gevechtKan(S, w, c).map(k => [k, k === 'effect' ? effectZin(p, c) : k === 'loop' ? `${REGELS.loop} beweging: haal legers erbij of weg` : `Red ${S.g.wacht[w] === 1 ? 'je leger' : `je ${S.g.wacht[w]} legers`}`])]); };
   const antw = a => { if (bezig) return; kies = false; el.classList.remove('kies'); zeg(a); };
+  /* een tik op een kaart die er nog ligt terwijl het moment al voorbij is, doet niets */
+  const nog = (k, c) => { const v = S.vraag; return !!S.g && !!v && v.t === 'moment' && magKaart(S, v.p, c) && gevechtKan(S, v.w, c).includes(k); };
   const doe = (k, c) => {
     if (k === 'kaart' || k === 'dicht') { kies = k === 'kaart'; keuze(); return; }
-    if (k === 'door') antw({ k: 'niets' }); else if (k === 'rest') antw({ k: 'niets', rest: 1 }); else if (k === 'stop') antw({ k: 'stop' }); else antw({ k, c }); };
+    if (k === 'door') antw({ k: 'niets' }); else if (k === 'rest') antw({ k: 'niets', rest: 1 }); else if (k === 'stop') antw({ k: 'stop' }); else if (nog(k, c)) antw({ k, c }); };
   /* de kans is alleen een hulpje, geen getal om op te studeren */
   const keuze = () => {
     TONEEL.leeg(); nr(0);
@@ -69,7 +71,7 @@ const SLAGVELD = (() => {
     /* wie geraakt is valt pas na deze keuze: dat staat er dus bij */
     const nieuw = zet(kies ? `<div class="sv-keus een">${tegel('dicht', sein('kanniet'), 'Toch niet')}</div>` : `${dood ? `<p class="sv-dood">Je verliest ${leg1(dood)} door deze worp</p>` : ''}<div class="sv-keus">${tegel('door', sein('aanval'), aanval ? 'Vecht door' : 'Houd stand', `Je wint ${mijn} van de 100 keer`, 'goud')}${l.length ? tegel('kaart', sein('kaart'), 'Speel een kaart') : ''}${v.stop ? tegel('stop', sein('ikdoe'), 'Stop', 'Legers terug') : ''}${l.length && !aanval && g.worp ? tegel('rest', sein('kanniet'), 'Geen kaarten', 'Dit hele gevecht') : ''}</div>`);
     el.classList.toggle('kies', kies);
-    const beeld = c => isKlein(c) ? `<img class="sv-arcana" src="${KLEINHAND.pad(c)}" alt="${kaartNaam(c)}">` : KAARTLEEF.kaart(c, plus(S, v.p, c), kaartNaam(c));
+    const beeld = c => isKlein(c) ? `<img class="sv-arcana" src="${KLEINHAND.pad(c)}" alt="${kaartNaam(c)}">` : KAARTLEEF.kaart(c, plus(S, v.p, c), naamVan(S, v.p, c), v.p);
     const h = kies ? l.map(([c, k]) => `<div>${beeld(c)}${k.map(([d, t]) => `<button type="button" class="g-knop" data-k="${d}" data-c="${c}">${t}</button>`).join('')}</div>`).join('') : '', q = $$('.sv-hand');
     if (q.dataset.h !== h) { q.dataset.h = h; q.innerHTML = h; q.style.setProperty('--k', Math.max(3, l.length)); if (h && !ANI.RM) gsap.from(q.children, { y: 500 * maat(), rotation: i => (i - (l.length - 1) / 2) * 9, duration: .38, stagger: .05, ease: 'back.out(1.2)', clearProps: 'all' }); }
     if (nieuw && !ANI.RM) gsap.from(el.querySelectorAll('.sv-tegel'), { scale: 0, duration: .3, stagger: .06, ease: 'back.out(1.7)', clearProps: 'transform' });

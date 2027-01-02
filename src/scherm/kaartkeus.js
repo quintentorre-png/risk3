@@ -5,6 +5,7 @@ const GROOT = ['kiesKaart']; // vragen met een eigen schermvullend blad: het gew
 const KAARTKEUS = (() => {
   /* wat er verandert, in één korte zin; de hele tekst staat op de kaart zelf */
   const NIEUW = { 1: ['Uit je aflegstapel', 'Ook uit je trekstapel'], 2: ['2 legers en 1 upgrade', '2 legers en 2 upgrades'], 4: ['Een gebied naast jouw land', 'Elk gebied op het bord'], 5: ['3 legers, of een oordeel 1 grens ver', '5 legers, of een oordeel 2 grenzen ver'], 6: ['2 steden', '3 steden'], 7: ['1 stad, dan aanvallen of 10 verplaatsen', '2 steden, dan aanvallen of 10 verplaatsen'], 9: ['Kies 1 ding extra', 'Kies 2 dingen extra'], 10: ['1 aanval met een extra toren, 1 zonder', '2 aanvallen met een extra toren'], 11: ['Ook je tegenstanders krijgen legers', 'Alleen jij krijgt legers'], 14: ['1 muur op die grens', '2 muren om dat gebied'] };
+  const HORDE = { 4: ['Naast jouw land, en val het aan', 'Overal, en val het aan als het aan je grenst'], 6: ['2 legers per stad', '3 legers per stad'], 7: FACTIE.horde.legers.map(n => `${n} legers, dan aanvallen of 10 verplaatsen`), 14: ['Val meteen terug aan', 'Val terug aan met een extra toren'] };
   const blad = document.createElement('div'); blad.id = 'kaartkeus'; blad.className = 'grootblad'; blad.hidden = true; blad.setAttribute('role', 'dialog'); blad.setAttribute('aria-label', 'Kies een kaart'); document.body.appendChild(blad);
   const $$ = s => blad.querySelector(s), staand = () => innerHeight > innerWidth;
   let lijst = [], vast = 0, kijk = 0, sleutel = '', sleep = null, geveegd = 0, draai = null;
@@ -24,7 +25,7 @@ const KAARTKEUS = (() => {
     if (!lijst.includes(c) || c === kijk) return; kijk = c; groot(true); leg();
   };
   const groot = beweeg => {
-    const v = S.vraag, sterk = v.wat === 'sterk', t = NIEUW[soortKaart(kijk)];
+    const v = S.vraag, sterk = v.wat === 'sterk', t = eigenKaart(S, v.p, kijk) ? HORDE[kijk] : NIEUW[soortKaart(kijk)];
     $$('.kk-paar').innerHTML = sterk ? `<figure>${beeld(kijk, false)}<figcaption>${t[0]}</figcaption></figure><i aria-hidden="true"></i><figure class="na">${beeld(kijk, true)}<figcaption>${t[1]}</figcaption></figure>` : `<figure class="na">${beeld(kijk, plus(S, v.p, kijk))}</figure>`;
     /* de kaart draait van zijn gewone naar zijn sterke kant; pak je er een terug, dan van zijn rug */
     if (draai) draai.kill(); draai = null; if (beweeg && !ANI.RM) KAARTDRAAI.om(draai = gsap.timeline(), $$('.na .lk-kaart'), 0, null, { van: sterk ? SC.heelPad(kijk, false) : SC.rugPad(v.p), duur: .5 });
@@ -38,7 +39,7 @@ const KAARTKEUS = (() => {
     blad.hidden = false;
     blad.innerHTML = `<i class="kk-maat"></i><h2>${HUIS.woord(terug ? 'WELKE KAART SPEEL JE?' : nog ? 'NOG EEN KAART STERKER' : 'WELKE KAART WORDT STERKER?')}</h2><div class="kk-paar"></div>
       <div class="kk-doe"><button type="button" class="g-knop plaat" data-k="ok">${HUIS.woord(terug ? 'SPEEL DEZE' : 'MAAK STERKER')}</button>${terug ? `<button type="button" class="g-knop plaat" data-k="klaar">${HUIS.woord('NIET SPELEN')}</button>` : ''}</div>
-      <div class="kk-rij">${l.map(c => `<button type="button" data-c="${c}" aria-label="${KAART[c][0]}">${beeld(c, terug && plus(S, v.p, c))}</button>`).join('')}</div>`;
+      <div class="kk-rij">${l.map(c => `<button type="button" data-c="${c}" aria-label="${naamVan(S, v.p, c)}">${beeld(c, terug && plus(S, v.p, c))}</button>`).join('')}</div>`;
     if (!ANI.RM) KAARTVEL.laad(...new Set(l.flatMap(c => terug ? [SC.rugPad(v.p), SC.heelPad(c, plus(S, v.p, c))] : [SC.heelPad(c, false), SC.heelPad(c, true)])));
     groot(); leg(true);
     if (!ANI.RM) { gsap.from(blad, { opacity: 0, duration: .2, clearProps: 'opacity' }); gsap.from($$('.kk-paar').children, { y: 60 * maat(), opacity: 0, duration: .35, stagger: .07, ease: 'back.out(1.4)', clearProps: 'all' }); gsap.from($$('.kk-rij').children, { y: 260 * maat(), duration: .4, stagger: .04, ease: 'back.out(1.2)' }); }

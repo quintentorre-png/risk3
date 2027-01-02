@@ -21,13 +21,13 @@
     <div class="rij">${K('tv', 'Dit scherm is de tv')}</div>${fout ? `<p class="ofout">${fout}</p>` : ''}<div class="rij">${K('dicht', 'Terug')}</div></div>`;
   const plekken = () => { const ik = ONLINE.plek(), loopt = ONLINE.potje;
     return `<div class="oplekken">${ONLINE.stoel.map((s, p) => { const er = ONLINE.erIs(p), kan = !ONLINE.tv && ONLINE.naamIk() && ONLINE.vrij(p);
-      return `<div class="oplek ${p === ik ? 'ik' : ''} ${s.id && !er ? 'weg' : ''}" style="${OBEELD.vak(p)}"><b>${s.id ? s.naam || ONLINE.kleur[p] : 'Computer'}</b><small>${ONLINE.kleur[p]}${p === ik ? ', jij' : s.id && !er ? ', even weg' : ''}</small>${kan ? K('zit', s.id ? 'Neem deze plek over' : 'Ga hier zitten', '', p) : ''}${s.id && !er && !loopt && ONLINE.wegSinds(p) > 4000 && !ONLINE.tv ? K('op', 'Maak computer', '', p) : ''}</div>`; }).join('')}</div>`; };
+      return `<div class="oplek ${p === ik ? 'ik' : ''} ${s.id && !er ? 'weg' : ''}" style="${OBEELD.vak(p)}"><b>${s.id ? s.naam || ONLINE.kleur[p] : 'Computer'}</b><small>${ONLINE.kleur[p]}${p === ik ? ', jij' : s.id && !er ? ', even weg' : ''}</small>${!ONLINE.tv && ik >= 0 && !loopt && (p === ik || !s.id) ? K('factie', FACTIEBLAD.naam(s.f), '', p) : s.f ? `<small>${FACTIEBLAD.naam(s.f)}</small>` : ''}${kan ? K('zit', s.id ? 'Neem deze plek over' : 'Ga hier zitten', '', p) : ''}${s.id && !er && !loopt && ONLINE.wegSinds(p) > 4000 && !ONLINE.tv ? K('op', 'Maak computer', '', p) : ''}</div>`; }).join('')}</div>`; };
   /* op een telefoon: kies je kleur, en begin. Alles past in beeld */
   const telScherm = () => { const ik = ONLINE.plek(), loopt = ONLINE.potje;
     return `<div class="t-lobby"><h1>Wie ben jij?</h1>
       <div class="t-stoelen">${ONLINE.stoel.map((s, p) => { const er = ONLINE.erIs(p), kan = ONLINE.vrij(p); return `<button type="button" data-doe="zit" data-x="${p}" class="${p === ik ? 'ik' : ''}" style="${OBEELD.vak(p)}" ${kan ? '' : 'disabled'}>${OBEELD.stuk(p, s.id ? 'ruiter' : 'leger')}<b>${s.id ? s.naam || ONLINE.kleur[p] : ONLINE.kleur[p]}</b><small>${p === ik ? 'dat ben jij' : !s.id ? 'vrij' : er ? 'bezet' : 'even weg'}</small></button>`; }).join('')}</div>
       ${ONLINE.verbonden ? '' : '<p class="t-zin">Geen verbinding. Ik blijf het proberen.</p>'}
-      ${ik >= 0 && !loopt ? `${K('start', 'Beginnen', 'go reus')}` : ''}
+      ${ik >= 0 && !loopt ? `<div class="rij">${K('factie', `Factie: ${FACTIEBLAD.naam(ONLINE.stoel[ik].f)}`, '', ik)}</div>${K('start', 'Beginnen', 'go reus')}` : ''}
       <div class="rij">${K('deel', gekopieerd === 'speler' ? 'Gekopieerd' : `Deel kamer ${ONLINE.code}`)}${K('deeltv', gekopieerd === 'tv' ? 'Gekopieerd' : 'Link voor de tv')}${K('weg', 'Weg', '', '1')}</div></div>`; };
   const lobbyScherm = () => { const ik = ONLINE.plek(), loopt = ONLINE.potje;
     if (!ONLINE.geladen) return `<div class="okaart"><h1>Kamer ${ONLINE.code}</h1><p>Verbinden…</p><div class="rij">${K('weg', 'Terug')}</div></div>`;
@@ -67,7 +67,7 @@
     nieuw() { if (!naam()) { fout = 'Vul eerst je naam in.'; return; } fout = ''; ONLINE.maak(false); },
     mee() { const c = document.getElementById('o-code').value.toUpperCase().replace(/[^A-Z]/g, ''); if (!naam()) fout = 'Vul eerst je naam in.'; else if (c.length !== 5) fout = 'Een code heeft 5 letters.'; else { fout = ''; ONLINE.open(c, false); } },
     tv() { const c = document.getElementById('o-code').value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 5) ONLINE.open(c, true); else ONLINE.maak(true); },
-    deel() { deel(false); }, deeltv() { deel(true); }, zit(x) { ONLINE.zit(+x); }, op(x) { ONLINE.opstaan(+x); }, comp(x) { ONLINE.laatComputer(+x); }, ikben() { ONLINE.ikBenEr(); }, beeld(x) { OSCHERM.kies(x); }, vol() { volKnop(); },
+    deel() { deel(false); }, deeltv() { deel(true); }, zit(x) { ONLINE.zit(+x); }, factie(x) { const p = +x; FACTIEBLAD.open(ONLINE.stoel[p].f, f => { ONLINE.zetFactie(p, f); teken(); }, ONLINE.stoel[p].id ? '' : ONLINE.kleur[p]); }, op(x) { ONLINE.opstaan(+x); }, comp(x) { ONLINE.laatComputer(+x); }, ikben() { ONLINE.ikBenEr(); }, beeld(x) { OSCHERM.kies(x); }, vol() { volKnop(); },
     versie() { location.reload(); }, start() { ONLINE.start(2); }, kijkmee() { location.hash = `tv=${ONLINE.code}`; DRAAI.adres(); },
     vanhier() { const v = document.getElementById('o-hier'); if (ONLINE.vanHier(v ? v.value : '')) setTimeout(MENUBLAD.kamer, 60); }, weg(x) { ONLINE.weg(!!x); }, verder(x) { const k = ONLINE.kamers().find(k => k.code === x); kies = false; ONLINE.open(x, k && k.tv); } };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-doe]'); if (!b || b.disabled) return; if (dlg.open && dlg.contains(b)) dlg.close(); doe[b.dataset.doe](b.dataset.x); teken(); });

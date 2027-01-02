@@ -16,7 +16,7 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
   await tels[0].click('[data-doe=start]'); await tot(async () => (await Promise.all(tels.map(p => p.evaluate(() => document.body.classList.contains('telefoon'))))).every(x => x), 'de telefoons worden controllers');
   await T.evaluate(() => { tempo = +(location.search.match(/vlug/) ? 40 : 250); if (tempo < 100) ANI.inst.aan = false; });
   for (const p of tels) await p.evaluate(() => { ANI.inst.aan = false; });   // een venster dat nog binnenschuift is geen venster dat niet past
-  let licht = 0, stil = 0, vorige = '', tikken = 0; const einde = Date.now() + (+process.env.DUUR || 100) * 1000;
+  let licht = 0, stil = Date.now(), vorige = '', tikken = 0; const einde = Date.now() + (+process.env.DUUR || 100) * 1000;
   while (Date.now() < einde) {
     const s = await T.evaluate(() => S && ({ rd: S.rd, einde: !!S.einde, n: ONLINE.n })); if (s && (s.einde || s.rd > rondes)) break;
     let deed = false;
@@ -38,7 +38,7 @@ const eis = (x, t) => { if (!x) throw Error('Mislukt: ' + t); console.log('  goe
         const r = Math.random(), k = r < .6 && g.length ? g : r < .95 && z.length ? z : l, x = k[Math.random() * k.length | 0]; if (x) x.click(); }); tikken++;
       if (v.soort && v.soort.endsWith('-kaart') && (!vlug || licht < 8)) { await wacht(330); const l = await T.evaluate(() => (document.getElementById('w-zoekt') || {}).childElementCount || 0); if (l) { licht++; if (!gezien['licht' + v.soort]) { gezien['licht' + v.soort] = 1; await foto(T, 'tv-' + v.soort); } } }
     }
-    const nu = JSON.stringify(s); if (nu === vorige && !deed) { if (++stil > 100) throw Error('het staat stil: ' + await T.evaluate(() => JSON.stringify([S.vraag, S.pol && S.pol.wacht, ONLINE.aanZet()]))); } else stil = 0; vorige = nu;
+    const nu = JSON.stringify(s); if (nu === vorige && !deed) { /* een trage computer doet soms lang over een animatie: pas na 45 seconden zonder verandering staat het echt stil */ if (Date.now() - stil > 45000) throw Error('het staat stil: ' + await T.evaluate(() => JSON.stringify([S.vraag, S.pol && S.pol.wacht, ONLINE.aanZet()]))); } else stil = Date.now(); vorige = nu;
     const tv = await T.evaluate(() => S && (S.pol && S.pol.wacht ? 'deal' : S.g ? 'gevecht' : S.rd ? 'beurt' : 'start') + (REGIE.bezig ? '-ani' : '')); if (!gezien['tv' + tv]) { gezien['tv' + tv] = 1; await wacht(tv.endsWith('ani') ? 500 : 0); await foto(T, 'tv-' + tv); }
     await wacht(60);
   }

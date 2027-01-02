@@ -76,15 +76,18 @@ const SC = (() => {
   };
   /* ---------- de kaart zoals in de animatielijst: perkament, plaat, naam en Romeins nummer; de rug is donkerblauw met goud ---------- */
   /* de kaarten zijn hele beelden uit assets/kaart/heel/ (nummer-0 gewoon, nummer-1 de upgradekant), gemaakt met tools/kaart_tien.py. Een minor arcana heeft één kant */
-  const heelPad = (c, up) => c === 'rug' || isKlein(c) ? `assets/kaart/arcana/${c}.webp` : `assets/kaart/heel/${NR[c]}-${up ? 1 : 0}.webp`, symPad = heelPad;
+  /* p = van wie de kaart is (anders wie er kijkt): een factie heeft van een paar kaarten een eigen variant (regels/facties.js) */
+  const wieKijkt = () => typeof scherm === 'number' ? scherm : -1, stand = () => typeof S === 'undefined' ? null : S;
+  const kaartNr = (c, p = wieKijkt()) => (eigenKaart(stand(), p, c) ? S.factie[p] + '-' : '') + NR[c];
+  const heelPad = (c, up, p) => c === 'rug' || isKlein(c) ? `assets/kaart/arcana/${c}.webp` : `assets/kaart/heel/${kaartNr(c, p)}-${up ? 1 : 0}.webp`, symPad = heelPad;
   const rugPad = p => `assets/kaart/rug/${p ?? (typeof scherm === 'undefined' ? 0 : scherm)}.webp`;
   const kaartSvg = (c, o = {}) => {
     const kop = `<svg class="ani-k" viewBox="-78 -130 156 262" xmlns="http://www.w3.org/2000/svg"><rect x="-72" y="-121" width="144" height="246" rx="9" fill="${INK}" opacity=".55"/>`;
     /* de rug is van de eigenaar van de kaart (Q 28-12 13:56: elke speler een eigen rug), niet van wie kijkt: geef p mee */
     if (o.rug) return kop + `<image decoding="sync" href="${rugPad(o.p)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="none"/></svg>`;
     /* een minor arcana is iets smaller van verhouding: hij staat in het midden van hetzelfde vak. De zwarte lijn zit in het beeld zelf */
-    return kop + `<image decoding="sync" href="${heelPad(c, o.goud || o.onder === 'upgrade')}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="${isKlein(c) ? 'xMidYMid meet' : 'none'}" style="clip-path:inset(0 round 9px)"/></svg>`;
+    return kop + `<image decoding="sync" href="${heelPad(c, o.goud || o.onder === 'upgrade', o.p)}" x="-72" y="-124" width="144" height="247" preserveAspectRatio="${isKlein(c) ? 'xMidYMid meet' : 'none'}" style="clip-path:inset(0 round 9px)"/></svg>`;
   };
 
-  return { INK, LN, klap, wolkjes, vlag, pijl, kaartSvg, heelPad, symPad, rugPad, NS, sch, sc, sprong, zweef, rand, vlak, wegMet, el, middenVan, naarBord, fiche, letters, domLaag };
+  return { INK, LN, klap, wolkjes, vlag, pijl, kaartSvg, kaartNr, heelPad, symPad, rugPad, NS, sch, sc, sprong, zweef, rand, vlak, wegMet, el, middenVan, naarBord, fiche, letters, domLaag };
 })();

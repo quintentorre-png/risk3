@@ -36,9 +36,15 @@ const MUUR = (() => {
   /* De Vrouw met de upgrade: je kiest twee buren van v.f, daar komt de muur. ui.muren = de gekozen buren */
   const bezig = () => { const v = typeof S !== 'undefined' && S && S.vraag; return v && v.t === 'muur' && LEGERBLAD.mag() ? v : null; };
   const vrij = () => muurVrij(S, S.vraag.f), nodig = v => Math.min(v.n, muurVrij(S, v.f).length), gekozen = () => ui.muren || [];
-  const opBord = () => { const v = bezig(); return [...(S.muur || []), ...(v ? gekozen().map(b => ({ a: v.f, b, vast: 1 })) : [])]; };
-  const open = () => { const v = bezig(); return v && gekozen().length < nodig(v) ? vrij().filter(b => !gekozen().includes(b)).map(b => ({ a: v.f, b })) : []; };
+  /* zelf een muur zetten (De Waterspuwers, regels/muren.js): eerst een gebied van jou, dan het gebied aan de andere kant. ui.van en ui.naar. Een muur tussen twee gebieden van jezelf mag, maar alleen als er niets anders over is */
+  const zelf = () => { const v = typeof S !== 'undefined' && S && S.vraag; return v && v.t === 'zetmuur' && LEGERBLAD.mag() ? v : null; };
+  const over = f => { const ander = g => muurVrij(S, g).filter(n => S.o[n] !== S.vraag.p), l = ander(f); return l.length || van(S, S.vraag.p).some(g => ander(g).length) ? l : muurVrij(S, f); };
+  const mijn = () => van(S, S.vraag.p).filter(f => over(f).length);
+  const kanZelf = () => ui.van === undefined ? mijn() : [...new Set([...over(ui.van), ...mijn()])];
+  const tikZelf = f => { if (ui.van !== undefined && over(ui.van).includes(f)) ui.naar = ui.naar === f ? undefined : f; else { ui.van = ui.van === f ? undefined : f; ui.naar = undefined; } };
+  const opBord = () => { if (zelf()) return [...S.muur, ...(ui.van !== undefined && ui.naar !== undefined ? [{ a: ui.van, b: ui.naar, vast: 1 }] : [])]; const v = bezig(); return [...(S.muur || []), ...(v ? gekozen().map(b => ({ a: v.f, b, vast: 1 })) : [])]; };
+  const open = () => { if (zelf()) return ui.van !== undefined && ui.naar === undefined ? over(ui.van).map(b => ({ a: ui.van, b })) : []; const v = bezig(); return v && gekozen().length < nodig(v) ? vrij().filter(b => !gekozen().includes(b)).map(b => ({ a: v.f, b })) : []; };
   const kan = () => gekozen().length >= nodig(S.vraag) ? gekozen() : vrij();
   const tik = f => { const l = gekozen(); if (l.includes(f)) ui.muren = l.filter(x => x !== f); else if (l.length < nodig(S.vraag)) ui.muren = [...l, f]; };
-  return { dingen, plekken, stuk, voet, sleutel, lijnen, opBord, open, kan, tik, nodig, gekozen };
+  return { dingen, plekken, stuk, voet, sleutel, lijnen, opBord, open, kan, tik, kanZelf, tikZelf, nodig, gekozen };
 })();

@@ -6,7 +6,7 @@
   /* upgraden (schets upA): een druppel inkt valt op de kaart en trekt erdoorheen; de andere kant is het negatief */
   ANI.scene('upgrade', { titel: 'Een kaart krijgt zijn upgrade', code: 'k-upgrade', versies: {
     A(e) {
-      return gsap.timeline().call(() => SCHETSLAAG.kaarten(e.c)).add(SCHETSLAAG.speel('upA', eigen(e.p) ? 4.4 : 3.6, { p: e.p }), 0);
+      return gsap.timeline().call(() => SCHETSLAAG.kaarten(e.c, e.p)).add(SCHETSLAAG.speel('upA', eigen(e.p) ? 4.4 : 3.6, { p: e.p }), 0);
     } } });
 
   /* lopen (schets wanA): elk stuk loopt van zijn eigen plek naar zijn eigen plek bij de buren, om gebouwen heen (LEGER, OMWEG).

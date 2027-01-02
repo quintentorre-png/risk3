@@ -11,7 +11,7 @@ const TVRAAG = (() => {
   const zetUi = x => { Object.assign(ui, x); teken(); };
 
   /* een kaart gebruiken: aanvallen, spelen of bewegen */
-  const mag = (doe, c) => doe === 'aanval' ? aanvallers(S, scherm).length > 0 : doe === 'loop' ? kanLopen(S, scherm, { over: REGELS.loop }) : !isKlein(c) && kanEffect(S, scherm, c);
+  const mag = (doe, c) => doe === 'muur' ? isKlein(c) && isSpuwer(S, scherm) && muurKan(S, scherm) : doe === 'aanval' ? aanvallers(S, scherm).length > 0 : doe === 'loop' ? kanLopen(S, scherm, { over: REGELS.loop }) : !isKlein(c) && kanEffect(S, scherm, c);
   const gebruik = (doe, c) => { if (!mag(doe, c)) return false; if (doe !== 'speel') { schoon(); zeg({ k: doe, c }); return true; }
     schoon(); zeg({ k: 'effect', c }); return true; };
 

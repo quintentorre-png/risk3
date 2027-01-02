@@ -40,6 +40,7 @@ const UITLEGKAART = (() => {
     if (t === 'W') r.push([IC.mijn, `Grenst aan de ${POORT.length - 1} andere mijnen`]);
     if (n('vest')) r.push([IC.vest, `Vesting${keer(n('vest'))}: de aanvaller gooit ${meer(n('vest'), 'steen', 'stenen')} minder, jij ${n('vest')} meer`]);
     if (n('toren')) r.push([IC.toren, `Schutterstoren${keer(n('toren'))}: je raakt ${n('toren')} lager als je vanuit hier aanvalt`]);
+    for (const c of CONTRACT.alle(S)) if (c.f === f) r.push([foto('stuk/contract', 'groter'), `Contract van ${PN[c.p]}, goed voor ${CONTRACT.woord(c.k, c.n)}`]);
     if (vrij > 0) r.push([IC.plek, 'Hier mag je bouwen']);
     return r;
   };
@@ -59,8 +60,8 @@ const UITLEGKAART = (() => {
   const speler = p => {
     const l = van(S, p), n = puntTekst(punten(S, p)), deals = document.body.classList.contains('half') && !$$('deals').hidden ? `<div class="deals">${$$('deals').innerHTML}</div>` : '';
     return vel(`<div class="beeld velours"><img class="stuk" src="assets/stuk/ruiter${p}.webp" alt=""></div>`, PN[p], S.pas[p] && S.rd ? 'Heeft gepast' : meer(l.reduce((x, f) => x + S.a[f], 0), 'leger', 'legers'), kleur(p), regels([
-      [IC.zegel, n], [IC.gebied, meer(l.length, 'gebied', 'gebieden')], [IC.arcana, `+${manaPlus(S, p)} minor arcana per ronde`], [IC.boer, `+${meer(legerPlus(S, p), 'leger', 'legers')} per ronde`],
-      ...(S.up[p].length ? [[IC.upgrade, S.up[p].map(c => KAART[c][0]).join(', ')]] : [])]) + deals);
+      ...(factieVan(S, p) ? [[IC.upgrade, factieVan(S, p).naam]] : []), ...(isPact(S, p) ? [[foto('stuk/contract'), 'Een contract geeft nu ' + PACTSOORT.map((_, k) => CONTRACT.woord(k, CONTRACT.loon(p, k))).join(', ')]] : []), [IC.zegel, n], [IC.gebied, meer(l.length, 'gebied', 'gebieden')], [IC.arcana, `+${manaPlus(S, p)} minor arcana per ronde`], [IC.boer, `+${meer(legerPlus(S, p), 'leger', 'legers')} per ronde`],
+      ...(S.up[p].length ? [[IC.upgrade, S.up[p].map(c => naamVan(S, p, c)).join(', ')]] : [])]) + deals);
   };
   const html = d => d.soort === 'veld' ? veld(d.wat) : d.soort === 'speler' ? (SPELERKAART.past() ? SPELERKAART.html(d.wat) : speler(d.wat)) : zegelVel(d.wat);
 

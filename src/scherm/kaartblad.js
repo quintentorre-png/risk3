@@ -23,7 +23,7 @@ const KAARTBLAD = (() => {
     r.style.gridTemplateColumns = `repeat(${best[1]},${Math.floor(best[0])}px)`;
   };
   const kaart = c => { const up = plus(S, scherm, c), w = waar(c);
-    return `<button type="button" class="kb-kaart ${vak === 'alle' ? 'in-' + w : ''}" data-c="${c}" aria-label="${KAART[c][0]}${up ? ', geüpgraded' : ''}, ${PLEK[w].toLowerCase()}">${beeld(c, up)}${up ? '<i>Upgrade</i>' : ''}<small>${vak === 'alle' ? PLEK[w] : KAART[c][0]}</small></button>`; };
+    return `<button type="button" class="kb-kaart ${vak === 'alle' ? 'in-' + w : ''}" data-c="${c}" aria-label="${naamVan(S, scherm, c)}${up ? ', geüpgraded' : ''}, ${PLEK[w].toLowerCase()}">${beeld(c, up)}${up ? '<i>Upgrade</i>' : ''}<small>${vak === 'alle' ? PLEK[w] : naamVan(S, scherm, c)}</small></button>`; };
   const LEEG = { hand: 'Je hebt geen kaarten op hand.', stapel: 'Je trekstapel is leeg. Moet je trekken, dan wordt je aflegstapel eerst geschud.', af: 'Je aflegstapel is leeg.' };
   const teken = () => {
     if (!blad.open) return; if (!mag()) { blad.close(); return; }

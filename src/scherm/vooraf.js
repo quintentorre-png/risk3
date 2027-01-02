@@ -19,7 +19,9 @@ const VOORAF = (() => {
   const kaarten = () => kaartBelofte || (kaartBelofte = (async () => {
     const l = nummers('kaart/rug', '', 4); for (const m of ['heel', 'lijst']) for (let n = 1; n <= 10; n++) for (const k of [0, 1]) l.push(`assets/kaart/${m}/${n}-${k}.webp`);
     await Promise.all(l.slice(0, 4).map(beeld)); for (const n of l.slice(4)) { await beeld(n); await even(); }
-    for (let n = 1; n <= 10; n++) { KIJKDOOS.laad(['kaart-' + n]); await even(); } /* en de bewegende tekeningen, want een getrokken kaart leeft meteen */
+    for (let n = 1; n <= 10; n++) { KIJKDOOS.laad(['kaart-' + n]); await even(); }
+    /* de eigen kaarten van de facties die meespelen */
+    for (const f of new Set((S && S.factie || []).filter(Boolean))) for (const c in FACTIE[f].kaart) { const n = f + '-' + NR[c]; for (const k of [0, 1]) { await beeld(`assets/kaart/heel/${n}-${k}.webp`); await even(); } KIJKDOOS.laad(['kaart-' + n]); await even(); } /* en de bewegende tekeningen, want een getrokken kaart leeft meteen */
   })().catch(e => console.warn('vooraf kaarten', e)));
   let gereed = false, belofte = null;
   const begin = () => belofte || (belofte = (async () => {

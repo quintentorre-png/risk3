@@ -32,14 +32,14 @@ const KAARTLEEF = (() => {
      RAAM = zo hoog is het venster bij een breedte van 374; een tekening die hoger is schuift erachter. OOG = welk deel je dan ziet (0 = de bovenkant).
      svg: hij ligt over een kaart van SC.kaartSvg, die een rand om zich heen heeft */
   const RAAM = 361, OOG = { 3: 14, 4: 25, 5: 22, 8: 30, 9: 40, 10: 20 };
-  const laag = (c, up, svg) => {
-    const nr = NR[c], st = !!up, n = 'kaart-' + nr; if (!KIJKDOOS.dozen[n]) return '';
-    const H = Math.max(RAAM, KAARTDOOS.hoog[nr]), doek = KIJKDOOS.doek(n, nr * 3, st).replace('<canvas', `<canvas style="height:${(H / RAAM * 100).toFixed(2)}%;top:${(-(H - RAAM) * (OOG[nr] || 0) / RAAM).toFixed(2)}%"`);
-    return `<span class="lk ${st ? 'sterk' : ''} ${svg ? 'op-svg' : ''}" aria-hidden="true"><span class="raam">${doek}</span><img class="lijst" src="assets/kaart/lijst/${nr}-${st ? 1 : 0}.webp" alt="" draggable="false">${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}</span>`;
+  const laag = (c, up, svg, p) => {
+    const nr = NR[c], id = SC.kaartNr(c, p), st = !!up, n = 'kaart-' + id; if (!KIJKDOOS.dozen[n]) return '';
+    const eigen = KIJKDOOS.dozen[n] !== KIJKDOOS.dozen['kaart-' + nr], H = eigen ? RAAM : Math.max(RAAM, KAARTDOOS.hoog[nr]), doek = KIJKDOOS.doek(n, nr * 3, st).replace('<canvas', `<canvas style="height:${(H / RAAM * 100).toFixed(2)}%;top:${(-(H - RAAM) * (OOG[nr] || 0) / RAAM).toFixed(2)}%"`);
+    return `<span class="lk ${st ? 'sterk' : ''} ${svg ? 'op-svg' : ''}" aria-hidden="true"><span class="raam">${doek}</span><img class="lijst" src="assets/kaart/lijst/${id === 'spuwer-4' ? id : nr}-${st ? 1 : 0}.webp" alt="" draggable="false">${st ? KIJKDOOS.doek('sterrand', nr * 3, true).replace('<canvas', '<canvas class="rand"') : ''}</span>`;
   };
   /* een hele kaart als plaatje met het venster eroverheen */
-  const kaart = (c, up, alt = '') => `<span class="lk-kaart"><img src="${SC.heelPad(c, up)}" alt="${alt}" draggable="false">${laag(c, up)}</span>`, beide = kaart;
-  const laad = l => { if (typeof VOORAF !== 'undefined') VOORAF.kaarten(); /* alle kaartbeelden staan klaar voor er een gespeeld wordt */ return laadDoos(l); };
-  const laadDoos = l => KIJKDOOS.laad([...new Set(l.filter(c => c > 0).map(c => 'kaart-' + NR[c]).filter(n => KIJKDOOS.dozen[n]))]);
+  const kaart = (c, up, alt = '', p) => `<span class="lk-kaart"><img src="${SC.heelPad(c, up, typeof p === 'number' ? p : undefined)}" alt="${alt}" draggable="false">${laag(c, up, false, typeof p === 'number' ? p : undefined)}</span>`, beide = kaart;
+  const laad = (l, p) => { if (typeof VOORAF !== 'undefined') VOORAF.kaarten(); /* alle kaartbeelden staan klaar voor er een gespeeld wordt */ return laadDoos(l, p); };
+  const laadDoos = (l, p) => KIJKDOOS.laad([...new Set(l.filter(c => c > 0).map(c => 'kaart-' + SC.kaartNr(c, p)).filter(n => KIJKDOOS.dozen[n]))]);
   return { laag, kaart, beide, laad };
 })();

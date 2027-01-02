@@ -3,7 +3,7 @@
 const REGELS={rondes:7,winPunten:7,grootVanaf:4,missiesOpen:3,missiePerRonde:1,half:.5, /* winnen: missies.js */
  kaarten:5,loop:10,leegPerLoop:1,startGroepen:[4,3,2,1],startMin:2,lossePerSpeler:2,
  kleinStart:2,kleinMax:5,kleinHoofdstad:1,kleinMidden:2, /* minor arcana */
- muren:4,stenenMax:5,raak:5,vulkaanDood:5,maxVest:2,maxToren:2,barbStad:4,barbMidden:4,barbBoer:2,sloopLegers:1};
+ muren:4,stenenMax:5,raak:5,vulkaanDood:5,maxVest:2,maxToren:2,barbStad:4,barbMidden:4,barbBoer:2,sloopLegers:1,bouwleger:3};
 /* [naam, kost, extra kost, gewone kant, upgrade, strook]. Kosten bestaan niet meer: er is geen mana. De strook mag je erbij doen als je 1 minor arcana aflegt. */
 const KAART=[null,
 ["De Herinnering",0,null,"Speel een kaart uit je aflegstapel.","Speel een kaart uit je aflegstapel of je trekstapel."],
@@ -11,7 +11,7 @@ const KAART=[null,
 null, /* was De Volle Kelk */
 ["Het Oordeel",0,null,"Kies een gebied naast een gebied van jou, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft.","Kies een gebied, waar je maar wilt op het bord, geen hoofdstad. Alle steden daar en alle muren eromheen gaan meteen kapot. Er blijft 1 leger over, met een vesting de helft."],
 ["De Genade",0,null,"Stuur een vallend Oordeel naar een gebied ernaast. Of plaats 3 legers, ook bij een ander.","Stuur een vallend Oordeel tot 2 grenzen ver. Of plaats 5 legers, ook bij een ander."],
-["De Bouwmeester",0,null,"Bouw 2 steden.","Bouw 3 steden.","Bouw nog een stad."],
+["De Bouwmeester",0,null,"Bouw 2 steden. Zet bij elke nieuwe stad 1 leger.","Bouw 3 steden. Zet bij elke nieuwe stad 1 leger, hooguit 3.","Bouw nog een stad."],
 ["Het Beloofde Land",0,null,"Bouw een stad. Val daarna aan of verplaats 10.","Bouw 2 steden. Val daarna aan of verplaats 10."],
 null, /* was De Geliefden */
 ["De Opmars",0,null,"Verplaats je legers vrij door je eigen land. Kies 1: val aan, bouw een stad of plaats 3 legers.","Verplaats je legers vrij door je eigen land. Kies 2: val aan, bouw een stad of plaats 3 legers."],

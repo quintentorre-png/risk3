@@ -10,7 +10,7 @@ BRON = Path(sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/facties/la
 ID = {1: 'nc3-magier', 2: 'nb6-herinnering', 3: 'nb12-vrouw', 4: 'nc3-heer', 5: 'nc5-oogst', 6: 'nc2-bouwmeester', 7: 'nba-genade', 8: 'nc5-oordeel', 9: 'nc4-beloofd', 10: 'nc1-opmars'}
 SNEL = (3, 4, 7, 10); X0, Y0, X1, Y1 = 19, 19, 486, 470  # het venster met zijn lijn
 for map_ in ('heel', 'sym', 'lijst'):
-    for f in (A / 'kaart' / map_).glob('*.webp'): f.unlink()
+    for f in (A / 'kaart' / map_).glob('[0-9]*.webp'): f.unlink()  # de kaarten van een factie (horde-...) blijven staan
 for k, kant in enumerate('gu'):
     b = {n: Image.open(BRON / f'n-{i}-{kant}.webp').convert('RGBA') for n, i in ID.items()}
     st = np.stack([np.asarray(m.convert('RGB'), float) for m in b.values()]); gelijk = st.std(0).max(-1) < 16

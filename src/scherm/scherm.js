@@ -47,7 +47,7 @@ const regel=l=>`<div>${l[1]<0?'':kl(l[1])+' '}${l[2]}</div>`;
 
 // Welke velden kun je nu aantikken?
 const opties=()=>{const v=S.vraag;if(POL&&S.pol.wacht)return [];if(ui.praat)return ui.praat.kies?ui.praat.kies():[];if(!v||S.einde||!mens(v.p)||v.p!==scherm)return [];const p=v.p;
- switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return v.eigen?van(S,p):S.o.flatMap((q,f)=>q>=0?[f]:[]);case 'bouw':return bouwVelden(S,v);case 'bom':return bomVelden(S,v);case 'muur':return MUUR.kan();
+ switch(v.t){case 'plaats':return v.over?van(S,p):[];case 'plaats1':return v.eigen?van(S,p):S.o.flatMap((q,f)=>q>=0?[f]:[]);case 'bouw':return bouwVelden(S,v);case 'bom':return bomVelden(S,v);case 'muur':return MUUR.kan();case 'zetmuur':return MUUR.kanZelf();case 'voltooi':return S.pact[p].c.map(c=>c.f);
  case 'opzet':return v.groepen.length?v.vrij:[];case 'oogst':return T.map((_,f)=>f);
  case 'schuif':return wendDoel(S,v.f,v.ver);
  case 'aanval':return LEGERBLAD.kanAanval();
@@ -57,7 +57,8 @@ const tik=f=>{const v=S.vraag;if(ui.praat){ui.praat.gekozen(f);teken();return}
  if(v.t==='plaats'){zeg({f,n:1});return}
  if(v.t==='opzet'){zeg({f});return}
  if(['oogst','plaats1'].includes(v.t)){zeg({f});return}
- if(v.t==='muur')MUUR.tik(f);
+ if(v.t==='voltooi'){zeg({f});return}
+ if(v.t==='muur')MUUR.tik(f);else if(v.t==='zetmuur')MUUR.tikZelf(f);
  else if(v.t==='aanval')LEGERBLAD.tikAanval(f);
  else if(v.t==='loop'){const l=lopers(S,v.p,v);if(ui.van!==undefined&&ui.van!==f&&l[ui.van]?.[f]){const m=l[ui.van][f];if(ui.n>m){ui.n=m;ui.ver=f;teken();return} /* zo ver kunnen er minder mee: eerst laten zien hoeveel, dan pas lopen */zeg({van:ui.van,naar:f,n:Math.min(ui.n||99,l[ui.van][f])});return}if(l[f]){ui.van=ui.van===f?undefined:f;ui.n=ui.ver=undefined}}
  else if(v.t==='schuif'){zeg({naar:f});return}
@@ -85,7 +86,7 @@ const verder=()=>{clearTimeout(klok);if(typeof DEALS!=='undefined'&&DEALS.houdt(
 const tekenKaart=()=>WERELD.teken();
 
 const B=(id,t,k='',dis=false)=>`<button type="button" id="k-${id}" class="${k}" ${dis?'disabled':''}>${t}</button>`;
-const kaartVak=c=>{if(isKlein(c))return `<div class="kaart"><h3>${kaartNaam(c)}</h3>${KLEINTEKST}</div>`;const st=plus(S,scherm,c),k=KAART[c];return `<div class="kaart"><h3>${NR[c]}. ${k[0]}</h3>${st?k[4]:k[3]}${k[5]?`<div class="s">Leg 1 minor arcana af: ${k[5][0].toLowerCase()+k[5].slice(1)}</div>`:''}${st?'':`<div class="s">Upgrade, met De Magiër: ${k[4]}</div>`}</div>`};
+const kaartVak=c=>{if(isKlein(c))return `<div class="kaart"><h3>${kaartNaam(c)}</h3>${KLEINTEKST}</div>`;const st=plus(S,scherm,c),k=kaartVan(S,scherm,c);return `<div class="kaart"><h3>${NR[c]}. ${k[0]}</h3>${st?k[4]:k[3]}${k[5]?`<div class="s">Leg 1 minor arcana af: ${k[5][0].toLowerCase()+k[5].slice(1)}</div>`:''}${st?'':`<div class="s">Upgrade, met De Magiër: ${k[4]}</div>`}</div>`};
 const stenen=(w,x)=>{const p=w?S.g.v:S.g.p;return `<div style="--c:${p<0?'#ff9079':PC[p]}">${x.st[w].map(d=>`<i class="${d>=x.vanaf[w]?'h':''}">${d}</i>`).join('')}<small>${x.raak[w]} raak</small></div>`};
 const gevecht=()=>{const g=S.g,d=g.v<0?'Barbaren':PN[g.v],x=g.st?g:g.vorig,k=pct(kansNu(S)[0]),bon=[];
  if(T[g.van].t==='D')bon.push('aanval uit een woestijn');if(g.heer&1)bon.push('De Heer bij de aanval');if(g.heer&2)bon.push('De Heer bij de verdediging');const st=heeftGebouwd(S,g.van,'toren'),ve=heeft(S,g.naar,'vest');if(st)bon.push((st>1?st+' keer ':'')+'schutterstoren');if(ve)bon.push((ve>1?ve+' keer ':'')+'vesting');
@@ -103,8 +104,8 @@ const paneel=()=>{const v=S.vraag,W=$('paneel');let h='',f={};
  const ter=kanTerug()?B('terug','Terug'):'';f.terug=terug;const meth=c=>()=>zeg(c);
  switch(v.t){
  case 'beurt':{const c=ui.kaart;
-  if(c){const klein=isKlein(c),kan=klein?v.klein:v.groot,reden=!klein&&!kanEffect(S,p,c);h=kaartVak(c)+(klein?'':`<div class="rij">${B('speel','Speel','go',reden||!kan)}</div>${reden?'<p style="font-size:15px;color:var(--soft)">Het effect kan nu niet.</p>':''}<p>Of leg hem af:</p>`)+`<div class="rij">${B('aanval','Val 1 keer aan','',!kan||!aanvallers(S,p).length)}${B('loop',`${REGELS.loop} beweging`,'',!kan||!kanLopen(S,p,{over:REGELS.loop}))}</div>`;
-   f.speel=meth({k:'effect',c});f.aanval=meth({k:'aanval',c});f.loop=meth({k:'loop',c});break}
+  if(c){const klein=isKlein(c),kan=klein?v.klein:v.groot,reden=!klein&&!kanEffect(S,p,c);h=kaartVak(c)+(klein?'':`<div class="rij">${B('speel','Speel','go',reden||!kan)}</div>${reden?'<p style="font-size:15px;color:var(--soft)">Het effect kan nu niet.</p>':''}<p>Of leg hem af:</p>`)+`<div class="rij">${B('aanval','Val 1 keer aan','',!kan||!aanvallers(S,p).length)}${B('loop',`${REGELS.loop} beweging`,'',!kan||!kanLopen(S,p,{over:REGELS.loop}))}${klein&&isSpuwer(S,p)?B('zetmuur','Zet een muur','',!kan||!muurKan(S,p)):''}</div>`;
+   f.speel=meth({k:'effect',c});f.aanval=meth({k:'aanval',c});f.loop=meth({k:'loop',c});f.zetmuur=meth({k:'muur',c});break}
   h=`<h3>Jij bent aan de beurt</h3><p>${v.mag?'Je kaart is gespeeld. Je mag nog minor arcana afleggen.':`Tik op een kaart om hem te spelen. Je hebt er nog ${S.hand[p].length}.`}</p><div class="rij">${ter}${POL?B('praat','Sluit een deal of dreig'):''}${v.mag?B('klaar','Klaar','go'):B('pas',ui.pas?'Ja, ik pas deze ronde':'Pas',ui.pas?'go':'')}</div>${ui.pas?'<p style="font-size:15px">Daarna gebruik je je kaarten deze ronde alleen nog in gevechten.</p>':''}`;f.klaar=meth({k:'klaar'});
   f.praat=()=>{leeg();if(typeof DEALS!=='undefined'&&DEALS.begin())return;ui.praat={soort:'deal',geef:[],vraag:[]};teken()};f.pas=()=>{if(ui.pas)zeg({k:'pas'});else{ui.pas=1;teken()}};break}
  }
@@ -124,7 +125,7 @@ const teken=()=>{const v=S.vraag,p=scherm;$('begin').hidden=true;$('spel').hidde
  tekenKaart();paneel();
  // je hand blijft altijd liggen, ook als er wordt onderhandeld (Q, 28-12 15:08: soms waren je kaarten weg). Dan kun je ze alleen niet spelen
  const praat=!!ui.praat||!!(POL&&S.pol.wacht),mag=v&&v.p===p&&mens(p)&&!praat&&v.t==='beurt'&&!!v.groot,zie=mens(p)&&!S.einde&&(!v||!mens(v.p)||v.p===p);
- if(POL)tekenDeals();$('hand').innerHTML=zie?S.hand[p].map(c=>`<button type="button" data-c="${c}" class="${plus(S,p,c)?'st':''}" aria-pressed="${ui.kaart===c}">${NR[c]}. ${KAART[c][0]}<small>${plus(S,p,c)?'upgrade':''}</small></button>`).join(''):'';$('hand').dataset.mag=mag?1:'';KLEINHAND.teken(zie);
+ if(POL)tekenDeals();$('hand').innerHTML=zie?S.hand[p].map(c=>`<button type="button" data-c="${c}" class="${plus(S,p,c)?'st':''}" aria-pressed="${ui.kaart===c}">${NR[c]}. ${naamVan(S,p,c)}<small>${plus(S,p,c)?'upgrade':''}</small></button>`).join(''):'';$('hand').dataset.mag=mag?1:'';KLEINHAND.teken(zie);
  zichtbaar();$('log').innerHTML=mv(S.log.slice(-60).reverse().map(regel).join(''));if(typeof VELDWIJS!=='undefined')VELDWIJS.bijLog(S);if(typeof TAFEL!=='undefined')TAFEL.teken();VAANDEL.bij();if(typeof KAARTBLAD!=='undefined')KAARTBLAD.na();UITLEG.teken();KAARTKEUS.teken();OORLOGSLOG.bij(S);WINNAAR.teken();MANAKEUS.teken();SLAGVELD.teken();if(typeof REGIE!=='undefined')REGIE.sync(S);if(typeof OSCHERM!=='undefined')OSCHERM.na();LEGERBLAD.teken();SEINEN.teken();if(typeof TOETSEN!=='undefined')TOETSEN.teken()}; // OSCHERM (src/online/): de tv en de telefoon tekenen mee
 
 $('kaart').addEventListener('click',e=>{const op=opties(),r=$('kaart').getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(r);let f=e.target.closest('[data-i]')?.dataset.i;f=f===undefined?undefined:+f;
@@ -152,14 +153,14 @@ for(const e of ['fullscreenchange','webkitfullscreenchange'])DRAAI.blad.addEvent
 let keuze={mens:[],soort:'dobbel',sterkte:2};
 /* alles wat nog open ligt gaat dicht voor je het potje verlaat; anders ligt zo'n vel straks over het beginscherm */
 const ruimOp=()=>{if(!S)return;ZEGELOPEN.stop();EERSTEHAND.stop();for(const d of document.querySelectorAll('dialog[open]'))d.close();ANI.straks=true;try{teken()}catch(e){console.warn('opruimen',e)}finally{ANI.straks=false}SLAGVELD.weg()};
-const naarBegin=()=>{WINNAAR.weg();if(ONLINE.aan){ONLINE.naarLobby();return}clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}if(S&&!document.getElementById('lab')){if(S.einde)BEWAARD.wis();else bewaar()}BEWAARD.bezig=false;ruimOp();S=null;keuze={...keuze,mens:[],sterkte:2};$('spel').hidden=true;$('begin').hidden=false;toonBegin();TITEL.toon();scrollTo(0,0)};
+const naarBegin=()=>{WINNAAR.weg();if(ONLINE.aan){ONLINE.naarLobby();return}clearTimeout(klok);aniNr++;if(typeof REGIE!=='undefined'){REGIE.stop();REGIE.sync(null)}if(S&&!document.getElementById('lab')){if(S.einde)BEWAARD.wis();else bewaar()}BEWAARD.bezig=false;ruimOp();S=null;keuze={...keuze,mens:[],sterkte:2,factie:lootFacties()};$('spel').hidden=true;$('begin').hidden=false;toonBegin();TITEL.toon();scrollTo(0,0)};
 /* eigen naam bij het starten (Q 27-12 19:19 UTC): hooguit 10 tekens, alleen voor mensen. Online regelt de kamer de namen. */
 const KLEURNAAM=[...PN],nette=n=>String(n||'').replace(/[^\p{L}\p{N} .-]/gu,'').trim().slice(0,10);
 const zetNamen=l=>{if(typeof ONLINE!=='undefined'&&ONLINE.aan)return;KLEURNAAM.forEach((k,p)=>{PN[p]=l&&nette(l[p])||k})};
 const toonNamen=()=>{let d=$('b-naam');if(!d){d=document.createElement('div');d.id='b-naam';$('b-rij').append(d);d.addEventListener('input',e=>{const i=e.target.closest('input');if(i){keuze.naam=keuze.naam||[];keuze.naam[+i.dataset.p]=i.value}})}
  d.innerHTML=keuze.mens.map(p=>`<label style="--c:${PC[p]};--p:${p+1};--r:${p>>1};--kol:${p%2};--d:${[-2.6,-.8,1,2.4][p]}deg">Naam van ${KLEURNAAM[p]}<input data-p="${p}" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Jouw naam" value="${nette(keuze.naam&&keuze.naam[p])}"></label>`).join('')};
 /* de vier knoppen blijven staan, zodat een kaart echt kan omdraaien; menu.js kleedt ze aan */
-const toonBegin=()=>{toonNamen();const w=$('b-wie');if(!w.children.length)w.innerHTML=KLEURNAAM.map((n,p)=>`<button type="button" class="wk" data-p="${p}" style="--c:${PC[p]}"></button>`).join('');
+const toonBegin=()=>{toonNamen();FACTIEBLAD.opBegin();const w=$('b-wie');if(!w.children.length)w.innerHTML=KLEURNAAM.map((n,p)=>`<button type="button" class="wk" data-p="${p}" style="--c:${PC[p]}"></button>`).join('');
  KLEURNAAM.forEach((n,p)=>{const b=w.children[p],m=keuze.mens.includes(p);b.setAttribute('aria-pressed',m);b.setAttribute('aria-label',`${n}: ${m?'mens':'computer'}`)});$('start').disabled=!keuze.mens.length;if(typeof MENU!=='undefined')MENU.kleed()};
 $('b-wie').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){const p=+b.dataset.p;keuze.mens=keuze.mens.includes(p)?keuze.mens.filter(x=>x!==p):[...keuze.mens,p].sort();toonBegin()}});
 $('b-terug').addEventListener('click',()=>MENU.terug());

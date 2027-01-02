@@ -15,9 +15,9 @@
       const eigen = typeof mens === 'function' && mens(e.p), goud = typeof S !== 'undefined' && S && plus(S, e.p, e.c);
       /* net zelf losgelaten op een van de drie tarotkaarten: die liet al zien wat je speelt (loskaart.js) */
       if (eigen && LOSKAART.lag(e.c)) return tl.to({}, { duration: .3 });
-      const voor = SC.kaartSvg(e.c, { goud }) + (isKlein(e.c) ? '' : KAARTLEEF.laag(e.c, goud, true));   // de gespeelde kaart leeft
-      if (typeof KAARTLEEF !== 'undefined') KAARTLEEF.laad([e.c]); if (!eigen) KAARTVEL.laad(SC.rugPad(e.p), SC.symPad(e.c, goud));
-      const wat = isKlein(e.c) ? 'een minor arcana' : 'een kaart', doet = { aanval: `legt ${wat} af om aan te vallen`, loop: `legt ${wat} af om te bewegen`, red: `legt ${wat} af en redt zijn legers`, extra: `legt ${wat} af voor iets extra's` }[e.hoe] || `speelt ${kaartNaam(e.c)}`;
+      const voor = SC.kaartSvg(e.c, { goud, p: e.p }) + (isKlein(e.c) ? '' : KAARTLEEF.laag(e.c, goud, true, e.p));   // de gespeelde kaart leeft
+      if (typeof KAARTLEEF !== 'undefined') KAARTLEEF.laad([e.c], e.p); if (!eigen) KAARTVEL.laad(SC.rugPad(e.p), SC.symPad(e.c, goud, e.p));
+      const wat = isKlein(e.c) ? 'een minor arcana' : 'een kaart', doet = { aanval: `legt ${wat} af om aan te vallen`, loop: `legt ${wat} af om te bewegen`, muur: `legt ${wat} af en zet een muur`, red: `legt ${wat} af en redt zijn legers`, extra: `legt ${wat} af voor iets extra's` }[e.hoe] || `speelt ${naamVan(S, e.p, e.c)}`;
       const d = SC.el(eigen ? voor : `<div class="kd-voor" data-rust>${voor}</div><div class="kd-rug">${SC.kaartSvg(e.c, { rug: true, p: e.p })}</div>`, 'ani-kaart2 ani-speelt'); // beide kanten liggen er vanaf het begin (kaartdraai.js)
       const bij = SC.el('<b></b><small></small>', 'ani-speelt-bij'); bij.firstChild.textContent = `${PN[e.p]} ${doet}`; bij.style.setProperty('--k', PC[e.p]); bij.style.setProperty('--t', PT[e.p]);
       gsap.set(bij, { left: m.x, top: m.y + d.offsetHeight / 2 + 6, xPercent: -50, opacity: 0, y: 12 });
@@ -33,7 +33,7 @@
       } else { /* een tegenstander (k-tegen): met de rug naar je toe, draait midden op het bord om, met een klap (Q) */
         tl.to(d, { x: m.x, y: m.y, scale: 1, opacity: 1, rotation: 0, duration: .6, ease: 'power3.out' })
           .to({}, { duration: .1 });
-        KAARTDRAAI.om(tl, d, tl.duration(), null, { naar: SC.symPad(e.c, goud), svg: true })
+        KAARTDRAAI.om(tl, d, tl.duration(), null, { naar: SC.symPad(e.c, goud, e.p), svg: true })
           .call(() => { neer(d, m); })
           .to(d, { scaleX: 1, scaleY: 1, duration: .32, ease: 'back.out(3)' })
           .to(bij, { opacity: 1, y: 0, duration: .3 }, '<')
